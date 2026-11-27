@@ -10,7 +10,7 @@ from pathlib import Path
 
 import requests
 
-from longrange import NOTIFY_MIN_CONFIDENCE, hoydespenn, hoydespenn_tekst
+from longrange import NOTIFY_MIN_CONFIDENCE, hoydespenn_tekst
 from rating import WIND_TYPE_WORD
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -82,9 +82,11 @@ def describe(spot, w, now):
         height_txt = f"{surf:.1f} m".replace(".", ",")
         if sets is not None:
             height_txt += f" (sett {sets:.1f} m)".replace(".", ",")
-        # Fra dag 4 er spennet bredere, som i appen (svar.md 27.11.2026 kl. 08.40): «flatt til 2,8 m». Dag 1-3 som før.
-        if hoydespenn(top.get("day")):
-            height_txt = f"{hoydespenn_tekst(surf, sets, top.get('day'))} m"
+        # Fra dag 4 står usikkerhetsspennet som tillegg etter modellens høyde, som i appen (svar.md 27.11.2026 kl. 08.40):
+        # «1,5 m (sett 1,9 m), kan bli flatt til 2,7 m». Modellens tall står som før. Dag 1-3 uendret.
+        spenn = hoydespenn_tekst(surf, sets, top.get("day"))
+        if spenn:
+            height_txt += f", kan bli {spenn} m"
     # S40 (feiljegeren 25.11.2026, V2): i en time regnet med lang sjø (long_sea fra rating.rate()) er perioden den
     # lange sjøens, ikke svell-delens (timen i forecast.json har svell-delen urørt), og varselet sier at det er usikkert.
     ls = top.get("long_sea") if isinstance(top.get("long_sea"), dict) else None
