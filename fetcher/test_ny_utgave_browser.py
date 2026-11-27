@@ -237,6 +237,12 @@ def main():
             # utgave B publiseres i den samme første økta: linja skal komme (viktig 3a), men ikke mens en peker er nede (viktig 4)
             ga("#spot=unstad", "#viewSpot:not([hidden]) .sp-inn")   # detaljfila hentes under utgave A
             ga("#hjem", HJEM_KLAR)
+            i_cache = "(navn) => caches.open(navn).then(c => c.keys()).then(k => k.map(r => new URL(r.url).pathname).filter(u => u.includes('/data/')))"
+            for _ in range(25):   # wait_for_function venter ikke på løfter: spør til detaljfila ligger i cachen (høyst 5 s)
+                if "/data/spots/unstad.json" in page.evaluate(i_cache, "nordsurf-utgaveA"): break
+                page.wait_for_timeout(200)
+            else:
+                raise AssertionError(f"detaljfila skal ligge i den gamle cachen før byttet: {page.evaluate(i_cache, 'nordsurf-utgaveA')}")
             utgave(tmp, "B")
             page.evaluate("window.__sammeDokument = true; navigator.serviceWorker.addEventListener('controllerchange', () => { window.__byttet = true; })")
             page.mouse.move(200, 500); page.mouse.down()
@@ -248,7 +254,8 @@ def main():
             page.wait_for_selector(KNAPP + ":not([hidden])")
             assert page.evaluate(UTGAVE_JS) == "A" and page.evaluate("window.__sammeDokument === true"), "første økt: gammel utgave står til trykk"
             # varseldataene fra den gamle cachen er flyttet over (detaljfila for Unstad er ikke hentet etter byttet)
-            assert page.evaluate("caches.open('nordsurf-utgaveB').then(c => c.match('data/spots/unstad.json')).then(r => !!r)"), "varseldataene skal overleve utgavebyttet"
+            flyttet = page.evaluate(i_cache, "nordsurf-utgaveB")
+            assert "/data/spots/unstad.json" in flyttet, f"varseldataene skal overleve utgavebyttet: {flyttet}, cacher {page.evaluate('caches.keys()')}"
             # trykk uten nett: ingen lasting, appen sier hvorfor, og varselet står
             ctx.set_offline(True)
             assert page.evaluate("navigator.onLine") is False
@@ -486,12 +493,15 @@ def main():
             dialoger.clear()
             with page.expect_navigation():
                 page.click(KNAPP)
-            klar()
+            page.wait_for_function("window.Front && typeof DATA !== 'undefined' && DATA")
             assert page.evaluate(UTGAVE_JS) == "E" and not dialoger
 
             # ---- 9. uten nett: appen åpner fra cache, ingen feil, ingen linje ----
             srv.shutdown(); srv.server_close(); stoppet = True
-            page.goto(base + "#hjem"); klar()
+            ga("#hjem", HJEM_KLAR)
+            n_last = len(lastinger)
+            page.reload(); klar()   # ekte sidelasting uten nett
+            assert len(lastinger) == n_last + 1
             se_etter()
             page.wait_for_timeout(800)
             assert page.evaluate(UTGAVE_JS) == "E" and linje()["skjult"], "uten nett: samme utgave fra cache og ingen linje"
