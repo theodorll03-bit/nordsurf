@@ -347,7 +347,7 @@
     const ord = ord0 + (v.rute==="mork" ? "" : usikkertTillegg(hn));   // «, usikkert» for en time regnet med lang sjø (S40)
     const hoyde = v.rute==="mork" ? null : v.oh.hoyde, sjo = hoyde && v.oh.sjo ? `${STR.sjo.toLowerCase()} ` : "";   // «Nå Stormsjø, sjø 1,4 m» (S45 2)
     return {tekst: `${STR.spot.naa} ${ord.toLowerCase()}${hoyde ? `, ${sjo}${hoyde} m` : ""}`,
-      html: `${esc(STR.spot.naa)} ${esc(ord)}${hoyde ? `${sjo ? ", " + esc(sjo.trim()) : ""} <span class="num">${esc(hoyde)}</span> <span class="enh enhet">m</span>` : ""}`};   // uten høyde (Flatt, Treffer ikke): bare ordet, ingen hengende strek (runde 4, viktig 2)
+      html: `${esc(STR.spot.naa)} ${esc(ord)}${hoyde ? `${sjo ? ", " + esc(sjo.trim()) : ""} <span class="num">${esc(hoyde)}</span> <span class="enhet">m</span>` : ""}`};   // uten høyde (Flatt, Treffer ikke): bare ordet, ingen hengende strek (runde 4, viktig 2)
   }
   function favLinjeHtml(s, days, rediger, kort){
     // kort: raden i regionlista - samme form, uten setningen og siste observasjon

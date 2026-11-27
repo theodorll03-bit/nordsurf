@@ -2,7 +2,7 @@
    Ren visning: ALLE tall kommer fra varselet (docs/data/oversikt.json og spots/<id>.json, S2) slik fetcher/rating.py
    skrev dem - appen regner aldri stjerner eller høyder selv. Tekster i js/strings.js,
    forklaringer i js/explain.js, grafen i js/chart.js. Vanlig <script>, ikke modul -
-   js/map.js bruker flere av funksjonene her (tallHtml, heightMForDisplay, openSheet ...). */
+   js/map.js bruker flere av funksjonene her (heightMForDisplay, openSheet ...). */
 /* ---------- Oppsett ---------- */
 const TZ = "Europe/Oslo";
 const LOG_KEY = "nordsurf.logs.v1";
@@ -369,12 +369,6 @@ function ratingWordExplain(h){
   const w = ratingWord(h); return (STR.wordExplain && STR.wordExplain[w]) || null;
 }
 // Vurderingen vises som tallet 0-5 (design B 4.0, SPEC §5): det samme tallet som stjernene var, bare vist som tall.
-// tallHtml: tallet alene, stort (korall fra 4, ellers blekk, 0 dempet). `lost` = poeng tapt på vind eller tidevann
-// (leses opp; på skjermen skriver spotsiden grunnen ut som tekst, «−1 tidevann»).
-function tallHtml(n, lost, big){
-  const v = Math.min(5, n||0);
-  return `<span class="rtall${big?" big":""} r-${v}" role="img" aria-label="${esc(STR.starsAria(v, lost||0))}"><b>${v}</b></span>`;
-}
 // ruteHtml: tallet i en 24 px rute (korall fylt fra 4, ellers omriss). `cls` i stedet for tall: «miss» (data mangler,
 // skravur), «mork» (mørk time, ingen vurdering) eller «forbud» - da er ruta tom og ordet ved siden av sier hvorfor.
 // Seksjonsstart (SPEC §4): den doble streken, tittelen til venstre og en kommentar i dempet til høyre. Brukt av Søk,
@@ -406,11 +400,6 @@ function ruteHtml(n, cls){
   if(cls) return `<span class="vurd vurd-m rute ${cls}" aria-hidden="true"></span>`;
   const v = Math.min(5, n||0);
   return `<span class="vurd vurd-m rute r-${v}" role="img" aria-label="${esc(STR.starsAria(v, 0))}">${v}</span>`;
-}
-function windArrowHtml(h){
-  if(!h || h.wind_dir==null) return "";
-  // pila peker dit vinden BLÅSER (fra-retning + 180), som værpiler flest
-  return `<span class="wind-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" style="--rot:${Math.round(h.wind_dir+180)}deg"><path d="M12 3l5 7h-3v11h-4V10H7z"/></svg></span>`;
 }
 // Spoten har en myk regel på vannstanden der lavere vann er bedre (local_rules.tide_level i spots.json og
 // rating.tide_level_penalty(): ingen straff opp til full_below_cm, så økende mot max_at_cm). Da sies tidevannet
@@ -902,82 +891,6 @@ function currentHour(spot){
   const now = Date.now();
   let idx = (spot.hours||[]).findIndex(h => new Date(h.t).getTime() + 36e5 > now);
   return Math.max(0, idx);
-}
-
-/* ---------- Rapporter ---------- */
-const WIND_IMPRESSION_WORD = STR.reportWind;
-function reportItemHtml(r){
-  const mine = !!(window.Auth && Auth.state.user && r.user_id === Auth.state.user.id);
-  const name = r.profiles && r.profiles.display_name ? esc(r.profiles.display_name) : "Ukjent";
-  const d = new Date(r.created_at);
-  const extras = [
-    r.wave_height_m!=null ? `${nf1.format(r.wave_height_m)} m` : null,
-    r.wind_impression ? WIND_IMPRESSION_WORD[r.wind_impression] : null,
-  ].filter(Boolean).join(" · ");
-  return `<div class="report">
-    <div class="report-head">
-      <b>${name}</b>
-      <span class="report-time">${relDay(d)} kl. ${fmtTime.format(d)}</span>
-      ${mine?`<button type="button" class="report-del" data-id="${esc(r.id)}">Slett</button>`:""}
-    </div>
-    ${extras?`<p class="report-extras">${esc(extras)}</p>`:""}
-    <p class="report-text">${esc(r.text)}</p>
-  </div>`;
-}
-function reportFormHtml(){
-  const a = window.Auth && Auth.state;
-  if(!a || !a.user){
-    return `<p style="color:var(--muted);padding:14px 0">Logg inn for å se og skrive rapporter.</p>`;
-  }
-  if(!a.profile){
-    return `<p style="color:var(--muted);padding:14px 0">Sett et visningsnavn i <a href="#" id="gotoKonto">Innstillinger</a> før du kan skrive rapporter.</p>`;
-  }
-  return `<div class="report-form">
-    <textarea id="reportText" maxlength="500" rows="3" placeholder="Hvordan var det i vannet?"></textarea>
-    <div class="report-form-row">
-      <label for="reportWave">Bølgehøyde</label>
-      <input type="number" id="reportWave" step="0.1" min="0" max="10" placeholder="m">
-      <label for="reportWind">Vind</label>
-      <select id="reportWind">
-        <option value="">Ikke oppgitt</option>
-        <option value="offshore">${STR.reportWind.offshore}</option>
-        <option value="onshore">${STR.reportWind.onshore}</option>
-        <option value="side">Sidevind</option>
-        <option value="stille">Stille</option>
-      </select>
-    </div>
-    <div class="row-btns"><button class="primary" id="reportSend">Del rapport</button></div>
-  </div>`;
-}
-async function loadReportsUI(spotId){
-  const el = $("#reportsSection");
-  if(!el) return;
-  const a = window.Auth && Auth.state;
-  if(!a || !a.ready){ el.innerHTML = `<p style="color:var(--muted);padding:14px 0">Laster…</p>`; return; }
-  let listHtml = "";
-  if(a.user){
-    const reports = await Auth.listReports(spotId);
-    listHtml = reports.length ? reports.map(reportItemHtml).join("") : `<p style="color:var(--muted);padding:14px 0">Ingen rapporter ennå.</p>`;
-  }
-  if($("#reportsSection") !== el) return; // spot byttet mens vi ventet
-  el.innerHTML = listHtml + reportFormHtml();
-  const gk = $("#gotoKonto");
-  if(gk) gk.onclick = (e)=>{ e.preventDefault(); Front.go("innstillinger"); };
-  const send = $("#reportSend");
-  if(send) send.onclick = async ()=>{
-    const text = $("#reportText").value.trim();
-    if(!text) return;
-    const wave = $("#reportWave").value ? parseFloat($("#reportWave").value) : null;
-    const wind = $("#reportWind").value || null;
-    send.disabled = true;
-    try{ await Auth.postReport(spotId, text, wave, wind); await loadReportsUI(spotId); toast("Rapport delt"); }
-    catch(e){ toast("Kunne ikke dele rapport: " + e.message); send.disabled = false; }
-  };
-  document.querySelectorAll(".report-del").forEach(b=>b.onclick=async ()=>{
-    if(!confirm("Slette denne rapporten?")) return;
-    try{ await Auth.deleteReport(b.dataset.id); await loadReportsUI(spotId); }
-    catch(e){ toast("Kunne ikke slette: " + e.message); }
-  });
 }
 
 /* ---------- Logger ---------- */

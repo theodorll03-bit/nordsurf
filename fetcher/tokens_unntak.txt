@@ -9,10 +9,6 @@ avstand	ui.css	.mk-pill	gap	0.6em
 avstand	ui.css	.spw-meta span + span::before	margin	0 .6em
 avstand	ui.css	.tstripe.med-ideal:not(.bred)	margin-top	2rem
 avstand	ui.css	.tstripe.med-ideal:not(.bred) .tflate	margin-right	2.75rem
-js	app.js	style	padding	14px 0
-js	app.js	style	padding	14px 0
-js	app.js	style	padding	14px 0
-js	app.js	style	padding	14px 0
 skrift	app.css	.bd-note	font-size	14px
 skrift	app.css	.form input:not([type=checkbox]):not([type=radio])	font-size	1rem
 skrift	app.css	.starpick button	font-size	12px
