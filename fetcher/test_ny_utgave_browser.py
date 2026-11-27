@@ -238,10 +238,10 @@ def main():
             ga("#spot=unstad", "#viewSpot:not([hidden]) .sp-inn")   # detaljfila hentes under utgave A
             ga("#hjem", HJEM_KLAR)
             utgave(tmp, "B")
-            page.evaluate("window.__sammeDokument = true")
+            page.evaluate("window.__sammeDokument = true; navigator.serviceWorker.addEventListener('controllerchange', () => { window.__byttet = true; })")
             page.mouse.move(200, 500); page.mouse.down()
             se_etter()
-            page.wait_for_function("caches.keys().then(k => k.includes('nordsurf-utgaveB') && !k.includes('nordsurf-utgaveA'))")
+            page.wait_for_function("window.__byttet === true")   # utgave B har tatt over
             page.wait_for_timeout(700)
             assert linje()["skjult"], "linja skal ikke komme mens en peker er nede"
             page.mouse.up()
@@ -292,7 +292,8 @@ def main():
             page.evaluate("window.__sammeDokument = true")
             n_last = len(lastinger)
             page.evaluate("window.scrollTo(0, 300)"); page.wait_for_timeout(150)
-            page.evaluate("window.__anker = document.elementFromPoint(innerWidth / 2, innerHeight / 2); window.__y0 = window.__anker.getBoundingClientRect().top")
+            # visningen selv er ankeret: innholdet tegnes på nytt når timen skifter (se_etter flytter klokka), rammen står
+            page.evaluate("window.__anker = document.querySelector('main .view:not([hidden])'); window.__y0 = window.__anker.getBoundingClientRect().top")
             se_etter()   # appen blir synlig igjen: reg.update() finner ny sw.js
             page.wait_for_selector(KNAPP + ":not([hidden])")
             t_vist = time.time()
