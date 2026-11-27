@@ -367,11 +367,17 @@ def main():
     import longrange
     import notify
     lf = overview["langt_fram"]
-    assert lf == longrange.langt_fram() and set(lf) == {"spenn", "flat_m", "linje_fra_dag", "treff_av_10"}, lf
+    assert lf == longrange.langt_fram() and set(lf) == {"spenn", "kurve", "forelopig", "flat_m", "linje_fra_dag", "treff_av_10"}, lf
+    assert lf["kurve"] == longrange.HOYDESPENN_KURVE == "B7A8" and lf["forelopig"] is True, "kurven er foreløpig til arkivet har et par måneder"
     assert sorted(map(int, lf["spenn"])) == list(range(4, 17)), "dag 1-3 skal ikke ha noe spenn (Theodor: «Dag 1–3 som i dag»)"
-    assert all(longrange.hoydespenn(d) is None for d in (None, 0, 1, 2, 3, 17, 40))
-    opp = [lf["spenn"][str(d)] for d in range(4, 17)]
-    assert all(0 <= n <= 1 and o >= 0 for n, o in opp) and [o for _, o in opp] == sorted(o for _, o in opp), opp
+    assert all(longrange.hoydespenn(d, k) is None for d in (None, 0, 1, 2, 3, 17, 40) for k in longrange.HOYDESPENN_KURVER)
+    for k in longrange.HOYDESPENN_KURVER:   # alle tre: nedre faktor 0 til 1 som aldri øker, tillegg som aldri er under 0
+        sp = [longrange.hoydespenn(d, k) for d in range(4, 17)]
+        assert all(0 <= n <= 1 and o >= 0 for n, o in sp) and [n for n, _ in sp] == sorted((n for n, _ in sp), reverse=True), (k, sp)
+        assert k == "B7A8" or [o for _, o in sp] == sorted(o for _, o in sp), (k, sp)
+    assert [longrange.hoydespenn(d, "A") for d in (4, 8, 14)] == [(0.0, 0.64), (0.0, 0.84), (0.0, 1.14)]
+    assert [longrange.hoydespenn(d, "B") for d in (4, 5, 6, 7, 8, 9, 10, 14, 16)] == [(0.75, 0.38), (0.6, 0.44), (0.45, 0.51), (0.3, 0.57), (0.15, 0.64), (0.0, 0.7), (0.0, 0.76), (0.0, 1.02), (0.0, 1.14)]
+    assert [longrange.hoydespenn(d) for d in (4, 7, 8, 14)] == [(0.75, 0.38), (0.3, 0.57), (0.0, 0.84), (0.0, 1.14)], "B til og med dag 7, A fra dag 8"
     assert lf["linje_fra_dag"] == 8 and lf["flat_m"] == 0.3
     assert lf["treff_av_10"] is None, "den målte linja publiseres ikke før målet er valgt (STATUS.md 27.11.2026)"
     assert all("langt_fram" not in d for d in details.values()), "feltet står bare øverst i oversikten"
@@ -379,20 +385,24 @@ def main():
         for h, hd in zip(s["hours"], details[s["id"]]["hours"]):
             assert all(h.get(k) == hd.get(k) for k in ("stars", "surf_height", "surf_height_sets", "low_reason")) or h.get("long_sea"), (s["id"], h["t"])
     tx = longrange.hoydespenn_tekst
-    assert [tx(1.5, 1.91, d) for d in (1, 2, 3)] == ["1,5–1,9"] * 3 and tx(1.5, None, 3) == "1,5" and tx(None, None, 9) is None
+    assert [tx(1.5, 1.91, d) for d in (1, 2, 3, 17)] == [None] * 4 and tx(None, None, 9) is None
     assert tx(1.5, 1.91, 14) == "flatt til 3,1" and tx(0.31, 0.39, 9) == "flatt til 1,3" and tx(4.84, 6.15, 11) == "flatt til 7,1"
-    for d in range(1, 17):
-        for a in (0.0, 0.05, 0.3, 1.0, 5.0):
-            txt = tx(a, round(a * 1.27, 2), d)
-            assert "-" not in txt and all(float(x.replace(",", ".")) >= 0 for x in re.findall(r"\d+,\d", txt)), (a, d, txt)
-            assert d <= 3 or a < 0.05 or txt.startswith("flatt til "), (a, d, txt)
+    assert tx(1.66, 2.11, 4) == "1,2–2,5" and tx(3.46, 4.39, 6) == "1,6–4,9" and tx(1.66, 2.11, 4, "A") == "flatt til 2,8" and tx(1.5, 1.91, 14, "B") == "flatt til 2,9"
+    assert tx(0.39, 0.5, 4) == "flatt til 0,9" and tx(0.4, 0.51, 4) == "0,3–0,9", "«flatt til» bare når nedre grense etter kurven er under 0,3 m"
+    for k in longrange.HOYDESPENN_KURVER:
+        for d in range(4, 17):
+            for a in (0.05, 0.3, 1.0, 5.0):
+                txt = tx(a, round(a * 1.27, 2), d, k)
+                tall = [float(x.replace(",", ".")) for x in re.findall(r"\d+,\d", txt)]
+                assert "-" not in txt and min(tall) >= 0.3 and tall[-1] > a * 1.27 and txt.startswith("flatt til ") == (a * longrange.hoydespenn(d, k)[0] < 0.3), (k, a, d, txt)
     w13 = lambda h: {"start": dt.datetime(2026, 11, 28, 11, tzinfo=dt.timezone.utc), "end": dt.datetime(2026, 11, 28, 13, tzinfo=dt.timezone.utc), "best": 3, "hours": [h]}
     t13 = {"stars": 3, "surf_height": 1.5, "surf_height_sets": 1.91, "period": 12.0, "wind_type": "offshore"}
     n13 = dt.datetime(2026, 11, 26, 20, tzinfo=dt.timezone.utc)
     for d in (None, 1, 2, 3):
         assert notify.describe({"name": "X"}, w13(dict(t13, **({"day": d} if d else {}))), n13)[1] == "1,5 m (sett 1,9 m), 12 s, fralands", d
-    assert notify.describe({"name": "X"}, w13(dict(t13, day=6)), n13)[1] == "flatt til 2,7 m, 12 s, fralands"
-    print("13: «langt_fram» øverst i oversikten (dag 4-16, nedre aldri under 0, tillegget krymper aldri), timene urørt, push-teksten som appen - OK")
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=6)), n13)[1] == "1,5 m (sett 1,9 m), kan bli 0,7–2,4 m, 12 s, fralands", "modellens høyde står som før, spennet er et tillegg"
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=9)), n13)[1] == "1,5 m (sett 1,9 m), kan bli flatt til 2,8 m, 12 s, fralands"
+    print("13: «langt_fram» øverst i oversikten (kurvene A, B og B7A8, B7A8 valgt og foreløpig), timene urørt, push har modellens høyde med spennet som tillegg - OK")
     print("Alle tester ok")
 
 
