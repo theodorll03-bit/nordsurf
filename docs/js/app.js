@@ -1741,7 +1741,46 @@ async function start(){
   }
 }
 // start() kalles fra js/front.js når kartmotoren er lastet (kart først, 09.10.2026).
-if("serviceWorker" in navigator && location.protocol==="https:" && !window.__FORECAST__) navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ---------- «Ny utgave» (S51 a, svar.md 27.11.2026 kl. 10.25) ----------
+   sw.js leverer skallet fra cache først, så en installert app åpner med den GAMLE utgaven første gang etter en
+   publisering, mens varseldata alltid er ferske. Den nye service workeren installeres i bakgrunnen og tar over
+   (skipWaiting + clients.claim i sw.js): da kommer «controllerchange» hit. Hadde siden en service worker da den ble
+   åpnet, er det en ny utgave, og linja øverst vises. Første installasjon (ingen fra før) gir ingen linje.
+   Siden lastes ALDRI på nytt av seg selv: bare et trykk på linja gjør det, og er loggarket åpent eller et felt
+   endret, spør den først. Linja står utenfor visningene (index.html), så den tegnes ikke på nytt med varselet. */
+const NyUtgave = (()=>{
+  let vist = false;
+  const knapp = ()=> $("#nyUtgaveKnapp");
+  // høyden reserveres i CSS (--ny-h): innholdet, de faste toppene og arkene flyttes ned, ingenting havner under linja
+  function hoyde(){ const k = knapp(); document.documentElement.style.setProperty("--ny-h", (k && !k.hidden ? k.getBoundingClientRect().height : 0) + "px"); }
+  function vis(){
+    const k = knapp(); if(vist || !k) return; vist = true;
+    k.textContent = STR.nyUtgave.linje; k.hidden = false; k.onclick = trykk; hoyde();
+    if(window.ResizeObserver) new ResizeObserver(hoyde).observe(k); else addEventListener("resize", hoyde);
+  }
+  // Ulagret arbeid: loggarket åpent, eller et synlig tekstfelt (rapport, navn, e-post, synk) endret fra det som sto der
+  function ulagret(){
+    if($("#sheet").classList.contains("open")) return true;
+    return [...document.querySelectorAll("textarea, input")].some(el=>
+      !/^(search|range|file|checkbox|radio|hidden|button|submit)$/.test(el.type) && el.value !== el.defaultValue
+      && !el.closest("[hidden]") && !el.closest(".sheet"));
+  }
+  function trykk(){ if(ulagret() && !confirm(STR.nyUtgave.ulagret)) return; location.reload(); }
+  return {vis, ulagret};
+})();
+// Service workeren: bare på https (og i nettlesertesten for dette, som setter __NORDSURF_SW_TEST__ på localhost)
+if("serviceWorker" in navigator && (location.protocol==="https:" || window.__NORDSURF_SW_TEST__) && !window.__FORECAST__){
+  const sw = navigator.serviceWorker, hadde = !!sw.controller;
+  let reg = null, sistSjekket = Date.now();
+  sw.addEventListener("controllerchange", ()=>{ if(hadde) NyUtgave.vis(); });
+  sw.register("sw.js").then(r=>{ reg = r; }).catch(()=>{});
+  // En app som bare hentes fram fra bakgrunnen, laster ikke siden og ser derfor aldri etter ny sw.js selv:
+  // se etter når den blir synlig igjen, høyst hver halvtime. Uten nett feiler update() stille.
+  document.addEventListener("visibilitychange", ()=>{
+    if(document.visibilityState !== "visible" || !reg || Date.now() - sistSjekket < 30*60e3) return;
+    sistSjekket = Date.now(); reg.update().catch(()=>{});
+  });
+}
 
 /* ---------- "Var du der?" (ROADMAP oppgave F) ----------
    Appen er statisk og har ingen egen historikk-API - s.hours fra

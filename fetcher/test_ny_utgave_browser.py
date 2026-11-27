@@ -1,0 +1,396 @@
+"""Nettlesertest for linja «Ny utgave. Trykk for å oppdatere» (S51 a, svar.md 27.11.2026 kl. 10.25).
+
+Testen bytter faktisk utgave: en kopi av docs/ (små filer kopiert, store mapper lenket) serveres med ekte service worker
+(docs/sw.js) på localhost, og index.html og sw.js skrives på nytt underveis (utgave A, B og C). Den viser at:
+
+1.  første gang (ingen service worker fra før) og når utgaven alt er ny, vises ikke linja, heller ikke når appen ser
+    etter ny utgave eller tegner varselet på nytt;
+2.  en åpen app oppdager utgave B når den blir synlig igjen (uten sidelasting), viser linja med teksten ordrett, og
+    laster ALDRI på nytt av seg selv (samme dokument, fortsatt utgave A på skjermen);
+3.  linja er en knapp i et rolig varslingsområde (role=status), står øverst på Hjem, spotsiden, Utforsk, Logger, Søk
+    og Innstillinger uten å dekke noe som kan trykkes, uten vannrett rulling og uten at noe havner under fanelinja,
+    også på 320 px med 200 % tekst og på 1280 px;
+4.  loggarket ligger under linja uten å bli dekket, «Lagre økt» kan trykkes, og et trykk på linja med et halvskrevet
+    loggark spør først: svarer brukeren nei, står arket og valgene der, og siden er ikke lastet på nytt. Det samme
+    gjelder et endret tekstfelt i Innstillinger;
+5.  trykk (her: Enter på tastaturet) uten ulagret arbeid gir utgave B, linja er borte, og den lagrede økta finnes;
+6.  åpnes appen etter en publisering (utgave C), kommer skallet fra cache (B) og linja kommer; med gammelt varsel står
+    banneret for gammelt varsel under linja. Svarer brukeren ja på spørsmålet, lastes utgave C;
+7.  uten nett (serveren stoppet) åpner appen fra cache uten feil og uten linje.
+
+Bilder (bare når NY_UTGAVE_BILDER peker på en mappe): linja på 390 px lyst og mørketid, 320 px, 1280 px, over loggarket,
+med 200 % tekst og sammen med banneret for gammelt varsel.
+
+Tidsgrenser (CLAUDE.md): hvert Playwright-steg maks 15 s, hele fila maks GRENSE_S sekunder (hardkill, exit 124),
+testserveren stoppes uansett utfall. Kjør: python fetcher/test_ny_utgave_browser.py"""
+import datetime as dt
+import http.server
+import json
+import os
+import shutil
+import socket
+import sys
+import tempfile
+import threading
+import time
+from functools import partial
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs"
+sys.path.insert(0, str(ROOT / "fetcher"))
+import publish  # noqa: E402
+import testserver  # noqa: E402
+
+GRENSE_S = 120
+STEG_MS = 15_000
+LINJE = "Ny utgave. Trykk for å oppdatere"   # ordrett fra svar.md 27.11.2026 kl. 10.25
+SPOR = "Du har noe som ikke er lagret. Det forsvinner hvis du oppdaterer nå. Oppdatere likevel?"
+FORECAST = json.loads((ROOT / "fetcher" / "fixtures" / "forecast.json").read_text(encoding="utf-8"))
+T0 = (dt.datetime.fromisoformat(FORECAST["generated"].replace("Z", "+00:00")) + dt.timedelta(minutes=70)).astimezone(dt.timezone.utc)
+BILDER = os.environ.get("NY_UTGAVE_BILDER")
+HJEM_KLAR = "#viewHjem:not([hidden]) :is(#forside, .hjem-linje)"
+KNAPP = "#nyUtgaveKnapp"
+
+
+class Handler(testserver.RangeHandler):
+    """som testserveren, men alltid revalidering: ellers kan nettleserens HTTP-cache gi service workeren den gamle index.html"""
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
+
+def serve(directory):
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), partial(Handler, directory=str(directory)))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    return srv, port
+
+
+def _watchdog():
+    def _kill():
+        print(f"TIDSAVBRUDD: test_ny_utgave_browser.py brukte over {GRENSE_S}s - avbrutt (se CLAUDE.md).", file=sys.stderr, flush=True)
+        os._exit(124)
+    t = threading.Timer(GRENSE_S, _kill); t.daemon = True; t.start(); return t
+
+
+def bygg(tmp):
+    """kopi av appen: filene testen skriver om er kopiert, resten lenket. Varselet er testfiksturen, delt som i drift."""
+    for p in DOCS.iterdir():
+        if p.name in ("design", "data", "drift"):
+            continue
+        if p.is_dir() and p.name not in ("js", "css"):
+            os.symlink(p, tmp / p.name)
+        elif p.is_dir():
+            shutil.copytree(p, tmp / p.name)
+        else:
+            shutil.copy2(p, tmp / p.name)
+    overview, details = publish.split(FORECAST)
+    (tmp / "data" / "spots").mkdir(parents=True)
+    (tmp / "data" / "oversikt.json").write_text(json.dumps(overview, ensure_ascii=False), encoding="utf-8")
+    for sid, d in details.items():
+        (tmp / "data" / "spots" / f"{sid}.json").write_text(json.dumps(d, ensure_ascii=False), encoding="utf-8")
+    os.symlink(DOCS / "data" / "minikart", tmp / "data" / "minikart")
+
+
+def utgave(tmp, navn):
+    """skriv utgave `navn`: et merke i index.html, og nytt cache-navn i sw.js (det er det nettleseren oppdager). sw.js sist."""
+    html = (DOCS / "index.html").read_text(encoding="utf-8")
+    assert "<title>Nordsurf</title>" in html
+    (tmp / "index.html").write_text(html.replace("<title>Nordsurf</title>", f'<meta name="utgave" content="{navn}"><title>Nordsurf</title>'), encoding="utf-8")
+    sw = (DOCS / "sw.js").read_text(encoding="utf-8")
+    ny, n = __import__("re").subn(r'const CACHE = "nordsurf-[^"]*";', f'const CACHE = "nordsurf-utgave{navn}";', sw)
+    assert n == 1
+    (tmp / "sw.js").write_text(ny, encoding="utf-8")
+
+
+UTGAVE_JS = "document.querySelector('meta[name=utgave]').content"
+LINJE_JS = r"""() => { const k = document.querySelector('#nyUtgaveKnapp'), r = k.getBoundingClientRect();
+  return {skjult: k.hidden, tekst: k.textContent, topp: r.top, venstre: r.left, bredde: r.width, hoyde: r.height,
+          nyh: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ny-h')) || 0,
+          ramme: k.parentElement.getAttribute('role'), plass: k.parentElement.getBoundingClientRect().height,
+          tag: k.tagName, type: k.type, tab: k.tabIndex,
+          overst: k.hidden ? null : document.elementFromPoint(innerWidth / 2, r.top + r.height / 2) === k,
+          renner: k.scrollWidth > k.clientWidth + 1, hscroll: document.documentElement.scrollWidth > innerWidth + 1}; }"""
+# Alt som kan trykkes eller er overskrift i den åpne visningen (og toppen på PC): ingenting skal ligge under linja øverst på siden.
+# rullet: det som står fast øverst (søkefeltet, dagvelgeren, toppen på PC) skal stå under linja også når siden er rullet.
+DEKKET_JS = r"""(rullet) => { const k = document.querySelector('#nyUtgaveKnapp').getBoundingClientRect();
+  const sel = rullet ? '.soktopp, .spot-topp, .sp-inn > .dagvelger, .topbar, .fs-tabell thead th'
+                     : 'main .view:not([hidden]) :is(button, a, input, select, h1, .banner), .topbar :is(a, button, input)';
+  return [...document.querySelectorAll(sel)].filter(e => { if(e.closest('[hidden]')) return false; const b = e.getBoundingClientRect();
+      return b.width > 0 && b.height > 0 && b.top < k.bottom - 1 && b.bottom > k.top + 1 && (!rullet || getComputedStyle(e).position === 'sticky'); })
+    .map(e => `${e.tagName}.${e.className} «${(e.textContent || '').trim().slice(0, 20)}» topp ${e.getBoundingClientRect().top.toFixed(0)}`); }"""
+
+
+def main():
+    t_start = time.time()
+    watchdog = _watchdog()
+    tmp = Path(tempfile.mkdtemp(prefix="nordsurf-ny-utgave-"))
+    bygg(tmp); utgave(tmp, "A")
+    srv, port = serve(tmp)
+    stoppet = False
+    errors, lastinger, dialoger = [], [], []
+    svar = {"ja": False}
+    if BILDER:
+        Path(BILDER).mkdir(parents=True, exist_ok=True)
+    try:
+        with sync_playwright() as p:
+            exe = os.environ.get("NORDSURF_CHROMIUM")
+            nb_env = {**os.environ, "LANG": "nb_NO.UTF-8", "LANGUAGE": "nb_NO", "LC_ALL": "nb_NO.UTF-8"}
+            # ingen andre verter enn testserveren: service workeren henter også fremmede adresser (Supabase-skriptet), og
+            # Playwright sine ruter ser ikke forespørsler som går gjennom en service worker
+            browser = p.chromium.launch(args=["--lang=nb-NO", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", *testserver.WEBGL_ARGS],
+                                        env=nb_env, **({"executable_path": exe} if exe else {}))
+            ctx = browser.new_context(viewport={"width": 390, "height": 844}, color_scheme="light", locale="nb-NO", timezone_id="Europe/Oslo",
+                                      device_scale_factor=2, service_workers="allow")
+            ctx.add_init_script("window.__NORDSURF_SW_TEST__ = true;")
+            page = ctx.new_page(); page.set_default_timeout(STEG_MS)
+            page.clock.set_fixed_time(T0)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("load", lambda _p: lastinger.append(time.time()))
+
+            def paa_dialog(d):
+                dialoger.append((d.type, d.message))
+                d.accept() if svar["ja"] else d.dismiss()
+            page.on("dialog", paa_dialog)
+            base = f"http://127.0.0.1:{port}/"
+
+            def klar():
+                page.wait_for_function("window.Front && typeof DATA !== 'undefined' && DATA")
+                page.wait_for_selector(HJEM_KLAR)
+
+            def ga(hash_, sel):
+                page.evaluate("(h) => { location.hash = h; }", hash_); page.wait_for_selector(sel); page.wait_for_timeout(150)
+
+            def linje():
+                return page.evaluate(LINJE_JS)
+
+            def se_etter():
+                """det appen gjør når den hentes fram fra bakgrunnen mer enn en halvtime etter forrige sjekk"""
+                se_etter.t += dt.timedelta(hours=1)
+                page.clock.set_fixed_time(se_etter.t)
+                page.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+            se_etter.t = T0
+
+            def bilde(navn):
+                if BILDER:
+                    page.wait_for_timeout(200); page.screenshot(path=str(Path(BILDER) / f"{navn}.png"))
+
+            def tema(mork):
+                page.emulate_media(color_scheme="dark" if mork else "light")
+                page.evaluate("(m) => { document.documentElement.dataset.theme = m ? 'dark' : 'light'; }", mork)
+
+            # ---- 1. første gang: ingen service worker fra før, ingen linje ----
+            page.goto(base + "#hjem"); klar()
+            assert page.evaluate("navigator.serviceWorker.controller === null"), "første åpning skal være uten service worker"
+            page.wait_for_function("navigator.serviceWorker.controller !== null")   # installert og tatt over (clients.claim)
+            page.wait_for_timeout(300)
+            l = linje()
+            assert l["skjult"] and l["nyh"] == 0 and l["plass"] == 0, f"første installasjon skal ikke gi linje: {l}"
+            assert page.evaluate(UTGAVE_JS) == "A" and len(lastinger) == 1
+            # samme utgave, åpnet på nytt (nå styrt av service workeren fra start): fortsatt ingen linje
+            page.reload(); klar()
+            assert page.evaluate("navigator.serviceWorker.controller !== null"), "andre åpning skal styres av service workeren"
+            se_etter()
+            page.evaluate("async () => { const r = await navigator.serviceWorker.getRegistration(); await r.update(); }")
+            page.evaluate("Front.refresh()")   # varselet tegnes på nytt
+            ga("#logger", "#viewSide:not([hidden]) #newLog"); ga("#hjem", HJEM_KLAR)
+            page.wait_for_timeout(500)
+            l = linje()
+            assert l["skjult"] and l["nyh"] == 0, f"samme utgave skal ikke gi linje: {l}"
+            for_h = page.evaluate("document.querySelector('main .view:not([hidden])').getBoundingClientRect().top")
+
+            # ---- 2. utgave B publiseres mens appen står åpen ----
+            utgave(tmp, "B")
+            page.evaluate("window.__sammeDokument = true")
+            n_last = len(lastinger)
+            se_etter()   # appen blir synlig igjen: reg.update() finner ny sw.js
+            page.wait_for_selector(KNAPP + ":not([hidden])")
+            t_vist = time.time()
+            page.wait_for_timeout(1500)   # ingenting lastes på nytt av seg selv
+            l = linje()
+            assert l["tekst"] == LINJE, f"teksten skal være ordrett: {l['tekst']!r}"
+            assert page.evaluate("window.__sammeDokument === true") and len(lastinger) == n_last, "siden ble lastet på nytt uten trykk"
+            assert page.evaluate(UTGAVE_JS) == "A", "skjermen skal fortsatt vise den gamle utgaven til brukeren trykker"
+            assert page.evaluate("STR.nyUtgave.linje") == LINJE and page.evaluate("STR.nyUtgave.ulagret") == SPOR
+
+            # ---- 3. linja: knapp, rolig varslingsområde, øverst på alle skjermer ----
+            assert l["tag"] == "BUTTON" and l["type"] == "button" and l["tab"] == 0 and l["ramme"] == "status", f"knapp i role=status: {l}"
+            assert not page.evaluate("document.querySelector('#nyUtgaveKnapp').closest('[aria-live=assertive], [role=alert]')"), "linja skal ikke rope"
+
+            def sjekk_linja(hva, bredde, rulling=True):
+                l = linje()
+                assert not l["skjult"] and l["overst"], f"{hva}: linja skal ligge øverst og kunne trykkes: {l}"
+                assert abs(l["topp"]) < 0.5 and abs(l["venstre"]) < 0.5 and abs(l["bredde"] - bredde) < 1.5, f"{hva}: full bredde øverst: {l}"
+                assert l["hoyde"] >= 44 and abs(l["nyh"] - l["hoyde"]) < 0.6 and abs(l["plass"] - l["hoyde"]) < 0.6, f"{hva}: 44 px og plassen holdt av: {l}"
+                assert not l["renner"] and not (rulling and l["hscroll"]), f"{hva}: teksten skal få plass uten vannrett rulling: {l}"
+                return l
+
+            def sjekk_visninger(bredde, pc):
+                spot_klar = "#viewSpot:not([hidden]) " + (".spw" if pc else ".sp-inn")
+                for hash_, sel in (("#hjem", HJEM_KLAR), ("#spot=unstad", spot_klar), ("#utforsk", "#viewUtforsk:not([hidden]) #utforskChips button"),
+                                   ("#logger", "#viewSide:not([hidden]) #newLog"), ("#sok", "#viewSok:not([hidden]) input" if not pc else "#sokPC"),
+                                   ("#innstillinger", "#viewSide:not([hidden]) #syncRepo")):
+                    ga(hash_, sel)
+                    hva = f"{hash_} på {bredde} px"
+                    sjekk_linja(hva, bredde)
+                    dekket = page.evaluate(DEKKET_JS, False)
+                    assert not dekket, f"{hva}: linja dekker {dekket}"
+                    if not pc:
+                        fane = page.evaluate("document.querySelector('.tabbar').getBoundingClientRect().top")
+                        if hash_ == "#utforsk":   # kartet fyller skjermen: dagvalget skal fortsatt stå over fanelinja, og siden skal ikke rulle
+                            u = page.evaluate("({dag: document.querySelector('#dagChips').getBoundingClientRect().bottom, rull: document.documentElement.scrollHeight - innerHeight})")
+                            assert u["dag"] <= fane + 0.5 and u["rull"] <= 1, f"{hva}: dagvalget under fanelinja eller siden ruller: {u}, fanelinja {fane}"
+                        else:   # rullet helt ned: det siste innholdet står over fanelinja
+                            page.evaluate("window.scrollTo(0, document.documentElement.scrollHeight)"); page.wait_for_timeout(100)
+                            siste = page.evaluate("""() => { const v = document.querySelector('main .view:not([hidden])');
+                                const e = [...v.querySelectorAll('*')].filter(x => !x.closest('[hidden]') && x.getBoundingClientRect().height > 0).pop(); return e.getBoundingClientRect().bottom; }""")
+                            assert siste <= fane + 0.5, f"{hva}: innhold under fanelinja ({siste:.0f} mot {fane:.0f})"
+                    # rullet: det som står fast øverst, står under linja
+                    page.evaluate("window.scrollTo(0, 400)"); page.wait_for_timeout(100)
+                    sjekk_linja(hva + " (rullet)", bredde)
+                    dekket = page.evaluate(DEKKET_JS, True)
+                    assert not dekket, f"{hva}: rullet ligger dette under linja: {dekket}"
+                    page.evaluate("window.scrollTo(0, 0)")
+
+            ga("#hjem", HJEM_KLAR)
+            l = sjekk_linja("Hjem", 390)
+            etter_h = page.evaluate("document.querySelector('main .view:not([hidden])').getBoundingClientRect().top")
+            assert abs((etter_h - for_h) - l["hoyde"]) < 0.6, f"innholdet skal flyttes ned linjas høyde: {for_h} -> {etter_h}, linja {l['hoyde']}"
+            bilde("390-lys-hjem")
+            sjekk_visninger(390, False)
+            ga("#spot=unstad", "#viewSpot:not([hidden]) .sp-inn"); bilde("390-lys-spot")
+            tema(True)
+            ga("#hjem", HJEM_KLAR); sjekk_linja("Hjem i mørketid", 390); bilde("390-mork-hjem")
+            ga("#spot=unstad", "#viewSpot:not([hidden]) .sp-inn"); bilde("390-mork-spot")
+            ga("#utforsk", "#viewUtforsk:not([hidden]) #utforskChips button"); page.wait_for_timeout(600); bilde("390-mork-utforsk")
+            tema(False)
+            # 320 px, og 200 % tekst
+            page.set_viewport_size({"width": 320, "height": 568}); page.wait_for_timeout(300)
+            sjekk_visninger(320, False)
+            ga("#hjem", HJEM_KLAR); bilde("320-lys-hjem")
+            page.evaluate("document.documentElement.style.fontSize = '200%'"); page.wait_for_timeout(300)
+            # Hjem ruller vannrett på 320 px med 200 % tekst også UTEN linja (målt 27.11.2026: scrollWidth 480 med og uten), så her
+            # sjekkes bare at linja selv holder seg innenfor skjermen og at siden ikke blir bredere av den
+            bredde_for = page.evaluate("document.documentElement.scrollWidth")
+            page.evaluate("document.querySelector('#nyUtgaveKnapp').hidden = true"); page.wait_for_timeout(100)
+            bredde_uten = page.evaluate("document.documentElement.scrollWidth")
+            page.evaluate("document.querySelector('#nyUtgaveKnapp').hidden = false"); page.wait_for_timeout(200)
+            assert bredde_for == bredde_uten, f"linja skal ikke gjøre siden bredere: {bredde_uten} uten, {bredde_for} med"
+            l200 = sjekk_linja("320 px med 200 % tekst", 320, rulling=False)
+            assert l200["hoyde"] > 60, f"200 % tekst: linja skal vokse med teksten: {l200}"
+            assert not page.evaluate(DEKKET_JS, False), f"200 % tekst: linja dekker {page.evaluate(DEKKET_JS, False)}"
+            bilde("320-lys-hjem-200")
+            # loggarket med 200 % tekst på den minste skjermen: arket begynner under linja
+            ga("#logger", "#viewSide:not([hidden]) #newLog"); page.click("#newLog"); page.wait_for_selector("#sheet.open"); page.wait_for_timeout(400)
+            a = page.evaluate("({ark: document.querySelector('#sheet').getBoundingClientRect().top, linje: document.querySelector('#nyUtgaveKnapp').getBoundingClientRect().bottom})")
+            assert a["ark"] >= a["linje"] - 0.5, f"320 px og 200 %: loggarket skal begynne under linja: {a}"
+            bilde("320-lys-loggark-200")
+            page.click("#cancelLog"); page.wait_for_timeout(350)
+            page.evaluate("document.documentElement.style.fontSize = ''")
+            # PC 1280
+            page.set_viewport_size({"width": 1280, "height": 800}); page.wait_for_timeout(400)
+            sjekk_visninger(1280, True)
+            ga("#hjem", HJEM_KLAR); bilde("1280-lys-hjem")
+            tema(True); bilde("1280-mork-hjem"); tema(False)
+            page.set_viewport_size({"width": 390, "height": 844}); page.wait_for_timeout(400)
+
+            # ---- 4. et halvskrevet loggark overlever et trykk på linja ----
+            ga("#logger", "#viewSide:not([hidden]) #newLog")
+            page.click("#newLog"); page.wait_for_selector("#sheet.open"); page.wait_for_timeout(400)
+            page.click('#starPick button[data-n="4"]')
+            page.click('#sheet [data-group="size"] button >> nth=1')
+            storrelse = page.evaluate("logDraft.size")
+            assert page.evaluate("logDraft.stars") == 4 and storrelse
+            sjekk_linja("over loggarket", 390)
+            a = page.evaluate("""() => { const s = document.querySelector('#sheet').getBoundingClientRect(), k = document.querySelector('#nyUtgaveKnapp').getBoundingClientRect();
+                const b = document.querySelector('#saveLog'); b.scrollIntoView({block: 'end'}); const r = b.getBoundingClientRect();
+                return {ark: s.top, linje: k.bottom, lagre: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b, lagreTopp: r.top}; }""")
+            assert a["ark"] >= a["linje"] - 0.5 and a["lagre"], f"linja skal ikke dekke arket eller «Lagre økt»: {a}"
+            bilde("390-lys-loggark")
+            n_last = len(lastinger); dialoger.clear(); svar["ja"] = False
+            page.click(KNAPP); page.wait_for_timeout(600)
+            assert dialoger == [("confirm", SPOR)], f"trykk med åpent loggark skal spørre først: {dialoger}"
+            assert page.evaluate("window.__sammeDokument === true") and len(lastinger) == n_last, "svaret var nei: siden skal ikke lastes"
+            u = page.evaluate("""({aapent: document.querySelector('#sheet').classList.contains('open'), stjerner: logDraft.stars, str: logDraft.size,
+                trykket: document.querySelector('#starPick button[data-n="4"]').getAttribute('aria-pressed'), lagre: document.querySelector('#saveLog').disabled})""")
+            assert u == {"aapent": True, "stjerner": 4, "str": storrelse, "trykket": "true", "lagre": False}, f"det halvskrevne loggarket skal stå som det var: {u}"
+            page.click("#saveLog"); page.wait_for_function("!document.querySelector('#sheet').classList.contains('open')")
+            logger = page.evaluate("loadLogs().length")
+            assert logger == 1, f"økta skal være lagret: {logger}"
+            # et endret tekstfelt (Innstillinger) spør også. Uendret felt spør ikke.
+            ga("#innstillinger", "#viewSide:not([hidden]) #syncRepo")
+            assert page.evaluate("NyUtgave.ulagret()") is False, "ingenting er endret: skal ikke regnes som ulagret"
+            page.fill("#syncRepo", "noen/logger")
+            dialoger.clear(); page.click(KNAPP); page.wait_for_timeout(400)
+            assert dialoger == [("confirm", SPOR)] and page.evaluate("window.__sammeDokument === true"), f"endret felt skal spørre: {dialoger}"
+            assert page.input_value("#syncRepo") == "noen/logger"
+            page.fill("#syncRepo", "")
+
+            # ---- 5. trykk (tastatur) uten ulagret arbeid: utgave B ----
+            ga("#hjem", HJEM_KLAR)
+            dialoger.clear()
+            page.focus(KNAPP)
+            assert page.evaluate("document.activeElement.id") == "nyUtgaveKnapp"
+            with page.expect_navigation():
+                page.keyboard.press("Enter")
+            klar()
+            t_ny = time.time()
+            assert not dialoger, f"uten ulagret arbeid skal det ikke spørres: {dialoger}"
+            assert page.evaluate(UTGAVE_JS) == "B", "trykket skal gi den nye utgaven"
+            page.wait_for_timeout(500)
+            l = linje()
+            assert l["skjult"] and l["nyh"] == 0 and l["plass"] == 0, f"ny utgave er i bruk: linja skal være borte: {l}"
+            assert page.evaluate("loadLogs().length") == 1, "den lagrede økta skal finnes etter oppdateringen"
+            navn = page.evaluate("caches.keys()")
+            assert "nordsurf-utgaveB" in navn and not [n for n in navn if "utgaveA" in n], f"ny cache i bruk og den gamle ryddet: {navn}"
+
+            # ---- 6. appen åpnes etter en publisering (utgave C), med gammelt varsel ----
+            utgave(tmp, "C")
+            se_etter.t = T0 + dt.timedelta(hours=20); page.clock.set_fixed_time(se_etter.t)
+            page.reload(); klar()
+            assert page.evaluate(UTGAVE_JS) == "B", "skallet kommer fra cache: første åpning viser forrige utgave"
+            n_last = len(lastinger)
+            page.wait_for_selector(KNAPP + ":not([hidden])")
+            page.wait_for_timeout(800)
+            assert len(lastinger) == n_last and page.evaluate(UTGAVE_JS) == "B", "siden ble lastet på nytt uten trykk"
+            b = page.evaluate("""() => { const b = document.querySelector('#viewHjem .banner.stale'), k = document.querySelector('#nyUtgaveKnapp').getBoundingClientRect();
+                return b ? {banner: b.getBoundingClientRect().top, tekst: b.textContent, linje: k.bottom} : null; }""")
+            assert b and "gammelt" in b["tekst"] and b["banner"] >= b["linje"], f"banneret for gammelt varsel skal stå under linja: {b}"
+            sjekk_linja("sammen med banneret for gammelt varsel", 390)
+            bilde("390-lys-begge")
+            tema(True); bilde("390-mork-begge"); tema(False)
+            # åpent loggark, brukeren svarer ja: da lastes den nye utgaven
+            ga("#logger", "#viewSide:not([hidden]) #newLog")
+            page.click("#newLog"); page.wait_for_selector("#sheet.open"); page.wait_for_timeout(400)
+            dialoger.clear(); svar["ja"] = True
+            with page.expect_navigation():
+                page.click(KNAPP)
+            page.wait_for_function("window.Front && typeof DATA !== 'undefined' && DATA")
+            assert dialoger == [("confirm", SPOR)]
+            assert page.evaluate(UTGAVE_JS) == "C" and linje()["skjult"]
+
+            # ---- 7. uten nett: appen åpner fra cache, ingen feil, ingen linje ----
+            srv.shutdown(); srv.server_close(); stoppet = True
+            page.goto(base + "#hjem"); klar()
+            se_etter()
+            page.wait_for_timeout(800)
+            assert page.evaluate(UTGAVE_JS) == "C" and linje()["skjult"], "uten nett: samme utgave fra cache og ingen linje"
+            assert page.evaluate("document.querySelector('#feil').hidden"), "uten nett skal varselet komme fra cache"
+            assert not errors, f"JavaScript-feil: {errors}"
+            browser.close()
+        print(f"Ny utgave: oppdaget på {t_vist - t_start:.0f} s, ny utgave i bruk etter trykk på {t_ny - t_start:.0f} s. "
+              f"OK på {time.time() - t_start:.0f} s (grense {GRENSE_S} s)" + (f". Bilder i {BILDER}" if BILDER else ""))
+    finally:
+        watchdog.cancel()
+        if not stoppet:
+            srv.shutdown(); srv.server_close()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    main()
