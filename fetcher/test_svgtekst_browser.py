@@ -153,7 +153,7 @@ def main():
 
                     def tide_rad():
                         return page.evaluate("""(() => { const m = [...document.querySelectorAll('#spOver .maal')].find(m => m.querySelector('.etikett').textContent.trim() === 'Tidevann');
-                            return m ? {v: m.querySelector('.mv').textContent.replace(/\s+/g, ' ').trim(), u: m.querySelector('.mu').textContent.replace(/\s+/g, ' ').trim()} : null; })()""")
+                            return m ? {v: m.querySelector('.mv').textContent.replace(/\s+/g, ' ').trim(), u: m.querySelector('.mu').textContent.replace(/\s+/g, ' ').trim(), pil: (p => p ? +(/rotate\((\d+)deg\)/.exec(p.getAttribute('style')) || [])[1] : null)(m.querySelector('.mu svg.tpil'))} : null; })()""")
 
                     def valgt_t(sid):
                         i = page.evaluate("(() => { const inp = document.querySelector('#tstripeVelg'); return +document.querySelector(`#tstripe .tk[data-k='${inp.value}']`).dataset.i; })()")
@@ -168,7 +168,8 @@ def main():
                             assert rad["u"].startswith("snur ") and any(f"{x.astimezone(OSLO):%H:%M}" in rad["u"] for x in naer), f"nær flo/fjære {hva} {where}: {rad}"
                         else:
                             nt = dt.datetime.fromisoformat(nxt["time"].replace("Z", "+00:00"))
-                            assert rad["u"].startswith("↑" if stiger else "↓") and rad["u"].endswith(f"{'høy' if stiger else 'lav'} {nt.astimezone(OSLO):%H:%M}"), f"retning {hva} {where}: {rad}, ventet {'↑ høy' if stiger else '↓ lav'} {nt.astimezone(OSLO):%H:%M}"
+                            # retningen er drage-pilen (ett pilsett, fase 4 del 2), og skjermleseren får ordet
+                            assert rad["u"].startswith("stigende" if stiger else "synkende") and rad["pil"] == (0 if stiger else 180) and rad["u"].endswith(f"{'høy' if stiger else 'lav'} {nt.astimezone(OSLO):%H:%M}"), f"retning {hva} {where}: {rad}, ventet {'pil opp, høy' if stiger else 'pil ned, lav'} {nt.astimezone(OSLO):%H:%M}"
                         return t
 
                     def kurve_ok(hva):

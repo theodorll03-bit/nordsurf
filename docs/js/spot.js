@@ -106,7 +106,7 @@
   function hvorforHtml(h){
     if(!h || !h.breakdown) return "";
     const ex = ratingWordExplain(h);
-    return `<details class="hvorfor" id="hvorfor"><summary aria-expanded="false">Hvorfor denne vurderingen?<svg class="chev" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m3 6 5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+    return `<details class="hvorfor" id="hvorfor"><summary aria-expanded="false">Hvorfor denne vurderingen?${vinkel(16, "ned", "chev")}</summary>
       <div class="body">${ex ? `<p class="bd-note"><b>${esc(ratingWord(h))}</b>: ${esc(ex)}</p>` : ""}${breakdownTabellHtml(h.breakdown)}</div></details>`;
   }
 
@@ -203,8 +203,7 @@
     return f;
   }
   const PIL = (cls, deg, inni)=> `<svg class="ik ${cls}" viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"${deg!=null ? ` style="transform:rotate(${Math.round(deg)}deg)"` : ""}>${inni}</svg>`;
-  const IK_SVELL = `<path d="M12 2 V13" fill="none" stroke="currentColor" stroke-width="3"/><polygon points="12,21 7.5,13 16.5,13" fill="currentColor"/>`;
-  const IK_VIND = `<path d="M12 3 V19 M7.5 14.5 L12 20 L16.5 14.5" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
+  // svell og vind er drage-pilen fra timestripa (ett pilsett, fase 4 del 2): fylt i vinduet og ved fralandsvind
   const IK_TIDE = `<path d="M2 18 C8 18 10 6 22 6" fill="none" stroke="currentColor" stroke-width="2"/><circle class="pk" cx="9.75" cy="12" r="3.5" stroke="currentColor" stroke-width="2"/>`;
   const IK_SURF = `<path d="M2 18 C7 18 8 7 14 7 C18.5 7 18.5 12.5 15 13.5" fill="none" stroke="currentColor" stroke-width="2.4"/>`;
   // S38 2 a: etikettene i KL.-blokka, skiva og kildelinja åpner forklaringsarket (explain.js). Trykkflaten er 44 px høy
@@ -258,13 +257,13 @@
       const hoy = inne && fire(h);
       const sub = h.period!=null && dir!=null ? STR.spot.svellSub(nf0.format(h.period), compass(dir), Math.round(dir))
         : [h.period!=null ? `${nf0.format(h.period)} s` : null, dir!=null ? `${STR.fromDir(compass(dir))} ${Math.round(dir)}°` : null].filter(Boolean).join(" · ");
-      rader.push(maal(PIL("sv" + (inne ? " inne" : "") + (hoy ? " hoy" : ""), dir, IK_SVELL), "swell", h.long_sea ? STR.spot.langSjo : STR.spot.svell,
+      rader.push(maal(dir!=null ? retningspil(dir, inne, 14, "ik sv" + (inne ? " inne" : "") + (hoy ? " hoy" : "")) : PIL("sv", null, ""), "swell", h.long_sea ? STR.spot.langSjo : STR.spot.svell,
         h.swell_offshore!=null ? esc(nf1.format(h.swell_offshore)) : "–", h.swell_offshore!=null ? "m" : "",
         esc([h.swell_offshore!=null ? null : cap(STR.spot.mangler), sub || null].filter(Boolean).join(" · ")), h.long_sea ? STR.spot.langSjoNote : "", h.long_sea ? "lang" : ""));
     }
     if(h && h.wind_speed!=null){
       const fra = h.wind_dir!=null ? `${STR.fromDir(compass(h.wind_dir))} ${Math.round(h.wind_dir)}°` : "";
-      rader.push(maal(PIL("", h.wind_dir, h.wind_dir!=null ? IK_VIND : ""), "wind", STR.spot.vind, windMsText(h), "m/s",
+      rader.push(maal(h.wind_dir!=null ? retningspil(h.wind_dir, h.wind_type==="offshore", 14, "ik vd") : PIL("", null, ""), "wind", STR.spot.vind, windMsText(h), "m/s",
         esc([[windLabel(h), fra].filter(Boolean).join(" "), h.gust!=null ? STR.gust(nf0.format(h.gust)) : null].filter(Boolean).join(" · "))));
     }
     const lv = window.Tidevann ? Tidevann.nivaa(ev, t.getTime()) : null;
@@ -272,7 +271,7 @@
       // nivået over sjøkartnull og hvor det er på vei: mot neste flo/fjære, eller «snur» nær ekstremen
       const naer = [lv.a, lv.b].find(e=> Math.abs(e.ms - t.getTime()) <= 40 * 6e4);
       const vei = naer ? `${esc(STR.spot.snur)} ${fmtTime.format(new Date(naer.ms))}`
-        : `<span aria-hidden="true">${lv.stiger ? "↑" : "↓"}</span><span class="sr">${esc(lv.stiger ? STR.spot.stiger : STR.spot.synker)}, </span> ${esc(lv.stiger ? STR.spot.hoy : STR.spot.lav)} ${fmtTime.format(new Date(lv.b.ms))}`;
+        : `${retningspil(lv.stiger ? 180 : 0, true, 12, "tpil")}<span class="sr">${esc(lv.stiger ? STR.spot.stiger : STR.spot.synker)}, </span> ${esc(lv.stiger ? STR.spot.hoy : STR.spot.lav)} ${fmtTime.format(new Date(lv.b.ms))}`;
       // Spotens tidevannsregel på mobil (S33 a, svar.md 23.11.2026 kl. 14.00): en kort setning på egen linje under raden
       // («Best på lav til middels vannstand», Tidevann.prefKort - bygger på Tidevann.prefTekst og s.tide_regel.prefer).
       // Spots uten regel har ingen linje. På nettsiden står setningen i «Om spotten».
@@ -430,7 +429,7 @@
     root.innerHTML = `${typeof staleBanner==="function" ? staleBanner() : ""}<div class="spw">
       <div class="spw-hode${foto ? "" : " uten"}">
         ${foto ? `<img class="sp-foto trykk" src="img/spots/${id}-trykk.jpg" alt="${esc(STR.spot.bildeAlt(s.name))}" decoding="async"><img class="sp-foto lodd" src="img/spots/${id}-lodd.jpg" alt="${esc(STR.spot.bildeAlt(s.name))}" decoding="async">` : ""}
-        <div class="spw-plate"><a class="etikett spw-reg" href="#utforsk" id="spotRegion">${esc(reg)} <span aria-hidden="true">›</span></a>
+        <div class="spw-plate"><a class="etikett spw-reg" href="#utforsk" id="spotRegion">${esc(reg)}${vinkel(12, "hoyre")}</a>
           <h1 class="t-hero${lengsteOrd(s.name) > 8 ? " lang" : ""}" style="--n:${lengsteOrd(s.name)}">${esc(s.name)}</h1></div>
       </div>
       <div class="spw-inn">

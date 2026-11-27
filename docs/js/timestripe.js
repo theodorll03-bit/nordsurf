@@ -102,7 +102,7 @@
       const surf = `<div class="srf${sjo ? " sjo" : ""}">${bred ? `<b>${v!=null && !mork ? esc(nf1.format(v)) : h && !forbud && kjent ? "–" : ""}</b>` : ""}<span class="sbx${h && (!kjent || H.hoydeMangler(h)) ? " miss" : ""}">${v!=null ? `<i style="height:${px(v)}px"></i>` : ""}</span></div>`;
       const visVind = h && h.wind_speed!=null && (c.hh % hvert === 0 || d.step !== 1);
       // retning som mangler gir ingen pil (aldri nordavind som standard), bare tallet
-      const pil = visVind && h.wind_dir!=null ? `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="transform:rotate(${(Math.round(h.wind_dir) + 180) % 360}deg)"><path d="M12 2 L19.5 20 L12 15.5 L4.5 20 Z" fill="${h.wind_type==="offshore" ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>` : "";
+      const pil = visVind && h.wind_dir!=null ? retningspil(h.wind_dir, h.wind_type==="offshore") : "";
       const vind = visVind ? `${pil}<b>${windMsText(h)}</b>`
         : h && h.wind_speed==null && c.hh % hvert === 0 ? "<b>–</b>" : "";
       let ekstra = "";
@@ -110,7 +110,7 @@
         // retningen svellet kommer FRA som pil mot spoten - fylt når den er i vinduet
         const dir = h && h.dir_offshore!=null ? h.dir_offshore : null;
         const inne = dir!=null && visVindu(s) ? inSwellWindow(dir, s) : false;
-        ekstra = `<div class="sfr">${dir!=null ? `<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" style="transform:rotate(${(Math.round(dir) + 180) % 360}deg)"><path d="M12 2 L19.5 20 L12 15.5 L4.5 20 Z" fill="${inne ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>` : h ? "<b>–</b>" : ""}</div>`;
+        ekstra = `<div class="sfr">${dir!=null ? retningspil(dir, inne) : h ? "<b>–</b>" : ""}</div>`;
       }
       return `<div class="tk${mork ? " mork" : ""}${!h ? " vaert" : ""}${c.i === sel ? " valgt" : ""}" data-k="${k}" data-i="${c.i}" data-hh="${String(c.hh).padStart(2, "0")}"><div class="bst${h && best.has(c.i) ? " pa" + (st >= 4 ? " k" : "") : ""}"></div>${seg}${surf}${ekstra}<div class="vnd">${vind}</div></div>`;
     }).join("");

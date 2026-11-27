@@ -220,7 +220,7 @@
     // velges - designrevisjonen fase 2 punkt 5 og 6), datoen og lyset på linja under
     const fra = K ? STR.hjem.fra(K.fra.navn) : STR.hjem.innstillinger;
     return `<div class="hjem-linje"><span class="wm">${typeof wordmarkSvg==="function" ? wordmarkSvg() : ""}</span>
-      <a class="hjem-fra" href="#innstillinger" id="hjemFra" aria-label="${esc(K ? STR.hjem.fraAria(K.fra.navn) : fra)}">${esc(fra)}<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4 6 8.5 10 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg></a>
+      <a class="hjem-fra" href="#innstillinger" id="hjemFra" aria-label="${esc(K ? STR.hjem.fraAria(K.fra.navn) : fra)}">${esc(fra)}${vinkel(12, "ned")}</a>
       <p class="etikett">${esc([dato, lys].filter(Boolean).join(" · "))}</p></div>`;
   }
   const dagOrd = (d)=> relDay(new Date(d.key + "T11:00:00Z"));   // «i dag», «i morgen» eller ukedagen
@@ -756,7 +756,7 @@
     const root = $("#viewSpot"), s = spotById(S.spotId);
     if(!s){ go("hjem", true); return; }
     if(!spotIsFull(s)){
-      root.innerHTML = `<div class="spot-topp"><button type="button" class="back" id="spotBack" aria-label="Tilbake"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="tittel"><h1>${esc(s.name)}</h1><div class="omr">${esc(stedText(s))}</div></div></div>
+      root.innerHTML = `<div class="spot-topp"><button type="button" class="back" id="spotBack" aria-label="Tilbake">${vinkel()}</button><div class="tittel"><h1>${esc(s.name)}</h1><div class="omr">${esc(stedText(s))}</div></div></div>
         <p class="muted" role="status" id="spotLaster">${s._loadErr ? `Fikk ikke hentet detaljene for ${esc(s.name)}. Sjekk at du er på nett, og prøv igjen.` : "Henter detaljene …"}</p>${s._loadErr ? `<button type="button" class="knapp2" id="spotRetry">Prøv igjen</button>` : ""}`;
       $("#spotBack").onclick = closeSpot;
       const rb = $("#spotRetry"); if(rb) rb.onclick = ()=>{ s._loadErr = false; renderSpotView(); };

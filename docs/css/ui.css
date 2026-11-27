@@ -576,7 +576,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .spw-hode .sp-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
   /* plata følger navnet (skriften under er regnet fra vindusbredden), så lange navn aldri står rett på bildet (SPEC §7) */
   .spw-plate{position:absolute;left:0;bottom:-64px;max-width:100%;padding:var(--s3) var(--s5) 0 var(--web-marg);background:var(--bg)}
-  .spw-reg{display:inline-flex;align-items:center;min-height:44px;margin:calc(-1 * var(--s3)) 0 calc(-1 * var(--s1));color:var(--ink);font-weight:800;text-decoration:none}
+  .spw-reg{display:inline-flex;align-items:center;gap:var(--s1);min-height:44px;margin:calc(-1 * var(--s3)) 0 calc(-1 * var(--s1));color:var(--ink);font-weight:800;text-decoration:none}
   .spw-plate .t-hero{font-size:min(var(--t-hero), calc((100vw - 2 * var(--web-marg)) / (var(--n) * .66)))}
   .spw-plate .t-hero.lang{font-size:min(var(--t-hero), calc((100vw - 2 * var(--web-marg)) / (var(--n) * .605)))}
   .spw-inn{max-width:var(--web-w);margin:0 auto;padding:0 var(--web-kant)}
@@ -787,6 +787,8 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .dom-grunn{line-height:var(--lh-etikett);font-weight:500;color:var(--ink)}
 .ik{flex:none;margin-right:var(--s1);vertical-align:-2.5px;color:var(--muted)}
 .ik .pk{fill:var(--bg)}
+.ik.vd{color:var(--ink)}
+.tpil{flex:none;margin-right:var(--s1);vertical-align:-1px}
 .ik.sv{color:var(--swell-miss)}
 .ik.sv.inne{color:var(--ink)}
 .ik.sv.hoy{color:var(--signal)}   /* korall bare når timen er 4 eller mer (fase 3 punkt 4) */
@@ -955,11 +957,10 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .skive .sv{color:var(--swell-miss)}
 .skive .sv.inne{color:var(--ink)}
 .skive .sv.hoy{color:var(--signal)}   /* korall bare når timen er 4 eller mer (fase 3 punkt 4) */
-.skive .sv .u{fill:none;stroke:var(--bg);stroke-width:9;stroke-linecap:square}
-.skive .sv polygon{fill:currentColor;stroke:var(--bg);stroke-width:2.5;stroke-linejoin:round}
-.skive .sv .p{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:square}
-.skive .vd .u{fill:none;stroke:var(--bg);stroke-width:6;stroke-linecap:square;stroke-linejoin:round}
-.skive .vd .p{fill:none;stroke:var(--ink);stroke-width:2.5;stroke-linecap:square;stroke-linejoin:round}
+.skive .vd{color:var(--ink)}
+.skive .sv .u,.skive .vd .u{fill:var(--bg);stroke:var(--bg);stroke-width:6;stroke-linejoin:round}
+.skive .sv .p,.skive .vd .p{fill:var(--bg);stroke:currentColor;stroke-width:2.5;stroke-linejoin:miter}
+.skive .sv.inne .p,.skive .vd.fylt .p{fill:currentColor}
 .skive .m0{fill:var(--bg)}
 .skive .m1{fill:var(--ink)}
 .skive .hr text{font-family:var(--mono);font-stretch:87.5%;font-size:12px;font-weight:800;text-anchor:middle;fill:var(--ink);stroke:var(--bg);stroke-width:3px;paint-order:stroke}

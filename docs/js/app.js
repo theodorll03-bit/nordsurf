@@ -396,7 +396,12 @@ function loggSeksjon(deler){
   return ut.join("");
 }
 // Vinkelen til venstre («tilbake»). Størrelsen styres av CSS, eller settes her i px.
-function vinkel(px){ return `<svg viewBox="0 0 24 24"${px ? ` width="${px}" height="${px}"` : ""} aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>`; }
+// Ett pilsett (designfase 4, del 2). vinkel(): «åpne», «lukk», «tilbake» og «videre» er samme vinkel i fire retninger, alltid
+// 2 px strek. retningspil(): drage-pilen for retning. Den får retningen noe kommer FRA og peker dit det går. Fylt betyr
+// «i vinduet» (svell) eller «fralands» (vind), omriss alt annet. Kartets vindstreker er en egen figur.
+const VINKEL_ROT = {venstre: 0, opp: 90, hoyre: 180, ned: 270};
+function vinkel(px, retning, cls){ return `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24"${px ? ` width="${px}" height="${px}"` : ""} aria-hidden="true"><path d="M15 5 L8 12 L15 19"${VINKEL_ROT[retning] ? ` transform="rotate(${VINKEL_ROT[retning]} 12 12)"` : ""} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" vector-effect="non-scaling-stroke"/></svg>`; }
+function retningspil(fra, fylt, px, cls){ return `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" width="${px || 13}" height="${px || 13}" aria-hidden="true" style="transform:rotate(${(Math.round(fra) + 180) % 360}deg)"><path d="M12 2 L19.5 20 L12 15.5 L4.5 20 Z" fill="${fylt ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>`; }
 function ruteHtml(n, cls){
   if(cls) return `<span class="vurd vurd-m rute ${cls}" aria-hidden="true"></span>`;
   const v = Math.min(5, n||0);
