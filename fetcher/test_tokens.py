@@ -5,7 +5,8 @@ Reglene (docs/css/*.css og <style> i docs/*.html, også inni @media, @container 
 - padding, margin, gap, row-gap og column-gap (og grid-gap, scroll-margin og scroll-padding): bare 0, auto, %, env() og
   var() av et trinn (--s1 til --s8) eller et navngitt unntak (AVSTAND_VAR), og calc() av dem. Ingen egne px, rem eller em.
   Trinnene og unntakene har låste verdier (LAAST): en ny variabel med rå verdi, eller en ny verdi på en gammel, gjør testen rød.
-- font-size (og størrelsen i font): var(--t-*), inherit, eller min(), max(), clamp() og calc() med en --t-* i.
+- font-size (og størrelsen i font): var(--t-*), inherit, eller min(), max(), clamp() og calc() med en --t-* i. Bare trinnene i
+  SKRIFT_VAR finnes: en ny --t-* i CSS-en gjør testen rød (de midlertidige --t-gml-* er borte, fase 4 del 2).
 - font-weight (og vekten i font): 400, 500, 600, 800, normal, inherit. 700 og «bold» finnes ikke (fase 4, del 2).
 - Hver var(--x) uten reserve må være definert i CSS-en eller settes fra JS. En tom variabel gir ingen feilmelding,
   bare feil størrelse (16 px) eller luft 0.
@@ -26,7 +27,7 @@ from pikselsjekk import regler, uten_kommentarer  # noqa: E402
 UNNTAK = Path(__file__).resolve().parent / "tokens_unntak.txt"
 # Senkes når lista blir kortere, aldri heves. Hevet én gang, 26.11.2026, da main (designfase 3, runde 4 og 5) ble flettet
 # inn med tre verdier som alt var på skjermen: 9 px over «LANG SJØ UTE» og reservestørrelsene for surfetallet (før 165 og 62).
-MAKS = {"avstand": 8, "skrift": 64, "vekt": 0, "js": 0}
+MAKS = {"avstand": 8, "skrift": 16, "vekt": 0, "js": 0}
 AVSTAND = re.compile(r"^(padding|margin|scroll-margin|scroll-padding)(-|$)|^(grid-)?(gap|row-gap|column-gap)$")
 # Trinnene (SPEC §4) og de navngitte unntakene, med verdiene de skal ha i :root. Lista er låst (fase 4, del 2): en ny variabel
 # med rå verdi kan ikke brukes i padding, margin eller gap, og verdiene kan ikke endres uten at denne lista endres.
@@ -38,6 +39,9 @@ AVSTAND_VAR = set(LAAST) | {"--web-marg", "--nav-h", "--ned"}
 MED_ENHET = re.compile(r"(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:px|r?em|ch|ex|[dsl]?v[whib]|cq[whib]|vmin|vmax|pt|cm|mm)\b")
 VEKTER = {"400", "500", "600", "800", "normal", "inherit"}
 TILLATT_SKRIFT = re.compile(r"^(inherit|var\(--t-[\w-]+\)|(?:min|max|clamp|calc)\(.*var\(--t-[\w-]+\).*\))$")
+# Skriftskalaen (SPEC §3). Låst liste: en ny --t-* må inn her, og da synes den i en gjennomgang.
+SKRIFT_VAR = {"--t-hero", "--t-tall", "--t-vindu", "--t-svell", "--t-overskrift", "--t-brod", "--t-navn", "--t-listetall", "--t-etikett",
+              "--t-liten", "--t-tekst", "--t-data", "--t-rutetall", "--t-kreditt"}
 # settes av nettleseren eller en annen fil, ikke i docs/css: ingen i dag
 KJENTE_VAR = set()
 
@@ -65,7 +69,9 @@ def css_funn(fil, css):
                 m = re.match(r"^(?:(?:italic|normal)\s+)?(?:(\d{3}|bold|normal)\s+)?((?:[\w-]+\([^/]*\))|[^\s/]+)(?:\s*/|\s)", verdi)
                 assert m, f"{fil}: leser ikke font: {verdi}"
                 vekt, storrelse = m.group(1), m.group(2)
-            if storrelse is not None and not TILLATT_SKRIFT.match(storrelse):
+            if egenskap.startswith("--t-") and egenskap not in SKRIFT_VAR:
+                ut.append(("skrift", fil, sel, egenskap, verdi))
+            if storrelse is not None and (not TILLATT_SKRIFT.match(storrelse) or set(re.findall(r"var\(\s*(--t-[\w-]+)", storrelse)) - SKRIFT_VAR):
                 ut.append(("skrift", fil, sel, egenskap, verdi))
             if vekt is not None and vekt not in VEKTER:
                 ut.append(("vekt", fil, sel, egenskap, verdi))
@@ -169,6 +175,8 @@ def selvtest():
     assert len(laaste_feil({"a.css": ":root{" + ";".join(f"{k}:{v}" for k, v in LAAST.items()) + "} .b{--s3:15px}"})) == 1
     assert f(".a{font-size:var(--t-brod)} .b{font-size:min(var(--t-tall), 40vw)} .c{font-size:inherit;font:inherit}") == []
     assert f(".a{font-size:13px}") == [("skrift", "font-size", "13px")] and f(".a{font-size:var(--fs-body)}") == [("skrift", "font-size", "var(--fs-body)")]
+    assert f(":root{--t-mitt:13px}") == [("skrift", "--t-mitt", "13px")] and f(".a{font-size:var(--t-gml-15)}") == [("skrift", "font-size", "var(--t-gml-15)")]
+    assert f(".a{font-size:min(var(--t-etikett), var(--t-mitt))}") == [("skrift", "font-size", "min(var(--t-etikett), var(--t-mitt))")]
     assert f(".a{font:700 13px/1.4 var(--mono)}") == [("skrift", "font", "700 13px/1.4 var(--mono)"), ("vekt", "font", "700 13px/1.4 var(--mono)")]
     assert f(".a{font:var(--t-brod)/1.4 var(--mono);font-weight:800}") == [] and f(".a{font-weight:900}") == [("vekt", "font-weight", "900")]
     assert js_funn("x.js", 'h = `<p style="margin:8px 0;width:3px">`; e.style.paddingTop = "4px"') == [("js", "x.js", "style", "margin", "8px 0"), ("js", "x.js", "style", "paddingTop", '"4px"')]

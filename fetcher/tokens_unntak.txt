@@ -9,67 +9,19 @@ avstand	ui.css	.mk-pill	gap	0.6em
 avstand	ui.css	.spw-meta span + span::before	margin	0 .6em
 avstand	ui.css	.tstripe.med-ideal:not(.bred)	margin-top	2rem
 avstand	ui.css	.tstripe.med-ideal:not(.bred) .tflate	margin-right	2.75rem
-skrift	app.css	.bd-note	font-size	14px
-skrift	app.css	.form input:not([type=checkbox]):not([type=radio])	font-size	1rem
-skrift	app.css	.starpick button	font-size	12px
-skrift	app.css	.starpick button b	font-size	20px
-skrift	app.css	select	font-size	1rem
-skrift	ui.css	.bunn ul	font-size	.875rem
-skrift	ui.css	.dk-sub	font-size	.9375rem
 skrift	ui.css	.dk-tall	font-size	3rem
-skrift	ui.css	.dom-ord b	font-size	.8125rem
-skrift	ui.css	.dom-setn	font-size	1.125rem
-skrift	ui.css	.favlinje .setn	font-size	1rem
-skrift	ui.css	.favlinje .uke b	font-size	min(0.75rem, calc(var(--uw) * .5))
-skrift	ui.css	.favlinje .uke i	font-size	min(1.1875rem, calc(var(--uw) * .79))
-skrift	ui.css	.fs-best	font-size	1.75rem
-skrift	ui.css	.fs-fakta	font-size	1.125rem
 skrift	ui.css	.fs-matrise .mx	font-size	1.125rem
 skrift	ui.css	.fs-matrise .mx.hoy	font-size	3rem
 skrift	ui.css	.fs-matrise .mx.tre	font-size	1.875rem
-skrift	ui.css	.fs-matrise tbody th	font-size	.875rem
 skrift	ui.css	.fs-navn	font-size	min(7.5rem, calc((100vw - 64px) * .6 / (var(--n, 8) * .66)))
-skrift	ui.css	.fs-ord	font-size	.8125rem
-skrift	ui.css	.fs-tabell .fs-bst	font-size	1rem
-skrift	ui.css	.fs-tabell .fs-nr	font-size	.875rem
 skrift	ui.css	.fs-tall	font-size	4.75rem
 skrift	ui.css	.h1	font-size	1.875rem
-skrift	ui.css	.hjem-merk	font-size	1rem
-skrift	ui.css	.hjemkart-kilde	font-size	0.6875rem
 skrift	ui.css	.hk-lapp	font-size	12px
-skrift	ui.css	.hv-tab .hel dt	font-size	1rem
-skrift	ui.css	.hv-tab dd	font-size	1rem
-skrift	ui.css	.kartkilde	font-size	0.75rem
-skrift	ui.css	.klynge .ring	font-size	0.75rem
-skrift	ui.css	.kredit	font-size	.6875rem
-skrift	ui.css	.maal .mu	font-size	1rem
-skrift	ui.css	.maal .mu-pref	font-size	1rem
-skrift	ui.css	.maal .mv	font-size	1.375rem
-skrift	ui.css	.maal .mv .enhet	font-size	.8125rem
-skrift	ui.css	.maal .mv .ordv	font-size	.8125rem
 skrift	ui.css	.minikart .komp text	font-size	17px
-skrift	ui.css	.mk-pill	font-size	0.75rem
 skrift	ui.css	.skive .hr text	font-size	12px
-skrift	ui.css	.skive-forkl .v	font-size	1rem
-skrift	ui.css	.sok-field input	font-size	1.0625rem
-skrift	ui.css	.sp-inn #spOver .maal .mu,.sp-inn #spOver .maal .mu-pref	font-size	.875rem
-skrift	ui.css	.sp-inn #spOver .svell.surf .svell-sub	font-size	.875rem
-skrift	ui.css	.sp-inn .dom-setn	font-size	.875rem
-skrift	ui.css	.sp-inn .dom-setn	font-size	1rem
-skrift	ui.css	.spot-topp .tittel h1	font-size	1.5rem
-skrift	ui.css	.spw-om dd	font-size	1rem
 skrift	ui.css	.spw-time .t-surf.ingen	font-size	2.5rem
-skrift	ui.css	.srad .nm b	font-size	.9375rem
-skrift	ui.css	.svell .t-svell .enhet	font-size	1.25rem
-skrift	ui.css	.svell-sub	font-size	1rem
 skrift	ui.css	.t-surf	font-size	clamp(40px, 2.5rem, 48px)
 skrift	ui.css	.t-surf,.t-surf.spenn	font-size	min(var(--surf), (100cqi - 2rem) / (var(--n, 3) * .54))
 skrift	ui.css	.t-surf.spenn	font-size	clamp(30px, 1.875rem, 46px)
-skrift	ui.css	.tetik small.u	font-size	.75rem
-skrift	ui.css	.tom h3	font-size	1.125rem
-skrift	ui.css	.tstripe .tikk	font-size	.75rem
 skrift	ui.css	.tstripe .tsvg text	font-size	12px
-skrift	ui.css	.tstripe .vnd b	font-size	.75rem
-skrift	ui.css	.uke b	font-size	0.75rem
-skrift	ui.css	.vurd-m	font-size	1.1875rem
 skrift	ui.css	html	font-size	100%
