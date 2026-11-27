@@ -26,6 +26,7 @@ Gren `fiks/ny-utgave` fra `origin/main` `a9ce912`. Svaret står i `privat/kontor
   - **Ikke rettet, etter avtale:** kosmetisk 4 (dialoger slått av), 6 (Tab bak arket) og 7 (toppen på PC ruller bort).
   - **Ikke prøvd i runde 2:** halvtimesintervallet er lest i koden, ikke kjørt (testen bruker veien via synlighet). iOS og installert app som før.
   - **`fiks/inndata-gzip` (`24c4500`, S52 a) er flettet inn** for samme PR. Bare STATUS.md kolliderte, begge avsnitt er beholdt. `origin/main` har ikke flyttet seg fra `a9ce912`.
+  - **Tester i runde 2:** `test_ny_utgave_browser.py` 44, 45 og 44 s (med bilder). De 13 raske, `test_svgtekst_browser.py` og `test_skalering_browser.py` grønne. `test_spotside_pc_browser.py` 158 s av 240 og `test_spotside_mobil_browser.py` grønn uten målt tid (Macen sov underveis, OK-linja sier 1430 s), begge på 9 til 11 % batteri. **`test_kart_browser.py` var rød første gang («Kartverket-flisene skulle virke her», steget med service worker) og grønn andre gang.** Årsaken er ikke funnet, og `sw.js` er endret i `activate`, så det kan ikke utelukkes at endringen spiller inn. Bør kjøres flere ganger før PR.
   - **Bilder:** `privat/kontor/observasjoner/ny-utgave-2026-11-27/r2_*`.
 - **Gjenstår:** push og PR, CI lest som bestått, og at Theodor ser på telefonen (lista står i rapporten).
 ## Inndata-bildene skrives komprimert (S52 a), 27.11.2026
