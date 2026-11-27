@@ -361,6 +361,38 @@ def main():
     h12 = publish.vis_lang_sjo(dict(u12["hours"][i12], long_sea=dict(ls, period=None, height_offshore=None)))
     assert (h12["swell_offshore"], h12["period"], h12["height_offshore"]) == (2.76, 12.0, 3.2)
     print("12: timer regnet med lang sjø (S40) vises med den lange sjøen i oversikten og detaljfila, svell-delen ligger i long_sea.gfs_swell, varselet selv er urørt - OK")
+    # 13: usikkerheten langt fram (svar.md 27.11.2026 kl. 08.40). Bare visning: oversikten får feltet «langt_fram», og
+    # ingenting annet i oversikten eller detaljfilene endres av det. Dag 1-3 har ikke noe spenn, dag 4-16 har nedre
+    # faktor 0 til 1 og et tillegg i meter som aldri er under 0 og aldri krymper. Push-teksten følger samme regel.
+    import longrange
+    import notify
+    lf = overview["langt_fram"]
+    assert lf == longrange.langt_fram() and set(lf) == {"spenn", "flat_m", "linje_fra_dag", "treff_av_10"}, lf
+    assert sorted(map(int, lf["spenn"])) == list(range(4, 17)), "dag 1-3 skal ikke ha noe spenn (Theodor: «Dag 1–3 som i dag»)"
+    assert all(longrange.hoydespenn(d) is None for d in (None, 0, 1, 2, 3, 17, 40))
+    opp = [lf["spenn"][str(d)] for d in range(4, 17)]
+    assert all(0 <= n <= 1 and o >= 0 for n, o in opp) and [o for _, o in opp] == sorted(o for _, o in opp), opp
+    assert lf["linje_fra_dag"] == 8 and lf["flat_m"] == 0.3
+    assert lf["treff_av_10"] is None, "den målte linja publiseres ikke før målet er valgt (STATUS.md 27.11.2026)"
+    assert all("langt_fram" not in d for d in details.values()), "feltet står bare øverst i oversikten"
+    for s in fc["spots"]:   # timene i detaljfila har samme poeng, høyde og low_reason som varselet
+        for h, hd in zip(s["hours"], details[s["id"]]["hours"]):
+            assert all(h.get(k) == hd.get(k) for k in ("stars", "surf_height", "surf_height_sets", "low_reason")) or h.get("long_sea"), (s["id"], h["t"])
+    tx = longrange.hoydespenn_tekst
+    assert [tx(1.5, 1.91, d) for d in (1, 2, 3)] == ["1,5–1,9"] * 3 and tx(1.5, None, 3) == "1,5" and tx(None, None, 9) is None
+    assert tx(1.5, 1.91, 14) == "flatt til 3,1" and tx(0.31, 0.39, 9) == "flatt til 1,3" and tx(4.84, 6.15, 11) == "flatt til 7,1"
+    for d in range(1, 17):
+        for a in (0.0, 0.05, 0.3, 1.0, 5.0):
+            txt = tx(a, round(a * 1.27, 2), d)
+            assert "-" not in txt and all(float(x.replace(",", ".")) >= 0 for x in re.findall(r"\d+,\d", txt)), (a, d, txt)
+            assert d <= 3 or a < 0.05 or txt.startswith("flatt til "), (a, d, txt)
+    w13 = lambda h: {"start": dt.datetime(2026, 11, 28, 11, tzinfo=dt.timezone.utc), "end": dt.datetime(2026, 11, 28, 13, tzinfo=dt.timezone.utc), "best": 3, "hours": [h]}
+    t13 = {"stars": 3, "surf_height": 1.5, "surf_height_sets": 1.91, "period": 12.0, "wind_type": "offshore"}
+    n13 = dt.datetime(2026, 11, 26, 20, tzinfo=dt.timezone.utc)
+    for d in (None, 1, 2, 3):
+        assert notify.describe({"name": "X"}, w13(dict(t13, **({"day": d} if d else {}))), n13)[1] == "1,5 m (sett 1,9 m), 12 s, fralands", d
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=6)), n13)[1] == "flatt til 2,7 m, 12 s, fralands"
+    print("13: «langt_fram» øverst i oversikten (dag 4-16, nedre aldri under 0, tillegget krymper aldri), timene urørt, push-teksten som appen - OK")
     print("Alle tester ok")
 
 

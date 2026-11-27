@@ -29,6 +29,7 @@ eldre enn ARCHIVE_DAYS slettes.
 """
 import json
 import datetime as dt
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,7 +85,8 @@ def hoydespenn_tekst(surf, sets, day):
     Samme regel som heightText() i docs/js/ui.js. Push-varselet (notify.py) bruker den."""
     if surf is None:
         return None
-    f1 = lambda x: f"{x:.1f}".replace(".", ",")
+    # Avrundet som nf1 i appen (Intl.NumberFormat: halve opp, lest av tallets korteste skrivemåte): 1,91 + 1,14 = 3,05 → «3,1»
+    f1 = lambda x: str(Decimal(repr(round(float(x), 6))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)).replace(".", ",")
     hi = sets if sets is not None else surf
     f = hoydespenn(day)
     if f and hi + f[1] >= FLAT_SURF_M:
