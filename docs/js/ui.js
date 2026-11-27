@@ -117,11 +117,48 @@
   // høyden med enhet, slik den står i lister, setninger og for skjermleser: «1,6–2,1 m», «sjø 2,7 m»; ingen høyde → null
   function hoydeMedMerke(h){ const t = heightText(h); return t ? `${erSjo(h) ? STR.sjo.toLowerCase() + " " : ""}${t} m` : null; }
   function heightText(h){
-    // «1,6–2,1 m» (høyden som vises–settene); ingen høyde → null
+    // «1,6–2,1 m» (høyden som vises–settene); ingen høyde → null. Langt fram er spennet bredere (spennFor under).
     const v = hoydeVist(h);
     if(!v) return null;
-    const a = nf1.format(v.a), b = v.b!=null ? nf1.format(v.b) : null;
-    return b!=null && b!==a ? `${a}–${b}` : a;
+    const f = spennFor(h, v);
+    if(f){
+      const lo = Math.max(0, v.a * f[0]), hi = nf1.format((v.b!=null ? v.b : v.a) + f[1]);
+      if(lo < flatM()) return STR.langtFram.flattTil(hi);
+      const l = nf1.format(lo);
+      return l!==hi ? `${l}–${hi}` : l;
+    }
+    return modellHoydeTekst(v);
+  }
+  const modellHoydeTekst = (v)=>{ const a = nf1.format(v.a), b = v.b!=null ? nf1.format(v.b) : null; return b!=null && b!==a ? `${a}–${b}` : a; };
+  // Usikkerheten langt fram (svar.md 27.11.2026 kl. 08.40, Theodor). BARE VISNING: poengene, ordet, fargen og stolpene
+  // er som modellen sier, men høydespennet blir bredere fra dag 4. Per dag fram kommer [nedre faktor på surfehøyden,
+  // tillegg i meter på sett-høyden] fra henteren (DATA.langt_fram.spenn, longrange.hoydespenn(): målt i arkivet). Dagen regnes som i henteren
+  // (day_index): 1 for de første 24 timene etter at varselet ble laget. Mangler feltet (gammelt varsel), eller er
+  // tallet sjøen ved spoten og ikke surfehøyden, står høyden som før. Nedre grense er aldri under 0, og under
+  // flat-grensa står «flatt til 2,4», ikke et tall som ser ut som en måling.
+  const langtFram = ()=> (DATA && DATA.langt_fram && typeof DATA.langt_fram==="object") ? DATA.langt_fram : null;
+  const flatM = ()=> { const L = langtFram(); return L && L.flat_m > 0 ? L.flat_m : SMALL_SURF_MIN_M; };
+  function dagFram(h){
+    const g = DATA && DATA.generated ? Date.parse(DATA.generated) : NaN, t = h && h.t ? Date.parse(h.t) : NaN;
+    return Number.isFinite(g) && Number.isFinite(t) && t >= g - 36e5 ? Math.max(1, Math.floor((t - g) / 864e5) + 1) : null;
+  }
+  function spennFor(h, v){
+    const L = langtFram(), d = dagFram(h);
+    if(!L || !L.spenn || d==null || !v || visesSomSjo(h)) return null;
+    const f = L.spenn[String(d)];
+    if(!Array.isArray(f) || f.length!==2 || !f.every(Number.isFinite) || f[0] < 0 || f[0] > 1 || f[1] < 0) return null;
+    if(f[0]===1 && f[1]===0) return null;
+    return (v.b!=null ? v.b : v.a) + f[1] >= flatM() ? f : null;   // «flatt til 0,2» sier ingenting: da står tallet som før
+  }
+  // Det modellen sier, når spennet over er gjort bredere: «1,5–1,9» (KL.-blokka: «Modellen sier 1,5–1,9 m»). Ellers null.
+  function modellHoyde(h){ const v = hoydeVist(h); return v && spennFor(h, v) ? modellHoydeTekst(v) : null; }
+  // «Langt fram, kan endre seg»: én linje per dag fra dag 8 (linje_fra_dag), bare for en dag med tall. Har henteren
+  // målt treffsikkerheten (treff_av_10, et heltall 0 til 10), sier linja det i stedet.
+  function langtFramLinje(h){
+    const L = langtFram(), d = dagFram(h);
+    if(!L || d==null || !(L.linje_fra_dag >= 1) || d < L.linje_fra_dag) return null;
+    const n = L.treff_av_10;
+    return Number.isInteger(n) && n >= 0 && n <= 10 ? STR.langtFram.maalt(n) : STR.langtFram.linje;
   }
   // S40 (V1): timer regnet med lang sjø (long_sea, i dag bare Unstad) er usikre (høyst 3 poeng). Ordet får «, usikkert»
   // der det står alene (overskrift, rad, tabell, kart-kort), og setningen med tallene får «Usikkert varsel.»
@@ -764,7 +801,7 @@
       return;
     }
     if(S.tIso){ const i = s.hours.findIndex(h=>h.t===S.tIso); S.idx = i >= 0 ? i : null; S.tIso = null; }
-    Spot.render(root, forbudKopi(s), S, {regionOf, stedText, forbudInfo, forbudLinje, close: closeSpot, nowIdx, usable, mork, known, stars, dkOf, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, usikkertTillegg, isDesktop, dayBest, favSetning, kjoreText, vinduKl, merker, fsApent, ordOgHoyde});
+    Spot.render(root, forbudKopi(s), S, {regionOf, stedText, forbudInfo, forbudLinje, close: closeSpot, nowIdx, usable, mork, known, stars, dkOf, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, modellHoyde, langtFramLinje, dagFram, usikkertTillegg, isDesktop, dayBest, favSetning, kjoreText, vinduKl, merker, fsApent, ordOgHoyde});
   }
   function render(behold){
     if(!DATA) return;
@@ -848,6 +885,6 @@
   }
   function refresh(){ if(DATA && started && S.view!=="sok") redraw(true); }
   function goLegacy(mode){ const map = {home:"hjem", list:"hjem", peek:"hjem", half:"hjem", map:"utforsk", logger:"logger", innstillinger:"innstillinger"}; go(map[mode] || "hjem"); }
-  window.Front = { start, refresh, openSpot, go: goLegacy, state: S, closeSpot, helpers: {favSetning, usikkertTillegg, lysIDag, kjoreText, vinduKl, regionOf, stedText, forbudNa, forbudInfo, forbudLinje, naaVisning, iBesteOkt, nowIdx, usable, mork, known, stars, lightOf, dayBest, overskrift, fsHelt, fsHeltHtml, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, ordOgHoyde, naHtml, windText, weekDays, search, norm, byRatingNow, dkOf, isDesktop, naaOf, regions, chosenRegion, setRegion, scope} };
+  window.Front = { start, refresh, openSpot, go: goLegacy, state: S, closeSpot, helpers: {favSetning, usikkertTillegg, lysIDag, kjoreText, vinduKl, regionOf, stedText, forbudNa, forbudInfo, forbudLinje, naaVisning, iBesteOkt, nowIdx, usable, mork, known, stars, lightOf, dayBest, overskrift, fsHelt, fsHeltHtml, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, modellHoyde, langtFramLinje, dagFram, ordOgHoyde, naHtml, windText, weekDays, search, norm, byRatingNow, dkOf, isDesktop, naaOf, regions, chosenRegion, setRegion, scope} };
   window.start();
 })();

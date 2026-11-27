@@ -53,6 +53,58 @@ SCORE_SLOT_HOURS = 3      # henteren kjører hver 3. time - fasit-vinduet per kj
 CONFIDENCE_START = {1: 90, 2: 85, 3: 80, 4: 70, 5: 65, 6: 55, 7: 55,
                     8: 40, 9: 40, 10: 40, 11: 30, 12: 30, 13: 30, 14: 30, 15: 30, 16: 30}
 
+# Høydespennet langt fram (svar.md 27.11.2026 kl. 08.40, Theodor). BARE VISNING: appen gjør spennet «1,5–1,9 m» bredere
+# fra dag HOYDESPENN_FRA_DAG, og ratingen, poengene og surf_height er urørt. Kurven er målt i data/forecast_archive/
+# (71 kjøringer 10.-27.11.2026, 27 spots): surfehøyden i dag-1-varselet mot varselet laget N dager før, for samme
+# time, der varselet sa minst 0,5 m. Nedre: 10-prosentilen av forholdet er 0 fra dag 3 (om lag hver tredje time ender
+# under 0,3 m fra dag 4), så nedre faktor er 0 («flatt til …»). Øvre: 90-prosentilen av forskjellen i meter er ca.
+# 0,5 m på dag 4 og ca. 0,9 m på dag 14, jevnet til en rett linje. Et tillegg i meter, ikke en faktor: forholdet
+# spriker med størrelsen (1,8 for varsler på 0,5-1,0 m, 1,3 for 1,5-2,5 m), tillegget gjør det ikke (0,5-0,6 m).
+# Settene er 1,27 × surfehøyden (rating.py), så tillegget på sett-høyden er 1,27 × tillegget på surfehøyden.
+# Dag 1-3 er uendret (Theodor). Tabellen står i STATUS.md 27.11.2026.
+HOYDESPENN_FRA_DAG = 4
+HOYDESPENN_NEDRE = 0.0
+HOYDESPENN_OPP_START_M, HOYDESPENN_OPP_PER_DAG_M = 0.50, 0.04   # på surfehøyden
+SETT_FAKTOR = 1.27   # samme som i rating.py (sett = 1,27 × Hb)
+LANGT_FRAM_LINJE_FRA_DAG = RESERVE_LAST_DAY + 1   # «Langt fram, kan endre seg» på dag 8 og utover
+FLAT_SURF_M = 0.3   # under dette heter det «flatt» i appen (SMALL_SURF_MIN_M i docs/js/app.js)
+
+
+def hoydespenn(day):
+    """(nedre faktor på surfehøyden, tillegg i meter på sett-høyden) N dager fram, eller None når spennet står som
+    det er (dag 1-3, og utenfor varselet). Nedre er aldri under 0 og tillegget aldri under 0."""
+    if day is None or day < HOYDESPENN_FRA_DAG or day > DAYS:
+        return None
+    opp = HOYDESPENN_OPP_START_M + HOYDESPENN_OPP_PER_DAG_M * (day - HOYDESPENN_FRA_DAG)
+    return min(1.0, max(0.0, HOYDESPENN_NEDRE)), max(0.0, round(SETT_FAKTOR * opp, 2))
+
+
+def hoydespenn_tekst(surf, sets, day):
+    """Høyden slik den skal stå N dager fram, uten enhet: «1,5–1,9», «flatt til 3,0», eller None uten høyde.
+    Samme regel som heightText() i docs/js/ui.js. Push-varselet (notify.py) bruker den."""
+    if surf is None:
+        return None
+    f1 = lambda x: f"{x:.1f}".replace(".", ",")
+    hi = sets if sets is not None else surf
+    f = hoydespenn(day)
+    if f and hi + f[1] >= FLAT_SURF_M:
+        lo, hi = max(0.0, surf * f[0]), hi + f[1]
+        if lo < FLAT_SURF_M:
+            return f"flatt til {f1(hi)}"
+        surf = lo
+    a, b = f1(surf), f1(hi)
+    return a if a == b else f"{a}–{b}"
+
+
+def langt_fram():
+    """Det appen trenger for å vise usikkerheten langt fram, lagt øverst i oversikten av publish.py. Mangler feltet
+    (gammelt varsel), tegner appen høydene som før. «treff_av_10» er None til et mål for treff når varselet sier surf
+    er valgt: bokføringen i forecast_accuracy.json teller 0 mot 0 som treff og gir ca. 9 av 10, som ville villedet
+    under et varsel på 3 poeng (se STATUS.md 27.11.2026)."""
+    # spenn: per dag fram [nedre faktor på surfehøyden, tillegg i meter på sett-høyden]
+    return {"spenn": {str(d): list(hoydespenn(d)) for d in range(1, DAYS + 1) if hoydespenn(d)},
+            "flat_m": FLAT_SURF_M, "linje_fra_dag": LANGT_FRAM_LINJE_FRA_DAG, "treff_av_10": None}
+
 
 def day_index(now, t):
     """1 for de første 24 timene fra nå, 2 for de neste 24, osv."""

@@ -184,10 +184,12 @@
     // et vindu som er over, er ikke et råd (fysikk-kontrolløren 19.11.2026) - samme regel som favorittradene og forsiden
     const vindu = n!=null && n >= 1 && H.fsApent(b) ? (d.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(b.h.t))) : null;
     const setn = H.favSetning(s, b, true);
+    // dag 8 og utover: én rolig linje per dag, under dommen (svar.md 27.11.2026 kl. 08.40). Bare dager med tall.
+    const langt = n!=null && b.h && H.langtFramLinje ? H.langtFramLinje(b.h) : null;
     return `<div class="dom r-${n!=null ? n : 0}">
         <div class="dom-v">${n!=null ? `<span class="vurd vurd-xl t-tall" role="img" aria-label="${esc(starsAriaLost(n, b.h))}">${n}</span>` : ""}<span class="dom-ord"><b>${esc(domOrd(b) + (n!=null ? H.usikkertTillegg(b.h) : ""))}</b>${domGrunn(b) ? `<span class="dom-grunn">${esc(domGrunn(b))}</span>` : ""}<span class="etikett">${esc(relDay(midtPaa(d.key)))}</span></span></div>
         ${vindu ? `<div class="dom-h"><span class="etikett">${esc(STR.spot.best)}</span><span class="t-vindu">${esc(vindu)}</span></div>` : ""}
-      </div>${setn ? `<p class="dom-setn">${esc(setn)}</p>` : ""}`;
+      </div>${setn ? `<p class="dom-setn">${esc(setn)}</p>` : ""}${langt ? `<p class="sub dom-langt">${esc(langt)}</p>` : ""}`;
   }
   function faktaHtml(s, h, t){
     const f = faktaDeler(s, h, t);
@@ -243,7 +245,11 @@
     // har ikke kroppsmål (S45 2). Etiketten åpner da arket om signifikant høyde, der tallet står.
     const mork = !!h && H.mork(h), hoyde = mork ? null : H.heightText(h), sjo = !!hoyde && H.erSjo(h);
     const underStrek = !h ? null : h._forbud ? STR.hjem.forbud : H.hoydeMangler(h) ? cap(STR.spot.mangler) : mork ? null : ratingWord(h);
-    const stort = hoyde ? `<div class="t-svell t-surf${hoyde.includes("–") ? " spenn" : ""}" style="--n:${hoyde.length}">${desTall(hoyde)}<small class="enhet">m</small></div>${kroppshoyde(h) ? `<div class="svell-sub">${esc(kroppshoyde(h))}</div>` : ""}`
+    // Langt fram er spennet bredere (H.heightText, svar.md 27.11.2026 kl. 08.40). Da står det modellen sier under tallet
+    // («Modellen sier 1,5–1,9 m») i stedet for kroppsmålet, som ville sagt én høyde der tallet sier et bredt spenn.
+    const modell = hoyde && H.modellHoyde ? H.modellHoyde(h) : null, under1 = modell ? STR.langtFram.modellen(modell) : kroppshoyde(h);
+    // Bokstaver og mellomrom er bredere enn sifre: «Flatt til 3,1» teller 1,2 per tegn i --n (målt 308 px i en kolonne på 286, PC 1280).
+    const stort = hoyde ? `<div class="t-svell t-surf${hoyde.includes("–") || modell ? " spenn" : ""}${modell && !hoyde.includes("–") ? " flatt-til" : ""}" style="--n:${modell && !hoyde.includes("–") ? Math.ceil(hoyde.length * 1.2) : hoyde.length}">${desTall(modell ? cap(hoyde) : hoyde)}<small class="enhet">m</small></div>${under1 ? `<div class="svell-sub">${esc(under1)}</div>` : ""}`
       : h && H.known(h) ? `<div class="t-svell t-surf ingen">–</div>${underStrek ? `<div class="svell-sub">${esc(underStrek)}</div>` : ""}`
       : `<div class="svell-sub">${esc(cap(STR.spot.mangler))}</div>`;
     const surf = `<div class="svell surf${sjo ? " sjo" : ""}"><div class="etikett">${forklar(sjo ? "hs" : "surf_height", `${PIL("", null, IK_SURF)}${esc(sjo ? STR.sjo : STR.spot.surf)}`)}</div>${stort}</div>`;

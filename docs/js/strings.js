@@ -210,6 +210,15 @@
        FORELØPIG: ordene i denne blokka er tatt fra skissene eller foreslått av Claude, og venter på Theodors ja
        (lista står i privat/design-b4/steg-6/nettside-steg6.md, «Ord som mangler»). Ord som fantes fra før
        (Svell fra, Vind, Tidevann, Lys, Oppdatert, Best, Mørkt …) hentes fra STR.spot og STR.hjem. */
+    /* Usikkerheten langt fram (svar.md 27.11.2026 kl. 08.40, Theodor): høydespennet blir bredere fra dag 4, og dag 8
+       og utover har én rolig linje. Poengene, ordet og fargen står som modellen sier. */
+    langtFram: {
+      flattTil: (m) => `flatt til ${m}`,          // nedre grense under flat-grensa: «flatt til 2,4 m», ikke «0,2–2,4 m»
+      modellen: (m) => `Modellen sier ${m} m`,    // under det store tallet i KL.-blokka, der kroppsmålet ellers står
+      linje: "Langt fram, kan endre seg",
+      maalt: (n) => `Treffer ca. ${n} av 10 ganger så langt fram`,
+    },
+
     web: {
       morketid: "Mørketid",                      // temaknappen i toppen (SPEC §6C punkt 1)
       lagreFav: "Lagre som favoritt", fjernFav: "Fjern fra favoritter",
