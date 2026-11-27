@@ -297,4 +297,10 @@ Fase 4, PR 1 (26.11.2026, rydding som ikke synes). Ingenting på skjermen er end
 - Linja holder av sin egen plass (`--ny-h`): innholdet, søkefeltet, dagvelgeren, toppen på nettsiden, kartet i Utforsk og arkene flytter seg like mye ned, så ingenting ligger under den og ingenting havner under fanelinja.
 - **Banneret for gammelt varsel** («Varselet er N timer gammelt.») står som før øverst i innholdet på Hjem, Utforsk og spotsiden: papirflate med 4 px strek til venstre i varselfargen. Når begge gjelder, står linja øverst og banneret rett under, i innholdet.
 - **Toasten** står nederst, over fanelinja, og er uendret. De to møtes ikke.
+- **Runde 2 (27.11.2026, etter feiljegeren). Der punktene over spriker med dette, gjelder dette.**
+  - Linja kommer ikke mens en finger eller museknapp er nede. Er siden rullet når den kommer, rulles siden like mye som linja er høy, så lesestedet står stille. Står siden på toppen, flyttes innholdet ned.
+  - Trykk uten nett laster ikke: toasten sier «Du er uten nett. Prøv igjen når du er på nett.», og det som står på skjermen, står.
+  - Spørsmålet før lasting kommer bare når noe faktisk er valgt eller skrevet: et loggark som bare er åpnet, spør ikke. Tekst i søkefeltet spør.
+  - Med trygg sone øverst (`env(safe-area-inset-top)`) tar linja sonen selv (44 px pluss sonen). Resten flyttes bare 44 px (`--ny-plass`), og dagvelgeren står rett under linja når siden er rullet.
+  - Loggarket åpner alltid fra toppen, med «Avbryt», «Spot» og «Når» synlige, med og uten linja. «Lagre økt» nås ved å rulle i arket.
 
