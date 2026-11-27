@@ -4,7 +4,7 @@ test_docs_cache.py (som alt går i CI), og kan kjøres for seg: python3 fetcher/
 Reglene (docs/css/*.css og <style> i docs/*.html, også inni @media, @container og @supports):
 - padding, margin, gap, row-gap og column-gap: bare 0, auto, %, var(), env() og calc() av dem. Ingen egne px, rem eller em.
 - font-size (og størrelsen i font): var(--t-*), inherit, eller min(), max(), clamp() og calc() med en --t-* i.
-- font-weight (og vekten i font): 400, 500, 600, 800, normal, inherit. 700 er på vei ut (fase 4, PR 2).
+- font-weight (og vekten i font): 400, 500, 600, 800, normal, inherit. 700 og «bold» finnes ikke (fase 4, del 2).
 - Hver var(--x) uten reserve må være definert i CSS-en eller settes fra JS. En tom variabel gir ingen feilmelding,
   bare feil størrelse (16 px) eller luft 0.
 - style="..." i docs/js og docs/index.html: ingen px i padding, margin og gap.
@@ -23,7 +23,7 @@ from pikselsjekk import regler, uten_kommentarer  # noqa: E402
 UNNTAK = Path(__file__).resolve().parent / "tokens_unntak.txt"
 # Senkes når lista blir kortere, aldri heves. Hevet én gang, 26.11.2026, da main (designfase 3, runde 4 og 5) ble flettet
 # inn med tre verdier som alt var på skjermen: 9 px over «LANG SJØ UTE» og reservestørrelsene for surfetallet (før 165 og 62).
-MAKS = {"avstand": 8, "skrift": 64, "vekt": 29, "js": 4}
+MAKS = {"avstand": 8, "skrift": 64, "vekt": 0, "js": 4}
 AVSTAND = re.compile(r"^(padding|margin)(-|$)|^(gap|row-gap|column-gap)$")
 MED_ENHET = re.compile(r"(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:px|r?em|ch|ex|[dsl]?v[whib]|cq[whib]|vmin|vmax|pt|cm|mm)\b")
 VEKTER = {"400", "500", "600", "800", "normal", "inherit"}

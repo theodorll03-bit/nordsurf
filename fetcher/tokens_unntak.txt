@@ -77,32 +77,3 @@ skrift	ui.css	.tstripe .vnd b	font-size	.75rem
 skrift	ui.css	.uke b	font-size	0.75rem
 skrift	ui.css	.vurd-m	font-size	1.1875rem
 skrift	ui.css	html	font-size	100%
-vekt	app.css	.calib .t	font-weight	700
-vekt	app.css	.del	font-weight	700
-vekt	app.css	.link	font-weight	700
-vekt	app.css	h2	font-weight	700
-vekt	app.css	h3	font-weight	700
-vekt	ui.css	.avbryt	font-weight	700
-vekt	ui.css	.back	font-weight	700
-vekt	ui.css	.bunn-tittel	font-weight	700
-vekt	ui.css	.dom-grunn	font-weight	700
-vekt	ui.css	.faner button,.fs-faner button	font-weight	700
-vekt	ui.css	.hjem-fra	font-weight	700
-vekt	ui.css	.hv-tab .total dt,.hv-tab .total dd	font-weight	700
-vekt	ui.css	.hvorfor summary	font-weight	700
-vekt	ui.css	.maal .mv .enhet	font-weight	700
-vekt	ui.css	.minikart .komp text	font-weight	700
-vekt	ui.css	.sek > .h2,.sek-spot > .h2	font-weight	700
-vekt	ui.css	.sekknapp[aria-pressed="true"]	font-weight	700
-vekt	ui.css	.skive .hr text	font-weight	700
-vekt	ui.css	.sp-tilbake > span	font-weight	700
-vekt	ui.css	.sp-tilbakena .tilbakena	font-weight	700
-vekt	ui.css	.spw-reg	font-weight	700
-vekt	ui.css	.srad .na	font-weight	700
-vekt	ui.css	.svell .t-svell .enhet	font-weight	700
-vekt	ui.css	.tdom .to	font-weight	700
-vekt	ui.css	.tgrunn	font-weight	700
-vekt	ui.css	.topnav a	font-weight	700
-vekt	ui.css	.tstripe .tsvg text	font-weight	700
-vekt	ui.css	.tstripe .vnd b	font-weight	700
-vekt	ui.css	.tstripe.bred .srf b,.tstripe.bred .sfr b	font-weight	700
