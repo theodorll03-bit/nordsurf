@@ -55,6 +55,16 @@
   --sperr:.02em;                             /* sperringen i etiketter: mono er luftig fra før */
   /* avstandsskala (SPEC §4) */
   --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px; --s6:64px; --s7:96px; --s8:144px;
+  /* navngitte unntak fra skalaen (fase 4, del 2). All annen luft i padding, margin og gap er et trinn over. Lista er låst i
+     fetcher/test_tokens.py: en ny verdi her gjør testen rød. */
+  --ruteluft:2px;          /* mellom rutene i uke, dagvelger og segmenter, og i felt med strek under */
+  --strek-luft:3px;        /* luften i dobbeltstreken, og mellom et ord og streken under det */
+  --dag4:12px;             /* ekstra luft etter dag 3 i ukeoversikten: dag 4 til 7 er usikre (SPEC §5) */
+  --seksjon-luft:12.75px;  /* fra den øverste streken i seksjonsstarten ned til tittelen (3 + 0,75 + 9) */
+  --trykk-luft:14px;       /* over og under en etikett på 16 px, så trykkflaten blir 44 px uten at teksten flytter seg */
+  --trykkflate:44px;       /* minste trykkflate, der luften må holde av plass til en knapp */
+  --web-kant:32px;         /* minste sidemarg på nettsiden: kartutsnittene på Utforsk og spotsiden på 1024 px er tilpasset den */
+  --vindlag-halv:1000px;   /* vindlaget på kartet er 2000 px og sentreres med negativ marg */
   /* størrelser mellom trinnene (før --fs-*), i px i navnet. Midlertidige: de får et trinn fra skalaen i fase 4, PR 2 */
   --t-gml-13:0.8125rem; --t-gml-15:0.9375rem; --t-gml-16:1rem; --t-gml-22:1.375rem; --t-gml-32:2rem;
   --fs-secondary:var(--t-gml-15);   /* lever til lansering/tilbakemeldinger er flettet: den grenen bruker navnet */
@@ -113,7 +123,7 @@ button,input,a{font:inherit;color:inherit}
 .enhet{text-transform:none}   /* enheten («m», «m/s», «s») står aldri i versaler. Størrelsen og luften står der den brukes */
 .num,table,input,select,textarea,.ex-v{font-variant-numeric:tabular-nums}   /* like brede tall der tall står under hverandre eller skrives inn. Løpende tekst har skriftens egne tall */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.skip{position:absolute;left:-200vw;top:8px;padding:var(--s2) 12px;background:var(--raised);z-index:100}
+.skip{position:absolute;left:-200vw;top:8px;padding:var(--s2) var(--s3);background:var(--raised);z-index:100}
 .skip:focus{left:16px}
 .pc-only{display:none !important}
 h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02em}
@@ -146,7 +156,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .etikett,.sek > .h2,.sek-spot > .h2,.sek > .sub,.sek-spot > .sub{font-family:var(--mono);font-size:var(--t-etikett);letter-spacing:var(--sperr);text-transform:uppercase}
 .etikett{line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
 /* Seksjonsstart: 2 px blekk, 3 px luft, 0,75 px blekk, 9 px luft, så tittelen til venstre og en kommentar i --muted til høyre */
-.sek,.sek-spot{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--s3);margin:var(--s5) 0 var(--s3);padding-top:12.75px;border-top:2px solid var(--ink)}
+.sek,.sek-spot{position:relative;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--s3);margin:var(--s5) 0 var(--s3);padding-top:var(--seksjon-luft);border-top:2px solid var(--ink)}
 .sek::before,.sek-spot::before{content:"";position:absolute;left:0;right:0;top:3px;height:.75px;background:var(--ink)}
 .sek > .h2,.sek-spot > .h2{line-height:var(--lh-etikett);font-weight:700;color:var(--ink)}
 .sek > .sub,.sek-spot > .sub{margin:0;line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
@@ -163,24 +173,24 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 /* B 4.0: flat fanelinje i full bredde (SPEC §6A punkt 5) - papirflate, tynn strek over, Martian 11, aktiv fane fet */
 .tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;align-items:stretch;height:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));padding:0 var(--s2) env(safe-area-inset-bottom,0px);background:var(--surface);border-top:.75px solid var(--ink);z-index:30}
 .tabs{flex:1;display:flex}
-.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:44px;min-height:44px;text-decoration:none;color:var(--muted);line-height:var(--lh-etikett);font-weight:500}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--ruteluft);min-width:44px;min-height:44px;text-decoration:none;color:var(--muted);line-height:var(--lh-etikett);font-weight:500}
 .tabs a svg{width:22px;height:22px}
-.tabs a span{padding:0 1px 3px;border-bottom:3px solid transparent}
+.tabs a span{padding:0 0 var(--strek-luft);border-bottom:3px solid transparent}
 .tabs a[aria-current="page"]{color:var(--ink);font-weight:800}
 .tabs a[aria-current="page"] span{border-bottom-color:var(--ink)}
-.pagebar{display:flex;align-items:center;gap:var(--s2);margin:0 0 6px}
-.back{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-width:44px;min-height:44px;padding:0 12px 0 0;cursor:pointer;font-weight:700}
+.pagebar{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s2)}
+.back{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-width:44px;min-height:44px;padding:0 var(--s2) 0 0;cursor:pointer;font-weight:700}
 .back svg{width:16px;height:16px}
 .loading{position:fixed;left:16px;right:16px;top:40%;text-align:center;color:var(--muted);margin:0}
 .loading[hidden]{display:none}
-.feil{position:fixed;inset:0;display:grid;place-content:center;gap:10px;padding:var(--s4);text-align:center;background:var(--surface);z-index:50}
+.feil{position:fixed;inset:0;display:grid;place-content:center;gap:var(--s2);padding:var(--s4);text-align:center;background:var(--surface);z-index:50}
 .feil[hidden]{display:none}
 .feil h2{font-size:var(--t-gml-22)}
 .feil p{margin:0;color:var(--muted)}
 .feil .primary{margin:var(--s2) auto 0}
 /* Én knappefamilie (SPEC §4, designrevisjonen fase 2 punkt 2): primær er massiv blekk med tekst i papirfargen, sekundær har
    2 px blekk-kant. Rette hjørner, Martian i versaler, minst 44 px. .primary og .ghost er de eldre navnene på de samme to. */
-.knapp1,.knapp2,.primary,.ghost{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 18px;box-shadow:inset 0 0 0 2px var(--ink);line-height:1.2;font-weight:800;text-align:center;cursor:pointer;text-decoration:none}
+.knapp1,.knapp2,.primary,.ghost{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s3);box-shadow:inset 0 0 0 2px var(--ink);line-height:1.2;font-weight:800;text-align:center;cursor:pointer;text-decoration:none}
 .knapp1,.primary{background:var(--ink);color:var(--bg)}
 .knapp2,.ghost{color:var(--ink)}
 .knapp1:disabled,.knapp2:disabled,.primary:disabled,.ghost:disabled{opacity:.4;cursor:default}
@@ -188,14 +198,14 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .iconbtn svg{width:22px;height:22px}
 
 /* ---------- Brikker (44 px): valg av én (dag, utsnitt, størrelse). 2 px blekk, valgt er fylt (som I DAG / I MORGEN) ---------- */
-.chips{display:flex;flex-wrap:nowrap;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding:2px 0;-webkit-overflow-scrolling:touch}
+.chips{display:flex;flex-wrap:nowrap;gap:var(--s2);overflow-x:auto;scrollbar-width:none;padding:var(--ruteluft) 0;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
-.chip,.chips button{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;padding:0 14px;background:var(--bg);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);line-height:1.2;font-weight:800;cursor:pointer;white-space:nowrap}
+.chip,.chips button{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:var(--s1);min-width:44px;min-height:44px;padding:0 var(--s3);background:var(--bg);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);line-height:1.2;font-weight:800;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed="true"],.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .chip.dashed{box-shadow:none;border:2px dashed var(--ink)}
 /* tekstfaner (regionvalg): 3 px blekkstrek under den valgte, 1 px når musa er over */
 .faner,.fs-faner{display:flex;flex-wrap:wrap;gap:0 var(--s4)}
-.faner button,.fs-faner button{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-width:44px;min-height:44px;font-weight:700;color:var(--ink);cursor:pointer}
+.faner button,.fs-faner button{all:unset;box-sizing:border-box;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-width:44px;min-height:44px;font-weight:700;color:var(--ink);cursor:pointer}
 .faner button span,.fs-faner button span{font-weight:500;color:var(--muted)}
 .faner button[aria-pressed="true"],.fs-faner button[aria-pressed="true"]{font-weight:800}
 .faner button::after,.fs-faner button::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:0;background:var(--ink)}
@@ -232,15 +242,15 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .favlinje .etikett .ledd{display:inline-block;max-width:calc(100% - 1.2em);margin-left:1.2em}   /* et ledd brytes bare hvis det alene er bredere enn raden */
 .favlinje .etikett .sk{display:inline-block;width:1.2em;margin-left:-1.2em;white-space:pre}
 .favlinje .etikett.obs{color:var(--ink)}
-.favlinje .setn{margin-top:6px;font-size:1rem;line-height:1.375}
-.favlinje .uke{display:grid;margin-top:12px}
+.favlinje .setn{margin-top:var(--s1);font-size:1rem;line-height:1.375}
+.favlinje .uke{display:grid;margin-top:var(--s2)}
 /* ved forstørret tekst vokser tallkolonnen (2,75 rem), og sju ruter på 1,5 rem får ikke plass: rutene krymper til det som er igjen av bredden */
 .favlinje .uke{--uw:min(1.5rem, calc((100vw - 32px - 2.75rem - var(--s3) - 24px) / 7))}
 .favlinje .uke i{font-size:min(1.1875rem, calc(var(--uw) * .79))}
 .favlinje .uke b{font-size:min(0.75rem, calc(var(--uw) * .5));overflow:hidden}
 .favlinje .uke b{font-family:var(--mono);font-stretch:87.5%;font-weight:500;text-transform:uppercase;letter-spacing:var(--sperr)}
 .favlinje .uke b.idag{font-weight:800}
-.favlinje > .ghost{grid-column:2;justify-self:start;margin-top:12px}
+.favlinje > .ghost{grid-column:2;justify-self:start;margin-top:var(--s2)}
 .favleggtil,.visalle{margin:var(--s4) 0 0}
 .regionvelger{margin:0 0 var(--s3)}
 /* vurderingen som tall (SPEC §5).
@@ -250,11 +260,11 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .rute.miss{background:repeating-linear-gradient(135deg,var(--hatch) 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px var(--hair)}
 .rute.mork{background:var(--night);box-shadow:none}
 .rute.forbud{background:var(--sunken);box-shadow:inset 0 0 0 1px var(--hair)}
-.etikett.tapt{margin-top:6px;color:var(--ink)}
+.etikett.tapt{margin-top:var(--s1);color:var(--ink)}
 /* ukeruter (SPEC §5): 7 ruter på 24 px med tallet 0-5. Korall fylt fra 4, ellers 1 px omriss og tallet i blekk (0 dempet).
    12 px ekstra luft etter dag 3 (den fjerde kolonnen er 12 px bredere). Mangler = skravur, mørkt hele dagen = skygge. */
-.uke{--uw:1.5rem;display:grid;grid-template-columns:repeat(3,var(--uw)) calc(var(--uw) + 12px) repeat(3,var(--uw));gap:2px}
-.uke > :nth-child(7n+4){margin-left:12px}
+.uke{--uw:1.5rem;display:grid;grid-template-columns:repeat(3,var(--uw)) calc(var(--uw) + var(--dag4)) repeat(3,var(--uw));gap:var(--ruteluft)}
+.uke > :nth-child(7n+4){margin-left:var(--dag4)}
 .uke i,.uke b{display:grid;place-items:center;width:var(--uw);height:var(--uw);font-style:normal;line-height:1}
 .uke i.miss{background:repeating-linear-gradient(135deg,var(--hatch) 0 1px,transparent 1px 4px);color:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
 .uke i.dark{background:var(--night);color:transparent;box-shadow:none}
@@ -264,20 +274,20 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .uke b.idag{color:var(--ink)}
 /* listeraden (søk, Utforsk, lista utenfor kartet): tallet i ruta, NAVN i Martian, stedet som etikett, ordet til høyre.
    Mobil: ingen streker mellom radene (SPEC §1 regel 6). Nettsiden: 1 px hair (SPEC §4), se «Nettsiden» lenger ned. */
-.srad{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;align-items:center;gap:12px;width:100%;min-height:56px;padding:var(--s2) 0;cursor:pointer}
+.srad{all:unset;box-sizing:border-box;display:grid;grid-template-columns:1.5rem minmax(0,1fr) auto;align-items:center;gap:var(--s2);width:100%;min-height:56px;padding:var(--s2) 0;cursor:pointer}
 .srad .nm{min-width:0}
 .srad .nm b{display:block;font-family:var(--mono);font-stretch:87.5%;font-size:.9375rem;line-height:1.2;font-weight:800;text-transform:uppercase;overflow-wrap:anywhere}
-.srad .nm small{display:block;margin-top:2px;line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
+.srad .nm small{display:block;margin-top:var(--ruteluft);line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
 .srad .na{max-width:9.5rem;text-align:right;color:var(--ink);line-height:var(--lh-etikett);font-weight:700}
 .srad .na .num{display:block;font-weight:500;text-transform:none;color:var(--muted)}
 .srad .na .grunn{display:block;font-weight:500;color:var(--muted)}
 .srad mark{background:transparent;color:inherit;text-decoration:underline;text-decoration-color:var(--focus);text-underline-offset:2px}
 .ingen-treff{padding:var(--s4) var(--s2);color:var(--muted)}
 /* søkesiden (mobil) */
-.soktopp{position:sticky;top:0;display:flex;gap:var(--s3);align-items:center;padding:calc(var(--s2) + env(safe-area-inset-top,0px)) 0 10px;background:var(--surface);z-index:5}
+.soktopp{position:sticky;top:0;display:flex;gap:var(--s3);align-items:center;padding:calc(var(--s2) + env(safe-area-inset-top,0px)) 0 var(--s2);background:var(--surface);z-index:5}
 .soktopp .sok-field{flex:1}
 /* søkefeltet: 2 px blekkstrek under (SPEC §6C punkt 1), likt på mobil og i toppen på nettsiden */
-.sok-field{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;background:transparent;box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink)}
+.sok-field{display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:0 var(--ruteluft);background:transparent;box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink)}
 .sok-field:focus-within{box-shadow:inset 0 -3px 0 var(--ink);outline:2px solid var(--focus);outline-offset:2px}
 .sok-field svg{width:18px;height:18px;flex:none}
 .sok-field input{all:unset;flex:1;min-width:0;color:var(--ink);font-size:1.0625rem}
@@ -294,7 +304,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .alfa .srad .na{grid-column:2;max-width:none;text-align:left}
   .alfa .srad .nm small{overflow-wrap:anywhere}
 }
-.sok-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:70vh;overflow:auto;padding:0 12px 12px;background:var(--raised);box-shadow:0 0 0 1px var(--outline);z-index:40}
+.sok-drop{position:absolute;left:0;right:0;top:calc(100% + 6px);max-height:70vh;overflow:auto;padding:0 var(--s3) var(--s3);background:var(--raised);box-shadow:0 0 0 1px var(--outline);z-index:40}
 .sok-drop[hidden]{display:none}
 
 /* ---------- Utforsk ---------- */
@@ -308,18 +318,18 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .kart{position:absolute;inset:0;overflow:hidden}
 .dagchips{position:absolute;left:16px;right:16px;bottom:calc(var(--nav-h) + 4px + env(safe-area-inset-bottom,0px));z-index:6}
 /* flaten over kartet for valgt spot: papir som starter med seksjonsstreken (2 px, 3 px luft, 0,75 px), ingen boks */
-.kartkort{position:absolute;left:0;right:0;bottom:calc(var(--nav-h) + 56px + env(safe-area-inset-bottom,0px));z-index:7;padding:12.75px var(--s3) var(--s3);background:var(--bg);border-top:2px solid var(--ink)}
+.kartkort{position:absolute;left:0;right:0;bottom:calc(var(--nav-h) + 56px + env(safe-area-inset-bottom,0px));z-index:7;padding:var(--seksjon-luft) var(--s3) var(--s3);background:var(--bg);border-top:2px solid var(--ink)}
 .kartkort::before{content:"";position:absolute;left:0;right:0;top:3px;height:.75px;background:var(--ink)}
 .kartkort[hidden]{display:none}
-.kartkort .topp{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-right:44px}
+.kartkort .topp{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s2);padding-right:var(--trykkflate)}
 .kartkort .navn{font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-navn);line-height:var(--lh-navn);font-weight:800;text-transform:uppercase}
 .kartkort .omr{margin-top:var(--s1);line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
-.kartkort .kk-vurd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) 10px;margin-top:var(--s2)}
+.kartkort .kk-vurd{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) var(--s2);margin-top:var(--s2)}
 .kartkort .ord{font-weight:800;color:var(--ink)}
-.kartkort .fakta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:10px}
+.kartkort .fakta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2);margin-top:var(--s2)}
 .kartkort .fakta div{line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
-.kartkort .fakta b{display:block;margin-top:2px;font-family:var(--body);font-size:var(--t-gml-15);line-height:1.3;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink)}
-.kartkort .primary{width:100%;margin-top:12px}
+.kartkort .fakta b{display:block;margin-top:var(--ruteluft);font-family:var(--body);font-size:var(--t-gml-15);line-height:1.3;font-weight:400;letter-spacing:0;text-transform:none;color:var(--ink)}
+.kartkort .primary{width:100%;margin-top:var(--s3)}
 .kartkort .lukk{position:absolute;right:4px;top:8px}
 /* kartet og merkene (kart.js): hele merket er én 44 px høy knapp (Vinduet-merket + lapp), lappen 28 px, «NAVN 3» */
 .markers{position:absolute;inset:0;pointer-events:none}
@@ -327,10 +337,10 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .kart .ml-kart.maplibregl-map,.kart .ml-kart{position:absolute;inset:0;background:var(--bg)}   /* MapLibre-CSS (lastes senere) setter position:relative */
 .ml-kart .maplibregl-canvas:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
 /* Kartverket-bakgrunn (Theodor 16.10.2026): kildemerket nederst til venstre, alltid synlig, over dagbrikkene */
-.kartkilde{position:absolute;left:8px;bottom:calc(var(--nav-h) + 52px + env(safe-area-inset-bottom,0px));z-index:4;padding:3px var(--s2);background:var(--glass);color:var(--ink);font-size:0.75rem;line-height:1.4}
+.kartkilde{position:absolute;left:8px;bottom:calc(var(--nav-h) + 52px + env(safe-area-inset-bottom,0px));z-index:4;padding:var(--strek-luft) var(--s2);background:var(--glass);color:var(--ink);font-size:0.75rem;line-height:1.4}
 .kartkilde a{color:var(--ink)}
 /* vind og svellkile (fra «kart først», dac1d4a): strekene i et stort, rotert lag over kartet; kilen ved valgt spot */
-.vindlag{position:absolute;left:50%;top:50%;width:2000px;height:2000px;margin:-1000px 0 0 -1000px;pointer-events:none;opacity:0;transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity .8s ease;will-change:transform;color:var(--wind)}
+.vindlag{position:absolute;left:50%;top:50%;width:2000px;height:2000px;margin:calc(-1 * var(--vindlag-halv)) 0 0 calc(-1 * var(--vindlag-halv));pointer-events:none;opacity:0;transition:transform 1.4s cubic-bezier(.2,.8,.2,1),opacity .8s ease;will-change:transform;color:var(--wind)}
 .vindlag svg{display:block}
 /* B4 steg 6: strekene er staver i vindfargen med en glorie i bakgrunnsfargen (stroke under fyllet), så de synes over både
    hav (papir) og land (blekk om dagen, sand i mørketid) - kontrasten mellom glorien og landet sjekkes i tools/kontrast.py */
@@ -368,7 +378,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .mk.sel .mk-dot{transform:scale(1.3)}
 .mk.sel .vinduet .skive{stroke:var(--ink);stroke-width:1.5}
 /* lappen: Martian 12/800 i versaler med en papirfarget glorie, ingen boks. Tallet er blekk (korall er aldri liten tekst). */
-.mk-pill{position:absolute;left:var(--lx,52px);top:var(--ly,8px);display:inline-flex;align-items:center;gap:0.6em;height:28px;padding:0 5px;color:var(--ink);white-space:nowrap;font-family:var(--mono);font-size:0.75rem;font-weight:800;line-height:1;text-transform:uppercase;
+.mk-pill{position:absolute;left:var(--lx,52px);top:var(--ly,8px);display:inline-flex;align-items:center;gap:0.6em;height:28px;padding:0 var(--s1);color:var(--ink);white-space:nowrap;font-family:var(--mono);font-size:0.75rem;font-weight:800;line-height:1;text-transform:uppercase;
   text-shadow:0 0 2px var(--bg),2px 0 0 var(--bg),-2px 0 0 var(--bg),0 2px 0 var(--bg),0 -2px 0 var(--bg),1.5px 1.5px 0 var(--bg),-1.5px -1.5px 0 var(--bg),1.5px -1.5px 0 var(--bg),-1.5px 1.5px 0 var(--bg)}
 .mk-pill .ord{font-weight:800}
 .mk-pill .mk-tall + .ord{display:none}   /* ordet står bare når tallet mangler (mørkt, mangler, forbud) */
@@ -378,15 +388,14 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 
 /* ---------- Spotsiden ---------- */
 #viewSpot{padding-top:0}
-.spot-topp{position:sticky;top:0;display:flex;align-items:center;gap:6px;padding:calc(6px + env(safe-area-inset-top,0px)) 0 var(--s2);margin:0 calc(-1 * var(--s3));padding-left:10px;padding-right:12px;background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
+.spot-topp{position:sticky;top:0;display:flex;align-items:center;gap:var(--s2);padding:calc(var(--s2) + env(safe-area-inset-top,0px)) 0 var(--s2);margin:0 calc(-1 * var(--s3));padding-left:var(--s2);padding-right:var(--s2);background:var(--surface);border-bottom:1px solid var(--line);z-index:5}
 .spot-topp .tittel{flex:1;min-width:0}
 .spot-topp .tittel h1{font-size:1.5rem;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .spot-topp .tittel .omr{color:var(--muted);font-size:var(--t-gml-15)}
-.tide .k{margin-bottom:2px}
 @keyframes tvTon{to{opacity:1}}
 @keyframes tvPuls{0%{transform:scale(1);opacity:.45}80%,100%{transform:scale(2.6);opacity:0}}
-.hvorfor{margin-top:18px}
-.hvorfor summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:52px;padding:0;box-shadow:inset 0 -1px 0 var(--hair);font-weight:700;cursor:pointer}
+.hvorfor{margin-top:var(--s3)}
+.hvorfor summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:var(--s2);min-height:52px;padding:0;box-shadow:inset 0 -1px 0 var(--hair);font-weight:700;cursor:pointer}
 .hvorfor summary::-webkit-details-marker{display:none}
 .hvorfor summary .chev{transition:transform .2s ease}
 .hvorfor[open] summary .chev{transform:rotate(180deg)}
@@ -394,20 +403,20 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 /* regnestykket som en liten tabell (etikett, verdi, virkning), samme form som «Om spotten» */
 .hv-tab{margin:0}
 /* 7,5rem (før 7): «BARENTSWATCH-» med bindestreken får plass på første linje (feiljegeren 25.11.2026: linje to startet med bindestrek) */
-.hv-tab > div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--hair)}
-.hv-tab dt{grid-row:1 / span 2;margin:0;padding-top:3px;overflow-wrap:anywhere}
+.hv-tab > div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:var(--ruteluft) var(--s2);padding:var(--s2) 0;border-bottom:1px solid var(--hair)}
+.hv-tab dt{grid-row:1 / span 2;margin:0;padding-top:var(--strek-luft);overflow-wrap:anywhere}
 .hv-tab dd{grid-column:2;margin:0;font-size:1rem;line-height:1.375}
 .hv-tab dd.hv-e{color:var(--muted)}
 .hv-tab .hel dt{grid-column:1 / -1;padding-top:0;font-size:1rem;line-height:1.375}
 .hv-tab .total dt,.hv-tab .total dd{color:var(--ink);font-weight:700}
-.kilder{color:var(--muted);font-size:var(--t-gml-13);margin:18px 0 0}
-.logg-her{margin-top:18px}
+.kilder{color:var(--muted);font-size:var(--t-gml-13);margin:var(--s3) 0 0}
+.logg-her{margin-top:var(--s3)}
 .logg-her .primary{width:100%}
 
 /* ---------- Tilstander og tilgjengelighet ---------- */
 .tom{margin:var(--s3) 0 0}
 .tom h3{font-size:1.125rem}
-.tom p{color:var(--muted);margin:6px 0 var(--s3)}
+.tom p{color:var(--muted);margin:var(--s2) 0 var(--s3)}
 .tomlinje{margin:0 0 var(--s2);color:var(--muted);font-size:var(--t-gml-15)}
 .tomlinje b{color:var(--ink);font-weight:600}
 @media (prefers-reduced-motion: reduce){
@@ -446,19 +455,19 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
    skilles med den doble streken, tabellene har 1 px hair mellom radene (SPEC §1 og §4). */
 .bunn{display:none}
 @media (min-width: 1024px){
-  :root{--nav-h:0px; --web-w:1296px; --web-marg:max(32px, calc((100vw - var(--web-w)) / 2))}
+  :root{--nav-h:0px; --web-w:1296px; --web-marg:max(var(--web-kant), calc((100vw - var(--web-w)) / 2))}
   .pc-only{display:revert !important}
   .pc-hide{display:none !important}
   /* toppen: ordmerket, HJEM / UTFORSK / LOGGER med 3 px understrek, søkefelt med 2 px understrek og «Mørketid» */
-  .topbar{position:sticky;top:0;display:grid !important;grid-template-columns:auto auto minmax(0,1fr) minmax(220px,280px) auto;align-items:center;gap:0 32px;height:64px;padding:0 var(--web-marg);background:var(--bg);border-bottom:1px solid var(--hair);z-index:20}
+  .topbar{position:sticky;top:0;display:grid !important;grid-template-columns:auto auto minmax(0,1fr) minmax(220px,280px) auto;align-items:center;gap:0 var(--s5);height:64px;padding:0 var(--web-marg);background:var(--bg);border-bottom:1px solid var(--hair);z-index:20}
   .topbar .wm svg{height:1.75rem}
-  .topnav{display:flex;gap:28px;align-self:stretch}
-  .topnav a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 2px;text-decoration:none;color:var(--muted);font-weight:700}
+  .topnav{display:flex;gap:var(--s4);align-self:stretch}
+  .topnav a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 var(--ruteluft);text-decoration:none;color:var(--muted);font-weight:700}
   .topnav a[aria-current="page"]{color:var(--ink);font-weight:800}
   .topnav a[aria-current="page"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--ink)}
   .topsok{position:relative;grid-column:4;width:100%}
   .sok-field input{font-size:var(--t-gml-15)}
-  .temaknapp{all:unset;box-sizing:border-box;grid-column:5;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);font-weight:800;cursor:pointer}
+  .temaknapp{all:unset;box-sizing:border-box;grid-column:5;display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);box-shadow:inset 0 0 0 2px var(--ink);color:var(--ink);font-weight:800;cursor:pointer}
   .temaknapp[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
   .srad{border-bottom:1px solid var(--hair)}
   .srad:first-child{border-top:1px solid var(--hair)}
@@ -468,20 +477,20 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .bunn-inn{position:relative;display:grid;grid-template-columns:4fr 5fr 3fr;gap:var(--s4);padding-top:var(--s4);border-top:2px solid var(--ink)}
   .bunn-inn::before{content:"";position:absolute;left:0;right:0;top:3px;height:.75px;background:var(--ink)}
   .bunn .wm{color:var(--ink)} .bunn .wm svg{height:1.5rem}
-  .bunn p{margin:12px 0 0;color:var(--muted)}
+  .bunn p{margin:var(--s2) 0 0;color:var(--muted)}
   .bunn-tittel{margin:0 0 var(--s2);font-weight:700;color:var(--ink)}
-  .bunn ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:.875rem;color:var(--muted)}
+  .bunn ul{margin:0;padding:0;list-style:none;display:grid;gap:var(--s2);font-size:.875rem;color:var(--muted)}
   .bunn a{display:inline-flex;align-items:center;min-height:44px;color:var(--ink);text-underline-offset:3px}
   .bunn li a{display:inline;min-height:0}   /* lenke i løpende tekst */
   body[data-view="utforsk"] .bunn{display:none !important}
 
   /* ---------- Utforsk ---------- */
   /* kartet beholder bredden fra steg 5 (32 px marg, 10:4): utsnittene og kildemerket er tilpasset den */
-  #viewUtforsk{height:auto;overflow:visible;background:transparent;display:grid;grid-template-columns:minmax(0,10fr) minmax(300px,4fr);gap:var(--s4);padding:var(--s4) 32px 60px}
+  #viewUtforsk{height:auto;overflow:visible;background:transparent;display:grid;grid-template-columns:minmax(0,10fr) minmax(300px,4fr);gap:var(--s4);padding:var(--s4) var(--web-kant) var(--s6)}
   .utforsk-top{position:static;grid-column:1/-1;pointer-events:auto}
   .kart{position:relative;aspect-ratio:10/7;border-radius:var(--radius);overflow:hidden;background:var(--bg);box-shadow:0 0 0 1px var(--hair)}
   .dagchips{position:static;grid-column:1;margin-top:calc(-1 * var(--s2))}
-  .kartkort{position:relative;left:auto;right:auto;bottom:auto;grid-column:1;margin-top:12px;padding-left:0;padding-right:0}
+  .kartkort{position:relative;left:auto;right:auto;bottom:auto;grid-column:1;margin-top:var(--s3);padding-left:0;padding-right:0}
   .utforsk-liste{display:block;grid-column:2;grid-row:2/4;align-self:start}
   /* «Beste først» i papirstil (B4 steg 6): seksjonsstart, rader med 1 px hair, navnet i Martian, tallet i ruta */
   .utforsk-liste .sek{margin-top:0}
@@ -500,28 +509,28 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .fs-helt{position:relative;display:block;height:440px;margin-top:var(--s5);color:var(--ink);text-decoration:none;background:var(--sunken);box-shadow:0 0 0 1px var(--bildekant)}
   .fs-helt.uten{height:auto;background:none;box-shadow:none}
   .fs-helt .sp-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 50%}
-  .fs-plate{position:absolute;left:0;bottom:-24px;display:flex;flex-direction:column;gap:var(--s2);max-width:min(640px, 60%);padding:20px 32px 0 0;background:var(--bg)}
+  .fs-plate{position:absolute;left:0;bottom:-24px;display:flex;flex-direction:column;gap:var(--s2);max-width:min(640px, 60%);padding:var(--s3) var(--s5) 0 0;background:var(--bg)}
   .fs-helt.uten .fs-plate{position:static;max-width:none;padding:0}
   .fs-navn{display:block;font-size:min(7.5rem, calc((100vw - 64px) * .6 / (var(--n, 8) * .66)));line-height:.9}
   .fs-navn.lang{font-stretch:75%}
-  .fs-rad{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) 20px;margin-top:var(--s2)}
+  .fs-rad{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s2)}
   .fs-tall{font-size:4.75rem;line-height:.84}
   .fs-ord{font-family:var(--mono);font-stretch:87.5%;font-size:.8125rem;font-weight:800;letter-spacing:var(--sperr);text-transform:uppercase}
   .fs-fakta{font-size:1.125rem}
-  .fs-best{position:relative;display:inline-flex;align-items:center;padding:10px 0;font-family:var(--mono);font-stretch:87.5%;font-size:1.75rem;line-height:1;font-weight:800;text-transform:uppercase;white-space:nowrap}
+  .fs-best{position:relative;display:inline-flex;align-items:center;padding:var(--s2) 0;font-family:var(--mono);font-stretch:87.5%;font-size:1.75rem;line-height:1;font-weight:800;text-transform:uppercase;white-space:nowrap}
   .fs-helt.r-4 .fs-best,.fs-helt.r-5 .fs-best{color:var(--signal)}   /* 28 px fet: korall er lov fra 24 px (SPEC §2) */
   .fs-ring{position:absolute;inset:-4px -6px;width:calc(100% + 12px);height:calc(100% + 8px);overflow:visible;pointer-events:none}
-  .fs-best.medring{padding:10px 22px}   /* ringen står bare rundt et vindu med 4 eller 5 (SPEC §6D), ellers ren tekst */
+  .fs-best.medring{padding:var(--s2) var(--s4)}   /* ringen står bare rundt et vindu med 4 eller 5 (SPEC §6D), ellers ren tekst */
   .fs-ring path{fill:none;stroke:var(--signal);stroke-width:2.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
-  .fs-helt + .kredit.linje{margin-top:36px}
+  .fs-helt + .kredit.linje{margin-top:var(--s5)}
   :root .fs-helt:focus-visible{outline-offset:4px}
   #forside .sek{margin-top:var(--s7)}
   /* «Beste i dag»: tabell med 1 px hair mellom radene */
   .fs-tabell,.fs-matrise{width:100%;border-collapse:collapse}
-  .fs-tabell th,.fs-matrise thead th{padding:0 12px 10px 0;text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--hair)}
+  .fs-tabell th,.fs-matrise thead th{padding:0 var(--s2) var(--s2) 0;text-align:left;font-weight:500;color:var(--muted);border-bottom:1px solid var(--hair)}
   /* overskriftsraden står fast under toppen når «Vis alle» gir en lang tabell (skalering, punkt 8) */
-  .fs-tabell thead th{position:sticky;top:64px;z-index:2;padding-top:10px;background:var(--bg);border-bottom:0;box-shadow:inset 0 -1px 0 var(--hair)}
-  .fs-tabell td{padding:var(--s3) 12px var(--s3) 0;border-bottom:1px solid var(--hair);vertical-align:middle}
+  .fs-tabell thead th{position:sticky;top:64px;z-index:2;padding-top:var(--s2);background:var(--bg);border-bottom:0;box-shadow:inset 0 -1px 0 var(--hair)}
+  .fs-tabell td{padding:var(--s3) var(--s2) var(--s3) 0;border-bottom:1px solid var(--hair);vertical-align:middle}
   .fs-tabell tr.s{cursor:pointer}
   .fs-tabell tr.s:hover td{background:var(--hover)}
   .fs-tabell .fs-nr{width:56px;font-family:var(--mono);font-stretch:87.5%;font-size:.875rem;color:var(--muted)}
@@ -529,29 +538,29 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .fs-tabell .fs-nm .t-navn.lang{font-stretch:75%}
   .fs-tabell .fs-nm .etikett{display:block;margin-top:var(--s1)}
   .fs-tabell .fs-dom{white-space:nowrap}
-  .fs-tabell .fs-dom .t-listetall{display:inline-block;min-width:1.6ch;margin-right:10px;vertical-align:middle}
-  .fs-tabell .fs-dom .ord{display:inline-flex;flex-direction:column;gap:2px;vertical-align:middle}
+  .fs-tabell .fs-dom .t-listetall{display:inline-block;min-width:1.6ch;margin-right:var(--s2);vertical-align:middle}
+  .fs-tabell .fs-dom .ord{display:inline-flex;flex-direction:column;gap:var(--ruteluft);vertical-align:middle}
   .fs-domv{display:flex;align-items:center}   /* årsaken og tapet brytes ved stor tekst («Blåst ut · −1 vind»), tallet gjør ikke (runde 2 a) */
   .fs-domv .t-listetall{flex:none}
   .fs-domv .ord{min-width:0;white-space:normal}
   .fs-tabell .fs-dom b{font-weight:800}
   .fs-tabell .fs-bst{font-family:var(--mono);font-stretch:87.5%;font-size:1rem;font-weight:800;white-space:nowrap}
   .fs-tabell .fs-sv{white-space:nowrap}
-  .fs-tabell :is(.fs-dom,.fs-sv){padding-right:calc(var(--s3) - .25rem)}   /* 12 px, 8 ved 200 % tekst: tabellen er ikke bredere enn før surfehøyden kom inn (runde 2 a) */
+  .fs-tabell :is(.fs-dom,.fs-sv){padding-right:var(--s2)}   /* 12 px, 8 ved 200 % tekst: tabellen er ikke bredere enn før surfehøyden kom inn (runde 2 a) */
   .fs-tabell .fs-tim{width:250px}
-  .fs-stripe{display:grid;grid-template-columns:repeat(13,14px);gap:5px}
+  .fs-stripe{display:grid;grid-template-columns:repeat(13,14px);gap:var(--s1)}
   .vurd-s i.mork{background:var(--night)}
   .vurd-s i.miss{background:repeating-linear-gradient(135deg,var(--hatch) 0 1px,transparent 1px 4px);box-shadow:inset 0 0 0 1px var(--hair)}
   .fs-stripe i.vaert{background:transparent}
   .fs-bunn{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:var(--s3);margin-top:var(--s3)}
-  .fs-tegn{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0}
-  .fs-tegn span{display:inline-flex;align-items:center;gap:6px}
-  .fs-knapper{display:flex;gap:12px}
+  .fs-tegn{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin:0}
+  .fs-tegn span{display:inline-flex;align-items:center;gap:var(--s1)}
+  .fs-knapper{display:flex;gap:var(--s2)}
   /* «Neste 7 dager»: matrise uten bokser - fra 4 48 px korall, 3 30 px blekk, 0-2 18 px dempet */
   .fs-matrise thead th{text-align:center}
   .fs-matrise thead th:first-child{text-align:left}
   .fs-matrise thead th.idag{color:var(--ink);font-weight:800}
-  .fs-matrise tbody th{padding:0 12px 0 0;height:76px;text-align:left;font-family:var(--mono);font-stretch:87.5%;font-size:.875rem;font-weight:800;text-transform:uppercase;border-bottom:1px solid var(--hair)}
+  .fs-matrise tbody th{padding:0 var(--s2) 0 0;height:76px;text-align:left;font-family:var(--mono);font-stretch:87.5%;font-size:.875rem;font-weight:800;text-transform:uppercase;border-bottom:1px solid var(--hair)}
   .fs-matrise td{text-align:center;border-bottom:1px solid var(--hair);font-family:var(--mono);font-stretch:87.5%;font-weight:800;color:var(--muted)}
   .fs-matrise .mx{font-size:1.125rem;line-height:1;color:var(--muted)}
   .fs-matrise .r-0 .mx{font-weight:500}
@@ -566,10 +575,10 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .spw-hode .sp-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
   /* plata følger navnet (skriften under er regnet fra vindusbredden), så lange navn aldri står rett på bildet (SPEC §7) */
   .spw-plate{position:absolute;left:0;bottom:-64px;max-width:100%;padding:var(--s3) var(--s5) 0 var(--web-marg);background:var(--bg)}
-  .spw-reg{display:inline-flex;align-items:center;min-height:44px;margin:-12px 0 calc(-1 * var(--s1));color:var(--ink);font-weight:700;text-decoration:none}
+  .spw-reg{display:inline-flex;align-items:center;min-height:44px;margin:calc(-1 * var(--s3)) 0 calc(-1 * var(--s1));color:var(--ink);font-weight:700;text-decoration:none}
   .spw-plate .t-hero{font-size:min(var(--t-hero), calc((100vw - 2 * var(--web-marg)) / (var(--n) * .66)))}
   .spw-plate .t-hero.lang{font-size:min(var(--t-hero), calc((100vw - 2 * var(--web-marg)) / (var(--n) * .605)))}
-  .spw-inn{max-width:var(--web-w);margin:0 auto;padding:0 32px}
+  .spw-inn{max-width:var(--web-w);margin:0 auto;padding:0 var(--web-kant)}
   @media (min-width: 1360px){ .spw-inn{padding:0} }
   .fakta-linje.spw-meta{margin:0;gap:var(--s1) 0}   /* hodet har 64 px plate + 32 px luft (marginene slås sammen) */
   .spw-meta span + span::before{content:"·";margin:0 .6em}
@@ -579,12 +588,12 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .spw-dom{grid-column:1/6}
   .spw-dom .dom{margin-top:0}
   .spw-dom .dom-setn{font-size:var(--t-brod);line-height:var(--lh-brod);max-width:30em}
-  .spw-knapper{display:flex;flex-wrap:wrap;gap:12px;margin-top:var(--s4)}
+  .spw-knapper{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
   .spw-knapper .fav-btn{width:auto;height:auto;border-radius:var(--radius)}
   .spw-knapper .fav-btn[aria-pressed="true"]{background:var(--ink)}
   .spw-time{grid-column:7/10}
   .spw-time > .sek-spot{margin-top:0}
-  .spw-time .svell{margin-top:12px}
+  .spw-time .svell{margin-top:var(--s2)}
   .spw-time .t-surf.ingen{font-size:2.5rem;line-height:1.2;font-weight:500}   /* «–» (mørk time, Flatt, Treffer ikke): en tynn strek, ikke en bjelke i 72 px (feiljegeren, runde 4 k) */
   .spw-time .svell > .svell-sub{margin-top:var(--s3)}   /* kommaet i 96 px går under linja */
   .spw-time .maal{grid-template-columns:104px auto 1fr}
@@ -614,10 +623,10 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .spw .dagvelger{margin:0;padding:0;overflow:visible}
   .spw .dagvelger.sju{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 var(--s4)}
   .spw .dagvelger:not(.sju){flex-wrap:wrap;gap:var(--s1);margin-top:var(--s4)}
-  .dagknapp.stor{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-width:0;padding:14px 0 var(--s2);border-top:2px solid var(--hair);text-align:left}
+  .dagknapp.stor{display:flex;flex-direction:column;align-items:flex-start;gap:var(--s2);min-width:0;padding:var(--s3) 0 var(--s2);border-top:2px solid var(--hair);text-align:left}
   .dagknapp.stor .ud{color:var(--muted);font-size:var(--t-etikett)}
   .dagknapp.stor[aria-pressed="true"] .ud{color:var(--ink);font-weight:800}
-  .dk-v{display:flex;flex-wrap:wrap;align-items:flex-end;gap:2px var(--s2);margin-top:6px}
+  .dk-v{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--ruteluft) var(--s2);margin-top:var(--s1)}
   .dk-tall{font-size:3rem;line-height:.84}
   .dk-ord{line-height:1.2;font-weight:800}
   .dagknapp.stor.miss .dk-ord,.dagknapp.stor.dark .dk-ord,.dagknapp.stor.over .dk-ord,.dagknapp.stor.forbud .dk-ord{color:var(--muted);font-weight:500}
@@ -627,7 +636,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .dk-sub + .dk-sub{color:var(--muted)}
   /* «Time for time»: tabellen med etikettkolonne på 144 px (timestripe.js, {bred: true}) */
   .tstripe.bred{display:grid;grid-template-columns:144px minmax(0,1fr);margin-top:var(--s3);cursor:default}
-  .tetik{display:grid;grid-template-rows:28px 50px 76px 28px 38px 72px;line-height:1.2;font-weight:500;color:var(--muted)}
+  .tetik{display:grid;grid-template-rows:28px 50px 74px 28px 38px 72px;line-height:1.2;font-weight:500;color:var(--muted)}
   .tetik span{justify-self:start;display:flex;align-items:center;gap:var(--s1)}
   .tetik span:last-child{flex-direction:column;align-items:flex-start;justify-content:center}
   .tetik small{font-size:inherit;text-transform:none;letter-spacing:0}
@@ -637,18 +646,18 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .tstripe.bred .tnote{grid-column:2}
   .tstripe.bred .tikk{height:28px;font-size:var(--t-etikett);line-height:28px}
   .tstripe.bred .tikk em{line-height:28px}
-  .tstripe.bred .skygge{top:28px;height:264px}
+  .tstripe.bred .skygge{top:28px;height:262px}
   .tstripe.bred .segs{margin-top:var(--s2)}
-  .tstripe.bred .kolonner{--srf-bunn:126px}
-  .tstripe.bred .srf{gap:var(--s1);height:66px;margin-top:10px}
+  .tstripe.bred .kolonner{--srf-bunn:124px}
+  .tstripe.bred .srf{gap:var(--s1);height:66px;margin-top:var(--s2)}
   .tstripe.bred .srf b,.tstripe.bred .sfr b{font-family:var(--mono);font-stretch:75%;font-size:var(--t-etikett);line-height:1;font-weight:700}
   .tstripe.bred .sfr{display:flex;align-items:center;justify-content:center;height:24px;margin-top:var(--s1)}
   .tstripe.bred .vnd{height:34px;margin-top:var(--s1)}
   .tstripe.bred .vnd b{font-size:var(--t-etikett)}
   .tstripe.bred .tk.mork .srf,.tstripe.bred .tk.mork .sfr{color:var(--dim)}
   .tstripe.bred .tide{height:64px}
-  .tstripe.bred .ring{top:28px;height:192px}
-  .tstripe.bred .naalinje{top:28px;height:264px}
+  .tstripe.bred .ring{top:28px;height:190px}
+  .tstripe.bred .naalinje{top:28px;height:262px}
   .spw .sp-tilbakena{margin-top:var(--s3)}
   .spw .hvorfor{max-width:880px;margin-top:var(--s4)}
   /* «Spotten» og «Om spotten» */
@@ -658,8 +667,8 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .spw-to .sek-spot{margin-top:0}
   .spw-fig{margin:0}
   .spw-fig .minikart{display:block;width:100%;max-width:520px;height:auto;margin:var(--s2) 0 0}
-  .spw-fig figcaption{margin-top:12px}
-  .hv-tab > div{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:0 var(--s4);padding:12px 0}
+  .spw-fig figcaption{margin-top:var(--s2)}
+  .hv-tab > div{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr);gap:0 var(--s4);padding:var(--s3) 0}
   .hv-tab dt{grid-row:auto}
   .hv-tab dd.hv-e{grid-column:3}
   .hv-tab dd.hv-v.bred{grid-column:2 / span 2}
@@ -670,9 +679,9 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .uke2 .rute{box-shadow:none;border:1px dashed var(--muted)}
   .uke2 .rute.r-4,.uke2 .rute.r-5{border-color:var(--ink)}
   .spw-om{margin:0}
-  .spw-om div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:12px 0;border-bottom:1px solid var(--hair)}
+  .spw-om div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--hair)}
   .spw-om div:first-child{border-top:1px solid var(--hair)}
-  .spw-om dt{margin:0;padding-top:2px}
+  .spw-om dt{margin:0;padding-top:var(--ruteluft)}
   .spw-om dd{margin:0;font-size:1rem;line-height:1.4}
 }
 
@@ -714,74 +723,74 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .offliste{max-height:40vh;overflow:auto;margin-top:var(--s2)}
 
 /* ---------- B 4.0: spotsiden på mobil (SPEC §6B) ----------
-   Kornfoto øverst, 160 px (Trykk i lyst tema, Lodd i mørkt), navnet på en plate i papirfargen som går 34 px ned over
+   Kornfoto øverst, 160 px (Trykk i lyst tema, Lodd i mørkt), navnet på en plate i papirfargen som går 40 px ned over
    bildekanten, så dom, time, timestripe og retningsskive. Aldri tekst rett på bildet og aldri korall i bildet
    (SPEC §7). Nettsiden (fra 1024 px, .spw) bruker de samme delene, se «Nettsiden: spotsiden» lenger ned. */
-.sp-hode{position:relative;margin:0 calc(-1 * var(--s3)) 34px;height:calc(160px + env(safe-area-inset-top,0px));background:var(--sunken);box-shadow:0 0 0 1px var(--bildekant)}   /* 160 px (fra 220): dommen skal stå i første skjermbilde */
+.sp-hode{--ned:var(--s5);position:relative;margin:0 calc(-1 * var(--s3)) var(--ned);height:calc(160px + env(safe-area-inset-top,0px));background:var(--sunken);box-shadow:0 0 0 1px var(--bildekant)}   /* 160 px (fra 220): dommen skal stå i første skjermbilde */
 .sp-hode.uten{height:calc(112px + env(safe-area-inset-top,0px));background:none;box-shadow:none}
 .sp-foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%;display:block}
 .sp-foto.lodd,.skive .b.lodd{display:none}
 .sp-knapper{position:absolute;left:8px;right:8px;top:calc(4px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;align-items:center}
 .sp-tilbake{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;height:44px;cursor:pointer}
-.sp-tilbake > span{display:inline-flex;align-items:center;gap:var(--s1);height:36px;padding:0 12px 0 var(--s2);background:var(--bg);color:var(--ink);font-weight:700}
+.sp-tilbake > span{display:inline-flex;align-items:center;gap:var(--s1);height:36px;padding:0 var(--s3) 0 var(--s2);background:var(--bg);color:var(--ink);font-weight:700}
 .sp-fav{position:relative;display:grid;place-items:center;width:44px;height:44px}
 .sp-fav::before{content:"";position:absolute;inset:4px;background:var(--bg)}
 .sp-fav .fav-btn{position:relative;border-radius:var(--radius)}
 .sp-fav .fav-btn[aria-pressed="true"]{background:none}
-.sp-navn{position:absolute;left:0;bottom:-34px;max-width:100%;padding:12px var(--s3) 0;background:var(--bg)}
+.sp-navn{position:absolute;left:0;bottom:calc(-1 * var(--ned));max-width:100%;padding:var(--s2) var(--s3) 0;background:var(--bg)}
 /* lange navn: smalere snitt, og skriften krympes så det lengste ordet får plass på én linje (--n = antall tegn) */
 .sp-navn .t-hero{font-size:min(var(--t-hero), calc((100vw - 32px) / (var(--n) * .66)))}   /* korte navn krymper først ved forstørret tekst */
 .sp-navn .t-hero.lang{font-size:min(var(--t-hero), calc((100vw - 32px) / (var(--n) * .605)))}
-.sp-inn{padding-top:10px}
+.sp-inn{padding-top:var(--s2)}
 .sp-meta,.sp-merker{margin:0}
 .sp-merker{margin-top:var(--s1);color:var(--ink)}
-.kredit{margin:6px 0 0;font-family:var(--mono);font-stretch:87.5%;font-size:.6875rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}   /* stor tekst: «Copernicus/Kartverket» brytes i stedet for å gå ut av kolonnen (feiljegeren, funn 18) */
-.kredit.liten{margin-top:10px}
+.kredit{margin:var(--s1) 0 0;font-family:var(--mono);font-stretch:87.5%;font-size:.6875rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}   /* stor tekst: «Copernicus/Kartverket» brytes i stedet for å gå ut av kolonnen (feiljegeren, funn 18) */
+.kredit.liten{margin-top:var(--s2)}
 .kredit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
 /* den ene linja under toppbildet: linja er 44 px høy, og lenka fyller høyden (44 px trykkflate uten å ligge over nabotekst) */
 .kredit.linje{display:flex;flex-wrap:wrap;align-items:center;min-height:44px;margin:0;white-space:pre-wrap}
 .kredit.linje a{display:inline-flex;align-items:center;min-height:44px}
-.kredit.linje + .dom{margin-top:6px}
+.kredit.linje + .dom{margin-top:var(--s1)}
 .kilder.foto{margin-top:var(--s2)}
 /* sikkerheten på egen linje på 44 px, og 14 px til neste linje, så trykkflatene til sikkerheten og «kystmodell 100 m» ikke ligger
    oppå hverandre (feiljegeren, runde 2 viktig 1) */
-.sp-inn .kilder.sikk{margin-top:18px;line-height:0}   /* 32 px til teksten */
-.kilder.sikk + .kilder{margin-top:14px}
+.sp-inn .kilder.sikk{margin-top:var(--s3);line-height:0}   /* 32 px til teksten */
+.kilder.sikk + .kilder{margin-top:var(--trykk-luft)}
 .kilder.sikk .forklar{margin:0}
 .kilder a{color:inherit;text-underline-offset:2px}
 /* S38 2 a: etiketter som åpner forklaringsarket. Trykkflaten er 44 px høy (14 px over og under en 16 px linje) uten å
    flytte teksten, og prikkete strek under viser at de kan trykkes. Fokus: den felles ringen (:root :focus-visible). */
-.forklar{all:unset;box-sizing:border-box;position:relative;z-index:1;display:inline-block;min-width:44px;padding:14px 0;margin:-14px 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;text-decoration:underline dotted;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.forklar{all:unset;box-sizing:border-box;position:relative;z-index:1;display:inline-block;min-width:44px;padding:var(--trykk-luft) 0;margin:calc(-1 * var(--trykk-luft)) 0;font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;text-decoration:underline dotted;text-decoration-color:var(--muted);text-decoration-thickness:1px;text-underline-offset:3px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .forklar:hover{text-decoration-style:solid;text-decoration-color:currentColor}
 .forklar:active{background:var(--trykk)}
 .kilder .forklar,.spw-om .forklar{line-height:16px}
 .forklar .fk{display:inline}   /* teksten selv: målt for seg, så den store trykkflaten ikke regnes som tekst som overlapper */
 .maal > .etikett{min-width:0}
 .maal .forklar{max-width:100%;overflow-wrap:anywhere}   /* med 200 % tekst er «TIDEVANN» bredere enn kolonnen: brytes i stedet for å gå inn i tallet */
-.dom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:20px}
-.dom-v{display:flex;align-items:flex-end;gap:12px;min-width:0}
-.dom-ord{display:flex;flex-direction:column;gap:3px;min-width:0}
+.dom{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s2);margin-top:var(--s3)}
+.dom-v{display:flex;align-items:flex-end;gap:var(--s2);min-width:0}
+.dom-ord{display:flex;flex-direction:column;gap:var(--strek-luft);min-width:0}
 .dom-ord b{font-family:var(--mono);font-stretch:87.5%;font-size:.8125rem;line-height:1.23;font-weight:800;letter-spacing:var(--sperr);text-transform:uppercase}
-.dom-h{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.dom-h{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:var(--strek-luft)}
 .dom .t-vindu{color:var(--ink);white-space:nowrap}   /* korall først fra 4 (SPEC §5) */
 .dom.r-4 .t-vindu,.dom.r-5 .t-vindu{color:var(--signal)}
-.dom-setn{margin:20px 0 0;font-size:1.125rem;line-height:1.444}
-.fakta-linje{display:flex;flex-wrap:wrap;gap:var(--s1) 14px;margin:14px 0 0;line-height:var(--lh-etikett);font-weight:500;color:var(--ink)}
+.dom-setn{margin:var(--s3) 0 0;font-size:1.125rem;line-height:1.444}
+.fakta-linje{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin:var(--s3) 0 0;line-height:var(--lh-etikett);font-weight:500;color:var(--ink)}
 .sek-spot > .tdom{display:inline-flex;align-items:center;gap:var(--s2)}
 .tdom .to{font-weight:700;color:var(--ink)}
 /* årsaken og tapte poeng på egen linje (designrevisjon fase 3 punkt 4 og 5): stiplet blekk, ikke korall */
 .tgrunn{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s1) 0;margin:calc(-1 * var(--s2)) 0 0;color:var(--ink);font-weight:700}
-.tgrunn .tapt{display:inline-flex;align-items:center;gap:5px}
+.tgrunn .tapt{display:inline-flex;align-items:center;gap:var(--s1)}
 .tgrunn .tapt i{box-sizing:border-box;width:10px;height:10px;border:1.5px dashed var(--ink)}
 .tgrunn .sk{white-space:pre}
 .dom-grunn{line-height:var(--lh-etikett);font-weight:700;color:var(--ink)}
-.ik{flex:none;margin-right:6px;vertical-align:-2.5px;color:var(--muted)}
+.ik{flex:none;margin-right:var(--s1);vertical-align:-2.5px;color:var(--muted)}
 .ik .pk{fill:var(--bg)}
 .ik.sv{color:var(--swell-miss)}
 .ik.sv.inne{color:var(--ink)}
 .ik.sv.hoy{color:var(--signal)}   /* korall bare når timen er 4 eller mer (fase 3 punkt 4) */
-.svell{margin-top:18px}
-.svell .t-svell{margin-top:6px}
+.svell{margin-top:var(--s3)}
+.svell .t-svell{margin-top:var(--s2)}
 .svell .t-svell .enhet{margin-left:var(--s1);font-size:1.25rem;font-weight:700}
 /* Tallet står alltid på én linje («3,0–3,7 m» ble «3,0–3,» og «7 m» ved 1024 til 1280 px, feiljegeren 25.11.2026 funn 1).
    Skriften følger kolonnen: --n er antall tegn (spot.js), et tegn er høyst .54 em (målt .45 til .53), og «m» tar 2 rem. */
@@ -793,22 +802,25 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .t-surf.mork,.t-surf.ingen{color:var(--muted)}
 .svell-sub{margin-top:var(--s1);font-size:1rem;line-height:1.375}
 .maalene{display:grid;margin-top:var(--s3)}
-.maal:not(:last-child){box-sizing:border-box;min-height:45px;padding-bottom:10px}   /* en rad er minst 44 px (45, for etiketten kan stå en brøkdel av en piksel lavere), så trykkflatene bak etikettene ikke ligger oppå hverandre (feiljegeren 25.11.2026, funn 16) */
-.maal{display:grid;grid-template-columns:110px auto 1fr;align-items:baseline;column-gap:12px}
+.maal:not(:last-child){box-sizing:border-box;min-height:45px;padding-bottom:var(--s2)}   /* en rad er minst 44 px (45, for etiketten kan stå en brøkdel av en piksel lavere), så trykkflatene bak etikettene ikke ligger oppå hverandre (feiljegeren 25.11.2026, funn 16) */
+.maal{display:grid;grid-template-columns:110px auto 1fr;align-items:baseline;column-gap:var(--s2)}
 .maal .mv{font-family:var(--mono);font-stretch:87.5%;font-size:1.375rem;line-height:1.1;font-weight:800;white-space:nowrap}
-.maal .mv .enhet{margin-left:3px;font-size:.8125rem;font-weight:700}
+.maal .mv .enhet{margin-left:var(--strek-luft);font-size:.8125rem;font-weight:700}
 .maal .mv .ordv{font-size:.8125rem;letter-spacing:var(--sperr);text-transform:uppercase}
 .maal .mu{min-width:0;overflow-wrap:anywhere;font-size:1rem;line-height:1.375;color:var(--muted)}
 .maal .mu-pref{grid-column:2 / -1;font-size:1rem;line-height:1.375;color:var(--ink)}   /* spotens tidevannsregel på egen linje under TIDEVANN-raden (mobil, S33 a) */
 /* dagvelgeren: ukedag, dagens tall i ruta fra ukeoversikten, dato */
-.dagvelger{display:flex;gap:2px;margin:0 calc(-1 * var(--s3));padding:0 var(--s3);overflow-x:auto;scrollbar-width:none}
+.dagvelger{display:flex;gap:var(--ruteluft);margin:0 calc(-1 * var(--s3));padding:0 var(--s3);overflow-x:auto;scrollbar-width:none}
 /* mobil: rett under metalinja og over dommen, og den blir stående øverst når siden rulles - dag, dom og time står sammen */
-.sp-inn > .dagvelger{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;margin-top:var(--s1);padding-top:2px;background:var(--bg);border-bottom:.75px solid var(--ink)}
+.sp-inn > .dagvelger{position:sticky;top:env(safe-area-inset-top,0px);z-index:4;margin-top:var(--s1);padding-top:var(--ruteluft);background:var(--bg);border-bottom:.75px solid var(--ink)}
 .sp-inn > .dagvelger + .dom{margin-top:var(--s3)}
 /* Lave skjermer (under 700 px, f.eks. 360 x 640 og iPhone SE): luften mellom dom, faktalinje og KL.-blokk strammes til
    trinnene 4, 8 og 16, så dag, dom og timen (KL.-blokka) får plass over fanelinja etter dagbytte. På smale skjermer er
    etikettkolonnen i radene smalere, så forklaringen til høyre sjeldnere går over to linjer. */
 @media (max-width: 1023px) and (max-height: 700px){
+  .sp-hode{--ned:var(--s4)}   /* navneplata 24 px ned over bildekanten (ellers 40) */
+  .sp-inn .tstripe{margin-top:var(--s2)}
+  .sp-inn .kilder{margin-top:var(--s4)}
   .sp-inn .dom-setn{margin-top:var(--s2);font-size:1rem;line-height:1.375}   /* 16/22, nedre ende av SPEC §3 «16–18/22–26» */
   .sp-inn .fakta-linje{margin-top:var(--s2)}
   .sp-inn #spOver .sek-spot{margin:var(--s2) 0 var(--s2)}
@@ -827,7 +839,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
      linja, så tallet ble skjøvet 7 px ned. Her står etiketten øverst og tallet på første linje, uten luft under raden:
      12 px lavere, så tidevannet står over fanelinja også i en time med lang sjø (feiljegeren, runde 3 m) */
   .sp-inn #spOver .maal.lang{padding-bottom:0}
-  .sp-inn #spOver .maal.lang > .etikett{grid-row:1 / span 2;align-self:start;padding-top:9px}
+  .sp-inn #spOver .maal.lang > .etikett{grid-row:1 / span 2;align-self:start;padding-top:var(--s2)}
 }
 @media (max-width: 379px){ .sp-inn .maal{grid-template-columns:104px auto 1fr} }
 /* iPhone SE (375 x 548 i Safari, 320 x 568): radene på 44 px skyver tidevannet under fanelinja etter dagbytte (Farstadsanden,
@@ -855,18 +867,18 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .sp-inn #spOver .maal.lang > .etikett{grid-row:auto;align-self:auto;padding-top:0}
 }
 .dagvelger::-webkit-scrollbar{display:none}
-.dagknapp{all:unset;box-sizing:border-box;flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--s1);min-width:44px;min-height:44px;padding:var(--s1) var(--s1) 6px;border-bottom:3px solid transparent;cursor:pointer}
+.dagknapp{all:unset;box-sizing:border-box;flex:none;display:flex;flex-direction:column;align-items:center;gap:var(--s1);min-width:44px;min-height:44px;padding:var(--s1);border-bottom:3px solid transparent;cursor:pointer}
 .dagknapp .ud,.dagknapp .dt{line-height:1;font-weight:500;color:var(--muted)}
 .dagknapp .dt{color:var(--ink)}
 .dagknapp[aria-pressed="true"]{border-bottom-color:var(--ink)}
 .dagknapp[aria-pressed="true"] .ud{font-weight:800;color:var(--ink)}
 .dagknapp .rute.over{box-shadow:inset 0 0 0 1px var(--hair)}
-/* timestripa (docs/js/timestripe.js): tikk 16, strek 4, segmenter 38, surf 48, vind 30, tidevann 52 */
-.tstripe{position:relative;margin-top:14px;touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
+/* timestripa (docs/js/timestripe.js): tikk 16, strek 4, segmenter 4 + 38, surf 8 + 48, vind 8 + 30, tidevann 8 + 52 (i alt 200 under tikkene) */
+.tstripe{position:relative;margin-top:var(--s3);touch-action:pan-y;cursor:ew-resize;user-select:none;-webkit-user-select:none}
 .tstripe .tikk{position:relative;display:grid;height:16px;font-family:var(--mono);font-stretch:87.5%;font-size:.75rem;line-height:14px;color:var(--muted)}
 .tstripe .tikk span{text-align:center;white-space:nowrap}
 .tstripe .tikk em{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-weight:800;text-transform:uppercase;color:var(--ink)}
-.tstripe .skygge{position:absolute;left:0;right:0;top:16px;height:201px;display:grid;pointer-events:none}
+.tstripe .skygge{position:absolute;left:0;right:0;top:16px;height:202px;display:grid;pointer-events:none}
 .tstripe .skygge .natt{background:var(--night)}
 .tstripe .skygge .skum{background:var(--dusk)}
 .tstripe .kolonner{position:relative;display:grid}
@@ -874,7 +886,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .tstripe .bst{height:4px}
 .tstripe .bst.pa{background:var(--ink)}
 .tstripe .bst.pa.k{background:var(--signal)}
-.tstripe .segs{display:grid;grid-template-rows:repeat(5,6px);gap:2px;height:38px;margin:5px 15% 0}
+.tstripe .segs{display:grid;grid-template-rows:repeat(5,6px);gap:var(--ruteluft);height:38px;margin:var(--s1) 15% 0}
 .tstripe .segs i{background:var(--unreached)}
 .tstripe .segs i.pa{background:var(--ink)}
 .tstripe .segs.r-4 i.pa,.tstripe .segs.r-5 i.pa{background:var(--signal)}
@@ -883,8 +895,8 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 /* tapte poeng: stiplet blekk, og bare på valgt time (designrevisjon fase 3 punkt 4); teksten står i KL.-blokka */
 .tstripe .tk.valgt .segs i.tapt{background:none;border:1px dashed var(--ink)}
 /* surfehøyden ved spoten: stolpe med fast skala 0 til max_height, tynn linje ved ideal_height */
-.tstripe .kolonner{--srf-bunn:101px}
-.tstripe .srf{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:48px;margin-top:6px}
+.tstripe .kolonner{--srf-bunn:102px}
+.tstripe .srf{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:48px;margin-top:var(--s2)}
 .tstripe .srf .sbx{display:flex;align-items:flex-end;justify-content:center;width:100%;height:48px;box-shadow:inset 0 -1px 0 var(--hair)}
 .tstripe .srf .sbx i{display:block;width:44%;background:var(--ink)}
 .tstripe .srf .sbx.miss{background:repeating-linear-gradient(45deg,var(--hatch) 0 1.5px,transparent 1.5px 5px)}
@@ -921,15 +933,15 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .tstripe .tsvg .eks{fill:var(--ink)}
 .tstripe .tsvg text{font-family:var(--mono);font-stretch:87.5%;font-size:12px;font-weight:700;text-transform:uppercase;fill:var(--ink);stroke:var(--bg);stroke-width:3px;paint-order:stroke}
 .tstripe .tsvg .valgt{fill:var(--bg);stroke:var(--ink);stroke-width:2}
-.tstripe .ring{position:absolute;top:16px;height:141px;box-shadow:inset 0 0 0 2px var(--ink);pointer-events:none}
+.tstripe .ring{position:absolute;top:16px;height:142px;box-shadow:inset 0 0 0 2px var(--ink);pointer-events:none}
 .tstripe:focus-within .ring{outline:2px solid var(--focus);outline-offset:2px}
-.tstripe .naalinje{position:absolute;top:16px;width:1px;height:201px;background:var(--ink);pointer-events:none}
+.tstripe .naalinje{position:absolute;top:16px;width:1px;height:202px;background:var(--ink);pointer-events:none}
 @media (prefers-reduced-motion: no-preference){.tstripe .ring{transition:left 160ms ease}}
 .sp-tilbakena:empty{display:none}
-.sp-tilbakena{margin-top:12px}
-.sp-tilbakena .tilbakena{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 18px;box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;cursor:pointer}
+.sp-tilbakena{margin-top:var(--s3)}
+.sp-tilbakena .tilbakena{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;min-height:44px;padding:0 var(--s3);box-shadow:inset 0 0 0 2px var(--ink);font-weight:700;cursor:pointer}
 /* retningsskiva (docs/js/skive.js): bildet svakt under hele skiva, i full styrke i svellvinduet */
-.skive-rad{display:flex;align-items:center;gap:18px;margin-top:var(--s3)}
+.skive-rad{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s3)}
 .skive{position:relative;flex:none;width:168px;height:168px}
 .skive .b{position:absolute;left:23px;top:23px;width:122px;height:122px;border-radius:50%;opacity:.35}
 .skive .b.iv{opacity:1}
@@ -950,11 +962,11 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .skive .m0{fill:var(--bg)}
 .skive .m1{fill:var(--ink)}
 .skive .hr text{font-family:var(--mono);font-stretch:87.5%;font-size:12px;font-weight:700;text-anchor:middle;fill:var(--ink);stroke:var(--bg);stroke-width:3px;paint-order:stroke}
-.skive-forkl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:14px}
-.skive-forkl > span{display:flex;flex-direction:column;gap:3px}
+.skive-forkl{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:var(--s3)}
+.skive-forkl > span{display:flex;flex-direction:column;gap:var(--strek-luft)}
 .skive-forkl .v{font-size:1rem;line-height:1.3125}
 .skive-forkl .u{font-size:var(--t-gml-13);line-height:1.3;color:var(--muted)}
-.sp-inn .kilder{margin-top:32px;line-height:1.385}
+.sp-inn .kilder{margin-top:var(--s5);line-height:1.385}
 /* mørkt tema: Lodd-bildene */
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]) .sp-foto.trykk,:root:not([data-theme="light"]) .skive .b.trykk{display:none}
@@ -987,7 +999,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .sp-tilbake:hover > span,.hvorfor summary:hover{background:var(--hover)}
   .sekknapp:hover,.avbryt:hover,.link:hover,.del:hover,.back:hover,.hjem-fra:hover,.spw-reg:hover,.favlinje:hover .t-navn{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
   .tabs a:hover,.topnav a:hover,.sekknapp:hover{color:var(--ink)}
-  .tabs a:not([aria-current="page"]):hover span{border-bottom:1px solid var(--ink);padding-bottom:5px}
+  .tabs a:not([aria-current="page"]):hover span{border-bottom:1px solid var(--ink);padding-bottom:calc(var(--strek-luft) + var(--ruteluft))}
   .faner button:not([aria-pressed="true"]):hover::after,.fs-faner button:not([aria-pressed="true"]):hover::after{height:1px}
 }
 .knapp1:active,.primary:active{background:var(--trykk);color:var(--ink)}
