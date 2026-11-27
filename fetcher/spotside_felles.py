@@ -86,6 +86,7 @@ WD = ["mandag", "tirsdag", "onsdag", "torsdag", "fredag", "lørdag", "søndag"]
 MND = ["januar", "februar", "mars", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "desember"]
 MISS_ID, MISS_DAY = "steinkrossa", TODAY + dt.timedelta(days=5)   # dagen uten tall (punkt 10)
 sys.path.insert(0, str(ROOT / "fetcher"))
+import longrange  # noqa: E402
 import rating  # noqa: E402
 import sun  # noqa: E402
 import testserver  # noqa: E402
@@ -112,6 +113,15 @@ def _watchdog(navn, grense_s):
         print(f"TIDSAVBRUDD: {navn} brukte over {grense_s}s - avbrutt (se CLAUDE.md).", file=sys.stderr, flush=True)
         os._exit(124)
     t = threading.Timer(grense_s, _kill); t.daemon = True; t.start(); return t
+
+
+def split_gammelt(fc, **kw):
+    """publish.split() uten feltet «langt_fram» (27.11.2026): alle påstandene i denne fila fra før feltet kom, kjører mot
+    et varsel uten det. Det er beviset på at et gammelt varsel tegnes som før. Det nye står i «langt fram» nederst i løkka."""
+    import publish
+    ov, det = publish.split(fc, **kw)
+    ov.pop("langt_fram", None)
+    return ov, det
 
 
 def serve():
@@ -357,7 +367,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
     watchdog = _watchdog(fil_navn, grense_s)
     srv, port = serve()
     import publish
-    overview, details = publish.split(FORECAST)
+    overview, details = split_gammelt(FORECAST)
     # punkt 10: én dag uten tall for Steinkrøssa, i både oversikten og detaljfila
     def blank(h):
         if oslo_day(h["t"]) == MISS_DAY.isoformat():
@@ -369,7 +379,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
     fc_miss = json.loads(json.dumps(FORECAST))
     for s in fc_miss["spots"]:
         if s["id"] == MISS_ID: s["hours"] = [blank(h) for h in s["hours"]]
-    overview, details = publish.split(fc_miss)   # oversikt-2: sammendragene regnes av publish.py på det endrede varselet
+    overview, details = split_gammelt(fc_miss)   # oversikt-2: sammendragene regnes av publish.py på det endrede varselet
     OV_BODY = json.dumps(overview, ensure_ascii=False)
     DET_BODY = {sid: json.dumps(d, ensure_ascii=False) for sid, d in details.items()}
     OV = {s["id"]: s for s in overview["spots"]}
@@ -2321,6 +2331,66 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     assert dk[:3] == ["3px", INK, "2px"] and dk[3] != INK and dk[4] == 0, f"valgt dag på nettsiden: 3 px blekk under (ikke 4 px over), og tidevannsregelen står i «Om spotten», ikke i raden: {dk}"
                     ring(["#viewSpot .dagknapp.stor", "#viewSpot .fav-btn", "#viewSpot #loggHer", "#spotRegion"], "spotsiden")
                 print(f"designrevisjonen fase 2 ({label}): én knappefamilie og én fokusring, {'fire faner, «Fra Tromsø» til Innstillinger, regionfaner, seksjonsstreken i Søk, Logger og Innstillinger, dagvelgeren øverst' if mobile else 'ordmerket 28 px, hover og valgt dag med 3 px strek under'} - OK")
+                # ---- Langt fram (svar.md 27.11.2026 kl. 08.40): høydespennet blir bredere fra dag 4, og dag 8 og utover har én linje.
+                # Bare visning: poeng, ord og farge er som før. Kurven kommer fra henteren (longrange.langt_fram()). ----
+                LF = longrange.langt_fram()
+                gen_ms = int(dt.datetime.fromisoformat(FORECAST["generated"].replace("Z", "+00:00")).timestamp() * 1000)
+                lf = page.evaluate("""([LF, gen]) => {
+                    const H = Front.helpers, t = (d) => new Date(gen + (d - 1) * 864e5 + 12 * 36e5).toISOString();
+                    const time = (d, x) => ({t: t(d), stars: 3, light: 'dag', surf_height: 1.52, surf_height_sets: 1.93, ...(x || {})});
+                    const les = (lf) => { if(lf === undefined) delete DATA.langt_fram; else DATA.langt_fram = lf;
+                        const ut = {}; for(let d = 1; d <= 17; d++){ const h = time(d); ut[d] = [H.heightText(h), H.modellHoyde(h), H.langtFramLinje(h), ratingWord(h), H.stars(h), H.hoydeMedMerke(h), H.dagFram(h)]; } return ut; };
+                    const uten = les(undefined), med = les(LF);
+                    const en = (lf, d, x) => { DATA.langt_fram = lf; const h = time(d, x); return [H.heightText(h), H.modellHoyde(h), H.langtFramLinje(h)]; };
+                    const ut = {uten, med,
+                        nedre: en({...LF, spenn: {"5": [0.8, 0.5]}}, 5), smaa: en(LF, 9, {stars: 0, surf_height: 0.31, surf_height_sets: 0.39}),
+                        sjo: en(LF, 5, {stars: 0, low_reason: 'stormsjo', surf_height: 0.9, surf_height_sets: 1.2, bw_height: 2.65, wind_speed: 15, wind_type: 'onshore'}),
+                        flat: en(LF, 9, {stars: 0, surf_height: 0.04, surf_height_sets: 0.05}),
+                        ugyldig: [[-1, 2], [2, 1], [0.5, -1], "x", [0, null], [1, 0]].map(f => en({...LF, spenn: {"5": f}}, 5)[0]),
+                        maalt: [3, 0, 10, 11, -1, "3", 2.5, null].map(n => en({...LF, treff_av_10: n}, 9)[2]),
+                        utenLinje: en({...LF, linje_fra_dag: null}, 9)[2]};
+                    delete DATA.langt_fram; return ut; }""", [LF, gen_ms])
+                for d in range(1, 18):
+                    u, m = lf["uten"][str(d)], lf["med"][str(d)]
+                    assert u[:3] == ["1,5–1,9", None, None] and u[5] == "1,5–1,9 m", f"langt fram ({label}): uten feltet i varselet står høyden som før, og det er ingen linje (dag {d}): {u}"
+                    assert m[3:5] == u[3:5] == ["Bra", 3], f"langt fram ({label}): ordet og poengene er de samme med og uten feltet (dag {d}): {m} {u}"
+                    assert m[6] == d, f"langt fram ({label}): dagen regnes som day_index() i henteren (dag {d}): {m}"
+                    if d > 16:
+                        assert m[:2] == u[:2], f"langt fram ({label}): utenfor varselets 16 dager står høyden som den er (dag {d}): {m} {u}"
+                    elif d <= 3:
+                        assert m == u, f"langt fram ({label}): dag 1-3 er uendret, tegn for tegn (dag {d}): {m} {u}"
+                    else:
+                        venter = longrange.hoydespenn_tekst(1.52, 1.93, d)
+                        assert m[0] == venter and venter.startswith("flatt til ") and m[1] == "1,5–1,9" and m[5] == venter + " m", f"langt fram ({label}): dag {d} skal vise «{venter}», og modellens tall for seg: {m}"
+                        assert float(m[0].split()[-1].replace(",", ".")) > 1.93 and "-" not in m[0] and "0,0" not in m[0], f"langt fram ({label}): øvre grense over modellens, aldri under 0 (dag {d}): {m}"
+                    assert m[2] == ("Langt fram, kan endre seg" if 8 <= d <= 17 else None), f"langt fram ({label}): linja fra dag 8 og ikke før (dag {d}): {m}"
+                assert [float(lf["med"][str(d)][0].split()[-1].replace(",", ".")) for d in range(4, 17)] == sorted(float(lf["med"][str(d)][0].split()[-1].replace(",", ".")) for d in range(4, 17)), f"langt fram ({label}): spennet blir bredere jo lenger fram: {lf['med']}"
+                assert lf["nedre"][:2] == ["1,2–2,4", "1,5–1,9"], f"langt fram ({label}): en nedre grense over flat-grensa står som tall: {lf['nedre']}"
+                assert lf["smaa"][0] == "flatt til 1,3", f"langt fram ({label}): 0,3–0,4 m på dag 9: {lf['smaa']}"
+                assert lf["sjo"][:2] == ["2,7", None], f"langt fram ({label}): sjøen ved spoten (S45 2) er ikke surfehøyden og gjøres ikke bredere: {lf['sjo']}"
+                assert lf["flat"][:2] == [None, None], f"langt fram ({label}): en flat time har ingen høyde, heller ikke langt fram: {lf['flat']}"
+                assert lf["ugyldig"] == ["1,5–1,9"] * 6, f"langt fram ({label}): ugyldige tall i feltet gir høyden som før: {lf['ugyldig']}"
+                assert lf["maalt"] == ["Treffer ca. 3 av 10 ganger så langt fram", "Treffer ca. 0 av 10 ganger så langt fram", "Treffer ca. 10 av 10 ganger så langt fram"] + ["Langt fram, kan endre seg"] * 5, f"langt fram ({label}): den målte linja bare med et heltall 0-10: {lf['maalt']}"
+                assert lf["utenLinje"] is None, f"langt fram ({label}): uten linje_fra_dag er det ingen linje: {lf['utenLinje']}"
+                # på skjermen: Unstad dag 9 (linja én gang under dommen, «Modellen sier» under tallet), dag 2 (som før), og uten feltet (som før)
+                dag9, dag2 = [(dt.datetime.fromtimestamp(gen_ms / 1000, dt.timezone.utc) + dt.timedelta(days=n, hours=12)).astimezone(OSLO).date().isoformat() for n in (8, 1)]
+                def les_dag(dag, felt):
+                    page.evaluate("(lf) => { if(lf) DATA.langt_fram = lf; else delete DATA.langt_fram; }", felt)
+                    go("#hjem", "#viewHjem:not([hidden])"); go("#spot=unstad", SPOT_KLAR)
+                    page.evaluate("""(dag) => document.querySelector('#viewSpot .dagknapp[data-day="' + dag + '"]').click()""", dag); page.wait_for_timeout(250)
+                    return page.evaluate("""() => { const q = (s) => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => e.innerText.trim());
+                        const d = document.querySelector('#viewSpot .dom'), ts = document.querySelector('#spOver .t-surf');
+                        return {linjer: q('#viewSpot .dom-langt'), surf: q('#spOver .svell.surf')[0] || '', dom: d.className + '|' + d.innerText, farge: getComputedStyle(d.querySelector('.vurd')).color,
+                                bredde: ts ? [ts.scrollWidth, ts.clientWidth] : null, sx: document.documentElement.scrollWidth - innerWidth}; }""")
+                s9, s9u, s2, s2u = les_dag(dag9, LF), les_dag(dag9, None), les_dag(dag2, LF), les_dag(dag2, None)
+                page.evaluate("() => { delete DATA.langt_fram; }")
+                assert s9["linjer"] == ["Langt fram, kan endre seg"] and s9u["linjer"] == [] and s2["linjer"] == [], f"langt fram ({label}): linja står én gang på dag 9, ikke på dag 2 og ikke uten feltet: {s9} {s9u} {s2}"
+                assert s9["dom"] == s9u["dom"] and s9["farge"] == s9u["farge"], f"langt fram ({label}): tallet, ordet, klassen og fargen i dommen er som uten feltet: {s9['dom']} {s9u['dom']}"
+                assert s2 == s2u, f"langt fram ({label}): dag 2 er lik med og uten feltet: {s2} {s2u}"
+                if "–" in s9u["surf"] or "," in s9u["surf"]:   # dagen har en høyde i timen som åpnes
+                    assert "Modellen sier" in s9["surf"] and ("Flatt til" in s9["surf"]) and "Modellen sier" not in s9u["surf"], f"langt fram ({label}): KL.-blokka på dag 9: {s9['surf']} | uten: {s9u['surf']}"
+                    assert s9["bredde"][0] <= s9["bredde"][1] and s9["sx"] <= 0, f"langt fram ({label}): «Flatt til …» får plass på én linje i kolonnen: {s9}"
+                print(f"langt fram ({label}): dag 1-3 uendret, dag 4-16 «flatt til …» som longrange.hoydespenn_tekst(), linja fra dag 8, poeng, ord og farge som før, gammelt varsel som før (dag 9: {s9['surf']!r}) - OK")
                 ctx.close()
             if tillegg:
                 # ---- S21 a, S24 a og S26 på skjermen: alle timene på én spot er svak vind uten svell og uten poengtap, og vinden dreier fra
@@ -2337,7 +2407,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                                          zero_losses={"energy": 0, "wind": 0, "tide": 0, "local": 0, "cap": 0})
                                 if runde == "dagsregel" and i % 3 == 2:
                                     h.update(wind_type="onshore", wind_speed=7.9, gust=12.0)
-                    ov_sf, det_sf = publish.split(fc_sf)
+                    ov_sf, det_sf = split_gammelt(fc_sf)
                     ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="nb-NO", timezone_id="Europe/Oslo", device_scale_factor=2, is_mobile=True, has_touch=True)
                     page = ctx.new_page(); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
                     page.on("pageerror", lambda e, r=runde: errors.append(f"svak vind ({r}): {e}"))
@@ -2380,7 +2450,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 bre_fc = json.loads(json.dumps(next(x for x in fc_b["spots"] if x["id"] == "lenangsoyra")))
                 bre_fc.update({k: bre_cfg[k] for k in ("id", "name", "facing", "swell_window", "offshore_wind", "local_rules") if k in bre_cfg})
                 fc_b["spots"].append(bre_fc)
-                ov_b, det_b = publish.split(fc_b)
+                ov_b, det_b = split_gammelt(fc_b)
                 assert det_b["breivikeidet"]["tide_regel"] is None and det_b["breivikeidet"]["local_rules"]["tide_level"]
                 ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="nb-NO", timezone_id="Europe/Oslo", color_scheme="light")
                 page = ctx.new_page(); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
