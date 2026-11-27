@@ -397,11 +397,18 @@ def main():
                 assert "-" not in txt and min(tall) >= 0.3 and tall[-1] > a * 1.27 and txt.startswith("flatt til ") == (a * longrange.hoydespenn(d, k)[0] < 0.3), (k, a, d, txt)
     w13 = lambda h: {"start": dt.datetime(2026, 11, 28, 11, tzinfo=dt.timezone.utc), "end": dt.datetime(2026, 11, 28, 13, tzinfo=dt.timezone.utc), "best": 3, "hours": [h]}
     t13 = {"stars": 3, "surf_height": 1.5, "surf_height_sets": 1.91, "period": 12.0, "wind_type": "offshore"}
-    n13 = dt.datetime(2026, 11, 26, 20, tzinfo=dt.timezone.utc)
-    for d in (None, 1, 2, 3):
-        assert notify.describe({"name": "X"}, w13(dict(t13, **({"day": d} if d else {}))), n13)[1] == "1,5 m (sett 1,9 m), 12 s, fralands", d
-    assert notify.describe({"name": "X"}, w13(dict(t13, day=6)), n13)[1] == "1,5 m (sett 1,9 m), kan bli 0,7–2,4 m, 12 s, fralands", "modellens høyde står som før, spennet er et tillegg"
-    assert notify.describe({"name": "X"}, w13(dict(t13, day=9)), n13)[1] == "1,5 m (sett 1,9 m), kan bli flatt til 2,8 m, 12 s, fralands"
+    n13 = dt.datetime(2026, 11, 26, 20, tzinfo=dt.timezone.utc)   # 21.00 norsk tid 26.11: dag 1 er 26.11, dag 4 er 29.11
+    for tt in (None, "2026-11-26T22:00Z", "2026-11-26T23:00Z", "2026-11-28T12:00Z", "2026-11-28T22:59Z"):   # dag 1-3, og timen uten «t»
+        assert notify.describe({"name": "X"}, w13(dict(t13, day=9, **({"t": tt} if tt else {}))), n13)[1] == "1,5 m (sett 1,9 m), 12 s, fralands", tt
+    # dagen telles i kalenderdager i norsk tid (ikke timens «day»): 28.11 kl. 23Z er 29.11 kl. 00 i Norge, altså dag 4
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-11-28T23:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli 1,1–2,3 m, 12 s, fralands", "modellens høyde står som før, spennet er et tillegg"
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-12-01T12:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli 0,7–2,4 m, 12 s, fralands"
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-12-04T12:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli flatt til 2,8 m, 12 s, fralands"
+    U = dt.timezone.utc
+    assert [longrange.dag_fram(dt.datetime(2026, 11, 27, 10, tzinfo=U), dt.datetime(2026, 11, 30, k, tzinfo=U)) for k in (0, 8, 10, 13, 22)] == [4] * 5, "hele mandag 30.11 er dag 4 i varselet 27.11 kl. 10Z"
+    assert longrange.dag_fram(dt.datetime(2026, 11, 27, 10, tzinfo=U), dt.datetime(2026, 11, 30, 23, tzinfo=U)) == 5 and longrange.dag_fram(dt.datetime(2026, 11, 27, 23, tzinfo=U), dt.datetime(2026, 11, 27, 23, tzinfo=U)) == 1
+    assert longrange.dag_fram(dt.datetime(2026, 11, 27, 22, 59, tzinfo=U), dt.datetime(2026, 11, 27, 23, tzinfo=U)) == 2 and longrange.dag_fram(dt.datetime(2026, 11, 27, 10, tzinfo=U), dt.datetime(2026, 11, 26, 10, tzinfo=U)) is None
+    assert longrange._f1(2.84 + 0.51) == "3,4" and longrange._f1(1.91 + 1.14) == "3,1" and longrange._f1(0.3) == "0,3" and longrange._f1(0.249) == "0,2" and longrange._f1(1.66 * 0.75) == "1,2" and longrange._f1(0.25) == "0,3"
     print("13: «langt_fram» øverst i oversikten (kurvene A, B og B7A8, B7A8 valgt og foreløpig), timene urørt, push har modellens høyde med spennet som tillegg - OK")
     print("Alle tester ok")
 

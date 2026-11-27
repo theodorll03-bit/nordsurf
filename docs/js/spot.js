@@ -246,9 +246,10 @@
     const mork = !!h && H.mork(h), hoyde = mork ? null : H.heightText(h), sjo = !!hoyde && H.erSjo(h);
     const underStrek = !h ? null : h._forbud ? STR.hjem.forbud : H.hoydeMangler(h) ? cap(STR.spot.mangler) : mork ? null : ratingWord(h);
     // Langt fram (svar.md 27.11.2026 kl. 08.40): tallet og kroppsmålet står som modellen sier. Usikkerhetsspennet står på
-    // egen linje under, i muted: «Kan bli flatt til 3,1 m». Aldri større eller sterkere enn tallet.
-    const kanBli = hoyde && H.kanBli ? H.kanBli(h) : null;
-    const stort = hoyde ? `<div class="t-svell t-surf${hoyde.includes("–") ? " spenn" : ""}" style="--n:${hoyde.length}">${desTall(hoyde)}<small class="enhet">m</small></div>${kroppshoyde(h) ? `<div class="svell-sub">${esc(kroppshoyde(h))}</div>` : ""}${kanBli ? `<div class="svell-sub kan-bli">${esc(cap(kanBli))}</div>` : ""}`
+    // etter kroppsmålet, i muted: «Kan bli flatt til 3,1 m». På samme linje når det er plass, ellers på linja under, og
+    // spennet brytes aldri midt i. Aldri større eller sterkere enn tallet. Utelatt på mobil ved stor tekst (ui.css).
+    const kanBli = hoyde && H.kanBliHtml ? H.kanBliHtml(h, true) : null;
+    const stort = hoyde ? `<div class="t-svell t-surf${hoyde.includes("–") ? " spenn" : ""}" style="--n:${hoyde.length}">${desTall(hoyde)}<small class="enhet">m</small></div>${kroppshoyde(h) ? `<div class="svell-sub">${esc(kroppshoyde(h))}</div>` : ""}${kanBli ? `<div class="svell-sub kan-bli">${kanBli}</div>` : ""}`
       : h && H.known(h) ? `<div class="t-svell t-surf ingen">–</div>${underStrek ? `<div class="svell-sub">${esc(underStrek)}</div>` : ""}`
       : `<div class="svell-sub">${esc(cap(STR.spot.mangler))}</div>`;
     const surf = `<div class="svell surf${sjo ? " sjo" : ""}"><div class="etikett">${forklar(sjo ? "hs" : "surf_height", `${PIL("", null, IK_SURF)}${esc(sjo ? STR.sjo : STR.spot.surf)}`)}</div>${stort}</div>`;
@@ -399,7 +400,7 @@
         <span class="ud">${esc(ukedagKort(at))} ${x.key.slice(8, 10)}.${x.key.slice(5, 7)}</span>
         <span class="dk-v">${n!=null ? `<span class="vurd dk-tall">${n}</span>` : ""}<span class="dk-ord">${esc(ord)}</span></span>
         ${grunn ? `<span class="dk-grunn">${esc(grunn)}</span>` : ""}<span class="dk-best">${vindu ? `${esc(STR.spot.best)} ${esc(vindu)}` : "–"}</span>
-        <span class="dk-sub">${esc(surf)}</span><span class="dk-sub">${esc(vind)}</span>${kanBli ? `<span class="dk-sub kan-bli">${esc(kanBli)}</span>` : ""}</button>`;
+        <span class="dk-sub">${esc(surf)}</span><span class="dk-sub">${esc(vind)}</span>${kanBli ? `<span class="dk-sub kan-bli">${H.kanBliHtml(h)}</span>` : ""}</button>`;
   }
   function omSpottenHtml(s, h){
     // det spoten selv har i spots.json, og sikkerheten for timen som er valgt - ingen beskrivelse finnes i dataene

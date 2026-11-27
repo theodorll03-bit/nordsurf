@@ -215,7 +215,8 @@
        modellen sier. */
     langtFram: {
       flattTil: (m) => `flatt til ${m}`,          // nedre grense under flat-grensa: «flatt til 2,4», ikke «0,2–2,4»
-      kanBli: (spenn) => `kan bli ${spenn} m`,    // tillegget: «kan bli flatt til 3,1 m», «kan bli 1,2–2,5 m»
+      kanBliFor: "kan bli", spennM: (spenn) => `${spenn} m`,   // tillegget: «kan bli flatt til 3,1 m», «kan bli 1,2–2,5 m»
+      kanBli: (spenn) => `kan bli ${spenn} m`,    // det samme som ren tekst (skjermleser)
       linje: "Langt fram, kan endre seg",
       maalt: (n) => `Treffer ca. ${n} av 10 ganger så langt fram`,
     },

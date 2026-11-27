@@ -587,7 +587,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .spw-time .svell{margin-top:12px}
   .spw-time .t-surf.ingen{font-size:2.5rem;line-height:1.2;font-weight:500}   /* «–» (mørk time, Flatt, Treffer ikke): en tynn strek, ikke en bjelke i 72 px (feiljegeren, runde 4 k) */
   .spw-time .svell > .svell-sub{margin-top:var(--s3)}   /* kommaet i 96 px går under linja */
-  .spw-time .svell > .svell-sub.kan-bli{margin-top:var(--s1)}
+  .spw-time .svell > .svell-sub.kan-bli{display:block;margin-top:var(--s1)}   /* PC: alltid egen linje under kroppsmålet */
   .spw-time .maal{grid-template-columns:104px auto 1fr}
   @media (max-width: 1359px){   /* smalere enn full bredde: forklaringa får egen linje under tallet, ellers renner den ut over skiva */
     .spw-time .maal{grid-template-columns:104px minmax(0,1fr)}
@@ -793,7 +793,14 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .t-surf.spenn{--surf:calc(var(--t-svell) * .75)}   /* et spenn («1,4–1,7») har dobbelt så mange tegn */
 .t-surf.mork,.t-surf.ingen{color:var(--muted)}
 .svell-sub{margin-top:var(--s1);font-size:1rem;line-height:1.375}
-.svell-sub.kan-bli{color:var(--muted)}   /* langt fram: usikkerhetsspennet er et rolig tillegg under tallet og kroppsmålet, aldri sterkere enn tallet */
+/* Langt fram: usikkerhetsspennet er et rolig tillegg etter kroppsmålet, aldri sterkere enn tallet. Det står på samme
+   linje som kroppsmålet når det er plass (da er blokka like høy som uten), ellers på linja under. Spennet med enheten
+   brytes aldri midt i. På mobil ved stor tekst (blokka smalere enn 17,5rem: fra ca. 142 % på 430 px, 128 % på 390 px
+   og 103 % på 320 px) er tillegget utelatt, så KL.-blokka ikke går under fanelinja der den ikke gjør det uten. */
+.svell.surf > .svell-sub{display:inline-block;margin-right:var(--s3);vertical-align:top}
+.svell-sub.kan-bli{color:var(--muted);margin-right:0}
+.ubrutt{white-space:nowrap}
+@media (max-width: 1023px){ @container (max-width: 17.5rem){ .svell.surf > .svell-sub.kan-bli{display:none} } }
 .maalene{display:grid;margin-top:var(--s3)}
 .maal:not(:last-child){box-sizing:border-box;min-height:45px;padding-bottom:10px}   /* en rad er minst 44 px (45, for etiketten kan stå en brøkdel av en piksel lavere), så trykkflatene bak etikettene ikke ligger oppå hverandre (feiljegeren 25.11.2026, funn 16) */
 .maal{display:grid;grid-template-columns:110px auto 1fr;align-items:baseline;column-gap:12px}
@@ -823,7 +830,6 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .sp-inn #spOver .svell.surf .t-surf.spenn{--surf:2.25rem}
   .sp-inn #spOver .maal .mu,.sp-inn #spOver .maal .mu-pref{font-size:.875rem;line-height:1.286}   /* 14/18: færre linjeskift i radene */
   .sp-inn #spOver .svell.surf .svell-sub{margin-top:0}
-  .sp-inn #spOver .svell.surf .svell-sub.kan-bli{width:100%}   /* egen linje under tallet og kroppsmålet */
   .sp-inn #spOver .maalene{margin-top:var(--s2)}
   .sp-inn #spOver .maal:not(:last-child){padding-bottom:var(--s1)}   /* s1 fra 24.11.2026: «−1 tidevann» (S33 c) kan gi «Kl.»-linja to linjer */
   /* Lang sjø (S40): etiketten «LANG SJØ UTE» går over to linjer, og grunnlinja til en knapp over to linjer er den siste

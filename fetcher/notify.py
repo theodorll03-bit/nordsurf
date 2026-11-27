@@ -10,7 +10,7 @@ from pathlib import Path
 
 import requests
 
-from longrange import NOTIFY_MIN_CONFIDENCE, hoydespenn_tekst
+from longrange import NOTIFY_MIN_CONFIDENCE, dag_fram, hoydespenn_tekst
 from rating import WIND_TYPE_WORD
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,7 +84,9 @@ def describe(spot, w, now):
             height_txt += f" (sett {sets:.1f} m)".replace(".", ",")
         # Fra dag 4 står usikkerhetsspennet som tillegg etter modellens høyde, som i appen (svar.md 27.11.2026 kl. 08.40):
         # «1,5 m (sett 1,9 m), kan bli flatt til 2,7 m». Modellens tall står som før. Dag 1-3 uendret.
-        spenn = hoydespenn_tekst(surf, sets, top.get("day"))
+        # Dagen telles i hele kalenderdager i norsk tid, som i appen (longrange.dag_fram), ikke med timens «day».
+        dag = dag_fram(now, dt.datetime.fromisoformat(top["t"].replace("Z", "+00:00"))) if top.get("t") else None
+        spenn = hoydespenn_tekst(surf, sets, dag)
         if spenn:
             height_txt += f", kan bli {spenn} m"
     # S40 (feiljegeren 25.11.2026, V2): i en time regnet med lang sjø (long_sea fra rating.rate()) er perioden den

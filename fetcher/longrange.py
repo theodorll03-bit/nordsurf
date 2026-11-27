@@ -29,10 +29,12 @@ eldre enn ARCHIVE_DAYS slettes.
 """
 import json
 import datetime as dt
-from decimal import ROUND_HALF_UP, Decimal
+import math
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+OSLO = ZoneInfo("Europe/Oslo")
 ARCHIVE_DIR = ROOT / "data" / "forecast_archive"
 LEDGER = ROOT / "data" / "forecast_accuracy.json"
 
@@ -83,7 +85,8 @@ FLAT_SURF_M = 0.3   # under dette heter det «flatt» i appen (SMALL_SURF_MIN_M 
 
 
 def hoydespenn(day, kurve=None):
-    """(nedre faktor på surfehøyden, tillegg i meter på sett-høyden) N dager fram, eller None når det ikke er noe
+    """(nedre faktor på surfehøyden, tillegg i meter på sett-høyden) N dager fram (dag_fram(): kalenderdager i norsk
+    tid), eller None når det ikke er noe
     spenn (dag 1-3, og utenfor varselet). Nedre er 0 til 1 og tillegget aldri under 0."""
     rad = HOYDESPENN_KURVER[kurve or HOYDESPENN_KURVE].get(day) if day is not None else None
     if rad is None or day < HOYDESPENN_FRA_DAG or day > DAYS:
@@ -92,8 +95,18 @@ def hoydespenn(day, kurve=None):
 
 
 def _f1(x):
-    # Avrundet som nf1 i appen (Intl.NumberFormat: halve opp, lest av tallets korteste skrivemåte): 1,91 + 1,14 = 3,05 → «3,1»
-    return str(Decimal(repr(round(float(x), 6))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP)).replace(".", ",")
+    # Samme avrunding som spennTall() i docs/js/ui.js, regnet med de samme flyttallsoperasjonene: til tideler med halve
+    # opp, med en milliondel i margin så en sum som 2,84 + 0,51 (3,3499999999999996 som flyttall) blir «3,4» begge steder.
+    tideler = math.floor(float(x) * 10 + 0.5 + 1e-6)
+    return f"{tideler // 10},{tideler % 10}"
+
+
+def dag_fram(laget, t):
+    """Dagen fram i hele kalenderdager i norsk tid: 1 for datoen varselet er laget (Europe/Oslo), 2 for dagen etter.
+    Alle timer på samme dato har samme dag. Brukes BARE til usikkerhetsspennet og linja langt fram (visning), likt med
+    dagFram() i docs/js/ui.js. day_index() (24-timers bolker, feltet «day» i timene) styrer soner og sikkerhet som før."""
+    d = (t.astimezone(OSLO).date() - laget.astimezone(OSLO).date()).days + 1
+    return d if d >= 1 else None
 
 
 def hoydespenn_tekst(surf, sets, day, kurve=None):
