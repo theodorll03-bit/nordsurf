@@ -289,3 +289,11 @@ Fase 4, PR 1 (26.11.2026, rydding som ikke synes). Ingenting på skjermen er end
 - **Enheten** («m», «m/s», «s») er `.enhet`. **Etikettstilen** står i to regler (med og uten 87,5 % bredde). Like brede tall (`tabular-nums`) står på tall, tabeller og felt, ikke på all tekst.
 - **Testen** `fetcher/test_tokens.py` (kalles fra `test_docs_cache.py`) blir rød ved en ny rå verdi i padding, margin eller gap, en skriftstørrelse uten `--t-*`, en vekt utenfor 400, 500, 600 og 800, og en `var()` som aldri får verdi. Unntakslista kan bare krympe.
 - **Bevis:** `tools/pikselsjekk.py` tar bilder av skjermene i ti oppsett med fast klokke og sammenlikner piksler og beregnede stiler. Lokalt verktøy, ikke i CI.
+
+Langt fram (27.11.2026, svar.md 27.11.2026 kl. 08.40).
+
+- **Tallet står som modellen sier.** Poengene, ordet og fargen er de samme uansett hvor langt fram dagen er. Ingenting blir mindre eller grått.
+- **Høydespennet blir bredere fra dag 4.** Dag 1–3 er som før. Fra dag 4 er nedre grense «flatt» og øvre grense sett-høyden pluss et tillegg som vokser med dagen: «1,5–1,9 m» på dag 14 blir «flatt til 3,1 m». Det gjelder overalt høyden står (KL.-blokka, setningen under dommen, lister, dagkolonnene på PC, skjermleseren og push-varselet). Aldri et tall under 0, og aldri «0,2–2,4 m». Tallene kommer fra henteren (`langt_fram` i oversikten, målt i arkivet).
+- **KL.-blokka:** det brede spennet står stort på én linje («Flatt til 3,1 m», størrelsen til et spenn), og under står «Modellen sier 1,5–1,9 m» der kroppsmålet ellers står. Stolpene i timestripa og tallet over stolpen på PC viser modellens høyde.
+- **Dag 8 og utover:** én linje under setningen i dommen, «Langt fram, kan endre seg», i `.sub` (muted). Én gang per dag. Når treffsikkerheten er målt, kan linja si «Treffer ca. 3 av 10 ganger så langt fram».
+- **Timer med «SJØ» og «Lang sjø ute»** gjøres ikke bredere. De finnes bare de første dagene.

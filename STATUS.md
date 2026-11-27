@@ -1,5 +1,45 @@
 # Nordsurf: status
 
+## Usikkerhet langt fram i varselet: bredere høydespenn fra dag 4 og én linje fra dag 8, 27.11.2026
+
+Gren `fiks/langt-fram` fra `origin/main` `2ab0210`. Bestillingen står i `privat/kontor/svar.md` 27.11.2026 kl. 08.40 (Theodor, alternativ 2). Bare visning: `fetcher/rating.py`, `fetcher/fetch.py`, `spots.json` og `data/` er ikke rørt. Lokalt, ikke pushet. Utviklerens rapport: `privat/kontor/observasjoner/utvikler-langt-fram-2026-11-27.md`.
+
+- **Bakgrunn:** Breivikeidet torsdag 10.12 (dag 14) sto med «3 BRA» og surf 1,5–1,9 m i varselet 26.11 kl. 20Z, og med 0 i neste kjøring. Ingen feil i appen: GFS tok bort nordsvellet.
+- **Hva som er nytt på skjermen:**
+  - Dag 1–3: ingenting. Høyden står som før, tegn for tegn.
+  - Dag 4–16: høydespennet er bredere. Nedre grense er «flatt», øvre er sett-høyden pluss et tillegg som vokser med dagen. «1,5–1,9 m» på dag 14 blir «flatt til 3,1 m». Det gjelder overalt høyden står: KL.-blokka, setningen under dommen, «Neste 7 dager» på PC, Søk, Utforsk og skjermleserteksten. Alt går gjennom `heightText()` i `docs/js/ui.js`. Push-varselet følger samme regel (`longrange.hoydespenn_tekst()`).
+  - KL.-blokka har «Modellen sier 1,5–1,9 m» under det brede spennet, der kroppsmålet ellers står.
+  - Dag 8 og utover: «Langt fram, kan endre seg» på én linje under dommen på spotsiden. Én gang per dag, ikke per time.
+  - Poengene, ordet, fargen, stolpene i timestripa og tallet over stolpen på PC er som modellen sier.
+- **Kurven (`fetcher/longrange.py`, `HOYDESPENN_*`), målt i `data/forecast_archive/`:** 71 kjøringer 10.–27.11.2026, 27 spots. Fasit er surfehøyden i det siste varselet laget 0–24 timer før timen. Hvert eldre varsel for samme time (kl. 06–15Z, varslet minst 0,5 m) sammenlignes med den.
+
+  | Dag | Timer | 10 % av forholdet | 90 % av forholdet | 90 % av forskjellen | Endte under 0,3 m |
+  |---|---|---|---|---|---|
+  | 1 | 6 010 | 0,83 | 1,09 | | 6 % |
+  | 2 | 6 520 | 0,53 | 1,25 | | 8 % |
+  | 3 | 4 732 | 0,00 | 1,40 | | 22 % |
+  | 4 | 3 278 | 0,00 | 1,49 | +0,55 m | 34 % |
+  | 7 | 2 310 | 0,00 | 1,63 | +0,62 m | 37 % |
+  | 10 | 423 | 0,00 | 1,80 | +0,77 m | 38 % |
+  | 12 | 297 | 0,00 | 1,76 | +0,82 m | 34 % |
+  | 14 | 177 | 0,00 | 1,90 | +1,01 m | 33 % |
+
+  - Nedre: 10-prosentilen er 0 fra dag 3, og 25-prosentilen er 0 fra dag 4. Derfor «flatt til» fra dag 4.
+  - Øvre: tillegg på surfehøyden = 0,50 + 0,04 × (dag − 4) m. På sett-høyden ganges det med 1,27: 0,64 m på dag 4, 0,84 på dag 8, 1,14 på dag 14 og 1,24 på dag 16.
+  - Et tillegg i meter og ikke en faktor, fordi forholdet spriker med størrelsen (1,78 for varsler på 0,5–1,0 m, 1,28 for 1,5–2,5 m på dag 4–7), mens forskjellen er 0,5–0,6 m i begge. Med en faktor ville Unstad dag 11 (modellen: 4,8–6,2 m) fått «flatt til 10,6 m». Med tillegget står «flatt til 7,1 m».
+- **Svakheter i kurven:** 17 dager med arkiv, og dag 12–16 bygger på 2–7 datoer. Fasiten er appens eget dag-1-varsel, så bytte av sone (reserve mot BarentsWatch) ligger i tallet. Spottene er ulike: Eggum, Bleik og Ducks ender flatt i 8–9 % av timene på dag 4–7 og har 10-prosentil 0,39–0,52, så «flatt til» er for bredt der. Tromvik, Ersfjordstranda, Haukland, Seines og Russelv ender flatt i 94–100 %. En kurve per spot trenger mer arkiv.
+- **Den målte linja er bygget, men ikke slått på.** `MIN_SCORED` (30) er nådd for dag 8 på 27 av 27 spots og for dag 14 på 22. Bokføringen i `data/forecast_accuracy.json` gir 84–92 % treff innenfor 1 poeng på dag 8–14, fordi 0 mot 0 teller som treff. «Treffer ca. 9 av 10 ganger» under et varsel på 3 poeng ville villedet. Regnet fra arkivet: når varselet sa minst 2 poeng på dag 8–11, traff det innenfor 1 poeng i 31 % av 489 timer, og i 32 % av 238 timer på dag 12–16. Sa det minst 3 poeng: 26 % av 105 og 14 % av 69. Det er et nytt mål som ikke bokføres i dag. Appen leser `langt_fram.treff_av_10` og sier «Treffer ca. N av 10 ganger så langt fram» når det er et heltall. Henteren publiserer `None` til målet er valgt.
+- **Bare visning, vist med avspilling:** det publiserte varselet fra 26.11 kl. 20Z (artifact «varsel», kjøring 45890065057) publisert på nytt med ny kode. Oversikten er lik den publiserte når `langt_fram` tas bort, og 0 av 27 detaljfiler er ulike. 0 timer har endret poeng, høyde eller `low_reason`.
+- **Breivikeidet 10.12 i det varselet, sett på skjerm (390 og 1280 px, dag og mørketid):** før «3 BRA», «1,5–1,9 m, 12 s fra N, 3 m/s sidevind.», og i KL.-blokka «1,5–1,9 m» med «Skulder- til hodehøyt» under. Etter «3 BRA», «Flatt til 3,1 m, 12 s fra N, 3 m/s sidevind.», «Langt fram, kan endre seg», og i KL.-blokka «Flatt til 3,1 m» med «Modellen sier 1,5–1,9 m» under.
+- **Gammel app og nytt varsel, og omvendt:** kurven ligger øverst i oversikten (`langt_fram`), ikke i timene. En gammel app leser ikke feltet. En ny app med et varsel uten feltet tegner som før. Alle påstandene i `fetcher/spotside_felles.py` fra før kjører mot et varsel uten feltet (`split_gammelt()`).
+- **Samspill:** «Dag 4–7 er usikre» og «Uke 2 · usikker» på PC står som før. Timer der tallet er sjøen ved spoten («SJØ», S45 2) gjøres ikke bredere. De finnes bare der BarentsWatch finnes, dag 1–3. Det samme gjelder «Lang sjø ute». «Usikkert varsel», taket på 3 poeng for nye spots og «, usikkert» handler om poeng og ord og er urørt. En flat time har ingen høyde, heller ikke langt fram.
+- **Rettet underveis:** «Flatt til 3,1 m» var 308 px i en kolonne på 286 px på PC 1280. Bokstaver teller nå 1,2 per tegn i `--n`. Push-teksten rundet 3,05 til «3,0» der appen viser «3,1»; `hoydespenn_tekst()` runder nå som appen.
+- **/impeccable (kvalitetsgulvet, lest for hånd):** kontrast for linja er muted mot bakgrunnen (5,98:1 og 6,98:1). Ekte tekst prøvd på 320×568, 375×548, 390×844 og 1280×800: KL.-blokka står over fanelinja, ingen vannrett rulling, «Neste 7 dager» får plass. Ingen ny farge, skrift eller rå px-verdi. Ikke prøvd: 200 % tekst med det brede spennet.
+- **Tester:** nye påstander i `fetcher/spotside_felles.py` («langt fram», mobil og PC) og punkt 13 i `fetcher/test_publish.py`. Tider står nederst i utviklerens rapport.
+- **Bilder:** `privat/design-b4/langt-fram-2026-11-27/` (`for_` er appen på `2ab0210` med det publiserte varselet, `etter_` er ny kode). Hjem er likt før og etter, piksel for piksel, i alle fire bildene: Hjem viser bare i dag og i morgen.
+- **Fysikk-kontrolløren er ikke kjørt av utvikleren.** Kurven er et forslag til den (del 2 i rapporten).
+- **Gjenstår:** kontrollørens ja til kurven, valg av mål for den målte linja, feiljegeren, push og PR.
+
 ## Tre små ting etter designfase 3 (S46 2 a, S49 a, S50 3 a), 26.-27.11.2026
 
 Gren `design/sma-etter-fase3`, fra `origin/main` `d1f0c2e`, med main `f1bf142` flettet inn i runde 2. Svarene står i `privat/kontor/svar.md` 26.11.2026 kl. 20.20. Bare visning: `fetcher/rating.py`, `spots.json` og `data/` er ikke rørt. Lokalt, ikke pushet.
