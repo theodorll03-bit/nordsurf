@@ -4,6 +4,31 @@
 
 Gren `fiks/langt-fram` fra `origin/main` `2ab0210`. Bestillingen står i `privat/kontor/svar.md` 27.11.2026 kl. 08.40 (Theodor, alternativ 2). Bare visning: `fetcher/rating.py`, `fetcher/fetch.py`, `spots.json` og `data/` er ikke rørt. Lokalt, ikke pushet. Utviklerens rapport: `privat/kontor/observasjoner/utvikler-langt-fram-2026-11-27.md`.
 
+- **Runde 2, 27.11.2026 (etter fysikk-kontrolløren, `privat/kontor/observasjoner/kontrollor-langt-fram-2026-11-27.md`). Der punktene under spriker med dette, gjelder dette.**
+  - **Tallet står som modellen sier.** Runde 1 byttet det store tallet med «Flatt til 3,1 m» og la modellens tall på en liten linje. Det er snudd: modellens høyde og kroppsmålet står som før overalt, og spennet er et tillegg i muted («Kan bli flatt til 3,1 m»). `heightText()` er tilbake som på main, og tillegget kommer fra `spennTekst()` og `kanBli()` i `docs/js/ui.js`.
+  - **Der tillegget står:** under kroppsmålet i KL.-blokka, sist i dagkolonnene i «Neste 7 dager» på PC (og i skjermleserteksten der), og i push. **Utelatt:** setningen under dommen, Utforsk og timestripa. Hjem, Søk og PC-tabellen viser bare dag 1–2.
+  - **Push** har modellens høyde som før og spennet etter: «1,5 m (sett 1,9 m), kan bli 0,7–2,4 m, 12 s, fralands». Dag 1–3 uendret.
+  - **Kurven er en tabell per dag** (`HOYDESPENN_KURVER` i `fetcher/longrange.py`): nedre faktor på surfehøyden og tillegg i meter. Tre varianter, valgt med `HOYDESPENN_KURVE`:
+
+    | Dag | A: nedre / tillegg på sett | B: nedre / tillegg på sett | B7A8 (bygget) |
+    |---|---|---|---|
+    | 4 | 0 / 0,64 m | 0,75 / 0,38 m | som B |
+    | 5 | 0 / 0,69 | 0,60 / 0,44 | som B |
+    | 6 | 0 / 0,74 | 0,45 / 0,51 | som B |
+    | 7 | 0 / 0,79 | 0,30 / 0,57 | som B |
+    | 8 | 0 / 0,84 | 0,15 / 0,64 | som A |
+    | 10 | 0 / 0,94 | 0 / 0,76 | som A |
+    | 14 | 0 / 1,14 | 0 / 1,02 | som A |
+    | 16 | 0 / 1,24 | 0 / 1,14 | som A |
+
+    B er kontrollørens gradvise kurve (dekker 32 % av utfallene på dag 4 og 90 % på dag 14 etter kontrollørens regning). B7A8 er anbefalingen i spørsmål S54 til Theodor. **Kurven er foreløpig** og regnes på nytt når arkivet har et par måneder. Min lesning av «B for dag 4–7»: både nedre og øvre grense er B sine de dagene. Tillegget hopper derfor fra 0,57 m på dag 7 til 0,84 m på dag 8.
+  - **«Flatt til» bare når nedre grense etter kurven er under 0,3 m.** Ellers et tall: Unstad dag 4 «kan bli 1,2–2,5 m».
+  - **De fire eksemplene i varselet 26.11 kl. 20Z, lest på skjerm (KL.-blokka, 390 px):** Breivikeidet 10.12 (dag 14) «1,5–1,9 m», «Skulder- til hodehøyt», «Kan bli flatt til 3,1 m». Unstad 30.11 (dag 4) «1,7–2,1 m», «Hodehøyt og litt over», «Kan bli 1,2–2,5 m». Unstad 02.12 (dag 6) «3,5–4,4 m», «Over dobbel hodehøyde», «Kan bli 1,6–4,9 m». Bøvær 07.12 (dag 12) «2,3–2,9 m», «Godt over hodet», «Kan bli flatt til 3,9 m». Dommen er uendret i alle fire, og dag 14 og 12 har «Langt fram, kan endre seg».
+  - **Kontrollørens funn om «Unstad dag 4: flatt til 2,8 m»:** tallet i runde 1 var riktig regnet, men for en annen time enn kontrolløren antok. Dagens beste time 30.11 er kl. 08Z med 1,66–2,11 m (4 poeng), og 2,11 + 0,64 = 2,75. 2,1–2,7 m finnes ikke blant de lyse timene den dagen i dette varselet.
+  - **Den målte linja står av.** Målet som må bokføres for at den skal bli ærlig: treff innenfor 1 poeng, bare for varsler på minst 2 poeng, per dag fram (ca. 3 av 10 på dag 8–11: 31 % av 489 timer). I dag teller `score_runs()` alle timer, også 0 mot 0. Det trengs to nye tellere per spot og dag i `forecast_accuracy.json`, og fysikk-kontrolløren må se på målet først.
+  - **Egen sak, ikke rørt:** noen spots ender nesten alltid flate i dag-1-varselet når et eldre varsel sa minst 0,5 m. Det er reserven, ikke usikkerhet. Tabellen står i utviklerens rapport («Runde 2»).
+  - **Tester:** alle 18 grønne. Tider står i utviklerens rapport.
+  - **Bilder:** `privat/design-b4/langt-fram-2026-11-27/r2_*`, og `r2_sammenligning_A_B_B7A8_mobil_dag.png` med de tre kurvene for de samme fire dagene.
 - **Bakgrunn:** Breivikeidet torsdag 10.12 (dag 14) sto med «3 BRA» og surf 1,5–1,9 m i varselet 26.11 kl. 20Z, og med 0 i neste kjøring. Ingen feil i appen: GFS tok bort nordsvellet.
 - **Hva som er nytt på skjermen:**
   - Dag 1–3: ingenting. Høyden står som før, tegn for tegn.
