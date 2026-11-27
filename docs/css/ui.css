@@ -58,6 +58,10 @@
   --t-data:1.375rem; --lh-data:1.1;          /* tall i rader og titler i ark 22/24 */
   --t-rutetall:1.1875rem;                    /* tallet i ruta på 24 px (.vurd-m) */
   --t-kreditt:0.6875rem;                     /* 11 px: bare kreditt under bilder og kart */
+  /* vurderingstallet (SPEC §5) har fire størrelser: --t-tall, --t-listetall, --t-rutetall og ruta uten tall. To navngitte unntak
+     (fase 4 del 2, valg 3 b): matrisen på PC-forsiden bruker størrelsen som skala, og forsidetallet er 76 px også på PC */
+  --t-mx-lav:1.125rem; --t-mx-tre:1.875rem; --t-mx-hoy:3rem;   /* 18, 30 og 48 px: 0 til 2, 3, og 4 og 5 */
+  --t-forsidetall:4.75rem;
   --sperr:.02em;                             /* sperringen i etiketter: mono er luftig fra før */
   /* avstandsskala (SPEC §4) */
   --s1:4px; --s2:8px; --s3:16px; --s4:24px; --s5:40px; --s6:64px; --s7:96px; --s8:144px;
@@ -139,8 +143,8 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .t-hero{font-size:var(--t-hero);line-height:var(--lh-hero);text-transform:uppercase}
 .t-hero.lang{font-stretch:75%}   /* navn over 12-13 tegn */
 /* Vurderingen 0-5 (SPEC §5) er alltid .vurd: Martian Mono 87,5 %, vekt 800, korall fra 4 (--rc-tall). Størrelsen er en egen klasse:
-   xl dommen på spotsiden, l tallet i listene, m ruta på 24 px, s rutene på 14 px uten tall. Unntakene har størrelsen sin der de
-   brukes (.fs-tall 76 px, .dk-tall 48 px, .mx 18/30/48 px). Verdiene er de samme som før (fase 4, PR 1). Kartmerkene er ikke med. */
+   xl dommen på spotsiden, l tallet i listene og i «Neste 7 dager», m ruta på 24 px, s rutene på 14 px uten tall. To navngitte
+   unntak: forsidetallet på PC (--t-forsidetall) og matrisen (--t-mx-*). Kartmerkene er ikke med. */
 .vurd{font-family:var(--mono);font-stretch:87.5%;font-weight:800;font-variant-numeric:tabular-nums;color:var(--rc-tall)}
 .vurd-xl{font-size:var(--t-tall);line-height:var(--lh-tall);letter-spacing:0}
 .vurd-l{font-size:var(--t-listetall);line-height:var(--lh-listetall);letter-spacing:0}
@@ -518,7 +522,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .fs-navn{display:block;font-size:min(7.5rem, calc((100vw - 64px) * .6 / (var(--n, 8) * .66)));line-height:.9}
   .fs-navn.lang{font-stretch:75%}
   .fs-rad{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s3);margin-top:var(--s2)}
-  .fs-tall{font-size:4.75rem;line-height:.84}
+  .fs-tall{font-size:var(--t-forsidetall);line-height:.84}
   .fs-ord{font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);font-weight:800;letter-spacing:var(--sperr);text-transform:uppercase}
   .fs-fakta{font-size:var(--t-brod)}
   .fs-best{position:relative;display:inline-flex;align-items:center;padding:var(--s2) 0;font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-data);line-height:1;font-weight:800;text-transform:uppercase;white-space:nowrap}
@@ -566,10 +570,10 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .fs-matrise thead th.idag{color:var(--ink);font-weight:800}
   .fs-matrise tbody th{padding:0 var(--s2) 0 0;height:76px;text-align:left;font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-liten);font-weight:800;text-transform:uppercase;border-bottom:1px solid var(--hair)}
   .fs-matrise td{text-align:center;border-bottom:1px solid var(--hair);font-family:var(--mono);font-stretch:87.5%;font-weight:800;color:var(--muted)}
-  .fs-matrise .mx{font-size:1.125rem;line-height:1;color:var(--muted)}
+  .fs-matrise .mx{font-size:var(--t-mx-lav);line-height:1;color:var(--muted)}
   .fs-matrise .r-0 .mx{font-weight:500}
-  .fs-matrise .mx.tre{font-size:1.875rem;color:var(--god)}
-  .fs-matrise .mx.hoy{font-size:3rem;color:var(--signal)}
+  .fs-matrise .mx.tre{font-size:var(--t-mx-tre);color:var(--god)}
+  .fs-matrise .mx.hoy{font-size:var(--t-mx-hoy);color:var(--signal)}
   .fs-matrise td.tom{font-size:var(--t-etikett);font-weight:500;letter-spacing:var(--sperr);text-transform:uppercase}
 
   /* ---------- Spotsiden (SPEC §6C) ---------- */
@@ -623,7 +627,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .skive-rad.stor .skive .b{left:13.69%;top:13.69%;width:72.62%;height:72.62%}
   .skive-rad.stor .skive .hr text{stroke-width:1.6px}
   .spw-skive .kredit.liten{margin-top:var(--s2)}
-  /* «Neste 7 dager»: 7 kolonner med store tall, valgt dag har 4 px blekk over seg, de andre hair */
+  /* «Neste 7 dager»: 7 kolonner med store tall (44 px), valgt dag har 4 px blekk over seg, de andre hair */
   .spw .dagvelger{margin:0;padding:0;overflow:visible}
   .spw .dagvelger.sju{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 var(--s4)}
   .spw .dagvelger:not(.sju){flex-wrap:wrap;gap:var(--s1);margin-top:var(--s4)}
@@ -631,7 +635,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .dagknapp.stor .ud{color:var(--muted);font-size:var(--t-etikett)}
   .dagknapp.stor[aria-pressed="true"] .ud{color:var(--ink);font-weight:800}
   .dk-v{display:flex;flex-wrap:wrap;align-items:flex-end;gap:var(--ruteluft) var(--s2);margin-top:var(--s1)}
-  .dk-tall{font-size:3rem;line-height:.84}
+  .dk-tall{font-size:var(--t-listetall);line-height:.84}   /* 44 px (før 48): samme trinn som tallet i listene */
   .dk-ord{line-height:1.2;font-weight:800}
   .dagknapp.stor.miss .dk-ord,.dagknapp.stor.dark .dk-ord,.dagknapp.stor.over .dk-ord,.dagknapp.stor.forbud .dk-ord{color:var(--muted);font-weight:500}
   .dk-best{font-weight:800}

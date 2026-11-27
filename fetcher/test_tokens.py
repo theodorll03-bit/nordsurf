@@ -27,7 +27,7 @@ from pikselsjekk import regler, uten_kommentarer  # noqa: E402
 UNNTAK = Path(__file__).resolve().parent / "tokens_unntak.txt"
 # Senkes når lista blir kortere, aldri heves. Hevet én gang, 26.11.2026, da main (designfase 3, runde 4 og 5) ble flettet
 # inn med tre verdier som alt var på skjermen: 9 px over «LANG SJØ UTE» og reservestørrelsene for surfetallet (før 165 og 62).
-MAKS = {"avstand": 8, "skrift": 16, "vekt": 0, "js": 0}
+MAKS = {"avstand": 8, "skrift": 11, "vekt": 0, "js": 0}
 AVSTAND = re.compile(r"^(padding|margin|scroll-margin|scroll-padding)(-|$)|^(grid-)?(gap|row-gap|column-gap)$")
 # Trinnene (SPEC §4) og de navngitte unntakene, med verdiene de skal ha i :root. Lista er låst (fase 4, del 2): en ny variabel
 # med rå verdi kan ikke brukes i padding, margin eller gap, og verdiene kan ikke endres uten at denne lista endres.
@@ -41,7 +41,8 @@ VEKTER = {"400", "500", "600", "800", "normal", "inherit"}
 TILLATT_SKRIFT = re.compile(r"^(inherit|var\(--t-[\w-]+\)|(?:min|max|clamp|calc)\(.*var\(--t-[\w-]+\).*\))$")
 # Skriftskalaen (SPEC §3). Låst liste: en ny --t-* må inn her, og da synes den i en gjennomgang.
 SKRIFT_VAR = {"--t-hero", "--t-tall", "--t-vindu", "--t-svell", "--t-overskrift", "--t-brod", "--t-navn", "--t-listetall", "--t-etikett",
-              "--t-liten", "--t-tekst", "--t-data", "--t-rutetall", "--t-kreditt"}
+              "--t-liten", "--t-tekst", "--t-data", "--t-rutetall", "--t-kreditt",
+              "--t-mx-lav", "--t-mx-tre", "--t-mx-hoy", "--t-forsidetall"}   # de fire siste: navngitte unntak for vurderingstallet (valg 3 b)
 # settes av nettleseren eller en annen fil, ikke i docs/css: ingen i dag
 KJENTE_VAR = set()
 

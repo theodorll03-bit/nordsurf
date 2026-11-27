@@ -9,12 +9,7 @@ avstand	ui.css	.mk-pill	gap	0.6em
 avstand	ui.css	.spw-meta span + span::before	margin	0 .6em
 avstand	ui.css	.tstripe.med-ideal:not(.bred)	margin-top	2rem
 avstand	ui.css	.tstripe.med-ideal:not(.bred) .tflate	margin-right	2.75rem
-skrift	ui.css	.dk-tall	font-size	3rem
-skrift	ui.css	.fs-matrise .mx	font-size	1.125rem
-skrift	ui.css	.fs-matrise .mx.hoy	font-size	3rem
-skrift	ui.css	.fs-matrise .mx.tre	font-size	1.875rem
 skrift	ui.css	.fs-navn	font-size	min(7.5rem, calc((100vw - 64px) * .6 / (var(--n, 8) * .66)))
-skrift	ui.css	.fs-tall	font-size	4.75rem
 skrift	ui.css	.h1	font-size	1.875rem
 skrift	ui.css	.hk-lapp	font-size	12px
 skrift	ui.css	.minikart .komp text	font-size	17px

@@ -381,7 +381,7 @@
   // navneplate, dom | kl. hh | skive, «Neste 7 dager», «Time for time» som tabell med etikettkolonne (hold musa over en
   // time for å velge den), «Spotten» (minikartet i kartstilen) og «Om spotten». Ren visning som resten av fila.
   function dagKolHtml(s, x, valgt){
-    // én stor kolonne i «Neste 7 dager»: dato, dagens tall (48 px) og karakter, årsaken, beste vindu, surfehøyden ved
+    // én stor kolonne i «Neste 7 dager»: dato, dagens tall (44 px) og karakter, årsaken, beste vindu, surfehøyden ved
     // spoten og vinden i den beste timen. Surfehøyden, ikke svellet ute (fase 3 punkt 3): «–» når ordet er Flatt eller Treffer ikke
     const b = dagsdom(s, x), at = midtPaa(x.key), n = b.st!=null ? Math.min(5, b.st) : null, h = b.h;
     const vindu = n!=null && n >= 1 && H.fsApent(b) ? (x.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(h.t))) : null;   // som i domHtml: et vindu som er over, vises ikke
