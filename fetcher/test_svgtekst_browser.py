@@ -194,9 +194,8 @@ def main():
                     etikett = page.get_attribute("#tstripe .tsvg", "aria-label")
                     assert etikett.startswith("Tidevann: ") and "Farstadsanden er best på lav til middels vannstand" in etikett, f"etiketten {where}: {etikett}"
                     kurve_ok("Farstadsanden")
-                    if not mobile:   # minikartet på PC (SPEC §6C punkt 6): kompasset i ekte piksler
-                        page.wait_for_selector("#miniKort .minikart path.land")
-                        check_text("#viewSpot .minikart text", f"kompasset i minikartet {where}", 4)
+                    if not mobile:   # ett kompass på PC (fase 4 del 2, valg 1 a): minikartet er borte, skiva er sjekket over
+                        assert not page.query_selector("#viewSpot .minikart"), f"minikartet skal ikke tegnes {where}"
                     page.locator("#spStripe").screenshot(path=str(SHOT_DIR / f"farstadsanden_{label}_{scheme}.png"))
                     # ---- samhandling: piltast flytter valgt time for hele siden, også tidevannet ----
                     page.focus("#tstripeVelg"); page.keyboard.press("ArrowRight"); page.wait_for_timeout(250)

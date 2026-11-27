@@ -1013,7 +1013,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     fakta = tekst("#spOver .fakta-linje" if mobile else "#spMeta")
                     assert (fakta.startswith("Lys ") if mobile else " Lys " in fakta) and "Oppdatert" in fakta, fakta
                     # retningsskiva: vinduet sies likt som rating.in_sector, og sikkerheten står i kildelinja
-                    assert vindu_tekst(h, SP["unstad"]) in tekst("#spUnder .skive-forkl"), (tekst("#spUnder .skive-forkl"), h["dir_offshore"], h.get("directness"))
+                    forkl_sel = "#spUnder .skive-forkl" if mobile else "#spForkl .skive-forkl"   # PC: forklaringen står under dommen (fase 4 del 2, valg 1 a)
+                    assert vindu_tekst(h, SP["unstad"]) in tekst(forkl_sel), (tekst(forkl_sel), h["dir_offshore"], h.get("directness"))
                     sa = page.get_attribute("#spUnder .skive", "aria-label")
                     inne = any(rating.in_sector(h["dir_offshore"], sec) for sec in rating.window_sectors(SP["unstad"]))
                     assert sa.startswith(f"Unstad kl. {v['hh']}: svell fra {r0(h['dir_offshore'])} grader, {'innenfor' if inne else 'utenfor'} svellvinduet"), sa
@@ -1039,7 +1040,11 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert page.locator(".dagvelger.sju .dagknapp.stor").count() == 7, page.locator(".dagvelger.sju .dagknapp").count()
                         etik = page.evaluate("[...document.querySelectorAll('#tstripe .tetik > *')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
                         assert etik[:2] == ["Kl.", "Vurdering"] and etik[2] in ("Surf m", "Sjø m", "Surf / sjø m") and etik[3:5] == ["Svell fra", "Vind m/s"] and (len(etik) == 6) == bool(page.query_selector("#tstripe .tsvg")), etik
-                        page.wait_for_selector("#miniKort .minikart path.land")
+                        # ett kompass (fase 4 del 2, valg 1 a): skiva øverst, ingen «Spotten»-figur nederst, forklaringen til skiva under
+                        # dommen, og kolonnene ved dommen slutter høyst 64 px fra hverandre (hullet ved dommen er fylt) fra 1360 px
+                        assert not page.query_selector("#miniKort, .minikart") and page.locator("#spUnder .skive").count() == 1 and page.locator(".skive-forkl").count() == 1
+                        kol = page.evaluate("['.spw-dom', '.spw-time', '.spw-skive'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().bottom))")
+                        assert page.viewport_size["width"] < 1360 or max(kol) - min(kol) <= 64, f"kolonnene ved dommen (dom, time, skive) slutter på {kol} {where}"
                     shot("unstad-na", scheme); audit("unstad-na")
                     # S38 2 a: etikettene i KL.-blokka, skiva og kildelinja åpner forklaringsarket. Trykkflaten er minst 44 px høy,
                     # fokus er synlig, og Escape lukker arket og gir fokus tilbake til etiketten

@@ -306,7 +306,7 @@ def ta(repo, ut, oppsett, datasett, dekning):
                         ids = ("unstad", "farstadsanden", "steinkrossa") if dsnavn == "vanlig" else ("unstad", "grotfjord", "steinkrossa", "lenangsoyra", "tromvik", "ersfjordstranda", "russelv")
                         for sid in ids:
                             gaa(f"#spot={sid}", "#viewSpot:not([hidden]) .dom")
-                            pg.wait_for_function("id => !document.querySelector('.spw') || document.querySelector('#miniKort svg .land') || /mangler/.test((document.querySelector('#miniKort .kredit')||{}).textContent||'')", arg=sid)
+                            pg.wait_for_function("id => !document.querySelector('.spw') || !document.querySelector('#miniKort') || document.querySelector('#miniKort svg .land') || /mangler/.test((document.querySelector('#miniKort .kredit')||{}).textContent||'')", arg=sid)
                             bilde(f"spot-{sid}")
                             full = sid in ("unstad", "ersfjordstranda")
                             for k in ((1, 2, 3, 4, 5, 6, 8) if full else (1, 3)):

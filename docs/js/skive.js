@@ -70,7 +70,9 @@
       linje(STR.spot.vindFra, "wind", vind!=null ? `${esc(compass(vind))} ${Math.round(vind)}°` : esc(STR.spot.mangler), vind!=null ? vindOrd : ""),
       vinduer.length ? linje(STR.spot.vindu, "exposure", esc(vinduer.map(([a, b])=> `${a}–${b}°`).join(", ")), "") : "",
     ].join("");
-    return `<div class="skive-rad${stor ? " stor" : ""}"><div class="skive" role="img" aria-label="${esc(etikett)}">${harBilde(s.id) ? bilde("trykk") + bilde("lodd") : ""}${svg}</div><div class="skive-forkl">${forkl}</div></div>
+    // nettsiden (fase 4 del 2, valg 1 a): forklaringen står vannrett under dommen (o.bareForkl), ikke under skiva (o.utenForkl)
+    if(o && o.bareForkl) return `<div class="skive-forkl vannrett">${forkl}</div>`;
+    return `<div class="skive-rad${stor ? " stor" : ""}"><div class="skive" role="img" aria-label="${esc(etikett)}">${harBilde(s.id) ? bilde("trykk") + bilde("lodd") : ""}${svg}</div>${o && o.utenForkl ? "" : `<div class="skive-forkl">${forkl}</div>`}</div>
       ${harBilde(s.id) ? `<p class="kredit liten">${typeof kredTekst==="function" ? kredTekst(window.SPOTBILDER.kort) : esc(window.SPOTBILDER.kort)}</p>` : ""}`;
   }
   window.Skive = { html, harBilde };

@@ -627,6 +627,9 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .skive-rad.stor .skive .b{left:13.69%;top:13.69%;width:72.62%;height:72.62%}
   .skive-rad.stor .skive .hr text{stroke-width:1.6px}
   .spw-skive .kredit.liten{margin-top:var(--s2)}
+  /* forklaringen til skiva: tre ledd vannrett under dommen og knappene (valg 1 a) */
+  .skive-forkl.vannrett{flex-direction:row;flex-wrap:wrap;gap:var(--s3) var(--s5);margin-top:var(--s5);padding-top:var(--s3);border-top:1px solid var(--hair)}
+  .skive-forkl.vannrett > span{flex:0 1 auto;min-width:0}
   /* «Neste 7 dager»: 7 kolonner med store tall (44 px), valgt dag har 4 px blekk over seg, de andre hair */
   .spw .dagvelger{margin:0;padding:0;overflow:visible}
   .spw .dagvelger.sju{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0 var(--s4)}
@@ -673,6 +676,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .spw-to > section:first-child{grid-column:1/8}
   .spw-to > section:last-child{grid-column:9/13}
   .spw-to .sek-spot{margin-top:0}
+  .spw-to.alene > section{grid-column:1/8}   /* «Om spotten» alene, etter at «Spotten»-figuren gikk ut (valg 1 a) */
   .spw-fig{margin:0}
   .spw-fig .minikart{display:block;width:100%;max-width:520px;height:auto;margin:var(--s2) 0 0}
   .spw-fig figcaption{margin-top:var(--s2)}

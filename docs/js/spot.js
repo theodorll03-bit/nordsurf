@@ -95,7 +95,8 @@
     return local - d.getTime();
   }
 
-  /* ---------- minikartet (PC: «Spotten», SPEC §6C punkt 6) ---------- */
+  /* ---------- minikartet (var «Spotten» på PC, SPEC §6C punkt 6). Ikke i bruk etter fase 4 del 2, valg 1 a: står til valget
+     er endelig, så det kan snus uten å skrive det på nytt ---------- */
   function minikartHtml(s, h){
     const kyst = kystCache[s.id] && kystCache[s.id].land ? kystCache[s.id] : null;
     const vt = vinduTekst(h, s);
@@ -419,7 +420,10 @@
     const meta = ()=>{ const {h, t} = timen();
       return [kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null, `${ukedagKort(at)} ${d.key.slice(8, 10)}.${d.key.slice(5, 7)}`, ...faktaDeler(s, h, t)].filter(Boolean).map(x=> `<span>${esc(x)}</span>`).join(" "); };   // mellomrom: skjermleseren leser delene hver for seg
     const over = ()=>{ const {h, t} = timen(); return timeHtml(s, h, t, ev); };
-    const under = ()=>{ const {h, t} = timen(), hh = fmtHour.format(t); return `<h2 class="sr">${esc(STR.spot.retning(hh))}</h2>${window.Skive ? Skive.html(s, h, hh, {stor: true, hoy: fire(h)}) : ""}`; };
+    const under = ()=>{ const {h, t} = timen(), hh = fmtHour.format(t); return `<h2 class="sr">${esc(STR.spot.retning(hh))}</h2>${window.Skive ? Skive.html(s, h, hh, {stor: true, hoy: fire(h), utenForkl: true}) : ""}`; };
+    // ett kompass på nettsiden (fase 4 del 2, valg 1 a): skiva står øverst til høyre, og forklaringen til den (svell fra, vind
+    // fra, vindu) står vannrett under dommen. «Spotten»-figuren nederst viste det samme vinduet og de samme pilene, og er borte.
+    const forkl = ()=>{ const {h, t} = timen(); return window.Skive ? Skive.html(s, h, fmtHour.format(t), {bareForkl: true}) : ""; };
     const hvorfor = ()=> hvorforHtml(timen().h);
     const merker = H.merker(s);
     const morkeKol = Timestripe.kolonner(s, d, idx, H).some(c=> c.i >= 0 && H.mork(s.hours[c.i]));
@@ -437,7 +441,8 @@
         ${foto ? `<p class="kredit linje">${kreditHtml()}</p>` : ""}
         <div class="spw-grid">
           <div class="spw-dom">${domHtml(s, d, b)}
-            <div class="spw-knapper"><button type="button" class="fav-btn knapp1" data-fav="${esc(s.id)}" aria-pressed="${fav}">${esc(fav ? STR.web.fjernFav : STR.web.lagreFav)}</button><button type="button" class="knapp2" id="loggHer">${esc(STR.logSession)}</button></div></div>
+            <div class="spw-knapper"><button type="button" class="fav-btn knapp1" data-fav="${esc(s.id)}" aria-pressed="${fav}">${esc(fav ? STR.web.fjernFav : STR.web.lagreFav)}</button><button type="button" class="knapp2" id="loggHer">${esc(STR.logSession)}</button></div>
+            <div id="spForkl">${forkl()}</div></div>
           <div class="spw-time" id="spOver">${over()}</div>
           <div class="spw-skive" id="spUnder">${under()}</div>
         </div>
@@ -448,8 +453,7 @@
         <div id="spStripe">${Timestripe.html(s, d, idx, best, H, {bred: true})}</div>
         <div class="sp-tilbakena" id="spTilbakeNa">${tilbakeNa()}</div>
         <div id="spHvorfor">${hvorfor()}</div>
-        <div class="spw-to">
-          <section><div class="sek-spot"><h2 class="h2">${esc(STR.web.spotten)}</h2></div>${minikartHtml(s, timen().h)}</section>
+        <div class="spw-to alene">
           <section><div class="sek-spot"><h2 class="h2">${esc(STR.web.omSpotten)}</h2></div><div id="spOm">${omSpottenHtml(s, timen().h)}</div></section>
         </div>
       </div></div>`;
@@ -472,14 +476,10 @@
       idx = i; S.idx = i;
       $("#spMeta", root).innerHTML = meta(); $("#spOver", root).innerHTML = over(); $("#spUnder", root).innerHTML = under();
       $("#spHvorfor", root).innerHTML = hvorfor(); $("#spOm", root).innerHTML = omSpottenHtml(s, timen().h); $("#spTilbakeNa", root).innerHTML = tilbakeNa();
-      const mk = $("#miniKort", root); if(mk) mk.outerHTML = minikartHtml(s, timen().h);
+      $("#spForkl", root).innerHTML = forkl();
       kobleTilbakeNa(); kobleHvorfor();
       const hv2 = $("#hvorfor", root); if(hv2 && open) hv2.open = true;
     });
-    if(!(s.id in kystCache)){
-      kystLoading[s.id] = kystLoading[s.id] || fetch(`data/minikart/${encodeURIComponent(s.id)}.json`, {cache:"force-cache"}).then(r=> r.ok ? r.json() : {}).catch(()=>({}));
-      kystLoading[s.id].then(k=>{ kystCache[s.id] = k || {}; const el = $("#miniKort", root); if(el && S.view==="spot" && S.spotId===s.id) el.outerHTML = minikartHtml(s, timen().h); });
-    }
   }
 
   /* ---------- render ---------- */
