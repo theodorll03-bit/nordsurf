@@ -1489,7 +1489,10 @@ function openSheet(spotId, time){
     logDraft[g.dataset.group] = on ? null : (b.dataset.v || b.textContent);
   }));
   $("#sheet").classList.add("open"); $("#scrim").classList.add("open"); $("#sheet").setAttribute("aria-hidden","false");
-  setTimeout(()=>$("#starPick button").focus(), 50);
+  // Arket åpner alltid fra toppen: fokus på første poengknapp skal ikke rulle «Avbryt», «Spot» og «Når» ut av syne på lave
+  // skjermer (feiljegeren 27.11.2026: 375×548 åpnet rullet 270 px med linja for ny utgave, 24 px uten)
+  $("#sheet").scrollTop = 0;
+  setTimeout(()=>{ $("#starPick button").focus({preventScroll:true}); $("#sheet").scrollTop = 0; }, 50);
 }
 window.openSheet = openSheet;
 function closeSheet(){
