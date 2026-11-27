@@ -87,6 +87,9 @@ def js_funn(fil, kode):
                 p, v = d.split(":", 1)
                 if AVSTAND.match(p.strip()) and er_tall_uten_null(v):
                     ut.append(("js", fil, "style", p.strip(), " ".join(v.split())))
+    # trinnene og skriftskalaen kan ikke få ny verdi fra JS (fysikk-kontrolløren 27.11.2026)
+    for m in re.finditer(r"(?:style=\\?[\"'][^\"'>]*?|setProperty\(\s*[\"'`]|cssText\s*\+?=\s*[\"'`][^\"'`]*?)(--(?:s\d|t-[\w-]+|ruteluft|strek-luft|dag4|seksjon-luft|trykk-luft|trykkflate|web-kant))\b", kode):
+        ut.append(("js", fil, "style", m.group(1), "satt fra JS"))
     for m in re.finditer(r"\.style\.((?:padding|margin)\w*|gap|rowGap|columnGap)\s*=\s*([^;\n]+)", kode):
         if er_tall_uten_null(m.group(2)):
             ut.append(("js", fil, "style", m.group(1), m.group(2).strip()))
@@ -116,6 +119,10 @@ def laaste_feil(css):
         funnet = re.findall(r"(?<![\w-])" + re.escape(navn) + r"\s*:\s*([^;}]+)", alt)
         if [x.strip() for x in funnet] != [verdi]:
             ut.append(f"{navn} skal være {verdi} og stå ett sted, fant {funnet}")
+    # fanelinjas høyde brukes i padding og er ikke et trinn: 64 px på mobil, 0 på nettsiden, ingenting annet
+    hoyder = {x.strip() for x in re.findall(r"(?<![\w-])--nav-h\s*:\s*([^;}]+)", alt)}
+    if hoyder - {"64px", "0px"}:
+        ut.append(f"--nav-h skal være 64px eller 0px, fant {sorted(hoyder)}")
     return ut
 
 
@@ -171,6 +178,9 @@ def selvtest():
     assert f(".a{margin:calc(-1 * var(--s3)) var(--ruteluft);padding:var(--web-marg)}") == [] and f(".a{gap:var(--s9)}") == [("avstand", "gap", "var(--s9)")]
     assert f(".a{grid-gap:5px;scroll-margin-top:7px}") == [("avstand", "grid-gap", "5px"), ("avstand", "scroll-margin-top", "7px")]
     assert js_funn("x.js", 'e.style.cssText = "padding:13px;color:red"; e.setAttribute("style", "margin:0 7px")') == [("js", "x.js", "style", "padding", "13px"), ("js", "x.js", "style", "margin", "0 7px")]
+    assert js_funn("x.js", 'h = `<p style="--s3:15px">`; e.style.setProperty("--t-brod", "9px")') == [("js", "x.js", "style", "--s3", "satt fra JS"), ("js", "x.js", "style", "--t-brod", "satt fra JS")]
+    assert js_funn("x.js", 'h = `<p style="--n:8;--y:3px">`; e.style.setProperty("--lx", "9px")') == []
+    assert len(laaste_feil({"a.css": ":root{--nav-h:70px;" + ";".join(f"{k}:{v}" for k, v in LAAST.items()) + "}"})) == 1
     assert laaste_feil({"a.css": ":root{" + ";".join(f"{k}:{v}" for k, v in LAAST.items()) + "}"}) == []
     assert len(laaste_feil({"a.css": ":root{" + ";".join(f"{k}:{v}" for k, v in LAAST.items()).replace("--s2:8px", "--s2:9px") + "}"})) == 1
     assert len(laaste_feil({"a.css": ":root{" + ";".join(f"{k}:{v}" for k, v in LAAST.items()) + "} .b{--s3:15px}"})) == 1

@@ -272,7 +272,7 @@
       // nivået over sjøkartnull og hvor det er på vei: mot neste flo/fjære, eller «snur» nær ekstremen
       const naer = [lv.a, lv.b].find(e=> Math.abs(e.ms - t.getTime()) <= 40 * 6e4);
       const vei = naer ? `${esc(STR.spot.snur)} ${fmtTime.format(new Date(naer.ms))}`
-        : `${retningspil(lv.stiger ? 180 : 0, true, 12, "tpil")}<span class="sr">${esc(lv.stiger ? STR.spot.stiger : STR.spot.synker)}, </span> ${esc(lv.stiger ? STR.spot.hoy : STR.spot.lav)} ${fmtTime.format(new Date(lv.b.ms))}`;
+        : `${retningspil(lv.stiger ? 180 : 0, false, 12, "tpil")}<span class="sr">${esc(lv.stiger ? STR.spot.stiger : STR.spot.synker)}, </span> ${esc(lv.stiger ? STR.spot.hoy : STR.spot.lav)} ${fmtTime.format(new Date(lv.b.ms))}`;
       // Spotens tidevannsregel på mobil (S33 a, svar.md 23.11.2026 kl. 14.00): en kort setning på egen linje under raden
       // («Best på lav til middels vannstand», Tidevann.prefKort - bygger på Tidevann.prefTekst og s.tide_regel.prefer).
       // Spots uten regel har ingen linje. På nettsiden står setningen i «Om spotten».

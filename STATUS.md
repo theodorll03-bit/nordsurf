@@ -1,5 +1,42 @@
 # Nordsurf: status
 
+## Designrevisjonen fase 4, del 2: de synlige endringene, 27.11.2026
+
+Gren `design/revisjon-fase4-del2` (fra main `ca56364`). Lokalt, ikke pushet, ingen PR: stedfortrederen skal se bildene først, og tre valg er ikke besvart. Ingen tall, poeng, ord eller data er endret. `fetcher/rating.py`, `spots.json`, `strings.js` og `data/` er like main. Plan: `privat/kontor/observasjoner/teknisk-plan-fase4-2026-11-25.md`. Rapport: `privat/kontor/observasjoner/utvikler-design-fase4-del2-2026-11-27.md`. SPEC §9 «Fase 4, del 2» sier hva som nå er sant.
+
+**Felles (fire commits):**
+- Luft: all padding, margin og gap er et trinn (4, 8, 16, 24, 40, 64) eller et navngitt unntak i `:root`. Åtte navngitte: `--ruteluft` 2, `--strek-luft` 3, `--dag4` 12, `--seksjon-luft` 12,75, `--trykk-luft` 14, `--trykkflate` 44, `--web-kant` 32 og `--vindlag-halv` 1000 px. `--trykkflate` og `--web-kant` sto ikke i planen: 44 px holder av plass til lukkeknappen på kortet i Utforsk, og 32 px er sidemargen kartutsnittene og spotsiden på 1024 px er tilpasset. Lave skjermer er rundet ned.
+- Vekt 700 er borte (29 steder): 800 på tall, titler og knapper, 500 på etiketter, 600 i Familjen.
+- Ett pilsett (drage-pilen, fylt i vinduet og ved fralandsvind) og én vinkel i fire retninger.
+- Feiljegerens kosmetiske funn fra PR 1: ubrukte `@keyframes`, `.enh`, død JS (`tallHtml`, `windArrowHtml`, rapportkoden), `tabular-nums` bort fra `body` og `button`, og hullene i `test_tokens.py`.
+
+**Tre valg, én commit hver (anbefalingen er bygd, kan snus alene):** valg 2 a skrift mellom trinnene (15 px blir 14, sikkerhet og gammelt varsel 17), valg 3 b tallstørrelsene («Neste 7 dager» 44, matrisen og forsidetallet som unntak), valg 1 a ett kompass på PC-spotsiden.
+
+**Målt (main mot grenen, samme varsel og klokke, Chromium):**
+
+| | main | grenen |
+|---|---|---|
+| Unntak i `tokens_unntak.txt`: avstand / skrift / vekt / JS | 166 / 64 / 29 / 4 | 8 / 11 / 0 / 0 |
+| Regionlista på mobil-Hjem, hele rader i ett skjermbilde: 320 × 568 / 375 × 548 / 390 × 844 | 3 / 3 / 5 | 3 / 3 / 5 |
+| ... med det ekte testvarselet (kveld) | 4 / 4 / 6 | 4 / 4 / 6 |
+| Regionrad, høyde (én linje meta) og avstand til neste | 96 og 120 px | 92 og 116 px |
+| Favorittrad, snitt på 390 | 165,5 px | 159,5 px |
+| Timeblokka (KL.-blokka), snitt av 41 målinger: 320 / 375 × 548 / 390 | 262,8 / 254,3 / 372,7 px | 254,9 / 249,5 / 368,7 px |
+| Minste luft mellom timeblokka og fanelinja etter dagbytte: 320 / 375 × 548 / 390 | 7,9 / 8,3 / 8,3 px | 7,9 / 8,3 / 8,3 px |
+| PC-spotsiden 1440: kolonnene dom / time / skive slutter på | 723 / 843 / 1049 px | 837 / 832 / 843 px |
+| PC-spotsiden: bunnen av beste vindu (1280 × 800 og 1440 × 900) | 608 px | 608 px |
+| PC-forsiden: bunnen av «BEST» i hovedbildet | 868 px | 864 px |
+
+- Ingen tekst under 11 px og ingen vannrett rulling i noen av de 190 målte skjermene. `tools/kontrast.py` er grønn.
+- «BEST» i hovedbildet på PC-forsiden står under første skjerm på 1280 × 800 både før og etter (868 og 864 px), og innenfor på 1440 × 900.
+- På 1280 px slutter kolonnene ved dommen 69 px fra hverandre i en time med 0 (53 px i en vanlig time). Testen krever høyst 64 px fra 1360 px.
+
+**Testene:** alle 18 grønne. `test_spotside_mobil_browser.py` 107 s, `test_spotside_pc_browser.py` 93 s (vaktpost 240 s), `test_skalering_browser.py` 36 s, `test_svgtekst_browser.py` 13 s, `test_kart_browser.py` 101 s. `test_tokens.py` er strengere: lavere tak, bare trinnene og de navngitte unntakene kan brukes (med låste verdier), bare trinnene i skriftskalaen, og `grid-gap`, `scroll-margin`, `style.cssText` og `setAttribute("style")` leses.
+
+**Påstander som er endret med vilje:** tidevannsraden har SVG-pil, ikke tegnet «↑» (`test_svgtekst_browser.py`). Minikartet skal ikke finnes på PC (`test_svgtekst_browser.py` og `spotside_felles.py`, før: skal ha kystlinje). Forklaringen til skiva leses fra `#spForkl` på PC. `.enh` heter `.enhet` i testen. Ny påstand: kolonnene ved dommen slutter høyst 64 px fra hverandre.
+
+**Gjenstår:** svar på de tre valgene. `minikart.js` og CSS-en for minikartet står ubrukt til valg 1 er endelig. `--fs-secondary` slettes når `lansering/tilbakemeldinger` er inne (den må bytte til `--t-liten`). Ikke prøvd i Safari. Kortet i Utforsk på PC er ikke fotografert.
+
 ## Tre små ting etter designfase 3 (S46 2 a, S49 a, S50 3 a), 26.-27.11.2026
 
 Gren `design/sma-etter-fase3`, fra `origin/main` `d1f0c2e`, med main `f1bf142` flettet inn i runde 2. Svarene står i `privat/kontor/svar.md` 26.11.2026 kl. 20.20. Bare visning: `fetcher/rating.py`, `spots.json` og `data/` er ikke rørt. Lokalt, ikke pushet.
