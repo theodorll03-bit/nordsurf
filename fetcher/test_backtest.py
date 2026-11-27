@@ -155,4 +155,177 @@ for c8 in (c for c in backtest.fixed_cases() if c["spot"] == "unstad"):
         under_hard8.append(c8["id"])
 assert under_hard8 and all(i.startswith("unstad_2809") for i in under_hard8), under_hard8
 print(f"8: Unstads tidevannsregel er myk - høyvann koster høyst én stjerne og ingen fast observasjon faller under kravet (med fradrag 1,0 ville {len(under_hard8)} timer 28.09 falt) OK")
+# 9: S52 a (svar.md 27.11.2026 kl. 10.25) - nye inndata-bilder skrives komprimert, og testlaben leser begge slag.
+# Vilkåret: en komprimert fil gir NØYAKTIG de samme dataene som den ukomprimerte. Samme bilde skrives på begge
+# måter (den gamle skrivelinja og backtest_inputs.main()), begge leses med load_inputs_archive(), og hele strukturen
+# sammenlignes som kanonisk JSON-tekst - da er 1 og 1.0, 0 og False, None og «mangler» og siste desimal ulike ting.
+import contextlib, gzip, io, tempfile as _tmp9
+import backtest_inputs  # noqa: E402
+
+
+def _kanon9(x):
+    return json.dumps(x, ensure_ascii=False, sort_keys=True, allow_nan=False)
+
+
+def _les9(mappe):
+    """(arkiv, logg) fra load_inputs_archive() med INPUTS_DIR pekt på mappa."""
+    gml, logg = backtest.INPUTS_DIR, io.StringIO()
+    backtest.INPUTS_DIR = Path(mappe)
+    try:
+        with contextlib.redirect_stdout(logg):
+            ark = backtest.load_inputs_archive()
+    finally:
+        backtest.INPUTS_DIR = gml
+    return ark, logg.getvalue()
+
+
+_gammel9 = lambda bilde: json.dumps(bilde, ensure_ascii=False, separators=(",", ":"))   # skrivelinja fra før S52
+with _tmp9.TemporaryDirectory() as _d9:
+    _d9 = Path(_d9)
+    # ekte varsel (fiksturen: 8 spots, 72 timer hver, tall som 0.7789999999999999) pluss en lagd spot med alt som kan
+    # gå galt i en omvei: None inni en verdi, 0 og 0.0 og -0.0, False, heltall mot desimaltall, små og store tall, æøå
+    fc9 = json.loads((Path(__file__).resolve().parent / "fixtures" / "forecast.json").read_text(encoding="utf-8"))
+    vri9 = [{"t": "2026-10-14T19:00Z", "bw_height": 0.1 + 0.2, "bw_dir": 0, "bw_period": 0.0, "bw_height_max": -0.0, "bw_interpolated": False,
+             "swell_offshore": 1e-07, "height_offshore": 12345678.900000001, "dir_offshore": 360, "period": 9.449999999999999,
+             "swell_model": "gfs", "wind_speed": None, "wind_source": "målt på Fløya", "daylight": True, "light": "mørkt",
+             "tide": {"level": None, "state": "høy", "rising": False},
+             "swell_despiked": {"swell_height": 0.5, "dir": None, "period": 12.0}},
+            {"t": "2026-10-14T20:00Z", "bw_height": 1, "bw_period": 1.0, "wind_speed": 0, "gust": 5e-324, "tide": {"level": 0, "state": None}}]
+    fc9["spots"].append({"id": "vrien", "hours": vri9})
+    (_d9 / "fc.json").write_text(json.dumps(fc9), encoding="utf-8")
+    bilde9 = backtest_inputs.snapshot(fc9)
+    stamp9 = fc9["generated"][:13]
+    (_d9 / "ukomp").mkdir()
+    (_d9 / "ukomp" / f"{stamp9}.json").write_text(_gammel9(bilde9), encoding="utf-8")
+    sti9 = backtest_inputs.main([], _d9 / "fc.json", _d9 / "komp")
+    assert sti9.name == f"{stamp9}.json.gz" and [f.name for f in (_d9 / "komp").iterdir()] == [sti9.name], "bare én fil, og den er komprimert"
+    ark_u9, logg_u9 = _les9(_d9 / "ukomp")
+    ark_k9, logg_k9 = _les9(_d9 / "komp")
+    assert logg_u9 == "" and logg_k9 == "", (logg_u9, logg_k9)
+    # selve vilkåret: hele strukturen er lik, også mot bildet slik det var i minnet før det ble skrevet
+    assert _kanon9(ark_k9) == _kanon9(ark_u9) == _kanon9(bilde9["spots"]), "komprimert og ukomprimert fil skal gi nøyaktig de samme dataene"
+    assert ark_k9 == ark_u9 and set(ark_k9) == {s["id"] for s in fc9["spots"]}
+    n_timer9 = sum(len(h) for h in ark_k9.values())
+    assert n_timer9 == 8 * 72 + 2, n_timer9
+    # hele fila, ikke bare spots-delen: det som ligger inni gzip-fila er det samme bildet som i den ukomprimerte
+    assert _kanon9(backtest_inputs.read_snapshot(sti9)) == _kanon9(backtest_inputs.read_snapshot(_d9 / "ukomp" / f"{stamp9}.json")) == _kanon9(bilde9)
+    assert json.loads(gzip.decompress(sti9.read_bytes()).decode("utf-8")) == json.loads(_gammel9(bilde9))
+    # det vriene kom gjennom som det var: None inni en verdi er None (ikke borte, ikke 0), 0 er 0 (ikke None), typene holder
+    v9 = ark_k9["vrien"]["2026-10-14T19:00Z"]
+    assert v9["tide"] == {"level": None, "state": "høy", "rising": False} and v9["tide"]["level"] is None and v9["swell_despiked"]["dir"] is None
+    assert "wind_speed" not in v9, "en verdi som mangler lagres ikke - og dukker ikke opp som 0 etter omveien"
+    assert v9["bw_height"] == 0.30000000000000004 and v9["period"] == 9.449999999999999 and v9["height_offshore"] == 12345678.900000001 and v9["swell_offshore"] == 1e-07
+    assert v9["bw_dir"] == 0 and type(v9["bw_dir"]) is int and v9["bw_period"] == 0.0 and type(v9["bw_period"]) is float and v9["bw_interpolated"] is False
+    assert str(v9["bw_height_max"]) == "-0.0" and v9["wind_source"] == "målt på Fløya" and v9["daylight"] is True
+    w9 = ark_k9["vrien"]["2026-10-14T20:00Z"]
+    assert type(w9["bw_height"]) is int and type(w9["bw_period"]) is float and w9["wind_speed"] == 0 and type(w9["wind_speed"]) is int
+    assert w9["gust"] == 5e-324 and w9["tide"] == {"level": 0, "state": None}
+    assert ark_k9["unstad"]["2026-10-15T00:00Z"]["bw_height_max"] == ark_u9["unstad"]["2026-10-15T00:00Z"]["bw_height_max"]
+
+    # avspilling: rate() gir samme svar på hver eneste time fra den komprimerte og den ukomprimerte fila
+    spots9 = backtest.load_spots()
+    exp9 = json.loads(backtest.EXPOSURE_BASELINE.read_text(encoding="utf-8"))
+    n_rate9 = 0
+    for sid9 in sorted(set(ark_k9) & set(spots9)):
+        sp9 = backtest.prepare_spot(sid9, spots9, exp9, {}, {})
+        for t9 in ark_u9[sid9]:
+            r_u9, r_k9 = backtest.rate(dict(ark_u9[sid9][t9]), sp9), backtest.rate(dict(ark_k9[sid9][t9]), sp9)
+            assert _kanon9(r_u9) == _kanon9(r_k9), (sid9, t9)
+            n_rate9 += 1
+    assert n_rate9 == 8 * 72, n_rate9
+    stj9 = {backtest.rate(dict(h), backtest.prepare_spot("unstad", spots9, exp9, {}, {}))["stars"] for h in ark_k9["unstad"].values()}
+    assert len(stj9) > 1, "avspillingen skal faktisk gi ulike svar på ulike timer (ellers beviser likheten lite)"
+
+    # samme bilde gir samme bytes: mtime 0 og ikke noe filnavn i gzip-hodet, og nøkkelrekkefølgen i minnet spiller ingen rolle
+    raa9 = sti9.read_bytes()
+    assert raa9[:2] == b"\x1f\x8b" and raa9[3] == 0 and raa9[4:8] == b"\x00\x00\x00\x00", raa9[:10]
+    assert backtest_inputs.encode(bilde9) == raa9
+    snudd9 = {"spots": {sid: dict(reversed(list(h.items()))) for sid, h in reversed(list(bilde9["spots"].items()))},
+              "time_axis_verified": True, "generated": bilde9["generated"]}
+    assert list(snudd9) != list(bilde9) and backtest_inputs.encode(snudd9) == raa9
+    mtid9 = sti9.stat().st_mtime_ns
+    assert backtest_inputs.main([], _d9 / "fc.json", _d9 / "komp") == sti9 and sti9.read_bytes() == raa9 and sti9.stat().st_mtime_ns == mtid9
+    assert len(raa9) * 4 < len(_gammel9(bilde9).encode("utf-8")), "den komprimerte fila skal være klart mindre"
+
+    # samme tidsstempel i begge slag: leses én gang, den komprimerte brukes, og loggen sier fra
+    (_d9 / "begge").mkdir()
+    (_d9 / "begge" / f"{stamp9}.json").write_text(_gammel9(bilde9), encoding="utf-8")
+    (_d9 / "begge" / f"{stamp9}.json.gz").write_bytes(raa9)
+    assert [(s, [f.name for f in fs]) for s, fs in backtest_inputs.snapshot_files(_d9 / "begge")] == [(stamp9, [f"{stamp9}.json.gz", f"{stamp9}.json"])]
+    ark_b9, logg_b9 = _les9(_d9 / "begge")
+    assert _kanon9(ark_b9) == _kanon9(ark_u9) and sum(len(h) for h in ark_b9.values()) == n_timer9
+    assert logg_b9.count("\n") == 1 and "begge slag" in logg_b9 and "innholdet er likt" in logg_b9 and f"bruker {stamp9}.json.gz" in logg_b9, logg_b9
+    # ulikt innhold i de to: fortsatt den komprimerte, og loggen sier at de er ulike
+    annet9 = json.loads(_gammel9(bilde9))
+    annet9["spots"]["unstad"]["2026-10-15T00:00Z"]["bw_height"] = 9.99
+    (_d9 / "begge" / f"{stamp9}.json").write_text(_gammel9(annet9), encoding="utf-8")
+    ark_b9, logg_b9 = _les9(_d9 / "begge")
+    assert _kanon9(ark_b9) == _kanon9(ark_k9) and "INNHOLDET ER ULIKT" in logg_b9 and f"bruker {stamp9}.json.gz" in logg_b9, logg_b9
+    # også når eneste forskjell er typen (0.41 er likt, men 294.0 mot 294 er ikke samme data)
+    annet9 = json.loads(_gammel9(bilde9))
+    assert type(annet9["spots"]["unstad"]["2026-10-15T00:00Z"]["bw_dir"]) is float
+    annet9["spots"]["unstad"]["2026-10-15T00:00Z"]["bw_dir"] = int(annet9["spots"]["unstad"]["2026-10-15T00:00Z"]["bw_dir"])
+    (_d9 / "begge" / f"{stamp9}.json").write_text(_gammel9(annet9), encoding="utf-8")
+    assert "INNHOLDET ER ULIKT" in _les9(_d9 / "begge")[1]
+
+    # ødelagt fil: avkuttet, én byte endret midt i, tom, og ikke gzip i det hele tatt. Alle gir feil i read_snapshot(),
+    # og load_inputs_archive() hopper over fila med en advarsel - ingen time fra den kommer med, og resten av arkivet leses
+    senere9 = json.loads(_gammel9(bilde9))
+    senere9["spots"] = {"unstad": {"2026-10-20T00:00Z": {"bw_height": 0.7}}}
+    odelagt9 = {"avkuttet": raa9[:len(raa9) // 2], "avkuttet_slutt": raa9[:-1], "tom": b"", "ikke_gzip": _gammel9(bilde9).encode("utf-8"),
+                "byte_endret": raa9[:len(raa9) // 2] + bytes([raa9[len(raa9) // 2] ^ 0xFF]) + raa9[len(raa9) // 2 + 1:]}
+    for navn9, b9 in odelagt9.items():
+        m9 = _d9 / f"odelagt_{navn9}"
+        m9.mkdir()
+        (m9 / f"{stamp9}.json.gz").write_bytes(b9)
+        (m9 / "2026-10-20T00.json.gz").write_bytes(backtest_inputs.encode(senere9))
+        try:
+            backtest_inputs.read_snapshot(m9 / f"{stamp9}.json.gz")
+        except Exception:
+            pass
+        else:
+            raise AssertionError(f"{navn9}: en ødelagt fil skal gi feil, ikke data")
+        ark_o9, logg_o9 = _les9(m9)
+        assert ark_o9 == {"unstad": {"2026-10-20T00:00Z": {"bw_height": 0.7}}}, (navn9, list(ark_o9))
+        assert logg_o9.count("ADVARSEL") == 1 and f"{stamp9}.json.gz kan ikke leses" in logg_o9 and "hoppes over" in logg_o9, (navn9, logg_o9)
+        # ligger den ukomprimerte ved siden av en ødelagt komprimert, brukes den - og loggen sier det
+        (m9 / f"{stamp9}.json").write_text(_gammel9(bilde9), encoding="utf-8")
+        ark_o9, logg_o9 = _les9(m9)
+        assert _kanon9({k: v for k, v in ark_o9.items() if k != "unstad"}) == _kanon9({k: v for k, v in ark_u9.items() if k != "unstad"}), navn9
+        assert ark_o9["unstad"] == dict(ark_u9["unstad"], **{"2026-10-20T00:00Z": {"bw_height": 0.7}})
+        assert "ADVARSEL" in logg_o9 and f"bare {stamp9}.json kan leses" in logg_o9, (navn9, logg_o9)
+    # en ødelagt ukomprimert fil hoppes også over med advarsel (før S52: stille)
+    (_d9 / "odelagt_json").mkdir()
+    (_d9 / "odelagt_json" / f"{stamp9}.json").write_text(_gammel9(bilde9)[:5000], encoding="utf-8")
+    assert _les9(_d9 / "odelagt_json")[0] == {} and "ADVARSEL" in _les9(_d9 / "odelagt_json")[1]
+
+    # tom mappe og mappe som ikke finnes: tomt arkiv, ingen feil. Andre filer i mappa (en .tmp) leses ikke.
+    (_d9 / "tom").mkdir()
+    assert _les9(_d9 / "tom") == ({}, "") and _les9(_d9 / "finnes_ikke") == ({}, "")
+    (_d9 / "tom" / f"{stamp9}.json.gz.tmp").write_bytes(raa9)
+    (_d9 / "tom" / "LESMEG.txt").write_text("ikke et bilde", encoding="utf-8")
+    assert _les9(_d9 / "tom") == ({}, "") and backtest_inputs.snapshot_files(_d9 / "tom") == []
+
+    # senere tidsstempel vinner for samme time, uansett hvilket slag de to filene er (rekkefølgen følger tidsstempelet)
+    for tidlig9, sent9 in ((".json", ".json.gz"), (".json.gz", ".json")):
+        m9 = _d9 / f"rekkefolge{tidlig9}{sent9}"
+        m9.mkdir()
+        for stamp, suff, hoyde in (("2026-10-14T03", tidlig9, 0.4), ("2026-10-15T03", sent9, 0.6)):
+            b9 = {"generated": stamp, "time_axis_verified": True, "spots": {"unstad": {"2026-10-15T12:00Z": {"bw_height": hoyde}}}}
+            (m9 / f"{stamp}{suff}").write_bytes(backtest_inputs.encode(b9) if suff.endswith(".gz") else _gammel9(b9).encode("utf-8"))
+        assert _les9(m9)[0] == {"unstad": {"2026-10-15T12:00Z": {"bw_height": 0.6}}}, (tidlig9, sent9)
+
+    # ingenting skrives om: ligger timen ukomprimert fra før, røres ikke den fila, og det kommer ingen .json.gz ved siden av.
+    # Døgnregelen (--daglig) gjelder uansett hvilket slag døgnets bilde har.
+    for flagg9 in ([], ["--daglig"]):
+        m9 = _d9 / f"urort{len(flagg9)}"
+        m9.mkdir()
+        (m9 / f"{stamp9}.json").write_text("{\"gammel\": true}", encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            assert backtest_inputs.main(flagg9, _d9 / "fc.json", m9) is None
+        assert [f.name for f in m9.iterdir()] == [f"{stamp9}.json"] and (m9 / f"{stamp9}.json").read_text(encoding="utf-8") == "{\"gammel\": true}"
+    assert backtest_inputs.has_day(_d9 / "ukomp", fc9["generated"]) and backtest_inputs.has_day(_d9 / "komp", fc9["generated"])
+    assert not backtest_inputs.has_day(_d9 / "tom", fc9["generated"]) and not backtest_inputs.has_day(_d9 / "komp", "2026-10-15T03:00:00+00:00")
+print(f"9: komprimert inndata-bilde gir nøyaktig de samme dataene som ukomprimert ({n_timer9} timer, hele strukturen) og samme rate()-svar "
+      f"({n_rate9} timer); begge slag leses, dobbel fil telles én gang, ødelagt fil hoppes over med advarsel, tom mappe gir tomt arkiv OK")
 print("Alle tester ok")
