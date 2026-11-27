@@ -294,7 +294,8 @@
     // spotene, står navnene (eller antallet) foran
     logger: {noen: (navn) => `${navn}:`, antall: (n) => `${n} spots:`},
     // S51 a (svar.md 27.11.2026 kl. 10.25): linja øverst når en ny utgave av appen er klar. Teksten er ordrett fra svaret.
-    nyUtgave: {linje:"Ny utgave. Trykk for å oppdatere", ulagret:"Du har noe som ikke er lagret. Det forsvinner hvis du oppdaterer nå. Oppdatere likevel?"},
+    nyUtgave: {linje:"Ny utgave. Trykk for å oppdatere", ulagret:"Du har noe som ikke er lagret. Det forsvinner hvis du oppdaterer nå. Oppdatere likevel?",
+      utenNett:"Du er uten nett. Prøv igjen når du er på nett."},
     breakdownTitle: "Hvorfor denne ratingen?",
     explainClose: "Lukk",
     thisHour: "Denne timen", howComputed: "Slik regnes det ut",

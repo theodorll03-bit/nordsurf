@@ -4,7 +4,7 @@
 // hånd. Må stemme med filene, ellers oppdager ikke nettleseren at
 // sw.js-scriptet er likt som før og lar være å hente nytt innhold, sjøl om
 // siden er pushet (se CLAUDE.md sin arbeidsmåte og STATUS.md, 26.09-03.10.2026).
-const CACHE = "nordsurf-44cbf48e6820";
+const CACHE = "nordsurf-102daa93449f";
 const TILES = CACHE + "-fliser";   // detaljflisene (range-biter), eget tak - byttes sammen med CACHE
 const TILES_MAX_ENTRIES = 600;      // ca. 600 range-biter à 1-60 KB: under ca. 15 MB
 // S3 (16.10.2026): listen hadde to filer som ikke finnes (css/kart.css, js/front.js) - da feiler
@@ -21,8 +21,24 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)));
   self.skipWaiting();  // ikke vent på at alle gamle faner lukkes før oppdateringen tas i bruk
 });
+// Varseldataene (data/) lå i den gamle cachen. De flyttes over før den slettes, så appen fortsatt har et varsel å vise
+// uten nett rett etter et utgavebytte (feiljegeren 27.11.2026: trykk på «Ny utgave» uten nett ga «Fikk ikke hentet varselet»).
+// Bare reserve: med nett hentes dataene alltid ferskt (fetch under). En feil her skal aldri stoppe aktiveringen.
+async function flyttData(gamle) {
+  const ny = await caches.open(CACHE);
+  for (const k of gamle) {
+    if (k.endsWith("-fliser")) continue;
+    const c = await caches.open(k);
+    for (const req of await c.keys()) {
+      if (!new URL(req.url).pathname.includes("/data/") || await ny.match(req)) continue;
+      const r = await c.match(req);
+      if (r) await ny.put(req, r);
+    }
+  }
+}
 self.addEventListener("activate", e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE && k !== TILES).map(k => caches.delete(k))))
+  caches.keys().then(ks => { const gamle = ks.filter(k => k !== CACHE && k !== TILES);
+    return flyttData(gamle).catch(() => {}).then(() => Promise.all(gamle.map(k => caches.delete(k)))); })
     .then(() => self.clients.claim())  // ta kontroll over allerede åpne faner med en gang
 ));
 
