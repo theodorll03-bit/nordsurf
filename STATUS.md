@@ -1,5 +1,22 @@
 # Nordsurf: status
 
+## «Ny utgave. Trykk for å oppdatere» (S51 a), 27.11.2026
+
+Gren `fiks/ny-utgave` fra `origin/main` `a9ce912`. Svaret står i `privat/kontor/svar.md` 27.11.2026 kl. 10.25. Bare appen og en ny test: `fetcher/rating.py`, `spots.json` og `data/` er ikke rørt, og hvordan varseldata hentes er uendret. Lokalt, ikke pushet.
+
+- **Hvorfor:** `docs/sw.js` leverer skallet fra cache først. En installert app åpner derfor med den gamle utgaven første gang etter en publisering, mens varseldata er ferske (feiljegeren 25.11, V3). Ingenting sa fra.
+- **Hvordan en ny utgave oppdages:** `sw.js` er uendret (ny service worker tar over med en gang, `skipWaiting` og `clients.claim`). `docs/js/app.js` husker om siden hadde en service worker da den ble åpnet, og viser linja når `controllerchange` kommer. Første installasjon gir ingen linje. I tillegg ser appen etter ny `sw.js` når den hentes fram fra bakgrunnen, høyst hver halvtime (`registration.update()`), fordi en app som bare hentes fram ikke laster siden og ellers aldri ser etter.
+- **Linja:** en knapp fast øverst i et rolig varslingsområde (`role="status"`), utenfor visningene, så den tegnes ikke på nytt med varselet. Den holder av sin egen høyde (`--ny-h`): innholdet, søkefeltet, dagvelgeren, toppen på PC, kartet i Utforsk og arkene flyttes like mye ned. Siden lastes aldri på nytt av seg selv.
+- **Ulagret arbeid:** er loggarket åpent, eller et synlig tekstfelt endret (rapport, navn, e-post, synk), spør et trykk først: «Du har noe som ikke er lagret. Det forsvinner hvis du oppdaterer nå. Oppdatere likevel?» (nettleserens egen dialog). Nei lar alt stå. «Rediger» på favorittene lagrer hvert trykk med en gang og har ikke noe ulagret.
+- **Sammen med banneret for gammelt varsel:** linja står øverst, banneret under i innholdet (bilde `390-lys-begge.png`).
+- **Test:** `fetcher/test_ny_utgave_browser.py` (ny, i test.yml og CLAUDE.md, 19 filer nå). Den serverer en kopi av `docs/` med ekte service worker og skriver `index.html` og `sw.js` på nytt underveis (utgave A, B og C). 24, 24 og 29 s lokalt (grense 120 s). Ikke målt i CI. Tre lagde feil ble fanget: linje ved første installasjon, lasting uten trykk, og trykk uten spørsmål med åpent loggark.
+- **Alle 19 testfilene er grønne** (27.11): `test_spotside_mobil_browser.py` 106 s av 240, `test_spotside_pc_browser.py` 90 s av 240. Service workeren registreres fortsatt bare på https; testen slår den på med `window.__NORDSURF_SW_TEST__`.
+- **Sidefunn, ikke rettet:** Hjem ruller vannrett på 320 px med 200 % tekst (scrollWidth 480) også uten linja.
+- **Ikke prøvd:** iOS Safari og installert app på telefon, skjermleser, og Firefox/WebKit. Fysikk-kontrolløren er ikke kjørt (ingen tall, regler eller hentekode er endret); feiljegeren skal se på det før det går live (vilkår i svaret).
+- **Kjent grense:** de som har den gamle appen i dag, får ikke linja ved denne ene oppdateringen (koden som viser den er i den nye utgaven). Fra neste publisering virker den.
+- **Bilder:** `privat/kontor/observasjoner/ny-utgave-2026-11-27/`. Rapport: `privat/kontor/observasjoner/utvikler-ny-utgave-2026-11-27.md`.
+- **Gjenstår:** feiljegeren, push og PR, CI lest som bestått.
+
 ## Tre små ting etter designfase 3 (S46 2 a, S49 a, S50 3 a), 26.-27.11.2026
 
 Gren `design/sma-etter-fase3`, fra `origin/main` `d1f0c2e`, med main `f1bf142` flettet inn i runde 2. Svarene står i `privat/kontor/svar.md` 26.11.2026 kl. 20.20. Bare visning: `fetcher/rating.py`, `spots.json` og `data/` er ikke rørt. Lokalt, ikke pushet.

@@ -289,3 +289,12 @@ Fase 4, PR 1 (26.11.2026, rydding som ikke synes). Ingenting på skjermen er end
 - **Enheten** («m», «m/s», «s») er `.enhet`. **Etikettstilen** står i to regler (med og uten 87,5 % bredde). Like brede tall (`tabular-nums`) står på tall, tabeller og felt, ikke på all tekst.
 - **Testen** `fetcher/test_tokens.py` (kalles fra `test_docs_cache.py`) blir rød ved en ny rå verdi i padding, margin eller gap, en skriftstørrelse uten `--t-*`, en vekt utenfor 400, 500, 600 og 800, og en `var()` som aldri får verdi. Unntakslista kan bare krympe.
 - **Bevis:** `tools/pikselsjekk.py` tar bilder av skjermene i ti oppsett med fast klokke og sammenlikner piksler og beregnede stiler. Lokalt verktøy, ikke i CI.
+
+## 10. Meldinger over innholdet: ny utgave, gammelt varsel og toast (27.11.2026)
+
+- **«Ny utgave. Trykk for å oppdatere»** (S51 a, svar.md 27.11.2026 kl. 10.25) er én linje fast øverst i hele skjermens bredde: blekk med papirfarget tekst (`--selected` og `--on-selected`, snur i mørketid), brødskrift 15 px i vekt 600, midtstilt, minst 44 px høy. Den er en knapp og vokser med teksten (to linjer ved 200 % tekst på 320 px).
+- Linja vises bare når en ny utgave av appen er hentet i bakgrunnen mens den gamle står på skjermen. Den lukkes ikke og blinker ikke, og appen lastes aldri på nytt av seg selv. Trykk laster den nye utgaven. Er loggarket åpent eller et tekstfelt endret, spør appen først.
+- Linja holder av sin egen plass (`--ny-h`): innholdet, søkefeltet, dagvelgeren, toppen på nettsiden, kartet i Utforsk og arkene flytter seg like mye ned, så ingenting ligger under den og ingenting havner under fanelinja.
+- **Banneret for gammelt varsel** («Varselet er N timer gammelt.») står som før øverst i innholdet på Hjem, Utforsk og spotsiden: papirflate med 4 px strek til venstre i varselfargen. Når begge gjelder, står linja øverst og banneret rett under, i innholdet.
+- **Toasten** står nederst, over fanelinja, og er uendret. De to møtes ikke.
+
