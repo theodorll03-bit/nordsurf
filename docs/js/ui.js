@@ -146,6 +146,19 @@
   // siste lyse time (lys_til) siden oversikten ble laget. Da vises ingenting for dagen.
   const dayOver = (d)=> !!d && (d.status==="over" || (!!d.lys_til && Date.now() >= new Date(d.lys_til).getTime() + 36e5));
   const UKE_DAGER = 7;
+  // Ukestripa starter alltid i dag (Theodor 02.12.2026 kl. 15.20, punkt 1-2): er lyset over, står i dag først som en grå «–»,
+  // så stripa aldri slutter på samme ukedag som i dag («ON 0» neste onsdag leses som i dag). Radene og overskriften bruker
+  // fortsatt weekDays(), som starter på i morgen etter lyset.
+  function stripeDager(days){
+    const base = (DATA.spots[0] && DATA.spots[0].dager) || [];
+    // bare når varselets første dag faktisk er i dag: etter midnatt før nattas første varsel er dag 1 i varselet i går, og da
+    // står stripa som før (fysikk-kontrolløren 07.12.2026, funn 1)
+    if(!days.length || days[0].idag || !base.length || base[0].d===days[0].key || base[0].d!==dayKey(new Date())) return days;
+    const at = new Date(base[0].d + "T11:00:00Z");
+    return [{key: base[0].d, kort: fmtDayShort.format(at).replace(/\.$/, "").slice(0, 2).toLowerCase(), dato: at.getUTCDate(), lang: fmtDay.format(at), idag: true}, ...days.slice(0, days.length - 1)];
+  }
+  // ukedag og dato under ruta: «to 3» (versaler i CSS) - en ukedag står aldri alene (samme sak, punkt 2)
+  const dagMerke = (d)=> `${d.kort} ${d.dato}`;
   function weekDays(spots){
     // 7 døgn fra i dag (norsk tid); er dagens lys over for alle spots, starter ukeradene på i morgen.
     // `spots`: spotene lista viser (mobil-Hjem). Uten: alle spots (lyset kan være over i nord og ikke i sør)
@@ -164,9 +177,9 @@
     return {cls:`r-${min5(st)}`, st, h:d.h, t:d.h.t, start:d.start || d.h.t, slutt:d.slutt || d.h.t, lo:d.lo, hi:d.hi};
   }
   function ukeHtml(s, days, withLetters){
-    const cells = days.map(d=>{ const b = dayBest(s, d.key); const n = b.st!=null ? b.st : ""; const title = b.cls==="forbud" ? `${d.lang}: surfing forbudt` : b.cls==="over" ? `${d.lang}: dagens lys er over` : b.cls==="miss" ? `${d.lang}: mangler data` : b.cls==="dark" ? `${d.lang}: mørkt` : `${d.lang}: ${STR.starsAria(b.st, 0)}`; return `<i class="vurd vurd-m ${b.cls}" data-day="${d.key}" title="${esc(title)}">${n}</i>`; }).join("");
+    const cells = days.map(d=>{ const b = dayBest(s, d.key); const n = b.st!=null ? b.st : b.cls==="over" ? "–" : ""; const title = b.cls==="forbud" ? `${d.lang}: surfing forbudt` : b.cls==="over" ? `${d.lang}: dagens lys er over` : b.cls==="miss" ? `${d.lang}: mangler data` : b.cls==="dark" ? `${d.lang}: mørkt` : `${d.lang}: ${STR.starsAria(b.st, 0)}`; return `<i class="vurd vurd-m ${b.cls}" data-day="${d.key}" title="${esc(title)}">${n}</i>`; }).join("");
     // withLetters: true = dagnavnene over rutene, "under" = under (favorittradene på Hjem, SPEC §6A)
-    const letters = withLetters ? days.map((d, k)=>`<b class="${d.idag?"idag":""}">${esc(d.kort)}</b>`).join("") : "";
+    const letters = withLetters ? days.map((d, k)=>`<b class="${d.idag?"idag":""}">${esc(d.kort)}<span class="dato">${d.dato}</span></b>`).join("") : "";
     return `<span class="uke" aria-hidden="true">${withLetters===true ? letters : ""}${cells}${withLetters==="under" ? letters : ""}</span>`;
   }
   function ukeLenkerHtml(s, days){
@@ -176,10 +189,10 @@
     // ingenting eller raden over, aldri en annen dag i stillhet. Gapet etter dag 3 (dag 4-7 er usikre) er en egen tom kolonne.
     const H = STR.hjem;
     const lenker = days.map(d=>{
-      const b = dayBest(s, d.key), n = b.st!=null ? b.st : "";
+      const b = dayBest(s, d.key), n = b.st!=null ? b.st : b.cls==="over" ? "–" : "";   // i dag etter lyset: grå «–», som de mørke timene
       const hva = b.cls==="forbud" ? H.forbud : b.cls==="over" ? H.over : b.cls==="miss" ? H.mangler : b.cls==="dark" ? H.morktOrd : (()=>{ const k = karakter(b.h); return `${STR.starsAria(b.st, 0)}, ${k.ord}${usikkertTillegg(b.h)}${k.aarsak ? ", " + k.aarsak.toLowerCase() : ""}`; })();   // samme ord som raden og dommen på spotsiden (fysikk-kontrolløren 07.12.2026)
       const dato = `${d.dato}.${Number(d.key.slice(5, 7))}`;
-      return `<a class="dagrute" href="#spot=${encodeURIComponent(s.id)}&d=${d.key}" aria-label="${esc(H.dagrute(s.name, d.lang, dato, hva))}"><i class="vurd vurd-m ${b.cls}" data-day="${d.key}">${n}</i><b class="${d.idag?"idag":""}">${esc(d.kort)}</b></a>`;
+      return `<a class="dagrute" href="#spot=${encodeURIComponent(s.id)}&d=${d.key}" aria-label="${esc(H.dagrute(s.name, d.lang, dato, hva))}"><i class="vurd vurd-m ${b.cls}" data-day="${d.key}">${n}</i><b class="${d.idag?"idag":""}">${esc(dagMerke(d))}</b></a>`;
     }).join("");
     return `<div class="uke ukelenker" role="group" aria-label="${esc(H.ukeGruppe(s.name))}">${lenker}</div>`;
   }
@@ -338,7 +351,7 @@
     const l = loadLogs().filter(l=> l.spot===s.id && l.t && Date.parse(l.t) <= now && now - Date.parse(l.t) < 7 * 864e5).sort((a, b)=> Date.parse(b.t) - Date.parse(a.t))[0];
     if(!l) return null;
     const t = new Date(l.t);
-    return [`${STR.hjem.obs} ${fmtDayShort.format(t).replace(/\.$/, "")} ${fmtTime.format(t)}`, l.stars!=null ? STR.starsAria(l.stars, 0) : null, l.size, STR.logWind[l.wind] || l.wind].filter(Boolean).join(" · ");
+    return [`${STR.hjem.obs} ${fmtDayShort.format(t).replace(/\.$/, "")} ${dayKey(t).slice(8, 10).replace(/^0/, "")}.${Number(dayKey(t).slice(5, 7))} ${fmtTime.format(t)}`, l.stars!=null ? STR.starsAria(l.stars, 0) : null, l.size, STR.logWind[l.wind] || l.wind].filter(Boolean).join(" · ");
   }
   // Sortering på mobil-Hjem (designrevisjonen fase 2 punkt 1): dagens tall først, så kortest kjøretid (spots uten
   // kjøretid sist), så navnet. En rad uten tall (mangler, mørkt, forbud, over) står etter alle med tall
@@ -383,16 +396,16 @@
     // dagens ord (S38 1 b). Bare når raden viser i dag og har et tall: i morgen-radene og rader uten tall er som før.
     const naa = kort && b.st!=null && dagOrd(d0)==="i dag" ? naaLedd(s) : null;
     const aria = [`${s.name}, ${[sted, kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null].filter(Boolean).join(", ")}`,
-      `${dag}${b.st!=null ? starsAriaLost(b.st, h) + ", " : ""}${ordU}${grunn ? ", " + grunn.toLowerCase() : ""}`, naa ? naa.tekst : null, setn ? setn.replace(/\.$/, "") : null, obs, rediger ? ukeAria(s, days) : null].filter(Boolean).join(". ");   // ellers sier ukelenkene dagene selv
+      `${dag}${b.st!=null ? starsAriaLost(b.st, h) + ", " : ""}${ordU}${grunn ? ", " + grunn.toLowerCase() : ""}`, naa ? naa.tekst : null, setn ? setn.replace(/\.$/, "") : null, obs, rediger ? ukeAria(s, stripeDager(days)) : null].filter(Boolean).join(". ");   // ellers sier ukelenkene dagene selv
     const inni = `<span class="vurd vurd-l t-listetall" aria-hidden="true">${b.st!=null ? b.st : ""}</span>
       <span class="favtekst"><span class="t-navn${s.name.length > 12 ? " lang" : ""}">${esc(s.name)}</span>
         <span class="etikett">${metaHtml([...stedDeler, kj, naa || dagSynlig + ordU, naa ? null : grunn, naa ? null : tapt])}</span>
         ${setn ? `<span class="setn">${numHtml(setn)}</span>` : ""}
         ${obs ? `<span class="etikett obs">${esc(obs)}</span>` : ""}
-        ${rediger ? ukeHtml(s, days, "under") : ""}</span>`;
+        ${rediger ? ukeHtml(s, stripeDager(days), "under") : ""}</span>`;
     const cls = `favlinje ${b.st!=null ? `r-${min5(b.st)}` : "r-0"}`;
     if(rediger) return `<div class="${cls}" role="group" aria-label="${esc(aria)}">${inni}<button type="button" class="knapp2 ghost" data-fjern="${esc(s.id)}" aria-label="${esc(STR.hjem.fjernAria(s.name))}">${esc(STR.hjem.fjern)}</button></div>`;
-    return `<div class="favrad"><a class="${cls}" href="#spot=${esc(s.id)}" aria-label="${esc(`${aria}. ${H.apne}`)}">${inni}</a>${ukeLenkerHtml(s, days)}</div>`;
+    return `<div class="favrad"><a class="${cls}" href="#spot=${esc(s.id)}" aria-label="${esc(`${aria}. ${H.apne}`)}">${inni}</a>${ukeLenkerHtml(s, stripeDager(days))}</div>`;
   }
   function favListeHtml(favs, days){
     // mobil: rader uten streker (SPEC §6A punkt 4). «Rediger» viser «Fjern» på hver rad og «Legg til spot» (søket).
@@ -578,17 +591,27 @@
     S.hjemDag = days.length ? days[0].key : null;   // dagen radene viser (også lest av nettlesertesten)
     // «i morgen» leses mot klokka (relDay), ikke mot plassen i varselet: etter midnatt, før nattas første varsel, er dag 2 i
     // varselet «i dag», og da står ikke linja (radene sier «I dag:» som før)
+    // overskriften nevner bare dager som står i ukestripa (i dag til og med dag 7): etter lyset er stripa i dag + 6 dager, så
+    // dag 8 (neste ukedag med samme navn som i dag) kan aldri bli «X er best, onsdag» uten en rute å vise til
+    const iStripa = days.filter(d=> stripeDager(days).some(x=> x.key===d.key));
     S.hjemMorgen = !!(days.length && !days[0].idag && dagOrd(days[0])==="i morgen");
-    const kart = window.Utforsk && Utforsk.hjemKart && days.length ? Utforsk.hjemKart(favs.length ? favs : sc.spots, days[0].key, document.documentElement.clientWidth || 390) : "";
+    // kartet (designfase 4, Theodor 02.12.2026): plassen settes inn her, og kartet selv (docs/js/hjemkart.js) flyttes inn i den
+    // etter tegningen - det samme SVG-elementet hver gang, så et bytte av region glir i stedet for å tegnes på nytt
+    const kartPunkter = window.Utforsk && Utforsk.hjemPunkter && window.HjemKart && days.length ? Utforsk.hjemPunkter(favs.length ? favs : sc.spots, days[0].key) : null;
     root.innerHTML = `
       ${typeof staleBanner==="function" ? staleBanner() : ""}
       ${topplinjeHtml()}
-      ${overskriftHtml(favs.length ? favs : sc.spots, days, favs.length > 0)}
-      ${kart ? `<a class="hjemkart" href="#utforsk" aria-label="Utforsk kartet">${kart}</a><p class="hjemkart-kilde">${esc(STR.hjem.kartKilde)}</p>` : ""}
+      ${overskriftHtml(favs.length ? favs : sc.spots, iStripa, favs.length > 0)}
+      ${kartPunkter ? `<div id="hjemKartPlass"></div>` : ""}
       ${S.hjemMorgen ? `<p class="hjem-merk" id="hjemMerk">${esc(STR.hjem.morktNa)}</p>` : ""}
       ${favHtml(days)}
       ${regionHtml(days)}
       <p class="kilder">${kilder} ${esc(STR.updated(relDay(gen), fmtTime.format(gen)))}.</p>`;
+    if(kartPunkter){
+      // høyst ca. 40 % av første skjerm (Theodor 02.12.2026): 26 % av høyden, mellom 150 og 200 px, kant til kant
+      const hoyde = Math.max(150, Math.min(200, Math.round((window.innerHeight || 844) * 0.26)));
+      HjemKart.sett($("#hjemKartPlass", root), kartPunkter, {bredde: document.documentElement.clientWidth || 390, hoyde, aria: STR.hjem.kartAria(dagOrd(days[0])), kilde: STR.hjem.kartKilde});
+    }
     // ny tegning etter Rediger/Ferdig/Fjern: fokus tilbake på knappen (eller overskriften når siste favoritt er fjernet)
     const fokusRediger = ()=>{ const k = $("#favRediger", root) || $(".hjem-overskrift", root); if(k){ if(!k.matches("button")) k.tabIndex = -1; k.focus(); } };
     const red = $("#favRediger", root); if(red) red.onclick = ()=>{ S.favRediger = !S.favRediger; renderHome(); fokusRediger(); };

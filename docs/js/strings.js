@@ -156,7 +156,8 @@
       fjernAria: (spot) => `Fjern ${spot} fra favoritter`,
       kjoreAria: (tid, sted) => `${tid} fra ${sted}`,
       ca: "ca.",   // foran kjøretiden: tallene er anslag (Theodors stedfortreder 16.11.2026)
-      kartKilde: "Kart: GSHHS",   // kystlinja i det kompakte kartet (docs/geo/coast.json)
+      kartKilde: "Kart: © Kartverket (bearbeidet)",   // kystlinja i kartet på Hjem (docs/geo/hjemkart.json, CC BY 4.0: endringen opplyses)
+      kartAria: (dag) => `Kart over spotene med tallene for ${dag}. Åpne Utforsk`,   // samme dag som radene (i morgen etter lyset)
       innstillinger: "Innstillinger",
       // «FRA TROMSØ ▾» øverst på mobil-Hjem åpner Innstillinger (designrevisjonen fase 2 punkt 5): det skjermleseren sier
       fraAria: (sted) => `Fra ${sted}. Innstillinger`,

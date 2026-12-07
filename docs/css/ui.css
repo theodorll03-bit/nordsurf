@@ -13,6 +13,8 @@
   --signal:#C05151; --on-signal:#F2EFE8;
   --data:#B6DFED; --tide-band:rgba(182,223,237,.55);
   --kartland:#002941; --on-kartland:#F2EFE8;
+  /* kartet på Hjem (designfase 4, Theodor 02.12.2026): havet har samme farge i begge temaene, landet er papir om dagen */
+  --kart-hav:#002941; --kart-land:#F2EFE8;
   --night:rgba(0,41,65,.12); --dusk:rgba(0,41,65,.05);
   --unreached:rgba(0,41,65,.07); --hatch:rgba(0,41,65,.35);
   --dim:#5E5A51; --swell-miss:#5E5A51;   /* tekst og pil i mørk time, svellpil utenfor vinduet (4,74:1 oppå --night, Theodor 12.11) */
@@ -90,6 +92,7 @@
     --signal:#FD6E6E; --on-signal:#002941;
     --tide-band:rgba(182,223,237,.16);
     --kartland:#E3D3B0; --on-kartland:#002941;
+    --kart-land:#113F5A;   /* bare litt lysere enn havet (1,4:1) */
     --night:rgba(0,0,0,.38); --dusk:rgba(0,0,0,.18);
     --unreached:rgba(242,239,232,.10); --hatch:rgba(242,239,232,.35);
     --dim:#7E8A8F; --swell-miss:#8C9AA0;
@@ -103,6 +106,7 @@
   --signal:#FD6E6E; --on-signal:#002941;
   --tide-band:rgba(182,223,237,.16);
   --kartland:#E3D3B0; --on-kartland:#002941;
+  --kart-land:#113F5A;
   --night:rgba(0,0,0,.38); --dusk:rgba(0,0,0,.18);
   --unreached:rgba(242,239,232,.10); --hatch:rgba(242,239,232,.35);
   --dim:#7E8A8F; --swell-miss:#8C9AA0;
@@ -231,13 +235,32 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .hjem-merk{margin:var(--s3) 0 0;font-size:var(--t-tekst);line-height:1.375}   /* «Mørkt nå. Tallene gjelder i morgen.» */
 .hjem-overskrift{margin:var(--s3) 0 0}
 .hjem-overskrift span{display:block}
-/* kompakt kart på Hjem (mobil, SPEC §6A punkt 3): 220 pt kant til kant, samme stil som Utforsk (B 4.0 steg 5) */
-.hjemkart{display:block;margin:var(--s4) calc(-1 * var(--s3)) 0;background:var(--bg)}
-.hjemkart-svg{display:block;width:100%;height:220px}
-.hjemkart-svg .vann{fill:none;stroke:var(--data);stroke-width:6.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.hjemkart-svg .land{fill:var(--kartland)}
-.hk-lapp{font-family:var(--mono);font-size:12px;font-weight:800;fill:var(--ink);stroke:var(--bg);stroke-width:4px;stroke-linejoin:round;paint-order:stroke}
-.hjemkart-kilde{margin:var(--s1) 0 0;text-align:right;color:var(--muted);font-size:var(--t-kreditt);line-height:1.27}
+/* kartet på Hjem (mobil, designfase 4, Theodor 02.12.2026 kl. 15.45 og 16.10; docs/js/hjemkart.js): Kartverkets kyst,
+   havet i samme farge i begge temaene, landet papir om dagen og bare litt lysere enn havet i mørketid. Ingen glød og ingen
+   strek langs kysten. Merkene er ruter i samme farger som ukestripa, med tallet inni. Høyden settes av hjemkart.js (150-200 px). */
+.hjemkart-blokk{margin:var(--s4) calc(-1 * var(--s3)) 0}
+.hjemkart{display:block;background:var(--kart-hav);-webkit-tap-highlight-color:transparent}
+.hjemkart:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.hjemkart-svg{display:block;width:100%;height:200px;overflow:hidden}
+.hk-hav{fill:var(--kart-hav)}
+.hk-land{fill:var(--kart-land)}
+.hk-merker{transition:opacity .15s linear}
+.hk-merker.ut{opacity:0}
+@media (prefers-reduced-motion: reduce){ .hk-merker{transition:none} }
+.hk-rute{fill:var(--bg);stroke:var(--bg);stroke-width:2;paint-order:stroke}
+.hk-mk.r-0 .hk-rute{fill:var(--bg);stroke:var(--ink);stroke-width:1.5}   /* 0 er hul: papir med strek, tallet dempet */
+.hk-mk.r-1 .hk-rute,.hk-mk.r-2 .hk-rute{fill:var(--lav)}
+.hk-mk.r-3 .hk-rute{fill:var(--god)}
+.hk-mk.r-4 .hk-rute,.hk-mk.r-5 .hk-rute{fill:var(--signal)}
+.hk-mk.mork .hk-rute,.hk-mk.forbud .hk-rute{fill:var(--sunken);stroke:var(--outline);stroke-width:1}   /* som lista: ingen vurdering */
+.hk-mk.miss .hk-rute,.hk-mk.over .hk-rute{fill:var(--bg);stroke:var(--outline);stroke-width:1;stroke-dasharray:3 2}
+.hk-tall{font-family:var(--mono);font-stretch:75%;font-size:var(--t-liten);font-weight:800;text-anchor:middle;dominant-baseline:central;fill:var(--ink)}
+.hk-mk.r-0 .hk-tall{fill:var(--muted);font-weight:500}
+.hk-mk.r-1 .hk-tall,.hk-mk.r-2 .hk-tall{fill:var(--paa-lav)}
+.hk-mk.r-3 .hk-tall{fill:var(--paa-god)}
+.hk-mk.r-4 .hk-tall,.hk-mk.r-5 .hk-tall{fill:var(--on-signal)}
+.hk-navn{font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);font-weight:800;fill:var(--ink);stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
+.hjemkart-kilde{margin:var(--s1) var(--s3) 0;text-align:right;color:var(--muted);font-size:var(--t-kreditt);line-height:1.27}
 .sekknapp{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:calc(-1 * var(--s3)) 0;cursor:pointer;line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
 .sekknapp[aria-pressed="true"]{color:var(--ink);font-weight:800}
 .favliste{display:grid;gap:var(--s4)}
@@ -268,6 +291,9 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .dagrute{display:grid;justify-items:center;align-content:center;row-gap:var(--ruteluft);min-height:var(--trykkflate);color:var(--ink);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dagrute b{font-size:var(--t-etikett);font-family:var(--mono);font-stretch:87.5%;font-weight:500;text-transform:uppercase;letter-spacing:var(--sperr)}
 .dagrute b.idag{font-weight:800}
+.dagrute b{white-space:nowrap}   /* «TO 3»: ukedag og dato på én linje under ruta */
+.favlinje .uke b{height:auto;display:grid;line-height:1.1}
+.favlinje .uke b .dato{display:block}   /* redigering (24 px ruter): datoen på linja under ukedagen */
 .dagrute:active{background:var(--trykk)}
 .dagrute:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .favlinje > .ghost{grid-column:2;justify-self:start;margin-top:var(--s2)}
@@ -288,7 +314,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .uke i,.uke b{display:grid;place-items:center;width:var(--uw);height:var(--uw);font-style:normal;line-height:1}
 .uke i.miss{background:repeating-linear-gradient(135deg,var(--hatch) 0 1px,transparent 1px 4px);color:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
 .uke i.dark{background:var(--night);color:transparent;box-shadow:none}
-.uke i.over{background:transparent;color:transparent;box-shadow:none}
+.uke i.over{background:transparent;color:var(--muted);font-weight:500;box-shadow:none}   /* i dag etter lyset: grå «–» (punkt 1, 02.12.2026) */
 .uke i.forbud{background:var(--sunken);color:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
 .uke b{color:var(--muted);font-family:var(--body);font-stretch:normal;font-size:var(--t-etikett);font-weight:600;height:1rem}
 .uke b.idag{color:var(--ink)}
