@@ -72,8 +72,9 @@
     ].join("");
     // nettsiden (fase 4 del 2, valg 1 a): forklaringen står vannrett under dommen (o.bareForkl), ikke under skiva (o.utenForkl)
     if(o && o.bareForkl) return `<div class="skive-forkl vannrett">${forkl}</div>`;
-    return `<div class="skive-rad${stor ? " stor" : ""}"><div class="skive" role="img" aria-label="${esc(etikett)}">${harBilde(s.id) ? bilde("trykk") + bilde("lodd") : ""}${svg}</div>${o && o.utenForkl ? "" : `<div class="skive-forkl">${forkl}</div>`}</div>
-      ${harBilde(s.id) ? `<p class="kredit liten">${typeof kredTekst==="function" ? kredTekst(window.SPOTBILDER.kort) : esc(window.SPOTBILDER.kort)}</p>` : ""}`;
+    // Ingen kildelinje under skiva (Theodor 07.12.2026, svar.md kl. 14.40, punkt 3 d: den sto to ganger). Bildet er det samme
+    // satellittbildet som toppbildet, og kildelinja står én gang, rett under toppbildet. Hele henvisningen står under Kilder.
+    return `<div class="skive-rad${stor ? " stor" : ""}"><div class="skive" role="img" aria-label="${esc(etikett)}">${harBilde(s.id) ? bilde("trykk") + bilde("lodd") : ""}${svg}</div>${o && o.utenForkl ? "" : `<div class="skive-forkl">${forkl}</div>`}</div>`;
   }
   window.Skive = { html, harBilde };
 })();

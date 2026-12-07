@@ -219,6 +219,15 @@
       rader: {kl: "Kl.", vurdering: "Vurdering", tideSub: "over sjøkartnull"},
       spotten: "Spotten", omSpotten: "Om spotten",
       fig: (n, navn) => `Fig. ${n} · ${navn}, nord opp.`,
+      // flyfotoet i «Spotten» (07.12.2026, punkt 2): platene oppå bildet, bildeteksten og etiketten skjermleseren leser
+      ff: {
+        vindu: "Svellvindu", fralands: "Fralands", topp: "Topp",
+        fig: (navn, b, h) => `Fig. 1 · ${navn}, nord opp. Utsnitt ${b} × ${h} km.`,
+        aria: (navn, vindu, fra, vender, svell, inne, skala, langSjo) => [`Satellittbilde av ${navn} ovenfra, nord opp.`,
+          vindu ? `Svellvinduet ${vindu} er tegnet som en kile fra toppen.` : null, fra ? `Fralands ${fra} er en stiplet bue.` : null,
+          vender ? `Den prikkete linja fra toppen viser at stranda vender mot ${vender}.` : null,
+          svell ? `${langSjo ? "Lang sjø ute" : "Svellet ute"} kommer fra ${svell}, ${inne ? "innenfor" : "utenfor"} vinduet.` : null, `Målestokk ${skala} m.`].filter(Boolean).join(" "),
+      },
       kartOsm: "Kart: © OpenStreetMap-bidragsytere",
       om: {vender: "Vender mot", hoyde: "Best høyde", data: "Data"},
       varselFra: (dag, kl) => `Varsel fra ${dag} kl. ${kl}`,

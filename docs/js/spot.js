@@ -2,7 +2,7 @@
 
    Mobil (SPEC §6B): renderMobil() - kornfoto, dom, time, timestripe og retningsskive.
    Nettsiden fra 1024 px (SPEC §6C, B4 steg 6): renderWeb() - samme deler i et 12-kolonners rutenett, med
-   «Neste 7 dager», timestripa som tabell, minikartet («Spotten») og «Om spotten».
+   «Neste 7 dager», timestripa som tabell, flyfotoet («Spotten», 07.12.2026) og «Om spotten».
 
    Ren visning: ingen tall regnes - alt kommer fra spots/<id>.json. Tekstene
    som tolker tall (kroppshøyde, energiord, sikkerhetsord, innenfor/utenfor
@@ -14,8 +14,6 @@
   const fmtDato = new Intl.DateTimeFormat("nb-NO", {weekday:"long", day:"numeric", month:"long", timeZone:TZ});
   const fmtWd = new Intl.DateTimeFormat("nb-NO", {weekday:"long", timeZone:TZ});
   const fmtWdShort = new Intl.DateTimeFormat("nb-NO", {weekday:"short", timeZone:TZ});
-  // minikart: én fil per spot (data/minikart/<id>.json, Tillegg 2) - hentes når spoten åpnes
-  const kystCache = {}, kystLoading = {};
   let H = null;   // hjelpere fra ui.js (nowIdx, usable, mork, known, stars, dkOf, heightText, regionOf, close, isDesktop)
 
   /* ---------- tekster som tolker tall ---------- */
@@ -66,7 +64,7 @@
     const v = vinduStatus(h, s);
     return v ? {ikon: v.ikon, txt: v.txt} : null;
   }
-  function sikkerhet(h){
+  function sikkerhet(h, s){
     if(!h) return "–";
     const c = h.confidence;
     // 24.11.2026 (feiljegeren, funn 4): høyden er svell ute × andelen gjennom gapet (andelsHoyde() i app.js), ikke
@@ -74,7 +72,13 @@
     const andel = andelsHoyde(h);
     // S40: en time regnet med lang sjø er et anslag (rating.py merker den usikker). Da står «Usikkert varsel», aldri «Høy sikkerhet».
     const ord = (andel || h.long_sea) && h.uncertain ? STR.notice.uncertain : c==null ? null : c >= 80 ? "Høy sikkerhet" : c >= 55 ? "Middels sikkerhet" : "Lav sikkerhet";
-    const sone = andel && h.zone!=="langtid" ? "havmodell" : h.zone==="barentswatch" ? "kystmodell 100 m" : h.zone==="reserve" ? "havmodell" : h.zone==="langtid" ? "langtidsmodell" : null;
+    // Teksten følger bw_tillit (Theodor 07.12.2026, svar.md kl. 14.40, punkt 3 e). På en fjord-spot (Breivikeidet, Russelv,
+    // Lenangsøyra) er høyden svellet ute × andelen når svellet kommer gjennom gapet (andelsHoyde: share_height/gap_floor fra
+    // rating.py), og da står «havmodell × andel». Ellers (svellet utenfor det tegnede vinduet, eller under 7 s) er fjord-spoten
+    // en vanlig kyst-spot i rating.py, og høyden ER kystmodellens tall (fysikk-kontrolløren 07.12.2026). Da sier teksten det,
+    // og at fjordandelen ikke er brukt, så «kystmodell 100 m» aldri står alene på en fjord-spot.
+    const fjord = !!(s && s.bw_tillit==="fjord");
+    const sone = andel && h.zone!=="langtid" ? (fjord ? "havmodell × andel" : "havmodell") : h.zone==="barentswatch" ? (fjord ? "kystmodell 100 m, ikke fjordandel" : "kystmodell 100 m") : h.zone==="reserve" ? "havmodell" : h.zone==="langtid" ? "langtidsmodell" : null;
     return [ord, sone].filter(Boolean).join(" · ") || "–";
   }
 
@@ -95,14 +99,67 @@
     return local - d.getTime();
   }
 
-  /* ---------- minikartet (var «Spotten» på PC, SPEC §6C punkt 6). Ikke i bruk etter fase 4 del 2, valg 1 a: står til valget
-     er endelig, så det kan snus uten å skrive det på nytt ---------- */
-  function minikartHtml(s, h){
-    const kyst = kystCache[s.id] && kystCache[s.id].land ? kystCache[s.id] : null;
-    const vt = vinduTekst(h, s);
-    const svg = Minikart.markup(s, h, kyst, {still: matchMedia("(prefers-reduced-motion: reduce)").matches, hit: vt ? vt.ikon=="ja" : null, vinduTekst: vt ? vt.txt : null, hoy: fire(h)});
-    return `<figure class="spw-fig" id="miniKort">${svg}${!kyst ? `<p class="kredit">${s.id in kystCache ? "Kystlinje mangler for denne spoten" : "Henter kystlinjen …"}</p>` : ""}
-      <figcaption class="kredit">${esc(STR.web.fig(1, s.name))} ${esc(STR.web.kartOsm)}.</figcaption></figure>`;
+  /* ---------- «Spotten» på nettsiden: flyfoto med vinduet, fralandssektoren, toppen og målestokk (Theodor 07.12.2026,
+     svar.md kl. 14.40, punkt 2: «ja, bildet er bedre»). Bildet er Kartverkets Sentinel-2-mosaikk 2025 (CC BY 4.0), samme
+     kilde som toppbildet (tools/spotbilder.py, varianten «kart»: 300 x 200 px av det rå utsnittet, 7,075 m per piksel,
+     spoten i midten, nord opp, lagret som 720 x 480). Ingen andre bildekilder (docs/img/spots/README.md). Kompasset uten
+     kystlinje er borte.
+     Strekene er SVG over bildet; teksten står på plater i papirfarge (SPEC §7: aldri tekst rett på bilder).
+     Ren visning: vinduet, fralandssektoren og facing er spotens egne tall (visVindu, offshore_wind, facing). ---------- */
+  const FF = {w: 720, h: 480, m: 300 * 7.075 / 720};   // m per bildepunkt: 2 122,5 m over 720 punkter
+  const FF_SKALA = 500;   // målestokken
+  function ffPt(deg, r){ const a = deg * Math.PI / 180; return [FF.w / 2 + r * Math.sin(a), FF.h / 2 - r * Math.cos(a)]; }
+  const ff1 = (v)=> Math.round(v * 10) / 10;
+  const ffSek = (w)=> !w ? [] : Array.isArray(w[0]) ? w : [w];
+  const ffMidt = ([a, b])=> (a + ((b - a + 360) % 360) / 2) % 360;
+  function ffKile([a, b], r){
+    const span = (b - a + 360) % 360, p1 = ffPt(a, r), p2 = ffPt(b, r);
+    return `M${FF.w / 2},${FF.h / 2}L${ff1(p1[0])},${ff1(p1[1])}A${r},${r} 0 ${span > 180 ? 1 : 0} 1 ${ff1(p2[0])},${ff1(p2[1])}Z`;
+  }
+  function ffBue([a, b], r){
+    const span = (b - a + 360) % 360 || 360, p1 = ffPt(a, r), p2 = ffPt(b, r);
+    return `M${ff1(p1[0])},${ff1(p1[1])}A${r},${r} 0 ${span > 180 ? 1 : 0} 1 ${ff1(p2[0])},${ff1(p2[1])}`;
+  }
+  function ffPil(fra, til, kl){
+    // linje og spiss, med en glorie i papirfarge under (.u) så den synes på både lyst og mørkt bilde
+    const dx = til[0] - fra[0], dy = til[1] - fra[1], L = Math.hypot(dx, dy) || 1, ux = dx / L, uy = dy / L;
+    const hx = til[0] - ux * 16, hy = til[1] - uy * 16, px = -uy * 8, py = ux * 8;
+    const linje = `x1="${ff1(fra[0])}" y1="${ff1(fra[1])}" x2="${ff1(hx)}" y2="${ff1(hy)}"`, spiss = `d="M${ff1(til[0])},${ff1(til[1])}L${ff1(hx + px)},${ff1(hy + py)}L${ff1(hx - px)},${ff1(hy - py)}Z"`;
+    return `<g class="${kl}"><line class="u" ${linje}/><path class="u" ${spiss}/><line ${linje}/><path ${spiss}/></g>`;
+  }
+  const harFlyfoto = (s)=> !!(window.Skive && Skive.harBilde(s.id));
+  function flyfotoHtml(s, h){
+    if(!harFlyfoto(s)) return "";
+    const id = encodeURIComponent(s.id), vind = ffSek(visVindu(s)), fra = ffSek(s.offshore_wind);
+    const svell = h && h.dir_offshore!=null ? h.dir_offshore : null;   // som skiva: pila står også i mørke timer, aldri korall der (fire)
+    const inne = svell!=null && vind.length ? inSwellWindow(svell, s) : false;
+    const grad = (w)=> w.map(([a, b])=> `${a}–${b}°`).join(", ");
+    // platene: midt i den bredeste delen av vinduet, midt på fralandsbuen, og «Topp» på tvers av facing (langs stranda)
+    const plate = (x, y, tekst, kl)=> `<span class="ff-plate${kl ? " " + kl : ""}" style="left:${ff1(Math.min(88, Math.max(12, x / FF.w * 100)))}%;top:${ff1(Math.min(92, Math.max(8, y / FF.h * 100)))}%">${esc(tekst)}</span>`;
+    const bredest = vind.slice().sort((x, y)=> ((y[1] - y[0] + 360) % 360) - ((x[1] - x[0] + 360) % 360))[0];
+    const fraBred = fra.slice().sort((x, y)=> ((y[1] - y[0] + 360) % 360) - ((x[1] - x[0] + 360) % 360))[0];
+    const plater = [
+      bredest ? plate(...ffPt(ffMidt(bredest), 150), `${STR.web.ff.vindu} ${grad(vind)}`) : "",
+      fraBred ? plate(...ffPt(ffMidt(fraBred), 122), `${STR.web.ff.fralands} ${grad(fra)}`) : "",
+      s.facing!=null ? plate(...ffPt((s.facing + 90) % 360, 44), STR.web.ff.topp, "topp") : "",
+      plate(FF.w - 24 - FF_SKALA / FF.m / 2, FF.h - 46, `${FF_SKALA} m`, "skala"),
+    ].join("");
+    const sx = FF.w - 24 - FF_SKALA / FF.m, sy = FF.h - 24;
+    const svg = `<svg class="ff-svg" viewBox="0 0 ${FF.w} ${FF.h}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        ${vind.map(w=> `<path class="ff-vindu" d="${ffKile(w, 200)}"/>`).join("")}
+        ${fra.map(w=> `<path class="ff-fra u" d="${ffBue(w, 84)}"/><path class="ff-fra" d="${ffBue(w, 84)}"/>`).join("")}
+        ${s.facing!=null ? (()=>{ const a = ffPt(s.facing, 12), b = ffPt(s.facing, 200); const l = `x1="${ff1(a[0])}" y1="${ff1(a[1])}" x2="${ff1(b[0])}" y2="${ff1(b[1])}"`; return `<g class="ff-facing"><line class="u" ${l}/><line ${l}/></g>`; })() : ""}
+        ${svell!=null ? ffPil(ffPt(svell, 228), ffPt(svell, 22), "ff-svell" + (inne ? (fire(h) ? " hoy" : "") : " miss")) : ""}
+        <circle class="ff-topp u" cx="${FF.w / 2}" cy="${FF.h / 2}" r="7"/><circle class="ff-topp" cx="${FF.w / 2}" cy="${FF.h / 2}" r="7"/><circle class="ff-prikk" cx="${FF.w / 2}" cy="${FF.h / 2}" r="2.5"/>
+        <path class="ff-skala u" d="M${ff1(sx)},${sy - 6}V${sy}H${FF.w - 24}V${sy - 6}"/><path class="ff-skala" d="M${ff1(sx)},${sy - 6}V${sy}H${FF.w - 24}V${sy - 6}"/>
+      </svg>`;
+    const aria = STR.web.ff.aria(s.name, vind.length ? grad(vind) : null, fra.length ? grad(fra) : null,
+      s.facing!=null ? `${compass(s.facing)} ${Math.round(s.facing)}°` : null, svell!=null ? `${compass(svell)} ${Math.round(svell)}°` : null, inne, FF_SKALA, !!(h && h.long_sea));
+    const km = (v)=> nf1.format(Math.round(v / 100) / 10);
+    return `<figure class="spw-fig ff" id="flyfoto"><div class="ff-bilde" role="img" aria-label="${esc(aria)}">
+        <img class="ff-b trykk" src="img/spots/${id}-trykk-kart.jpg" alt="" loading="lazy" decoding="async"><img class="ff-b lodd" src="img/spots/${id}-lodd-kart.jpg" alt="" loading="lazy" decoding="async">
+        ${svg}${plater}</div>
+      <figcaption class="kredit">${esc(STR.web.ff.fig(s.name, km(FF.w * FF.m), km(FF.h * FF.m)))}</figcaption></figure>`;
   }
   function hvorforHtml(h){
     if(!h || !h.breakdown) return "";
@@ -210,7 +267,7 @@
   // S38 2 a: etikettene i KL.-blokka, skiva og kildelinja åpner forklaringsarket (explain.js). Trykkflaten er 44 px høy
   // uten å flytte teksten (ui.css .forklar), og fokusringen er den felles ringen.
   const forklar = (key, inni)=> `<button type="button" class="forklar" data-explain="${key}" aria-haspopup="dialog"><span class="fk">${inni}</span></button>`;
-  // svellpila er korall bare når timen har 4 eller mer (designrevisjon fase 3 punkt 4): KL.-blokka, skiva og minikartet
+  // svellpila er korall bare når timen har 4 eller mer (designrevisjon fase 3 punkt 4): KL.-blokka, skiva og flyfotoet
   const fire = (h)=> !!h && !h._forbud && H.known(h) && !H.mork(h) && H.stars(h) >= 4;
   function timeDomHtml(s, h, t){
     // timens tall og karakter til høyre i seksjonsstarten (fase 3 punkt 5). Årsaken og tapte poeng («Blåst ut · −2 vind»)
@@ -299,10 +356,10 @@
     const timen = ()=>{ const h = idx!=null ? s.hours[idx] || null : null; return {h, t: h ? new Date(h.t) : new Date()}; };
     const over = ()=>{ const {h, t} = timen(); return faktaHtml(s, h, t) + timeHtml(s, h, t, ev); };
     const under = ()=>{
-      const {h, t} = timen(), hh = fmtHour.format(t), sikk = h ? sikkerhet(h) : "–";
+      const {h, t} = timen(), hh = fmtHour.format(t), sikk = h ? sikkerhet(h, s) : "–";
       return `<div class="sek-spot"><h2 class="h2">${esc(STR.spot.retning(hh))}</h2></div>${window.Skive ? Skive.html(s, h, hh, {hoy: fire(h)}) : ""}${hvorforHtml(h)}
         <div class="logg-her"><button type="button" class="primary" id="loggHer">Logg en økt her</button></div>
-        ${sikk!=="–" ? `<p class="kilder sikk">${forklar("confidence", esc(sikk))}</p>` : ""}<p class="kilder">Varsel fra ${esc(relDay(new Date(DATA.generated)))} kl. ${fmtTime.format(new Date(DATA.generated))}. Kilder: BarentsWatch (${forklar("hs", "kystmodell 100 m")}), MET Norge, Open-Meteo og Kartverket.</p>${foto ? `<p class="kilder foto">${esc(STR.spot.bildet)}: ${fotoKreditHtml(true)}</p>` : ""}`;
+        ${sikk!=="–" ? `<p class="kilder sikk">${forklar("confidence", esc(sikk))}</p>` : ""}<p class="kilder">Varsel fra ${esc(relDay(new Date(DATA.generated)))} kl. ${fmtTime.format(new Date(DATA.generated))}. Kilder: BarentsWatch (${forklar("hs", "kystmodell 100&nbsp;m")}), MET Norge, Open-Meteo og Kartverket.</p>${foto ? `<p class="kilder foto">${esc(STR.spot.bildet)}: ${fotoKreditHtml(true)}</p>` : ""}`;
     };
     const id = encodeURIComponent(s.id);
     const fra = STR.spot.fra[S.from] || null, K = window.KJORETID, kj = H.kjoreText(s.id);
@@ -380,7 +437,7 @@
   // Samme valg av dag og time, dom, time, timestripe og skive som på mobil - og samme id-er (#spOver, #spUnder, #tstripe,
   // .dagknapp, #tilbakeNa), så timevalget og testene er felles. Lagt ut i et 12-kolonners rutenett: kornfoto 420 px med
   // navneplate, dom | kl. hh | skive, «Neste 7 dager», «Time for time» som tabell med etikettkolonne (hold musa over en
-  // time for å velge den), «Spotten» (minikartet i kartstilen) og «Om spotten». Ren visning som resten av fila.
+  // time for å velge den), «Spotten» (flyfotoet med vinduet, 07.12.2026) og «Om spotten». Ren visning som resten av fila.
   function dagKolHtml(s, x, valgt){
     // én stor kolonne i «Neste 7 dager»: dato, dagens tall (44 px) og karakter, årsaken, beste vindu, surfehøyden ved
     // spoten og vinden i den beste timen. Surfehøyden, ikke svellet ute (fase 3 punkt 3): «–» når ordet er Flatt eller Treffer ikke
@@ -396,17 +453,20 @@
         <span class="dk-sub">${esc(surf)}</span><span class="dk-sub">${esc(vind)}</span></button>`;
   }
   function omSpottenHtml(s, h){
-    // det spoten selv har i spots.json, og sikkerheten for timen som er valgt - ingen beskrivelse finnes i dataene
+    // det spoten selv har i spots.json, og sikkerheten for timen som er valgt. Beskrivelsen (én eller to setninger) står
+    // øverst når spoten har feltet `beskrivelse` (Theodor 07.12.2026, punkt 2). 07.12.2026 har ingen spot det: teksten må
+    // skrives av Theodor, ikke lånes fra andre nettsider (privat/kandidater/surfespots_norge.json holdes utenfor git).
     const sek = (w)=> !w ? [] : Array.isArray(w[0]) ? w : [w];
     const rad = (k, v, html)=> v ? `<div><dt class="etikett">${esc(k)}</dt><dd>${html || esc(v)}</dd></div>` : "";
-    const sikk = h ? sikkerhet(h) : "–";
-    return `<dl class="spw-om">
+    const sikk = h ? sikkerhet(h, s) : "–";
+    const besk = typeof s.beskrivelse==="string" && s.beskrivelse.trim() ? `<p class="spw-besk">${esc(s.beskrivelse.trim())}</p>` : "";
+    return `${besk}<dl class="spw-om">
         ${rad(STR.spot.vindu, sek(visVindu(s)).map(([a, b])=> `${a}–${b}°`).join(", "))}
         ${rad(cap(STR.wind.offshore), sek(s.offshore_wind).map(([a, b])=> `${a}–${b}°`).join(", "))}
         ${rad(STR.web.om.vender, s.facing!=null ? `${compass(s.facing)} ${Math.round(s.facing)}°` : "")}
         ${rad(STR.spot.tidevann, window.Tidevann ? Tidevann.prefTekst(s) : "")}
         ${rad(STR.web.om.hoyde, s.ideal_height ? `${nf1.format(s.ideal_height[0])}–${nf1.format(s.ideal_height[1])} m` : "")}
-        ${rad(STR.web.om.data, "–", `${sikk!=="–" ? forklar("confidence", esc(sikk)) + ". " : ""}${esc(STR.web.varselFra(relDay(new Date(DATA.generated)), fmtTime.format(new Date(DATA.generated))))}. ${esc(STR.web.usikre)}.`)}
+        ${rad(STR.web.om.data, "–", `${sikk!=="–" ? forklar("confidence", esc(sikk)) + "<br>" : ""}${esc(STR.web.varselFra(relDay(new Date(DATA.generated)), fmtTime.format(new Date(DATA.generated))))}. ${esc(STR.web.usikre)}.`)}
       </dl>`;
   }
   function renderWeb(root, s, S){
@@ -422,17 +482,17 @@
     const over = ()=>{ const {h, t} = timen(); return timeHtml(s, h, t, ev); };
     const under = ()=>{ const {h, t} = timen(), hh = fmtHour.format(t); return `<h2 class="sr">${esc(STR.spot.retning(hh))}</h2>${window.Skive ? Skive.html(s, h, hh, {stor: true, hoy: fire(h), utenForkl: true}) : ""}`; };
     // ett kompass på nettsiden (fase 4 del 2, valg 1 a): skiva står øverst til høyre, og forklaringen til den (svell fra, vind
-    // fra, vindu) står vannrett under dommen. «Spotten»-figuren nederst viste det samme vinduet og de samme pilene, og er borte.
+    // fra, vindu) står vannrett under dommen. «Spotten» nederst er flyfotoet (07.12.2026, punkt 2), ikke et kompass til.
     const forkl = ()=>{ const {h, t} = timen(); return window.Skive ? Skive.html(s, h, fmtHour.format(t), {bareForkl: true}) : ""; };
     const hvorfor = ()=> hvorforHtml(timen().h);
     const merker = H.merker(s);
     const morkeKol = Timestripe.kolonner(s, d, idx, H).some(c=> c.i >= 0 && H.mork(s.hours[c.i]));
     const tilbakeNa = ()=> S.idx!=null ? `<button type="button" class="tilbakena" id="tilbakeNa">${esc(STR.spot.tilbakeNa)}</button>` : "";
-    const fav = isFavSpot(s.id);
+    const fav = isFavSpot(s.id), ff = harFlyfoto(s);
     const sju = dager.slice(0, 7), resten = dager.slice(7);
     root.innerHTML = `${typeof staleBanner==="function" ? staleBanner() : ""}<div class="spw">
       <div class="spw-hode${foto ? "" : " uten"}">
-        ${foto ? `<img class="sp-foto trykk" src="img/spots/${id}-trykk.jpg" alt="${esc(STR.spot.bildeAlt(s.name))}" decoding="async"><img class="sp-foto lodd" src="img/spots/${id}-lodd.jpg" alt="${esc(STR.spot.bildeAlt(s.name))}" decoding="async">` : ""}
+        ${foto ? `<img class="sp-foto trykk" src="img/spots/${id}-trykk-web.jpg" alt="${esc(STR.spot.bildeAlt(s.name))}" decoding="async"><img class="sp-foto lodd" src="img/spots/${id}-lodd-web.jpg" alt="${esc(STR.spot.bildeAlt(s.name))}" decoding="async">` : ""}
         <div class="spw-plate"><a class="etikett spw-reg" href="#utforsk" id="spotRegion">${esc(reg)}${vinkel(12, "hoyre")}</a>
           <h1 class="t-hero${lengsteOrd(s.name) > 8 ? " lang" : ""}" style="--n:${lengsteOrd(s.name)}">${esc(s.name)}</h1></div>
       </div>
@@ -453,7 +513,8 @@
         <div id="spStripe">${Timestripe.html(s, d, idx, best, H, {bred: true})}</div>
         <div class="sp-tilbakena" id="spTilbakeNa">${tilbakeNa()}</div>
         <div id="spHvorfor">${hvorfor()}</div>
-        <div class="spw-to alene">
+        <div class="spw-to${ff ? "" : " alene"}">
+          ${ff ? `<section><div class="sek-spot"><h2 class="h2">${esc(STR.web.spotten)}</h2></div><div id="spFly">${flyfotoHtml(s, timen().h)}</div></section>` : ""}
           <section><div class="sek-spot"><h2 class="h2">${esc(STR.web.omSpotten)}</h2></div><div id="spOm">${omSpottenHtml(s, timen().h)}</div></section>
         </div>
       </div></div>`;
@@ -476,7 +537,7 @@
       idx = i; S.idx = i;
       $("#spMeta", root).innerHTML = meta(); $("#spOver", root).innerHTML = over(); $("#spUnder", root).innerHTML = under();
       $("#spHvorfor", root).innerHTML = hvorfor(); $("#spOm", root).innerHTML = omSpottenHtml(s, timen().h); $("#spTilbakeNa", root).innerHTML = tilbakeNa();
-      $("#spForkl", root).innerHTML = forkl();
+      $("#spForkl", root).innerHTML = forkl(); if(ff) $("#spFly", root).innerHTML = flyfotoHtml(s, timen().h);
       kobleTilbakeNa(); kobleHvorfor();
       const hv2 = $("#hvorfor", root); if(hv2 && open) hv2.open = true;
     });
