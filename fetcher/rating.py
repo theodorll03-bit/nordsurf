@@ -932,6 +932,33 @@ def fjord_chop(hour, spot):
     return bw >= FJORD_CHOP_MIN_HEIGHT_M and p < FJORD_CHOP_MAX_PERIOD_S
 
 
+def coast_chop(hour, spot):
+    """Krapp sjø ved stranda for en kyst-spot med feltet "krapp_sjo" i spots.json (bare Unstad, 07.12.2026): punktet
+    viser minst min_height_m med toppperiode under max_period_s. Mangler høyden eller perioden: False (manglende
+    data er aldri et tegn). rate() regner timen som «kildene uenige» (høyst 1 poeng) og ordet blir «Stormsjø».
+
+    07.12.2026 (svar.md 05.12.2026 kl. 14.15, Theodor: «Ja og ja», punktet «mye vindsjø gir Ødelagt»; kilder:
+    Lofoten Surfsenters story 3.12, 5.12, 6.12 og 7.12.2026, alle «blåst ut og ødelagt», Theodor): alle lyse timer
+    de fire dagene viste 1,0-1,55 m med 4,2-7,8 s ved punktet, mens svellet ute var 2-4 m med 9-12 s. Kystmodellen
+    så krapp vindsjø ved stranda, men timene fikk 2-4 poeng fordi høyden ble regnet fra svellet ute. 3.12 hadde
+    svak modellvind (3-8 m/s), så ingen vindkurve tar den dagen. På de gode dagene (26.09, 27.09, 28.09, 21.11 og
+    2.12, støtte) viste punktet høyst 0,9 m, og under 8 s bare 0,37-0,53 m. Regelen kan bare senke. Gjelder ikke
+    når bw_swell_dominates() er sann for timen (se under)."""
+    rule = (spot or {}).get("krapp_sjo")
+    if not rule or is_fjord(spot):
+        return False
+    bw, p = hour.get("bw_height"), hour.get("bw_period")
+    if bw is None or p is None:
+        return False
+    if not (bw >= float(rule["min_height_m"]) and p < float(rule["max_period_s"])):
+        return False
+    # Fysikk-kontrolløren 07.12.2026: når nesten alt ute er langt svell fra havsiden og vinden ikke er kraftig pålands
+    # (bw_swell_dominates()), settes den korte perioden ved punktet til side som ellers (Unstad 28.11 kl. 09Z i varselet
+    # fra 27.11 kl. 01Z: 5,3 m med 16,5 s ute, 1,16 m med 6,7 s ved punktet og 12,4 s tre timer senere). rate() sender
+    # timen slik den var FØR omregningen til lang sjø: med lang sjø regnet som svell ville 3.12 også blitt «svell».
+    return not bw_swell_dominates(hour, spot)
+
+
 def spot_height(hour, spot=None):
     """Beste anslag på bølgehøyde på spoten, hvilken kilde det kom fra, og
     (bare for BarentsWatch) detaljene bak beregningen (se barentswatch_height).
@@ -1314,28 +1341,43 @@ def local_wind(spot):
     ute, GFS sin deling i svell og vindsjø, gjør det fortsatt, som for alle spots). Fra grensa brukes spotens egne kurver ("curves") på
     MIDDELVINDEN, uten kasttillegget (effective_wind()): da avgjør ikke kastene om grensa er nådd, og observasjonen
     gjaldt vinden på stranda, ikke kastene i varselet. Dempingen fra svellenergien gjelder som før. Ukjent
-    vindstyrke er fortsatt ukjent (1 poeng, se wind_penalty()), aldri «svak vind»."""
+    vindstyrke er fortsatt ukjent (1 poeng, se wind_penalty()), aldri «svak vind».
+
+    07.12.2026 (svar.md 05.12.2026 kl. 14.15, Theodor: «Ja og ja. Strengere på direkte pålands»; kilder: Lofoten
+    Surfsenters story 3.12, 5.12, 6.12 og 7.12.2026, alle «blåst ut og ødelagt», Theodor): Unstads kurve er byttet.
+    To felt er nå valgfrie: uten "calm_below_ms" finnes ingen grense der vinden er gratis, og spoten har de vanlige
+    grensene for ordene (blown_out_wind_ms(), wind_calm_ms() er None). Med "gusts": true leses kurvene på den
+    effektive vinden med kast (effective_wind(), samme mål som de vanlige kurvene), ikke på middelvinden.
+    Breivikeidet har begge som før (8 m/s middelvind, uten kast)."""
     return (spot or {}).get("wind_local")
+
+
+def _local_calm_ms(spot):
+    """wind_local.calm_below_ms som tall, eller None (spoten har ingen egen kurve, eller kurven har ingen grense)."""
+    lw = local_wind(spot)
+    return float(lw["calm_below_ms"]) if lw and lw.get("calm_below_ms") is not None else None
 
 
 def blown_out_wind_ms(spot):
     """Middelvinden der pålands og skrått pålands vind regnes som «kraftig» (blåst ut) for spoten."""
-    lw = local_wind(spot)
-    return float(lw["calm_below_ms"]) if lw else BLOWN_OUT_WIND_MS
+    calm = _local_calm_ms(spot)
+    return calm if calm is not None else BLOWN_OUT_WIND_MS
 
 
 def wind_calm_ms(spot):
     """Spotens egen vindgrense i m/s middelvind (wind_local.calm_below_ms), eller None for en spot uten egen
     vindkurve. Følger med hver time som "wind_calm_ms" (bare for spots med egen kurve), så teksten i
     regnestykket, dagens time i henteren (publish.wind_blamed()) og ordet på skjermen (calmWindWord() i
-    docs/js/app.js) bruker samme grense som ratingen (fysikk-kontrolløren og feiljegeren 23.11.2026)."""
-    lw = local_wind(spot)
-    return float(lw["calm_below_ms"]) if lw else None
+    docs/js/app.js) bruker samme grense som ratingen (fysikk-kontrolløren og feiljegeren 23.11.2026).
+    07.12.2026: None også for en egen kurve uten grense (Unstad), så ordene følger de vanlige grensene der."""
+    return _local_calm_ms(spot)
 
 
 def _wind_eff(speed, gust, spot):
-    """Vinden kurven leses på: effektiv vind med kast, eller middelvinden for en spot med egen kurve (local_wind())."""
-    return speed if local_wind(spot) is not None else effective_wind(speed, gust)
+    """Vinden kurven leses på: effektiv vind med kast, eller middelvinden for en spot med egen kurve (local_wind())
+    uten "gusts". Unstad (07.12.2026) har "gusts": true, så kastene teller som på de vanlige kurvene."""
+    lw = local_wind(spot)
+    return speed if (lw is not None and not lw.get("gusts")) else effective_wind(speed, gust)
 
 
 def _wind_raw(eff, kind, spot):
@@ -1343,7 +1385,8 @@ def _wind_raw(eff, kind, spot):
     lw = local_wind(spot)
     if lw is None:
         return wind_curve_penalty(eff, kind)
-    if eff < float(lw["calm_below_ms"]):
+    calm = _local_calm_ms(spot)
+    if calm is not None and eff < calm:
         return 0.0
     curves = lw["curves"]
     return wind_curve_penalty(eff, kind, curves.get(kind) or curves["onshore"])
@@ -1370,6 +1413,25 @@ def swell_damping(energy_swell_kj):
     return 1.0 - (1.0 - SWELL_DAMP_MIN) * f
 
 
+def _wind_raw_dir(eff, kind, spot, wind_dir):
+    """_wind_raw(), men for en spot med egen kurve og "blend_deg" [lo, hi] (bare Unstad, 07.12.2026) glir straffen
+    lineært fra pålands (lo grader fra facing og nærmere) til skrått pålands (hi grader og mer). Fysikk-kontrolløren
+    07.12.2026: Unstads pålandskurve er så mye strengere enn den skrå at et sprang ved 45° ga 2,3-3,0 poeng forskjell
+    for noen få grader vindretning (varselets retning kan bomme med 10-20°). Navnet på vindtypen (wind_type()) er
+    det samme som før. Ukjent retning: som før (pålands)."""
+    raw = _wind_raw(eff, kind, spot)
+    lw = local_wind(spot)
+    blend = lw.get("blend_deg") if lw else None
+    if not blend or wind_dir is None or kind not in ("onshore", "sideonshore") or spot.get("facing") is None:
+        return raw
+    lo, hi = float(blend[0]), float(blend[1])
+    a = angle_diff(wind_dir, spot["facing"])
+    if a <= lo or a >= hi:
+        return raw
+    f = (hi - a) / (hi - lo)   # 1 ved lo (pålands), 0 ved hi (skrått pålands)
+    return f * _wind_raw(eff, "onshore", spot) + (1 - f) * _wind_raw(eff, "sideonshore", spot)
+
+
 def wind_penalty(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
     """Vindstraff i stjerner (float, avrundes først i rate()). Ukjent vind: 1
     (ikke full pott). Ukjent retning: verste fall (onshore)."""
@@ -1377,7 +1439,7 @@ def wind_penalty(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
         return 1.0
     eff = _wind_eff(speed, gust, spot)
     kind = wind_type(wind_dir, spot) or "onshore"
-    pen = _wind_raw(eff, kind, spot)
+    pen = _wind_raw_dir(eff, kind, spot, wind_dir)
     if kind != "offshore":
         pen *= swell_damping(energy_swell_kj)
     return pen
@@ -1390,7 +1452,7 @@ def wind_penalty_parts(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
         return {"eff": None, "kind": wind_type(wind_dir, spot), "raw": 1.0, "damp": 1.0, "pen": 1.0}
     eff = _wind_eff(speed, gust, spot)
     kind = wind_type(wind_dir, spot) or "onshore"
-    raw = _wind_raw(eff, kind, spot)
+    raw = _wind_raw_dir(eff, kind, spot, wind_dir)
     damp = swell_damping(energy_swell_kj) if kind != "offshore" else 1.0
     return {"eff": eff, "kind": kind, "raw": raw, "damp": damp, "pen": raw * damp}
 
@@ -1516,13 +1578,22 @@ def wind_ms_text(speed, calm_ms=None):
     return txt
 
 
-def disagree_reason(hour, dir_hit, bw_detail, fjord=False):
+def _fmt_s_floor(p):
+    """Periode i sekunder med én desimal, rundet NED (7,96 s blir «7,9 s», aldri «8 s» under en grense på 8 s).
+    Fysikk-kontrolløren 07.12.2026: samme grep som S28 for vindtallet."""
+    return f"{math.floor(p * 10 + 1e-9) / 10:.1f}".replace(".", ",")
+
+
+def disagree_reason(hour, dir_hit, bw_detail, fjord=False, chop=False):
     """Kort norsk forklaring på HVA av 4a-betingelsene som slo inn, til
     varselbanneret på detaljsiden (5c). Bygget her, ikke i appen - appen
     skal bare vise det henteren faktisk regnet ut.
     23.11.2026 (bw_tillit): for en fjord-spot med svellet i det tegnede vinduet nevnes ikke eksponeringen ute
-    (den teller ikke der, se sources_disagree i rate())."""
+    (den teller ikke der, se sources_disagree i rate()).
+    07.12.2026: chop er coast_chop() (Unstad), krapp sjø ved stranda."""
     reasons = []
+    if chop:
+        reasons.append(f"det er krapp sjø ved stranda ({_fmt_s_floor(hour['bw_period'])} s toppperiode)")
     if dir_hit is not None and dir_hit < SPOT_DIRECTION_OVERRIDE_EXPOSURE and not fjord:
         reasons.append("svellet ute er dårlig eksponert mot spoten")
     if bw_detail["swell_share"] < 0.5:
@@ -1725,9 +1796,9 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
             gusttxt = f", kast {gust:.0f} (teller som {wpp['eff']:.1f})".replace(".", ",")
         elif gust is not None and gust > wind_speed and local_wind(spot) is not None:
             gusttxt = f", kast {gust:.0f}"
-        lw = local_wind(spot)
-        if lw is not None and wind_speed < float(lw["calm_below_ms"]):
-            gusttxt += f" (vinden teller først fra {float(lw['calm_below_ms']):.0f} m/s middelvind her)"
+        calm_local = _local_calm_ms(spot)
+        if calm_local is not None and wind_speed < calm_local:
+            gusttxt += f" (vinden teller først fra {calm_local:.0f} m/s middelvind her)"
         damptxt = ""
         if wpp["damp"] < 0.999:
             damptxt = ", dempet av " + ("svært kraftig" if (energy_swell_kj or 0) >= 10000 else "kraftig") + " svell"
@@ -1848,7 +1919,8 @@ LOW_RATING_FLAT_SURF_HEIGHT_MAX = 0.4  # "surfehøyde under ca. 0,4 m", se class
 
 
 def classify_low_rating(hour, spot, source, bw_detail, low_hs, surf_height, dir_hit,
-                         potential, lost_wind, lost_tide, solid, blown_out, energy_swell=None, share_used=False):
+                         potential, lost_wind, lost_tide, solid, blown_out, energy_swell=None, share_used=False,
+                         chop=False):
     """05.10.2026 (Theodors rettelse, Grøtfjord kl. 11-17, 05.10.2026 - se
     STATUS.md): ordet for 0 og 1 stjerne skal si HVORFOR, ikke bare "Flatt"
     for alt (den gamle STAR_WORDS[0] i appen var bokstavelig talt "Flatt",
@@ -1880,7 +1952,8 @@ def classify_low_rating(hour, spot, source, bw_detail, low_hs, surf_height, dir_
        (lost_wind > 0) minst like mye som tidevannet.
     3. stormsjo: lav svellandel (det meste av BarentsWatch sin totalhøyde
        er vindsjø, ikke ekte svell) OG en reell totalhøyde (ikke lite
-       energi totalt - det er heller 1, flat).
+       energi totalt - det er heller 1, flat). 07.12.2026: også når
+       coast_chop() slo til (chop, Unstad): krapp sjø ved stranda.
     4. treffer_ikke: svellet ute bommer på vinduet (dir_hit under samme
        0,667-grense som sources_disagree), og BarentsWatch ved SPOTEN
        bekrefter ikke treff (bw_confirms, se barentswatch_height()) -
@@ -1942,7 +2015,8 @@ def classify_low_rating(hour, spot, source, bw_detail, low_hs, surf_height, dir_
                      and potential >= 1 and lost_wind > 0 and lost_wind >= lost_tide)
     if blown_out or wind_dominant:
         return "blown_out"
-    if bw_detail is not None and not little_total and bw_detail["swell_share"] < STORMSJO_SHARE_MAX:
+    # 07.12.2026 (Unstad, coast_chop()): krapp sjø ved stranda er stormsjø, også når svellandelen ute er høy.
+    if chop or (bw_detail is not None and not little_total and bw_detail["swell_share"] < STORMSJO_SHARE_MAX):
         return "stormsjo"
     if (not fjord and dir_hit is not None and dir_hit < SPOT_DIRECTION_OVERRIDE_EXPOSURE
             and not (bw_detail and bw_detail.get("bw_confirms"))):
@@ -2207,6 +2281,7 @@ def rate(hour, spot, _long_sea=True):
     # i ALLE ledd under (svellandel, energi, periode, retning). Timen selv (det som lagres og vises) røres ikke.
     # Regelen kan bare løfte: gir omregningen ikke FLERE poeng enn den vanlige regningen (taket på 3 for en usikker
     # time, flat-sperren, eller surfehøyde over ideal_height), gjelder den vanlige (long_sea_base under, brukt helt til slutt).
+    raw_hour = hour   # timen før omregningen til lang sjø (coast_chop() skal se GFS sin egen deling)
     long_sea_hour = long_sea(hour, spot) if _long_sea else None
     long_sea_base = None
     if long_sea_hour is not None:
@@ -2369,6 +2444,12 @@ def rate(hour, spot, _long_sea=True):
              or bw_detail["swell_share"] < 0.5
              or (bw_detail["spot_direction_factor"] < 0.5 and not bw_detail["spot_direction_offshore"]))
     )
+    # 07.12.2026 (Unstad, se coast_chop()): krapp sjø ved stranda mens høyden er regnet fra svellet ute. Kildene er
+    # uenige på samme måte: svellet ute er langt, kystmodellen ved stranda ser vindsjø. Høyst 1 poeng, og timen
+    # læres ikke av (calibrate, exposure_learn hopper over timer med sources_disagree).
+    chop_hit = source == "barentswatch" and coast_chop(raw_hour, spot)
+    if chop_hit:
+        sources_disagree = True
     # 23.11.2026 (bw_tillit): for en fjord-spot er BarentsWatch bare et tegn på krapp sjø ved punktet (fjord_chop()).
     # Tegnet gjør bare timen usikker (S32 e), det er ikke «kildene uenige».
     if source == "barentswatch" and fjord_chop(hour, spot):
@@ -2524,7 +2605,7 @@ def rate(hour, spot, _long_sea=True):
 
     low_reason = classify_low_rating(hour, spot, source, bw_detail, low_hs, surf_height, dir_hit,
                                       potential, lost_wind, lost_tide, solid, blown_out, energy_swell,
-                                      share_used=share_used)
+                                      share_used=share_used, chop=chop_hit)
 
     breakdown = build_breakdown(
         hour, spot, h, source, bw_detail, hb, surf_factor, surf_height,
@@ -2538,6 +2619,16 @@ def rate(hour, spot, _long_sea=True):
         tide_level_line=tide_level_penalty(hour, spot, potential)[1] or local_tide_prefer_line(spot, local_rules_lines),
         fjord_wind_block=fjord_wind_block, tide_lost_local=local_extra_stars, unconfirmed_from=unconfirmed_from,
     )
+
+    if chop_hit:
+        # 07.12.2026 (Unstad, coast_chop()): linja står rett før kappingen (eller før «Totalt» når ingenting ble kappet)
+        rule = spot["krapp_sjo"]
+        chop_line = (f"Krapp sjø ved stranda: BarentsWatch {_fmt_m(hour['bw_height'])} med {_fmt_s_floor(hour['bw_period'])} s "
+                     f"toppperiode (minst {_fmt_m(float(rule['min_height_m']))} under {float(rule['max_period_s']):.0f} s "
+                     f"gir høyst 1 poeng her)")
+        at = next((i for i, x in enumerate(breakdown) if x.startswith("Kilder uenige") or x.startswith("Totalt")),
+                  len(breakdown))
+        breakdown.insert(at, chop_line)
 
     result = {
         "stars": solid,
@@ -2573,7 +2664,9 @@ def rate(hour, spot, _long_sea=True):
         # ut. Se disagree_reason() for hvorfor. Varsles ALDRI (notify.py).
         "sources_disagree": sources_disagree,
         "sources_disagree_reason": disagree_reason(hour, dir_hit, bw_detail,
-                                                   fjord=fjord_in_window(hour, spot)) if sources_disagree else None,
+                                                   fjord=fjord_in_window(hour, spot), chop=chop_hit) if sources_disagree else None,
+        # 07.12.2026: feltet finnes bare når coast_chop() slo til (Unstad, krapp sjø ved stranda).
+        **({"krapp_sjo": True} if chop_hit else {}),
         "swell_share": round(bw_detail["swell_share"], 3) if bw_detail else None,
         # Periodefaktoren slik ratingen brukte den, og hva den bygger på ("bw",
         # "ute") - appen viser riktig ledd uten å regne selv.

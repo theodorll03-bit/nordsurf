@@ -1,5 +1,40 @@
 # Nordsurf: status
 
+## Unstad: ny vindkurve og krapp sjø ved stranda, 07.12.2026
+
+Gren `fiks/unstad-vind` fra `origin/main` `d75f92c`. Gjort av stedfortrederen (Claude i claude.ai) etter Theodors «Kjør.» 07.12 kl. 14.27, uten Claude Code. Svarene: `privat/kontor/svar.md` 03.12 kl. 13.30, 05.12 kl. 14.15 (Theodor: «Ja og ja. Strengere på direkte pålands»), 06.12 kl. 12.30 og 07.12 kl. 14.30. Theodor ser tabellen før PR-en flettes.
+
+- **Hvorfor:** Unstad var «blåst ut og ødelagt» 3.12, 5.12, 6.12 og 7.12 (Lofoten Surfsenters story, Theodor). Appen ga 1-3 poeng, og vinden tok 0 i alle timer: kurven fra 23.11 tok ingenting under 14 m/s middelvind, og kastene telte ikke.
+- **Vindkurven (spots.json `wind_local`, `rating.local_wind()`):** leses på effektiv vind med kast (`gusts: true`), ingen gratisgrense (`calm_below_ms` er valgfritt nå; Breivikeidet har den som før). Pålands strengest, fra 7 m/s strengere enn den vanlige kurven. Skrått pålands og side mellom. Fralands er den vanlige kurven, lest med kast (5.12: 12 m/s med kast 20 teller som 14 og tar 1). Mellom 40 og 50 grader fra facing glir straffen fra pålands til skrått pålands (`blend_deg`). Tallene står i CLAUDE.md «Lokalkunnskap».
+- **Krapp sjø ved stranda (spots.json `krapp_sjo`, `rating.coast_chop()`), bare Unstad:** minst 1,0 m med toppperiode under 8 s ved BarentsWatch-punktet gir «kildene uenige» (høyst 1 poeng) og ordet «Stormsjø». Uten den regelen tar ingen vindkurve 3.12 (modellvinden var 3-8 m/s). Gjelder ikke når `bw_swell_dominates()` er sann for timen før omregningen til lang sjø.
+- **Før og etter, alle spots, lyse timer 24.11-9.12 (2294 timer, siste kjøring per time i `data/backtest/inputs/`):** bare Unstad endres, 32 av 90 timer, alle ned (12 timer −3, 11 timer −2, 9 timer −1). Per dag for Unstad:
+
+  | Dag | Før | Etter | Hvorfor |
+  |---|---|---|---|
+  | 25.11 | 1 | 0 kl. 09, 10, 11 og 13Z | pålands og skrått pålands 4-6 m/s, kast 8-9 |
+  | 28.11 | 4 kl. 13Z | 3 | fralands 9,4 m/s kast 17,5 og høyvann |
+  | 2.12 (støtte, 3 var riktig) | 3 | 3 | uendret |
+  | **3.12 (observert)** | 1, 3, 3, 3, 3, 3 | 0, 1, 1, 1, 1, 1 | krapp sjø ved stranda |
+  | 4.12 | 0, 0, 0, 1, 1, 1 | 0 | SV 13,5 m/s kast 22 |
+  | **5.12 (observert)** | 2, 3, 3, 3, 3, 2 | 0 | fralands 11-12 m/s kast 20, krapp sjø |
+  | **6.12 (observert)** | 2, 3, 3, 3, 3, 3 | 0 | pålands 9-11 m/s kast 17-21 |
+  | **7.12 (observert)** | 0, 0, 0, 2, 3, 2 | 0 | pålands 8-13 m/s kast 16-22 |
+  | 8.12 (varselet 7.12 kl. 02Z) | 0, 3, 0, 3, 4, 4 | 0, 0, 0, 0, 4, 2 | pålands 5-9 m/s kast 11-15 |
+  | 9.12 | 0 | 0 | uendret |
+
+- **Faste observasjoner:** 26.09 (16.1), 27.09 (16.2), 28.09 (17), 05.10 (21.2, retninger), 21.11 (44.2, 3, 2 og 3 poeng) og test 8 i test_backtest.py holder. Ny fast observasjon for de fire dagene i CLAUDE.md og test 38. 42.6 og 43 bruker kurven fra 23.11, fordi de tester bokføring og tallvisning.
+- **Tester:** alle 13 vanlige testfiler er grønne. Nettlesertestene: mobil, PC, skalering og SVG-tekst grønne; `test_kart_browser.py` faller på lastetid (2,1-2,5 s mot 2,0) i denne containeren, også på `d75f92c` uten endringen. docs/ er ikke rørt.
+- **Ikke rørt:** kommentaren i `docs/js/app.js` linje 204 sier fortsatt at Unstad har `wind_calm_ms`. Rettes neste gang docs/ endres (krever ny `sw.js`).
+- **Fysikk-kontrolløren (runde 1): MÅ RETTES, tre punkter, alle rettet.**
+  1. Krapp sjø gikk mot `bw_swell_dominates()` (28.11 kl. 09Z: 5,3 m 16,5 s svell ute, fralands, 1,16 m 6,7 s ved punktet, 12,4 s tre timer senere: 4 ble 1). Rettet: `coast_chop()` slår ikke til når `bw_swell_dominates()` er sann, og `rate()` gir den timen slik den var FØR omregningen til lang sjø (ellers ville 3.12 kl. 09, 10, 12 og 13Z gått tilbake til 3). 28.11 kl. 09Z har 4 igjen. Test 38.
+  2. Teksten sa «8 s» rett ved «under 8 s» (3.12 kl. 13Z, 7,8 s). Rettet: én desimal rundet ned (`_fmt_s_floor()`), «7,8 s».
+  3. Fralandskurven var strengere enn den vanlige uten at noen observasjon krevde det (tok 4 til 3 på 28.11 kl. 11Z og 29.11 kl. 12-13Z). Rettet: den vanlige fralandskurven, lest med kast. 5.12 er fortsatt 0 (krapp sjø kapper til 1, vinden tar resten).
+  - Spørsmål a (spranget ved 45°: 2,3-3,0 poeng forskjell mellom pålands og skrått pålands, fem timer flytter 2 poeng eller mer med vinden snudd ±10°): kontrollørens forslag er tatt inn, lineær glidning mellom 40 og 50 grader fra facing, bare Unstad. Ingen observert time ligger mellom 40 og 50 grader (2.12 på 51-60°, 6.12 kl. 08Z og 7.12 kl. 11Z på 39°). Følsomheten for ±10° er fortsatt stor; det står i tabellen til Theodor.
+  - Spørsmål b (lang sjø, S40, løftet 3.12 kl. 09-13Z på vestlig sjø på en «ødelagt» dag): ikke endret, regelen for lang sjø krever Theodors ja. Lagt fram for ham.
+  - Merknader tatt inn: kommentaren om «Unstad 14 m/s» i `fetcher/spotside_felles.py`. Ikke tatt: kommentaren i `docs/js/app.js` (neste docs-endring), og å bruke nærmeste ekte modelltime for toppperioden i stedet for lineær utjevning (egen oppgave).
+- **Fysikk-kontrolløren (runde 2): GODKJENT.** Én grad vindretning flytter nå høyst 1 poeng (avrunding), ved 9-10 m/s høyst ca. 0,3 per grad. 2.12 kl. 10-11Z (244°) faller jevnt: 3 til 2 ved +2°, 1 ved +6°, 0 ved +10°. Merknader uten retting: kanten ved 232° (fralands mot skrått pålands) er 1,0 mot 2,33 poeng ved 14 m/s, mindre enn med de vanlige kurvene (1 mot 2,75), og 27.09 kl. 06Z ligger på 227°; 25.11 kl. 11Z har 0 poeng uten grunn (energien tok mest, glidningen 0,19 og tidevannet tippet den), som appen også gjorde før.
+- **Gjenstår:** Theodor ser tabellen, så fletting. Feiljegeren før fletting. Spørsmål b (lang sjø på vestlig sjø 3.12) ligger hos Theodor.
+
 ## Tre små ting etter designfase 3 (S46 2 a, S49 a, S50 3 a), 26.-27.11.2026
 
 Gren `design/sma-etter-fase3`, fra `origin/main` `d1f0c2e`, med main `f1bf142` flettet inn i runde 2. Svarene står i `privat/kontor/svar.md` 26.11.2026 kl. 20.20. Bare visning: `fetcher/rating.py`, `spots.json` og `data/` er ikke rørt. Lokalt, ikke pushet.
