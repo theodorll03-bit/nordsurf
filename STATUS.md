@@ -1,5 +1,48 @@
 # Nordsurf: status
 
+## PC-spotsiden og «Neste 7 dager», 07.12.2026
+
+Gren `design/spotside-pc-0712`: lokale commits, ikke pushet, ingen PR. Oppdrag: Theodors liste i `privat/kontor/svar.md` 07.12.2026. `fetcher/rating.py`, `spots.json` og `data/` er like main. Ingen tall eller stjerner er endret.
+
+- **1. Tomrommet i venstre kolonne:** oppsettet fra fase 4 del 2 (valg 1 a, ett kompass, forklaringen under dommen) er beholdt. Det gir minst tomrom. Målt på dagens live-varsel kl. 15.30 (dom, time og skive slutter på, i px):
+
+  | | Breivikeidet 1280 | Unstad 1280 | Breivikeidet 1440 | Unstad 1440 |
+  |---|---|---|---|---|
+  | før | 814 / 888 / 849 | 837 / 882 / 829 | 814 / 834 / 863 | 837 / 832 / 843 |
+  | etter | 854 / 928 / 850 | 877 / 922 / 830 | 854 / 874 / 864 | 877 / 872 / 844 |
+
+  Alt starter 40 px lenger ned, fordi toppbildet er høyere. Tomrommet under dommen er 74 og 45 px på 1280 (uendret) og 20 og 0 px på 1440 (før 49 og 6). På 1280 bestemmer timeblokka høyden.
+- **2. «Spotten» er et flyfoto:**
+  - Utsnittet er nytt, `-kart`: Kartverket Sentinel-2 2025, 2,1 × 1,4 km, nord opp, spoten i midten.
+  - Oppå bildet er tegnet svellvinduet, fralandssektoren, en prikket linje for hvilken vei stranda vender, svellpila for valgt time og en målestokk på 500 m.
+  - Det andre kompasset er borte.
+  - «Om spotten» viser `beskrivelse` hvis feltet finnes. Ingen spot har det, og ingen tekst er funnet på.
+- **3. Småfiks:**
+  - (a) «Kystlinje mangler» er borte, sammen med minikartet.
+  - (b) Hardt mellomrom mellom tall og enhet, i `esc()` og i HTML-malene.
+  - (c) Toppbildet på PC bruker det brede utsnittet `-web` i 4:1, opptil 300 px høyt. Høyere går ikke: dommen må stå i første skjermbilde på 1200 × 660.
+  - (d) Kildelinja står én gang, under toppbildet.
+  - (e) Datateksten følger `bw_tillit`:
+    - fjord med andelshøyde: «havmodell × andel»;
+    - fjord ellers: «kystmodell 100 m, ikke fjordandel»;
+    - kyst som før.
+- **4. «Neste 7 dager» på PC-forsiden:**
+  - Spotnavnet lenker til spoten, og hver rute til `#spot=<id>&d=<dag>`. Spotsiden velger da dagens beste time.
+  - Pekeren og fokusringen synes.
+  - Etter lyset står «–» i dagens kolonne.
+  - På mobil åpner et trykk i ukestripa i favorittraden den dagen.
+- **Fysikk-kontrolløren:**
+  - Den fant én feil: «havmodell» sto på alle fjord-timer, også de 57 timene i BarentsWatch-sonen der høyden er kystmodellens (Russelv og Lenangsøyra). Rettet som foreslått, og testen er snudd.
+  - Mindre funn, rettet: svellpila vises nå i mørke timer som på skiva, og aria-teksten sier «svellet ute» eller «lang sjø ute».
+- **Tester:** alle 18 er grønne. Nye tester dekker 3 b, 3 e, lenkene og «–» i dag (PC og mobil), og at det ikke finnes EOx i docs/.
+- **Gjenstår, Theodors valg:**
+  - Beskrivelsestekst per spot.
+  - Toppbilde eller ingen.
+  - Ordlyden for fjord.
+  - Datoene i ukestripa på mobil (02.12).
+  - Repoet blir 8,6 MB større av bildene.
+  - Rapport: `privat/kontor/observasjoner/utvikler-spotside-pc-2026-12-07.md`.
+
 ## Designrevisjonen fase 4, del 2: de synlige endringene, 27.11.2026
 
 Gren `design/revisjon-fase4-del2` (fra main `ca56364`). Lokalt, ikke pushet, ingen PR: stedfortrederen skal se bildene først, og tre valg er ikke besvart. Ingen tall, poeng, ord eller data er endret. `fetcher/rating.py`, `spots.json`, `strings.js` og `data/` er like main. Plan: `privat/kontor/observasjoner/teknisk-plan-fase4-2026-11-25.md`. Rapport: `privat/kontor/observasjoner/utvikler-design-fase4-del2-2026-11-27.md`. SPEC §9 «Fase 4, del 2» sier hva som nå er sant.
