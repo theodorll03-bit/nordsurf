@@ -29,9 +29,12 @@ eldre enn ARCHIVE_DAYS slettes.
 """
 import json
 import datetime as dt
+import math
+from zoneinfo import ZoneInfo
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+OSLO = ZoneInfo("Europe/Oslo")
 ARCHIVE_DIR = ROOT / "data" / "forecast_archive"
 LEDGER = ROOT / "data" / "forecast_accuracy.json"
 
@@ -52,6 +55,92 @@ SCORE_SLOT_HOURS = 3      # henteren kjører hver 3. time - fasit-vinduet per kj
 # Theodors startverdier: sannsynlighet for treff innenfor én stjerne.
 CONFIDENCE_START = {1: 90, 2: 85, 3: 80, 4: 70, 5: 65, 6: 55, 7: 55,
                     8: 40, 9: 40, 10: 40, 11: 30, 12: 30, 13: 30, 14: 30, 15: 30, 16: 30}
+
+# Høydespennet langt fram (svar.md 27.11.2026 kl. 08.40, Theodor). BARE VISNING: modellens høyde («1,5–1,9 m») står
+# som før overalt, og fra dag HOYDESPENN_FRA_DAG står usikkerhetsspennet som et rolig tillegg («kan bli flatt til
+# 3,1 m»). Ratingen, poengene og surf_height er urørt.
+#
+# FORELØPIG KURVE: målt i data/forecast_archive/ (71 kjøringer 10.-27.11.2026, 27 spots, bare november): surfehøyden
+# i dag-1-varselet mot varselet laget N dager før, for samme time, der varselet sa minst 0,5 m. Arkivet har 16
+# uavhengige datoer på dag 4 og 6-8 på dag 12-14. Regnes på nytt når arkivet har et par måneder.
+#
+# Per dag fram: (nedre faktor på surfehøyden, tillegg i meter på surfehøyden). Nedre er en faktor, øvre et tillegg:
+# forholdet oppover spriker med størrelsen (1,8 for varsler på 0,5-1,0 m, 1,3 for 1,5-2,5 m), tillegget gjør det
+# ikke (0,5-0,6 m). Settene er 1,27 × surfehøyden (rating.py), så tillegget på sett-høyden er 1,27 × tillegget.
+# Kurven velges ved å bytte HOYDESPENN_KURVE (Theodors valg, spørsmål S54):
+# - «A» (utvikleren): 10.-90. prosentil. Nedre 0 fra dag 4 (10-prosentilen av forholdet er 0 fra dag 3, om lag hver
+#   tredje time ender under 0,3 m fra dag 4). Tillegg 0,50 m på dag 4 og 0,04 m per dag (90-prosentilen av forskjellen).
+# - «B» (fysikk-kontrolløren 27.11.2026): gradvis. Nedre 0,75 / 0,60 / 0,45 / 0,30 / 0,15 på dag 4-8 og 0 fra dag 9.
+#   Tillegg 0,30 m på dag 4 og 0,05 m per dag. Dekker 32 % av utfallene på dag 4 og 90 % på dag 14.
+# - «B7A8» (anbefalt i S54): B på dag 4-7 og A fra dag 8.
+# VALGT: «A» (S54 a, svar.md 28.11.2026 kl. 12.55): «Kan bli flatt til …» fra dag 4, med øvre grense som vokser utover.
+# Fra dag 4 ender 34-36 % av varslene på minst 0,5 m flatt, så et spenn som «1,2-2,5 m» (B) ville dekket bare 3-4 av 10
+# utfall. Hoppet mellom dag 3 og 4 er ekte: der slutter kystmodellen (i ledetid, ikke kalenderdager: dagen telles i
+# kalenderdager, så de tidlige timene på kalenderdag 4 kan fortsatt ha BarentsWatch og likevel få «kan bli flatt til».
+# Det er på den forsiktige siden. Fysikk-kontrolløren 07.12.2026: for A betyr kalenderdagene lite, nedre grense er 0
+# allerede fra bolk 3, og én dag forskyvning endrer tillegget med 0,05 m på sett-høyden). B og B7A8 står igjen som tabeller til
+# sammenligning og når kurven regnes på nytt per spot (spots som treffer godt, kan da få et smalere spenn, som S-spørsmål).
+HOYDESPENN_FRA_DAG = 4
+SETT_FAKTOR = 1.27   # samme som i rating.py (sett = 1,27 × Hb)
+_KURVE_A = {d: (0.0, round(0.50 + 0.04 * (d - 4), 2)) for d in range(4, DAYS + 1)}
+_KURVE_B = {d: (round(max(0.0, 0.75 - 0.15 * (d - 4)), 2), round(0.30 + 0.05 * (d - 4), 2)) for d in range(4, DAYS + 1)}
+HOYDESPENN_KURVER = {"A": _KURVE_A, "B": _KURVE_B,
+                     "B7A8": {d: (_KURVE_B if d <= RESERVE_LAST_DAY else _KURVE_A)[d] for d in range(4, DAYS + 1)}}
+HOYDESPENN_KURVE = "A"   # FORELØPIG, se over (S54 a)
+LANGT_FRAM_LINJE_FRA_DAG = RESERVE_LAST_DAY + 1   # «Langt fram, kan endre seg» på dag 8 og utover
+FLAT_SURF_M = 0.3   # under dette heter det «flatt» i appen (SMALL_SURF_MIN_M i docs/js/app.js)
+
+
+def hoydespenn(day, kurve=None):
+    """(nedre faktor på surfehøyden, tillegg i meter på sett-høyden) N dager fram (dag_fram(): kalenderdager i norsk
+    tid), eller None når det ikke er noe
+    spenn (dag 1-3, og utenfor varselet). Nedre er 0 til 1 og tillegget aldri under 0."""
+    rad = HOYDESPENN_KURVER[kurve or HOYDESPENN_KURVE].get(day) if day is not None else None
+    if rad is None or day < HOYDESPENN_FRA_DAG or day > DAYS:
+        return None
+    return min(1.0, max(0.0, rad[0])), max(0.0, round(SETT_FAKTOR * rad[1], 2))
+
+
+def _f1(x):
+    # Samme avrunding som spennTall() i docs/js/ui.js, regnet med de samme flyttallsoperasjonene: til tideler med halve
+    # opp, med en milliondel i margin så en sum som 2,84 + 0,51 (3,3499999999999996 som flyttall) blir «3,4» begge steder.
+    tideler = math.floor(float(x) * 10 + 0.5 + 1e-6)
+    return f"{tideler // 10},{tideler % 10}"
+
+
+def dag_fram(laget, t):
+    """Dagen fram i hele kalenderdager i norsk tid: 1 for datoen varselet er laget (Europe/Oslo), 2 for dagen etter.
+    Alle timer på samme dato har samme dag. Brukes BARE til usikkerhetsspennet og linja langt fram (visning), likt med
+    dagFram() i docs/js/ui.js. day_index() (24-timers bolker, feltet «day» i timene) styrer soner og sikkerhet som før."""
+    d = (t.astimezone(OSLO).date() - laget.astimezone(OSLO).date()).days + 1
+    return d if d >= 1 else None
+
+
+def hoydespenn_tekst(surf, sets, day, kurve=None):
+    """Usikkerhetsspennet N dager fram, uten enhet: «flatt til 3,1» eller «1,2–2,5». None når det ikke er noe spenn
+    (dag 1-3, ingen høyde, eller øvre grense under flat-grensa). «flatt til» bare når nedre grense etter kurven er
+    under flat-grensa. Samme regel som spennTekst() i docs/js/ui.js. Push-varselet (notify.py) bruker den."""
+    f = hoydespenn(day, kurve)
+    if surf is None or not f:
+        return None
+    lo, hi = max(0.0, surf * f[0]), (sets if sets is not None else surf) + f[1]
+    if hi < FLAT_SURF_M:
+        return None
+    if lo < FLAT_SURF_M:
+        return f"flatt til {_f1(hi)}"
+    a, b = _f1(lo), _f1(hi)
+    return a if a == b else f"{a}–{b}"
+
+
+def langt_fram(kurve=None):
+    """Det appen trenger for å vise usikkerheten langt fram, lagt øverst i oversikten av publish.py. Mangler feltet
+    (gammelt varsel), tegner appen som før. «treff_av_10» er None til et ærlig mål bokføres: treff innenfor 1 poeng
+    for varsler på minst 2 poeng (ca. 3 av 10 på dag 8-11, regnet fra arkivet 27.11.2026). Bokføringen i
+    forecast_accuracy.json teller 0 mot 0 som treff og gir ca. 9 av 10 (se STATUS.md 27.11.2026)."""
+    # spenn: per dag fram [nedre faktor på surfehøyden, tillegg i meter på sett-høyden]
+    return {"spenn": {str(d): list(hoydespenn(d, kurve)) for d in range(1, DAYS + 1) if hoydespenn(d, kurve)},
+            "kurve": kurve or HOYDESPENN_KURVE, "forelopig": True,
+            "flat_m": FLAT_SURF_M, "linje_fra_dag": LANGT_FRAM_LINJE_FRA_DAG, "treff_av_10": None}
 
 
 def day_index(now, t):
