@@ -119,7 +119,7 @@
     const rute = `grid-template-columns:repeat(${n},minmax(0,1fr))`;
     const inni = `<div class="tikk" style="${rute}" aria-hidden="true">${tikk}${harNaa ? `<em style="left:${(xAv(cols, naa) * 100).toFixed(2)}%">${esc(STR.spot.naa)}</em>` : ""}</div>
       <div class="skygge" style="${rute}" aria-hidden="true">${skygge}</div>
-      <div class="kolonner" style="${rute}" aria-hidden="true">${kol}${ideal!=null ? `<div class="ideal" style="--y:${px(ideal)}px"><span>${esc(nf1.format(ideal))} m</span></div>` : ""}</div>
+      <div class="kolonner" style="${rute}" aria-hidden="true">${kol}${ideal!=null ? `<div class="ideal" style="--y:${px(ideal)}px"><span>${esc(nf1.format(ideal))}&nbsp;m</span></div>` : ""}</div>
       <div class="tide"></div>
       <div class="ring" aria-hidden="true" style="left:${(kSel / n * 100).toFixed(3)}%;width:${(100 / n).toFixed(3)}%"></div>
       ${harNaa ? `<div class="naalinje" aria-hidden="true" style="left:${(xAv(cols, naa) * 100).toFixed(2)}%"></div>` : ""}`;

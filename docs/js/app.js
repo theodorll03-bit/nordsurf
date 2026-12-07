@@ -113,7 +113,13 @@ function relDayShort(d){
   return fmtDayShort.format(d).replace(/\.$/,"");
 }
 function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function escRaw(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+// Hardt mellomrom mellom tall og enhet overalt i appen (Theodor 07.12.2026, svar.md kl. 14.40, punkt 3 b: «1,6 m» ble brutt slik
+// at «m» sto alene på neste linje under «Tidevann»). All tekst appen skriver går gjennom esc(), så regelen står her én gang.
+// Feltverdier brukeren selv har skrevet (navn, repo, nøkkel) bruker escRaw() og endres aldri.
+const ENHET_RE = /(\d) (?=(?:m\/s|cm|mm|km|kJ|kW|min|grader|°C|m|s|t|%)(?![\p{L}\p{N}]))/gu;
+function hardtMellomrom(s){ return String(s).replace(ENHET_RE, "$1\u00a0"); }
+function esc(s){ return escRaw(hardtMellomrom(s)); }
 // Store mono-tall («0,7»): desimalkommaet pakkes i .des, som trekker sifrene sammen (ui.css). Bare visning.
 // Et spenn («1,4–1,7», surfehøyden og settene i KL.-blokka, fase 3) har to komma: begge pakkes.
 function desTall(txt){ return esc(txt).replace(/,/g, '<span class="des">,</span>'); }
@@ -598,15 +604,15 @@ function detailsGrid(s, h, t){
   const calN = "transfer og surf-faktor";
   return `<div class="grid">
     ${tapCell("surf_height", STR.cell.surf, esc(surfHeadline(h)), "")}
-    ${tapCell("hs", STR.cell.hs, h.height!=null?`${nf1.format(h.height)} m`:"–", hsN)}
+    ${tapCell("hs", STR.cell.hs, h.height!=null?`${nf1.format(h.height)}&nbsp;m`:"–", hsN)}
     ${tapCell("swell", STR.cell.swell, swellV, swellN)}
     ${tapCell("energy", STR.cell.energy, kjText(h)||"–", h.swell_model==="total_fallback" ? esc(STR.kjEstimateSub) : (h.swell_offshore!=null?"svellenergi":"med totalhøyde, anslag"))}
     ${tapCell("windsea", STR.cell.share, shareV, shareN)}
     ${tapCell("direction", STR.cell.direction, dirV, dirN)}
     ${tapCell("exposure", STR.cell.exposure, h.transfer!=null?`${nf0.format(h.transfer*100)} %`:"–", STR.transferSub)}
-    ${tapCell("windsea", STR.cell.windsea, h.secondary_swell_height!=null?`${nf1.format(h.secondary_swell_height)} m`:"–", h.secondary_swell_height!=null?`${esc(STR.fromDir(compass(h.secondary_swell_dir)))}${h.secondary_swell_period!=null?`, ${nf0.format(h.secondary_swell_period)} s`:""}`:"")}
+    ${tapCell("windsea", STR.cell.windsea, h.secondary_swell_height!=null?`${nf1.format(h.secondary_swell_height)}&nbsp;m`:"–", h.secondary_swell_height!=null?`${esc(STR.fromDir(compass(h.secondary_swell_dir)))}${h.secondary_swell_period!=null?`, ${nf0.format(h.secondary_swell_period)} s`:""}`:"")}
     ${tapCell("period", STR.cell.period, h.period!=null?`${nf0.format(h.period)} s`:"–", h.bw_period!=null?`BarentsWatch ${nf0.format(h.bw_period)} s ved punktet`:"")}
-    ${tapCell("wind", STR.cell.wind, h.wind_speed!=null?`${windMsText(h)} m/s`:"–", windN)}
+    ${tapCell("wind", STR.cell.wind, h.wind_speed!=null?`${windMsText(h)}&nbsp;m/s`:"–", windN)}
     ${tapCell("tide", STR.cell.tide, esc(tideNow), `${tide?esc(STR.tideNext(tide.type, fmtTime.format(new Date(tide.time))))+". ":""}${esc(!(s.tide && s.tide.length) && tideLowBest(s) ? tideLowBestTekst(s) : STR.tidePref(s.tide))}`)}
     ${tapCell("sources", lt.k, esc(lt.v), esc(lt.n))}
     ${tapCell("sources", STR.cell.temps, esc(STR.temps(water, air)), "")}
@@ -1264,7 +1270,7 @@ function accountSectionHtml(){
     <div class="form">
       <p>Innlogget som ${esc(a.user.email)}.</p>
       <label for="authName">Visningsnavn</label>
-      <input type="text" id="authName" maxlength="30" placeholder="Kari" value="${esc(name)}">
+      <input type="text" id="authName" maxlength="30" placeholder="Kari" value="${escRaw(name)}">
       <div class="row-btns"><button class="primary" id="authSaveName">Lagre navn</button></div>
       <div class="row-btns"><button class="ghost" id="authLogout">Logg ut</button></div>
       <div class="row-btns"><button class="ghost" id="authDelete">Slett konto</button></div>
@@ -1334,8 +1340,8 @@ function renderSettings(){
     ${sekHtml("Sikkerhetskopi av logger")}
     <div class="form">
       <p>Loggene lagres i et privat GitHub-repo. Da mister du dem ikke, og varselet lærer av dem automatisk.</p>
-      <label for="syncRepo">Repo</label><input type="text" id="syncRepo" placeholder="brukernavn/nordsurf-logger" value="${esc(cfg.repo||"")}" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <label for="syncToken">Tilgangsnøkkel</label><input type="password" id="syncToken" placeholder="github_pat_..." value="${esc(cfg.token||"")}" autocomplete="off">
+      <label for="syncRepo">Repo</label><input type="text" id="syncRepo" placeholder="brukernavn/nordsurf-logger" value="${escRaw(cfg.repo||"")}" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="syncToken">Tilgangsnøkkel</label><input type="password" id="syncToken" placeholder="github_pat_..." value="${escRaw(cfg.token||"")}" autocomplete="off">
       <p>${status}</p>
       <div class="row-btns"><button class="primary" id="saveSync">Lagre og synk</button></div>
     </div>
