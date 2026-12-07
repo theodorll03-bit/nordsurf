@@ -17,7 +17,9 @@
 (function(){
   const NS = "http://www.w3.org/2000/svg";
   const MIN_KM = 50, MARG_X = 70, MARG_Y = 30;   // speiles i tools/lag_hjemkart.py (utsnitt())
-  const RUTE = 22, NAER = 26, ADV = 7.4, LH = 16;
+  // målene til merkene følger tekststørrelsen (rem), så navnene ikke overlapper ved 200 % tekst
+  let RUTE = 22, NAER = 26, ADV = 7.4, LH = 16, F = 1;
+  const skaler = ()=>{ F = (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) / 16; RUTE = 22 * F; NAER = 26 * F; ADV = 7.4 * F; LH = 16 * F; };
   let geo = null, laster = null, el = null, svg = null, verden = null, merkeLag = null;
   let kamera = null, anim = 0, W = 0, H = 0, sisteNokkel = "";
   const esc = (s)=> String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -59,6 +61,7 @@
      med høyest tall, og navnene bak hverandre - med tall eller ord bak hvert navn når de ikke har samme tall, så et tall
      aldri står for en spot det ikke gjelder (fysikk-kontrolløren 16.11.2026). */
   function merker(pts, k){
+    skaler();
     const s = W / k.b, px = pts.map(p=> ({...p, sx: (p.x - k.x) * s, sy: (p.y - k.y) * s}));
     const grupper = [], rang = (p)=> p.tall!=="" ? (p.st || 0) : -1;
     for(const p of px.sort((a, b)=> rang(b) - rang(a))){
@@ -77,7 +80,7 @@
       const valg = [[RUTE / 2 + 5, -LH / 2, "start"], [-RUTE / 2 - 5 - bredde, -LH / 2, "end"], [-bredde / 2, -RUTE / 2 - 4 - LH, "middle"], [-bredde / 2, RUTE / 2 + 4, "middle"]];
       const v = valg.find(([dx, dy])=> !treff({x: g.sx + dx, y: g.sy + dy, w: bredde, h: LH}));
       let lapp = null;
-      if(v){ const [dx, dy, a] = v; opptatt.push({x: g.sx + dx, y: g.sy + dy, w: bredde, h: LH}); lapp = {dx: a==="start" ? dx : a==="end" ? dx + bredde : dx + bredde / 2, dy: dy + 12, a, deler}; }
+      if(v){ const [dx, dy, a] = v; opptatt.push({x: g.sx + dx, y: g.sy + dy, w: bredde, h: LH}); lapp = {dx: a==="start" ? dx : a==="end" ? dx + bredde : dx + bredde / 2, dy: dy + 12 * F, a, deler}; }
       const cls = best.tall!=="" ? `r-${Math.min(5, best.st || 0)}` : (best.rute || "miss");
       // verdenskoordinatene er gruppas første punkt: merket følger kameraet under glidningen
       return {x: g.m[0].x, y: g.m[0].y, cls, tall: best.tall, lapp, ids: g.m.map(p=> p.id)};
@@ -131,7 +134,7 @@
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
     el.querySelector(".hjemkart").setAttribute("aria-label", opt.aria || "");
     el.querySelector(".hjemkart-kilde").textContent = opt.kilde || "";
-    const nokkel = JSON.stringify([W, H, inn.map(p=> [p.id, p.tall, p.ord, p.rute])]);
+    const nokkel = JSON.stringify([W, H, getComputedStyle(document.documentElement).fontSize, inn.map(p=> [p.id, p.tall, p.ord, p.rute])]);
     const ms = merker(inn, ny);
     const tegnMerker = ()=>{ merkeLag.innerHTML = ms.map(merkeSvg).join(""); [...merkeLag.children].forEach((g, i)=>{ g.dataset.x = ms[i].x; g.dataset.y = ms[i].y; }); };
     const samme = kamera && gammelW===W && gammelH===H && Math.abs(kamera.x - ny.x) < 0.5 && Math.abs(kamera.y - ny.y) < 0.5 && Math.abs(kamera.b - ny.b) < 0.5;
