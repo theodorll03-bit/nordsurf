@@ -144,9 +144,15 @@ def sti(g, origo):
     return "".join(deler)
 
 
+def publisert(s):
+    """Spots som kommer på kartet: ikke hemmelige og ikke slått av (enabled: false) - de publiseres ikke ellers heller,
+    og et nærbilde rundt dem ville røpe omtrent hvor de er (feiljegeren 07.12.2026). test_display_only.py holder fila i takt."""
+    return bool(s.get("spot")) and s.get("status") != "hemmelig" and s.get("enabled", True) is not False
+
+
 def main():
     d = json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))
-    spots = [s for s in d["spots"] if s.get("status") != "hemmelig" and s.get("spot")]
+    spots = [s for s in d["spots"] if publisert(s)]
     per = {}
     for s in spots:
         x, y = merc(s["spot"]["lat"], s["spot"]["lon"])
@@ -198,7 +204,8 @@ def main():
                              for p in getattr(alt, "geoms", [alt]) if p.geom_type == "Polygon"])
     origo = (math.floor(ov[0]), math.floor(ov[1]))
     out = {"kilde": "Kartverket, topografisk kart (WMTS topo, zoom 7-10), bearbeidet: hav og land skilt etter farge og forenklet",
-           "lisens": "CC BY 4.0", "laget": time.strftime("%Y-%m-%d"), "z": Z, "origo": list(origo),
+           "lisens": "CC BY 4.0", "laget": time.strftime("%Y-%m-%d"), "z": Z,
+           "spots": sorted(s["id"] for s in spots), "origo": list(origo),
            "ramme": [round(v - o) for v, o in zip(ov, (*origo, *origo))],
            "rammer": {k: [round(v - o) for v, o in zip(r, (*origo, *origo))] for k, r in rammer.items()}, "d": sti(alt, origo)}
     OUT.write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")

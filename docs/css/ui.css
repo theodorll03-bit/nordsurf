@@ -260,7 +260,8 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .hk-mk.r-3 .hk-tall{fill:var(--paa-god)}
 .hk-mk.r-4 .hk-tall,.hk-mk.r-5 .hk-tall{fill:var(--on-signal)}
 .hk-navn{font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);font-weight:800;fill:var(--ink);stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
-.hjemkart-kilde{margin:var(--s1) var(--s3) 0;text-align:right;color:var(--muted);font-size:var(--t-kreditt);line-height:1.27}
+.hjemkart-kilde{margin:0 var(--s3);text-align:right;color:var(--muted);font-size:var(--t-kreditt);line-height:44px}   /* én linje på 44 px: lisenslenka får hele høyden som trykkflate */
+.hjemkart-kilde a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;white-space:nowrap}
 .sekknapp{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:calc(-1 * var(--s3)) 0;cursor:pointer;line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
 .sekknapp[aria-pressed="true"]{color:var(--ink);font-weight:800}
 .favliste{display:grid;gap:var(--s4)}

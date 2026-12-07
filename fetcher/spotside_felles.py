@@ -1632,7 +1632,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                                 return {id: ids[0], tall: t ? t.textContent : null, cls: g.getAttribute('class'), ventet: v.rute ? null : String(Math.min(5, v.st)), rute: v.rute || null,
                                     fyll: getComputedStyle(g.querySelector('.hk-rute')).fill}; });
                             return {topp: svg.top + scrollY, h: svg.height, w: svg.width, vw: innerWidth, vh: innerHeight, oBunn: o.getBoundingClientRect().bottom + scrollY, hav, land: cs.fill, strek: cs.stroke, filter: cs.filter,
-                                bg: getComputedStyle(document.body).backgroundColor, mk, kilde: b.querySelector('.hjemkart-kilde').textContent, aria: b.querySelector('a.hjemkart').getAttribute('aria-label'),
+                                bg: getComputedStyle(document.body).backgroundColor, mk, kilde: b.querySelector('.hjemkart-kilde').textContent, lisens: (() => { const a = b.querySelector('.hjemkart-kilde a'); if(!a) return null; const r = a.getBoundingClientRect(); return {href: a.getAttribute('href'), txt: a.textContent, h: r.height, w: r.width}; })(), aria: b.querySelector('a.hjemkart').getAttribute('aria-label'),
                                 signal: getComputedStyle(document.documentElement).getPropertyValue('--signal').trim()}; }""")
                         assert hk_, "kartet mangler på Hjem"
                         assert hk_["topp"] >= hk_["oBunn"] and hk_["h"] <= 0.4 * hk_["vh"] and abs(hk_["w"] - hk_["vw"]) < 1, f"kartet: under overskriften, høyst 40 % av skjermen, kant til kant: {hk_}"
@@ -1644,7 +1644,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             assert hk_["land"] == hk_["bg"], f"landet skal være papir om dagen: {hk_['land']} mot {hk_['bg']}"
                         else:
                             assert 1.1 <= kon_ <= 1.8, f"landet skal være bare litt lysere enn havet i mørketid: {kon_:.2f}"
-                        assert "Kartverket" in hk_["kilde"] and hk_["aria"], hk_
+                        assert hk_["kilde"].strip() == "Kart: © Kartverket, CC BY 4.0 (bearbeidet)" and hk_["aria"], hk_
+                        assert hk_["lisens"] and hk_["lisens"]["txt"] == "CC BY 4.0" and hk_["lisens"]["href"].startswith("https://creativecommons.org/licenses/by/4.0") and hk_["lisens"]["h"] >= 44, f"lisensen under kartet skal være lenke med 44 px trykkflate: {hk_['lisens']}"
                         assert hk_["mk"], "ingen merker på kartet"
                         for m_ in hk_["mk"]:
                             assert m_["tall"] == m_["ventet"], f"tallet i merket skal være dagens tall fra lista (og ingen tall uten tall): {m_}"
@@ -1670,6 +1671,13 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             assert not page.evaluate("HjemKart.glir()"), "ingen glidning med prefers-reduced-motion"
                             media(scheme)
                             page.click(".regionvelger [data-region='Troms']"); page.wait_for_timeout(900)
+                            # navnelappene er målt med ekte tekst og holder minst 8 px fra kanten, også på 320 px (feiljegeren 07.12.2026)
+                            for bw_ in (320, 390):
+                                page.set_viewport_size({"width": bw_, "height": 568 if bw_ == 320 else 844}); page.evaluate("Front.refresh()"); page.wait_for_timeout(400)
+                                kant_ = page.evaluate("""() => { const svg = document.querySelector('#viewHjem .hjemkart-svg'), s = svg.getBoundingClientRect();
+                                    return [...svg.querySelectorAll('.hk-navn')].map(t => { const r = t.getBoundingClientRect(); return [t.textContent, Math.round(r.left - s.left), Math.round(s.right - r.right), s.width]; }); }""")
+                                assert kant_ and all(v_ >= 6 and h_ >= 6 for _, v_, h_, _w in kant_), f"navnelapper nærmere kanten enn 8 px (glorien regnet med) på {bw_} px: {kant_}"
+                            page.set_viewport_size({"width": 390, "height": 844}); page.evaluate("Front.refresh()"); page.wait_for_timeout(300)
                             print(f"designfase 4 ({scheme}): kartet på Hjem ({hk_['h']:.0f} av {hk_['vh']} px, land/hav {kon_:.2f}:1, {len(hk_['mk'])} merker med dagens tall) glir ved bytte av region "
                                   f"({gl_['mellom']} kamerastillinger, lengste bilde {gl_['maksBilde']:.0f} ms ved 4 x CPU-struping), ukestripa starter i dag med «–» og dato under ukedagen - OK")
                     # punkt 3 b: ingen vanlig mellomrom mellom tall og enhet på Hjem/forsiden

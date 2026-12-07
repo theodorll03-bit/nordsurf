@@ -85,4 +85,22 @@ for _i in _ids:
 _hemmelige = {s["id"] for s in _json.loads((_root / "spots.json").read_text(encoding="utf-8"))["spots"] if s.get("status") == "hemmelig"}
 assert not (_hemmelige & set(_ids)) and not [f for f in (_docs / "img" / "spots").iterdir() if f.name.split("-trykk")[0].split("-lodd")[0] in _hemmelige], "hemmelig spot har bilde i docs/"
 print(f"Ingen EOx i docs/, {len(_ids)} spots med alle fire kornfoto-utgaver fra Kartverket - OK")
+# kartet på Hjem (docs/geo/hjemkart.json, tools/lag_hjemkart.py) i takt med spots.json: nøyaktig de publiserte spotene
+# (ikke hemmelige, ikke enabled: false), én ramme per region, og hver spot inne i sin ramme (feiljegeren 07.12.2026)
+import math as _math
+_hk = _json.loads((_docs / "geo" / "hjemkart.json").read_text(encoding="utf-8"))
+_alle = _json.loads((_root / "spots.json").read_text(encoding="utf-8"))["spots"]
+_pub = [s for s in _alle if s.get("spot") and s.get("status") != "hemmelig" and s.get("enabled", True) is not False]
+assert _hk.get("spots") == sorted(s["id"] for s in _pub), (
+    "docs/geo/hjemkart.json er ute av takt med spots.json (en spot er lagt til, slått av eller gjort hemmelig) - kjør 'python3 tools/lag_hjemkart.py': "
+    f"bare i fila {sorted(set(_hk.get('spots') or []) - {s['id'] for s in _pub})}, mangler i fila {sorted({s['id'] for s in _pub} - set(_hk.get('spots') or []))}")
+_regioner = {s.get("region") or s.get("area") for s in _pub}
+assert set(_hk["rammer"]) == _regioner, f"hjemkart.json har rammer for {sorted(_hk['rammer'])}, ventet {sorted(_regioner)}"
+_n = 256 * 2 ** _hk["z"]
+for _s in _pub:
+    _x = (_s["spot"]["lon"] + 180) / 360 * _n - _hk["origo"][0]
+    _y = (1 - _math.asinh(_math.tan(_math.radians(_s["spot"]["lat"]))) / _math.pi) / 2 * _n - _hk["origo"][1]
+    _r = _hk["rammer"][_s.get("region") or _s.get("area")]
+    assert _r[0] <= _x <= _r[2] and _r[1] <= _y <= _r[3], f"{_s['id']} ligger utenfor rammen for sin region i hjemkart.json - kjør tools/lag_hjemkart.py"
+print(f"Kartet på Hjem: {len(_pub)} publiserte spots i {len(_regioner)} regioner, i takt med spots.json - OK")
 print("Alle tester ok")

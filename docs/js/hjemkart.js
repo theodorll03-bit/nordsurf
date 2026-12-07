@@ -23,6 +23,18 @@
   let geo = null, laster = null, el = null, svg = null, verden = null, merkeLag = null;
   let kamera = null, anim = 0, W = 0, H = 0, sisteNokkel = "";
   const esc = (s)=> String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  // navnelappene måles med ekte tekst (samme klasse og tspan som på kartet), ikke en anslått tegnbredde (feiljegeren 07.12.2026)
+  let probe = null;
+  function maal(deler){
+    if(!probe){ probe = document.createElementNS(NS, "svg"); probe.setAttribute("aria-hidden", "true");
+      probe.style.cssText = "position:absolute;left:-9999px;top:0;width:10px;height:10px;visibility:hidden;pointer-events:none";
+      probe.innerHTML = '<text class="hk-navn"></text>'; document.body.appendChild(probe); }
+    const t = probe.firstChild; t.innerHTML = lappInnhold(deler);
+    try { const b = t.getComputedTextLength(); if(b > 0) return b; } catch(e){}
+    return deler.map(([a, b])=> b ? `${a} ${b}` : a).join(" · ").length * ADV;
+  }
+  const lappInnhold = (deler)=> deler.map(([a, b])=> `${esc(a)}${b ? ` <tspan>${esc(b)}</tspan>` : ""}`).join(" · ");
+  const KANT = 8;   // minst 8 px luft mellom en lapp og kanten av kartet
   const reduced = ()=> matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function last(){
@@ -69,15 +81,18 @@
       if(g) g.m.push(p); else grupper.push({sx: p.sx, sy: p.sy, m: [p]});
     }
     const opptatt = grupper.map(g=> ({x: g.sx - RUTE / 2 - 2, y: g.sy - RUTE / 2 - 2, w: RUTE + 4, h: RUTE + 4}));
-    const treff = (r)=> r.x < 4 || r.x + r.w > W - 4 || r.y < 2 || r.y + r.h > H - 2 || opptatt.some(q=> r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+    const treff = (r)=> r.x < KANT || r.x + r.w > W - KANT || r.y < 2 || r.y + r.h > H - 2 || opptatt.some(q=> r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
     const stor = (t)=> String(t).toLocaleUpperCase("nb-NO");
     return grupper.map(g=>{
       const best = g.m[0], felles = g.m.every(p=> p.tall!=="" && p.tall===best.tall);
       // tallet står i ruta; bak navnet står bare det ruta ikke sier (ordet uten tall, eller tallet til de andre i gruppa)
       const deler = g.m.length===1 ? [[stor(best.name), best.tall!=="" ? "" : stor(best.ord || "")]]
         : felles ? [[g.m.map(p=> stor(p.name)).join(" · "), ""]] : g.m.map(p=> [stor(p.name), p.tall!=="" ? p.tall : (stor(p.ord || "") || "–")]);   // «dagens lys er over» står som «–» i en gruppe (fysikk-kontrolløren 07.12.2026, funn 2)
-      const tekst = deler.map(([a, b])=> b ? `${a} ${b}` : a).join(" · "), bredde = tekst.length * ADV;
-      const valg = [[RUTE / 2 + 5, -LH / 2, "start"], [-RUTE / 2 - 5 - bredde, -LH / 2, "end"], [-bredde / 2, -RUTE / 2 - 4 - LH, "middle"], [-bredde / 2, RUTE / 2 + 4, "middle"]];
+      const bredde = maal(deler) + 3;   // + glorien (strek 3 px, halvparten på hver side)
+      // over og under kan også skyves sidelengs inn fra kanten (smal skjerm), før lappen gis opp
+      const inn = (dx)=> Math.min(Math.max(dx, KANT - g.sx), W - KANT - bredde - g.sx);
+      const valg = [[RUTE / 2 + 5, -LH / 2, "start"], [-RUTE / 2 - 5 - bredde, -LH / 2, "end"], [-bredde / 2, -RUTE / 2 - 4 - LH, "middle"], [-bredde / 2, RUTE / 2 + 4, "middle"],
+        [inn(-bredde / 2), -RUTE / 2 - 4 - LH, "middle"], [inn(-bredde / 2), RUTE / 2 + 4, "middle"]];
       const v = valg.find(([dx, dy])=> !treff({x: g.sx + dx, y: g.sy + dy, w: bredde, h: LH}));
       let lapp = null;
       if(v){ const [dx, dy, a] = v; opptatt.push({x: g.sx + dx, y: g.sy + dy, w: bredde, h: LH}); lapp = {dx: a==="start" ? dx : a==="end" ? dx + bredde : dx + bredde / 2, dy: dy + 12 * F, a, deler}; }
@@ -87,7 +102,7 @@
     });
   }
   function merkeSvg(m){
-    const lapp = m.lapp ? `<text class="hk-navn" x="${m.lapp.dx.toFixed(1)}" y="${m.lapp.dy.toFixed(1)}" text-anchor="${m.lapp.a}">${m.lapp.deler.map(([a, b])=> `${esc(a)}${b ? ` <tspan>${esc(b)}</tspan>` : ""}`).join(" · ")}</text>` : "";
+    const lapp = m.lapp ? `<text class="hk-navn" x="${m.lapp.dx.toFixed(1)}" y="${m.lapp.dy.toFixed(1)}" text-anchor="${m.lapp.a}">${lappInnhold(m.lapp.deler)}</text>` : "";
     return `<g class="hk-mk ${m.cls}" data-ids="${esc(m.ids.join(" "))}"><rect class="hk-rute" x="${-RUTE / 2}" y="${-RUTE / 2}" width="${RUTE}" height="${RUTE}"/>${m.tall!=="" ? `<text class="hk-tall" y="0.5">${esc(m.tall)}</text>` : ""}${lapp}</g>`;
   }
   function plasser(k){
@@ -133,7 +148,8 @@
     plass.replaceWith(el);
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.style.height = H + "px";
     el.querySelector(".hjemkart").setAttribute("aria-label", opt.aria || "");
-    el.querySelector(".hjemkart-kilde").textContent = opt.kilde || "";
+    const k = opt.kilde || {}, kl = el.querySelector(".hjemkart-kilde"), i = k.tekst && k.lisens ? k.tekst.indexOf(k.lisens) : -1;
+    kl.innerHTML = i < 0 ? esc(k.tekst || "") : `${esc(k.tekst.slice(0, i))}<a href="${esc(k.url)}" target="_blank" rel="noopener license">${esc(k.lisens)}</a>${esc(k.tekst.slice(i + k.lisens.length))}`;
     const nokkel = JSON.stringify([W, H, getComputedStyle(document.documentElement).fontSize, inn.map(p=> [p.id, p.tall, p.ord, p.rute])]);
     const ms = merker(inn, ny);
     const tegnMerker = ()=>{ merkeLag.innerHTML = ms.map(merkeSvg).join(""); [...merkeLag.children].forEach((g, i)=>{ g.dataset.x = ms[i].x; g.dataset.y = ms[i].y; }); };
