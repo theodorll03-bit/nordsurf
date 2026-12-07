@@ -166,6 +166,9 @@
       // ordet i metalinja når dagen ikke har noe tall, og det som er tapt på vind og tidevann
       forbud: "Surfing forbudt", morktOrd: "Mørkt", over: "Dagens lys er over", mangler: "Mangler data",
       taptVind: (n) => `−${n} vind`, taptTide: (n) => `−${n} tidevann`, apne: "Åpne spoten",
+      // ukestripa på mobil (feiljegeren 07.12.2026): hver rute er en lenke til spotsiden på den dagen
+      ukeGruppe: (navn) => `${navn}, neste 7 dager`,
+      dagrute: (navn, dag, dato, hva) => `${navn} ${dag} ${dato}: ${hva}`,
     },
 
     /* Spotsiden på mobil (design B 4.0, SPEC §6B). Etikettene settes i versaler av CSS. De siste linjene er

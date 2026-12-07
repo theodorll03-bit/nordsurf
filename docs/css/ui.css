@@ -259,6 +259,17 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .favlinje .uke b{font-size:min(var(--t-etikett), calc(var(--uw) * .5));overflow:hidden}
 .favlinje .uke b{font-family:var(--mono);font-stretch:87.5%;font-weight:500;text-transform:uppercase;letter-spacing:var(--sperr)}
 .favlinje .uke b.idag{font-weight:800}
+/* ukestripa som lenker (feiljegeren 07.12.2026): utenfor lenka til spoten, over hele radens bredde, hver rute minst 44 x 44 px */
+.favrad{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--s1)}
+.favrad > .favlinje{min-height:var(--trykkflate)}   /* regionraden uten stripa inni er ellers 42 px høy */
+.uke.ukelenker{--uw:1.5rem;grid-template-columns:repeat(3,minmax(var(--trykkflate),1fr)) var(--dag4) repeat(4,minmax(var(--trykkflate),1fr));gap:0}
+.uke.ukelenker > :nth-child(7n+4){margin-left:0;grid-column:5}
+@media (max-width: 359px){ .uke.ukelenker{margin-inline:calc(-1 * var(--s3))} }   /* 320: stripa bruker sidemargen (16 px), så sju ruter + gapet får 44 px hver */
+.dagrute{display:grid;justify-items:center;align-content:center;row-gap:var(--ruteluft);min-height:var(--trykkflate);color:var(--ink);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.dagrute b{font-size:var(--t-etikett);font-family:var(--mono);font-stretch:87.5%;font-weight:500;text-transform:uppercase;letter-spacing:var(--sperr)}
+.dagrute b.idag{font-weight:800}
+.dagrute:active{background:var(--trykk)}
+.dagrute:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .favlinje > .ghost{grid-column:2;justify-self:start;margin-top:var(--s2)}
 .favleggtil,.visalle{margin:var(--s4) 0 0}
 .regionvelger{margin:0 0 var(--s3)}
@@ -619,6 +630,15 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
     .spw-time .maal .mv .ordv{white-space:normal}   /* «Surfing forbudt» er bredere enn kolonnen ved 1024 px (målt 135 mot 114 px) */
   }
   .spw-skive{grid-column:10/13}
+  @media (min-width: 1240px) and (max-width: 1359px){   /* fra 1240: på 1200 ble spennet «10,2–13,0 m» 1 px for bredt for kolonnen */
+    /* feiljegeren 07.12.2026 (punkt 4): på 1280 sto ca. 70 px tomt under dommen, fordi timeblokka (3 kolonner) brøt hver
+       forklaring til en egen linje. Dommen gir fra seg én kolonne (den brytes ikke av det), og timen får fire, så forklaringa
+       står ved siden av tallet som på 1440. Målt på live-varselet: tomrommet under dommen 74 -> 20 px (Breivikeidet 1280) */
+    .spw-dom{grid-column:1/5}
+    .spw-time{grid-column:6/10}
+    .spw-time .maal{grid-template-columns:104px auto minmax(0,1fr)}
+    .spw-time .maal .mu{grid-column:auto}
+  }
   /* stor tekst (200 % på 1024 til 1440 px): dommen får hele bredden, og timen står bredt ved siden av skiva, så surfetallet
      er klart størst og ordene i radene ikke brytes midt i (feiljegeren, runde 2 b) */
   .spw-inn{container:spw / inline-size}
@@ -797,7 +817,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .kredit.linje{display:flex;flex-wrap:wrap;align-items:center;min-height:44px;margin:0;white-space:pre-wrap}
 .kredit.linje a{display:inline-flex;align-items:center;min-height:44px}
 .kredit.linje + .dom{margin-top:var(--s1)}
-.kilder.foto{margin-top:var(--s2)}
+/* .kilder .foto: hele krediteringen står inne i kildeavsnittet, ikke som eget avsnitt (feiljegeren 07.12.2026, punkt 3), som i kildelista nederst på PC */
 .kilder.sikk{font-size:var(--t-brod)}   /* setninger om sikkerhet er brødtekst, aldri 14 px (fase 4, del 2) */
 /* sikkerheten på egen linje på 44 px, og 14 px til neste linje, så trykkflatene til sikkerheten og «kystmodell 100 m» ikke ligger
    oppå hverandre (feiljegeren, runde 2 viktig 1) */

@@ -359,7 +359,7 @@
       const {h, t} = timen(), hh = fmtHour.format(t), sikk = h ? sikkerhet(h, s) : "–";
       return `<div class="sek-spot"><h2 class="h2">${esc(STR.spot.retning(hh))}</h2></div>${window.Skive ? Skive.html(s, h, hh, {hoy: fire(h)}) : ""}${hvorforHtml(h)}
         <div class="logg-her"><button type="button" class="primary" id="loggHer">Logg en økt her</button></div>
-        ${sikk!=="–" ? `<p class="kilder sikk">${forklar("confidence", esc(sikk))}</p>` : ""}<p class="kilder">Varsel fra ${esc(relDay(new Date(DATA.generated)))} kl. ${fmtTime.format(new Date(DATA.generated))}. Kilder: BarentsWatch (${forklar("hs", "kystmodell 100&nbsp;m")}), MET Norge, Open-Meteo og Kartverket.</p>${foto ? `<p class="kilder foto">${esc(STR.spot.bildet)}: ${fotoKreditHtml(true)}</p>` : ""}`;
+        ${sikk!=="–" ? `<p class="kilder sikk">${forklar("confidence", esc(sikk))}</p>` : ""}<p class="kilder">Varsel fra ${esc(relDay(new Date(DATA.generated)))} kl. ${fmtTime.format(new Date(DATA.generated))}. Kilder: BarentsWatch (${forklar("hs", "kystmodell 100&nbsp;m")}), MET Norge, Open-Meteo og Kartverket.${foto ? ` <span class="foto">${esc(STR.spot.bildet)}: ${fotoKreditHtml(true)}</span>` : ""}</p>`;
     };
     const id = encodeURIComponent(s.id);
     const fra = STR.spot.fra[S.from] || null, K = window.KJORETID, kj = H.kjoreText(s.id);

@@ -169,6 +169,20 @@
     const letters = withLetters ? days.map((d, k)=>`<b class="${d.idag?"idag":""}">${esc(d.kort)}</b>`).join("") : "";
     return `<span class="uke" aria-hidden="true">${withLetters===true ? letters : ""}${cells}${withLetters==="under" ? letters : ""}</span>`;
   }
+  function ukeLenkerHtml(s, days){
+    // Mobil-Hjem (feiljegeren 07.12.2026, punkt 1-2 etter Theodors punkt 4): ukestripa står UTENFOR lenka til spoten, som sju
+    // ekte lenker (#spot=<id>&d=<dag>) med minst 44 x 44 px trykkflate, aria-label og synlig fokusring. Stripa går over hele
+    // radens bredde (ikke bare tekstkolonnen, der ble rutene 41-42 px brede på 390), og et bom ved siden av stripa treffer
+    // ingenting eller raden over, aldri en annen dag i stillhet. Gapet etter dag 3 (dag 4-7 er usikre) er en egen tom kolonne.
+    const H = STR.hjem;
+    const lenker = days.map(d=>{
+      const b = dayBest(s, d.key), n = b.st!=null ? b.st : "";
+      const hva = b.cls==="forbud" ? H.forbud : b.cls==="over" ? H.over : b.cls==="miss" ? H.mangler : b.cls==="dark" ? H.morktOrd : (()=>{ const k = karakter(b.h); return `${STR.starsAria(b.st, 0)}, ${k.ord}${usikkertTillegg(b.h)}${k.aarsak ? ", " + k.aarsak.toLowerCase() : ""}`; })();   // samme ord som raden og dommen på spotsiden (fysikk-kontrolløren 07.12.2026)
+      const dato = `${d.dato}.${Number(d.key.slice(5, 7))}`;
+      return `<a class="dagrute" href="#spot=${encodeURIComponent(s.id)}&d=${d.key}" aria-label="${esc(H.dagrute(s.name, d.lang, dato, hva))}"><i class="vurd vurd-m ${b.cls}" data-day="${d.key}">${n}</i><b class="${d.idag?"idag":""}">${esc(d.kort)}</b></a>`;
+    }).join("");
+    return `<div class="uke ukelenker" role="group" aria-label="${esc(H.ukeGruppe(s.name))}">${lenker}</div>`;
+  }
   function ukeAria(s, days){
     return days.map(d=>{ const b = dayBest(s, d.key); return b.cls==="forbud" ? `${cap(d.lang)}: surfing forbudt` : b.cls==="over" ? `${cap(d.lang)}: dagens lys er over` : b.cls==="miss" ? `${cap(d.lang)} mangler data` : b.cls==="dark" ? `${cap(d.lang)} mørkt` : `${cap(d.lang)} ${STR.starsAria(b.st, 0)}`; }).join(", ");
   }
@@ -369,16 +383,16 @@
     // dagens ord (S38 1 b). Bare når raden viser i dag og har et tall: i morgen-radene og rader uten tall er som før.
     const naa = kort && b.st!=null && dagOrd(d0)==="i dag" ? naaLedd(s) : null;
     const aria = [`${s.name}, ${[sted, kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null].filter(Boolean).join(", ")}`,
-      `${dag}${b.st!=null ? starsAriaLost(b.st, h) + ", " : ""}${ordU}${grunn ? ", " + grunn.toLowerCase() : ""}`, naa ? naa.tekst : null, setn ? setn.replace(/\.$/, "") : null, obs, ukeAria(s, days)].filter(Boolean).join(". ");
+      `${dag}${b.st!=null ? starsAriaLost(b.st, h) + ", " : ""}${ordU}${grunn ? ", " + grunn.toLowerCase() : ""}`, naa ? naa.tekst : null, setn ? setn.replace(/\.$/, "") : null, obs, rediger ? ukeAria(s, days) : null].filter(Boolean).join(". ");   // ellers sier ukelenkene dagene selv
     const inni = `<span class="vurd vurd-l t-listetall" aria-hidden="true">${b.st!=null ? b.st : ""}</span>
       <span class="favtekst"><span class="t-navn${s.name.length > 12 ? " lang" : ""}">${esc(s.name)}</span>
         <span class="etikett">${metaHtml([...stedDeler, kj, naa || dagSynlig + ordU, naa ? null : grunn, naa ? null : tapt])}</span>
         ${setn ? `<span class="setn">${numHtml(setn)}</span>` : ""}
         ${obs ? `<span class="etikett obs">${esc(obs)}</span>` : ""}
-        ${ukeHtml(s, days, "under")}</span>`;
+        ${rediger ? ukeHtml(s, days, "under") : ""}</span>`;
     const cls = `favlinje ${b.st!=null ? `r-${min5(b.st)}` : "r-0"}`;
     if(rediger) return `<div class="${cls}" role="group" aria-label="${esc(aria)}">${inni}<button type="button" class="knapp2 ghost" data-fjern="${esc(s.id)}" aria-label="${esc(STR.hjem.fjernAria(s.name))}">${esc(STR.hjem.fjern)}</button></div>`;
-    return `<a class="${cls}" href="#spot=${esc(s.id)}" aria-label="${esc(`${aria}. ${H.apne}`)}">${inni}</a>`;
+    return `<div class="favrad"><a class="${cls}" href="#spot=${esc(s.id)}" aria-label="${esc(`${aria}. ${H.apne}`)}">${inni}</a>${ukeLenkerHtml(s, days)}</div>`;
   }
   function favListeHtml(favs, days){
     // mobil: rader uten streker (SPEC §6A punkt 4). «Rediger» viser «Fjern» på hver rad og «Legg til spot» (søket).
@@ -842,11 +856,6 @@
     S.region = chosenRegion();
     $("#loading").hidden = true;
     wireTopSearch(); temaKnapp();
-    // mobil-Hjem: en rute i ukestripa åpner spotsiden på den dagen; resten av raden åpner spoten som før (punkt 4, 07.12.2026)
-    document.addEventListener("click", (e)=>{
-      const i = e.target.closest && e.target.closest("a.favlinje .uke i[data-day]"); if(!i) return;
-      e.preventDefault(); location.hash = i.closest("a").getAttribute("href") + "&d=" + i.dataset.day;
-    });
     const bunn = $("#bunn"); if(bunn) bunn.innerHTML = bunnHtml();
     const retry = $("#feilRetry"); if(retry) retry.onclick = ()=> location.reload();
     // rullingen styres her (se «Tilbake og rulling» over), ikke av nettleseren: innholdet tegnes på nytt ved hver rute

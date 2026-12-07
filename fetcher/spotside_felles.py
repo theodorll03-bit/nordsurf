@@ -1058,8 +1058,12 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     k = tekst(INN + " > .kredit"); assert "Sentinel-2" in k and "CC BY 4.0" in k and "Kartverket" in k, k
                     # 07.12.2026 (punkt 3 d): kildelinja for satellittbildet står én gang over Kilder (rett under toppbildet), ikke også
                     # under skiva. Og «Kystlinje mangler …» står aldri for brukeren (punkt 3 a).
-                    kred = page.evaluate("() => [...document.querySelectorAll('#viewSpot .kredit, #viewSpot .kilder:not(.foto)')].filter(e => e.offsetParent && /Sentinel-2/.test(e.textContent)).length")
+                    kred = page.evaluate("() => [...document.querySelectorAll('#viewSpot .kredit')].filter(e => e.offsetParent && /Sentinel-2/.test(e.textContent)).length")
                     assert kred == 1 and not page.query_selector("#viewSpot .kredit.liten"), f"kildelinja for satellittbildet skal stå én gang: {kred}"
+                    # feiljegeren 07.12.2026 (punkt 3): hele krediteringen er ikke et eget «Bildet:»-avsnitt på mobil, men står i kildeavsnittet,
+                    # som i kildelista nederst på PC
+                    kav = page.evaluate("() => [...document.querySelectorAll('#viewSpot p.kilder')].filter(e => e.offsetParent && /Kilder:/.test(e.textContent)).map(e => e.textContent)")
+                    assert not page.query_selector("#viewSpot p.kilder.foto") and all("Laget av Sentinel-2" in x for x in kav), kav
                     assert "Kystlinje mangler" not in page.inner_text("#viewSpot") and "Henter kystlinjen" not in page.inner_text("#viewSpot")
                     # punkt 3 b: ingen vanlig mellomrom mellom tall og enhet i teksten på spotsiden
                     hengende = page.evaluate(r"() => (document.querySelector('#viewSpot').innerText.match(/.{0,30}\d (m\/s|m|s|cm|km|kJ|t|min|%)(?![\p{L}\p{N}])/gu) || [])")
@@ -1441,7 +1445,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert linje.startswith(dato) and f"Fra {FRA_NAVN}" in linje and f"Oppdatert {gen:%H:%M}" in linje and linje.endswith(f"{len(OV)} spots"), f"datolinja: {linje}, ventet «{dato} …»"
                         # «Neste 7 dager» per spot i Steinkrøssas region: dagen uten tall er «–», aldri 0
                         page.click(f"#forside [data-fsreg='{OV[MISS_ID]['region']}']"); page.wait_for_selector(f"#forside [data-fsreg='{OV[MISS_ID]['region']}'][aria-pressed='true']")
-                    miss_cells = page.evaluate("""() => { const rad = [...document.querySelectorAll('#viewHjem .regionliste a.favlinje, #forside table.fs-matrise tbody tr')].find(r => r.textContent.includes('Steinkrøssa'));
+                    miss_cells = page.evaluate("""() => { const rad = [...document.querySelectorAll('#viewHjem .regionliste .favrad, #forside table.fs-matrise tbody tr')].find(r => r.textContent.includes('Steinkrøssa'));
                         return rad ? [...rad.querySelectorAll('.uke i, td')].map(c => ({cls: c.className, txt: c.textContent.trim()})) : null; }""")
                     assert miss_cells, "fant ikke Steinkrøssa på Hjem"
                     if mobile:
@@ -1451,7 +1455,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         # nå-timen (S38 1 b) prøves under, i lys, før det lysner og etter midnatt.
                         reg_r = page.evaluate("""() => { const H = Front.helpers, key = Front.state.hjemDag;
                             return [...document.querySelectorAll('#viewHjem .regionliste a.favlinje')].map(r => { const s = DATA.spots.find(s => r.getAttribute('href') === '#spot=' + s.id), b = H.dayBest(s, key);
-                                return {navn: s.name, tall: r.querySelector('.t-listetall').textContent.trim(), st: b.st, meta: r.querySelector('.etikett').textContent, setn: !!r.querySelector('.setn'), uke: r.querySelectorAll('.uke i').length}; }); }""")
+                                return {navn: s.name, tall: r.querySelector('.t-listetall').textContent.trim(), st: b.st, meta: r.querySelector('.etikett').textContent, setn: !!r.querySelector('.setn'), uke: r.parentElement.querySelectorAll('.uke i').length}; }); }""")
                         assert reg_r, "ingen regionrader på Hjem"
                         for r in reg_r:
                             assert r["tall"] == ("" if r["st"] is None else str(min(5, r["st"]))), f"regionraden skal vise dagens tall (dayBest): {r}"
@@ -1576,11 +1580,32 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert valgt_ == mx["keys"][2], (valgt_, href_)
                         page.evaluate("location.hash = '#hjem'"); page.wait_for_selector("#forside table.fs-matrise a.mx-lenke")
                     else:
-                        uk = page.evaluate("""() => { const r = document.querySelector('#viewHjem .regionliste a.favlinje'); const i = r.querySelectorAll('.uke i[data-day]');
-                            return {href: r.getAttribute('href'), n: i.length, dag: i[2].dataset.day, peker: getComputedStyle(r).cursor}; }""")
-                        assert uk["n"] == 7 and uk["peker"] == "pointer", uk
-                        page.click(f"#viewHjem .regionliste a.favlinje[href='{uk['href']}'] .uke i[data-day='{uk['dag']}']"); page.wait_for_selector("#viewSpot .dagknapp[aria-pressed='true']")
-                        assert page.get_attribute("#viewSpot .dagknapp[aria-pressed='true']", "data-day") == uk["dag"] and page.evaluate("location.hash") == f"{uk['href']}&d={uk['dag']}"
+                        # feiljegeren 07.12.2026 (punkt 1-2): rutene i ukestripa er ekte lenker UTENFOR lenka til spoten, minst 44 x 44 px,
+                        # med aria-label (spot, dag, dato, tall) og synlig fokusring; ingen rute ligger inni en annen lenke
+                        uk = page.evaluate("""() => { const rad = document.querySelector('#viewHjem .regionliste .favrad'), a = [...rad.querySelectorAll('.ukelenker a.dagrute')];
+                            const alle = [...document.querySelectorAll('#viewHjem a.dagrute')].map(e => e.getBoundingClientRect());
+                            return {href: rad.querySelector('a.favlinje').getAttribute('href'), n: a.length, dag: a[2].querySelector('i').dataset.day, lenke: a[2].getAttribute('href'),
+                                aria: a[2].getAttribute('aria-label'), peker: getComputedStyle(a[2]).cursor, inni: document.querySelectorAll('#viewHjem a.favlinje a, #viewHjem a.favlinje .uke i[data-day]').length,
+                                skjult: !!a[2].closest('[aria-hidden="true"]'), minB: Math.min(...alle.map(r => r.width)), minH: Math.min(...alle.map(r => r.height)),
+                                gruppe: rad.querySelector('.ukelenker').getAttribute('aria-label'), sw: document.documentElement.scrollWidth, vw: innerWidth}; }""")
+                        assert uk["n"] == 7 and uk["peker"] == "pointer" and uk["inni"] == 0 and not uk["skjult"], uk
+                        assert uk["lenke"] == f"{uk['href']}&d={uk['dag']}" and uk["gruppe"].endswith("neste 7 dager"), uk
+                        ord_ = page.evaluate("(l) => { const a = document.querySelector(`#viewHjem a.dagrute[href='${l}']`), k = karakter(Front.helpers.dayBest(DATA.spots.find(s => s.id === decodeURIComponent(l.split('&')[0].slice(6))), l.split('&d=')[1]).h); return [a.getAttribute('aria-label'), k.ord]; }", uk["lenke"]) if re.search(r"\d av 5", uk["aria"]) else None
+                        assert ord_ is None or f"av 5, {ord_[1]}" in ord_[0], f"ordet i ukelenka skal være karakteren, som raden og spotsiden: {ord_}"
+                        assert uk["minB"] >= 44 and uk["minH"] >= 44 and uk["sw"] <= uk["vw"], f"trykkflata i ukestripa skal være minst 44 x 44 px: {uk}"
+                        assert re.match(r"^.+ (mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag) \d{1,2}\.\d{1,2}: (\d av 5, .+|Mørkt|Mangler data|Surfing forbudt|Dagens lys er over)$", uk["aria"]), uk["aria"]
+                        for bredde_ in (320, 375):   # minste bredde: stripa bruker sidemargen, aldri vannrett rulling
+                            page.set_viewport_size({"width": bredde_, "height": vp[1]}); page.wait_for_timeout(150)
+                            sm_ = page.evaluate("() => { const a = [...document.querySelectorAll('#viewHjem a.dagrute')].map(e => e.getBoundingClientRect()); return {b: Math.min(...a.map(r => r.width)), h: Math.min(...a.map(r => r.height)), sw: document.documentElement.scrollWidth}; }")
+                            assert sm_["b"] >= 44 - 0.01 and sm_["h"] >= 44 and sm_["sw"] <= bredde_, (bredde_, sm_)
+                        page.set_viewport_size({"width": vp[0], "height": vp[1]}); page.wait_for_timeout(150)
+                        page.focus(f"#viewHjem .regionliste a.dagrute[href='{uk['lenke']}']")
+                        ring_ = page.evaluate("() => { const e = document.activeElement, c = getComputedStyle(e); return {kl: e.className, stil: c.outlineStyle, bredde: c.outlineWidth, synlig: e.matches(':focus-visible')}; }")
+                        page.keyboard.press("Shift+Tab"); page.keyboard.press("Tab")
+                        ring_ = page.evaluate("() => { const e = document.activeElement, c = getComputedStyle(e); return {kl: e.className, stil: c.outlineStyle, bredde: c.outlineWidth, synlig: e.matches(':focus-visible')}; }")
+                        assert ring_["kl"] == "dagrute" and ring_["stil"] == "solid" and ring_["bredde"] == "2px" and ring_["synlig"], ring_
+                        page.click(f"#viewHjem .regionliste a.dagrute[href='{uk['lenke']}']"); page.wait_for_selector("#viewSpot .dagknapp[aria-pressed='true']")
+                        assert page.get_attribute("#viewSpot .dagknapp[aria-pressed='true']", "data-day") == uk["dag"] and page.evaluate("location.hash") == uk["lenke"]
                         page.evaluate("location.hash = '#hjem'"); page.wait_for_selector("#viewHjem .regionliste a.favlinje")
                     # punkt 3 b: ingen vanlig mellomrom mellom tall og enhet på Hjem/forsiden
                     hengende = page.evaluate(r"() => (document.querySelector('#viewHjem').innerText.match(/.{0,30}\d (m\/s|m|s|cm|km|kJ|t|min|%)(?![\p{L}\p{N}])/gu) || [])")
@@ -1653,7 +1678,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             set: [...document.querySelectorAll('#viewHjem .hjem-overskrift span')].map(e => e.textContent.trim()),
                             rader: [...document.querySelectorAll('#viewHjem .favliste:not(.regionliste) .favlinje')].map(r => ({navn: r.querySelector('.t-navn').textContent.trim(), tall: r.querySelector('.t-listetall').textContent.trim(),
                                 meta: r.querySelector('.etikett').textContent.trim(), obs: (r.querySelector('.etikett.obs') || {}).textContent || null, href: r.getAttribute('href'),
-                                celler: [...r.querySelectorAll('.uke i')].map(c => c.textContent.trim()), cls: [...r.querySelectorAll('.uke i')].map(c => c.className), setn: (r.querySelector('.setn') || {}).textContent || '', dager: [...r.querySelectorAll('.uke b')].map(c => c.textContent.trim())})),
+                                celler: [...(r.closest('.favrad') || r).querySelectorAll('.uke i')].map(c => c.textContent.trim()), cls: [...(r.closest('.favrad') || r).querySelectorAll('.uke i')].map(c => c.className), setn: (r.querySelector('.setn') || {}).textContent || '', dager: [...(r.closest('.favrad') || r).querySelectorAll('.uke b')].map(c => c.textContent.trim())})),
                             ord: STR.starWords, nullord: [STR.starWords[0], STR.wordSmall, STR.wordMushy, STR.wordTide, STR.wordNotNow.replace(/\\s+nå$/, ''), STR.wordLittleSwell, STR.wordUncertain, STR.wordTooMuchWind, ...Object.values(STR.lowReason)], rediger: (document.querySelector('#favRediger') || {}).textContent || null, fjern: document.querySelectorAll('#viewHjem [data-fjern]').length})"""
                         uten = page.evaluate(HJEM_JS)
                         assert 1 <= len(uten["set"]) <= 2 and not uten["rader"] and uten["rediger"] is None, f"Hjem uten favoritter: {uten}"
@@ -2122,7 +2147,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     const k = q('.kredit.linje'), a = k.querySelector('a'), hode = q('.sp-hode, .spw-hode'), hv = q('#hvorfor'); hv.open = true;
                     const rader = [...hv.querySelectorAll('.hv-tab > div')].map(d => [...d.children].map(c => c.textContent.trim()));
                     const ut = {kredit: k.textContent.trim(), kredH: r(k).height,
-                        lenkeH: r(a).height, lenkeB: r(a).width, href: a.getAttribute('href'), hodeH: r(hode).height, kant: cs(hode).boxShadow, hele: (q('.kilder.foto') || document.querySelector('#bunn')).textContent,
+                        lenkeH: r(a).height, lenkeB: r(a).width, href: a.getAttribute('href'), hodeH: r(hode).height, kant: cs(hode).boxShadow, hele: (q('.kilder .foto') || document.querySelector('#bunn')).textContent,
                         tallBunn: r(q('.dom .t-tall')).bottom + scrollY, ordBunn: r(q('.dom-ord b')).bottom + scrollY, hero: parseFloat(cs(q('.t-hero')).fontSize), etikett: parseFloat(cs(q('.etikett')).fontSize),
                         fakta: cs(q('.fakta-linje')).color, ink: cs(document.body).color, rader, hvTekst: hv.textContent, uke2: (q('.uke2 .etikett') || {}).textContent || null, uke2Kant: q('.uke2 .rute') ? cs(q('.uke2 .rute')).borderTopStyle : null,
                         komma: [...document.querySelectorAll('#viewSpot .t-svell .des')].map(e => e.textContent)};
