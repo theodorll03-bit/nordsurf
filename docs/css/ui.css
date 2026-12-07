@@ -275,7 +275,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .ingen-treff{padding:var(--s4) var(--s2);color:var(--muted)}
 /* søkesiden (mobil) */
 .soktopp{position:sticky;top:0;display:flex;gap:var(--s3);align-items:center;padding:calc(var(--s2) + env(safe-area-inset-top,0px)) 0 10px;background:var(--surface);z-index:5}
-.soktopp .sok-field{flex:1}
+.soktopp .sok-field{flex:1;min-width:0}   /* ellers holder inndatafeltets egen bredde feltet oppe, og «Avbryt» skyves ut til høyre på 320 px (CI, Linux-skrift, 07.12.2026) */
 /* søkefeltet: 2 px blekkstrek under (SPEC §6C punkt 1), likt på mobil og i toppen på nettsiden */
 .sok-field{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;background:transparent;box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink)}
 .sok-field:focus-within{box-shadow:inset 0 -3px 0 var(--ink);outline:2px solid var(--focus);outline-offset:2px}
@@ -1017,3 +1017,18 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 :root :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 :root .dagknapp:focus-visible,:root .srad:focus-visible,:root .faner button:focus-visible,:root .chip:focus-visible,:root .chips button:focus-visible{outline-offset:-2px}   /* i rader som ruller sidelengs ville ringen blitt klippet */
 :root .sok-field input:focus-visible{outline:none}   /* ringen står rundt hele feltet (.sok-field:focus-within) */
+
+/* ---------- «Ny utgave. Trykk for å oppdatere» (S51 a, 27.11.2026) ----------
+   Én linje fast øverst, over ark og feilskjerm. --ny-h er linjas høyde (0 når den ikke vises, satt av NyUtgave i app.js):
+   rammen holder av plassen, og alt som ellers står fast øverst eller fyller skjermen, flytter seg like mye. */
+:root{--ny-h:0px; --ny-plass:max(0px, calc(var(--ny-h) - env(safe-area-inset-top,0px)))}   /* linja tar selv den trygge sonen øverst: resten flyttes bare det som er igjen */
+.nyutgave{height:var(--ny-plass)}
+.nyutgave button{all:unset;box-sizing:border-box;position:fixed;left:0;right:0;top:0;z-index:60;display:flex;align-items:center;justify-content:center;min-height:calc(44px + env(safe-area-inset-top,0px));padding:calc(var(--s2) + env(safe-area-inset-top,0px)) var(--s3) var(--s2);background:var(--selected);color:var(--on-selected);font-size:var(--t-gml-15);line-height:1.3;font-weight:600;text-align:center;cursor:pointer}
+:root .nyutgave button:focus-visible{outline-color:var(--on-selected);outline-offset:-4px}
+html{scroll-padding-top:max(env(safe-area-inset-top,0px), var(--ny-h))}
+#main{min-height:calc(100dvh - var(--ny-plass))}
+.soktopp,.spot-topp{top:var(--ny-plass)}
+.sp-inn > .dagvelger{top:max(env(safe-area-inset-top,0px), var(--ny-h))}
+.sheet{max-height:calc(92dvh - var(--ny-h))}
+@media (max-width: 1023px){ #viewUtforsk{height:calc(100dvh - var(--ny-plass))} }
+@media (min-width: 1024px){ .topbar{top:var(--ny-plass)} .fs-tabell thead th{top:calc(64px + var(--ny-plass))} }
