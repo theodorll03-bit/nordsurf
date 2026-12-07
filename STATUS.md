@@ -34,6 +34,11 @@ Gren `design/spotside-pc-0712`: lokale commits, ikke pushet, ingen PR. Oppdrag: 
 - **Fysikk-kontrolløren:**
   - Den fant én feil: «havmodell» sto på alle fjord-timer, også de 57 timene i BarentsWatch-sonen der høyden er kystmodellens (Russelv og Lenangsøyra). Rettet som foreslått, og testen er snudd.
   - Mindre funn, rettet: svellpila vises nå i mørke timer som på skiva, og aria-teksten sier «svellet ute» eller «lang sjø ute».
+- **Feiljegerens funn (samme dag):**
+  - **Ukestripa på mobil:** sju ekte lenker utenfor lenka til spoten. Hver har minst 44 × 44 px trykkflate (stripa går over hele radens bredde, og på 320 px også over sidemargen), aria-label som «Unstad onsdag 9.12: 3 av 5, Bra» og synlig fokusring.
+  - **Krediteringen på mobil:** den hele står inne i kildeavsnittet, ikke som eget «Bildet:»-avsnitt.
+  - **1240-1359 px:** timeblokka får fire kolonner. Tomrommet under dommen på Breivikeidet 1280 er nå 20 px (før 74).
+  - **Fysikk-kontrolløren:** aria-ordet var feil. Det er nå karakteren, som på raden og spotsiden.
 - **Tester:** alle 18 er grønne. Nye tester dekker 3 b, 3 e, lenkene og «–» i dag (PC og mobil), og at det ikke finnes EOx i docs/.
 - **Gjenstår, Theodors valg:**
   - Beskrivelsestekst per spot.
