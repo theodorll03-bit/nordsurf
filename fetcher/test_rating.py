@@ -2390,6 +2390,7 @@ assert wind_penalty_parts(None, 295.0, U38)["pen"] == wind_penalty_parts(None, 2
 _k38 = {"bw_height": 1.0, "bw_period": 7.9}
 assert coast_chop(_k38, U38) and not coast_chop(dict(_k38, bw_height=0.99), U38) and not coast_chop(dict(_k38, bw_period=8.0), U38)
 assert not coast_chop(dict(_k38, bw_height=None), U38) and not coast_chop(dict(_k38, bw_period=None), U38)
+assert not coast_chop(dict(_k38, bw_period=0.0), U38) and not coast_chop(dict(_k38, bw_period=-1.0), U38)   # feiljegeren: 0 er ikke en måling
 assert not coast_chop(_k38, U38_uten) and not coast_chop(_k38, spots["breivikeidet"]) and not coast_chop(_k38, dict(spots["breivikeidet"], krapp_sjo=U38["krapp_sjo"]))
 # 38.4: de fire dagene, alle lyse timer kl. 08-13Z (varselet fra samme dag kl. 02Z, data/backtest/inputs/). Før: 1-3 poeng
 # 3.12, 2-3 poeng 5.12, 2-3 poeng 6.12 og 0-3 poeng 7.12, og vinden tok 0 poeng i alle timer. Kravet: høyst 1, mål 0.
@@ -2476,6 +2477,11 @@ _r38b = rate(dict(H38b), U38p)
 assert _r38b["stars"] == rate(dict(H38b), U38p_gml)["stars"] == 4 and not _r38b.get("krapp_sjo"), _r38b["stars"]
 assert not any(rating.bw_swell_dominates(H38[k], U38p) for k in H38 if k[:5] in ("12-03", "12-05", "12-06", "12-07"))
 assert not any("–" in x for x in _lin38 if "rapp" in x), "ingen tankestreker"
+# feiljegeren 07.12.2026: i en blåst ut-time med krapp sjø sier linja «krapp sjø ved stranda», ikke «mye vindsjø» (svellandelen ute
+# er høy). 7.12 kl. 09Z: svellandel over 0,9, pålands 9,6 m/s med kast 16.
+_bl38 = [x for x in r38["12-07T09"]["breakdown"] if x.startswith("Surfehøyde: blåst ut")]
+assert len(_bl38) == 1 and _bl38[0].startswith("Surfehøyde: blåst ut, krapp sjø ved stranda og sterk vind"), r38["12-07T09"]["breakdown"]
+assert r38["12-07T09"]["swell_share"] > 0.9 and r38["12-07T09"].get("krapp_sjo")
 # vindlinja sier kastene og hva de teller som, og ingen «teller først fra» lenger
 _v38 = next(x for x in r38["12-06T10"]["breakdown"] if x.startswith("Vind "))
 assert _v38.startswith("Vind 10 m/s pålands, kast 17 (teller som 12,3)") and "teller først fra" not in _v38, _v38

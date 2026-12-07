@@ -948,7 +948,8 @@ def coast_chop(hour, spot):
     if not rule or is_fjord(spot):
         return False
     bw, p = hour.get("bw_height"), hour.get("bw_period")
-    if bw is None or p is None:
+    # feiljegeren 07.12.2026: en periode på 0 (eller under) er ikke en måling, og er aldri krapp sjø (grunnregelen)
+    if bw is None or p is None or p <= 0:
         return False
     if not (bw >= float(rule["min_height_m"]) and p < float(rule["max_period_s"])):
         return False
@@ -1568,7 +1569,7 @@ def _fmt_penalty(n):
 
 def wind_ms_text(speed, calm_ms=None):
     """Vindstyrken i hele m/s, som før. 23.11.2026 (S28, ja fra Theodor i svar.md 23.11.2026; feiljegeren 23.11.2026):
-    på en spot med egen vindgrense (calm_ms = wind_calm_ms(spot), Breivikeidet 8 og Unstad 14 m/s middelvind) viste
+    på en spot med egen vindgrense (calm_ms = wind_calm_ms(spot), Breivikeidet 8 m/s middelvind; Unstad hadde 14 til 07.12.2026) viste
     avrundingen 7,5-7,99 m/s som «8» og 13,5-13,99 som «14», mens vinden teller først fra grensa. Når avrundingen
     ellers ville vist grensa uten at den er nådd, står én desimal, rundet ned («7,9»). Alle andre tall og spots som før.
     Samme regel som windMsText() i docs/js/app.js."""
@@ -1867,8 +1868,8 @@ def blown_out_wind_strong(wind_speed, gust, wt, calm_ms=None):
     Mangler kastet, er det middelvinden alene (som effective_wind()). Mangler vindstyrken: None, aldri 0.
     En spot med egen vindkurve (calm_ms = wind_calm_ms(spot); fysikk-kontrolløren og feiljegeren 23.11.2026,
     S29 a): der får vinden skylda først fra spotens egen grense, målt på MIDDELVINDEN uansett kast (som
-    kurven leses), og fralands fra den høyeste av grensa og 12 m/s. Unstad: 14 m/s. Breivikeidet: 8 m/s, og
-    12 fralands. Ellers sa linja «og sterk vind» mens vindlinja under sa «ingen effekt».
+    kurven leses), og fralands fra den høyeste av grensa og 12 m/s. Breivikeidet: 8 m/s, og 12 fralands (Unstad
+    hadde 14 m/s til 07.12.2026; nå har den ingen egen grense og følger de vanlige). Ellers sa linja «og sterk vind» mens vindlinja under sa «ingen effekt».
     Samme grenser som ordet på skjermen (calmWindWord() i docs/js/app.js) og som dagens time ved likt
     poeng og lik høyde (publish.best_hour()). Bare tekst og visning: is_blown_out() og poengene er
     uendret (den grensa er middelvinden uten kast mot blown_out_wind_ms(spot): 8 m/s, eller spotens egen)."""
@@ -2629,6 +2630,10 @@ def rate(hour, spot, _long_sea=True):
         at = next((i for i, x in enumerate(breakdown) if x.startswith("Kilder uenige") or x.startswith("Totalt")),
                   len(breakdown))
         breakdown.insert(at, chop_line)
+        # feiljegeren 07.12.2026: «blåst ut, mye vindsjø» stod ved «Svellandel: 91 % (nesten bare svell)». Vindsjøen er
+        # ved stranda, ikke ute: linja sier det. Bare tekst.
+        breakdown[:] = [x.replace("Surfehøyde: blåst ut, mye vindsjø", "Surfehøyde: blåst ut, krapp sjø ved stranda", 1)
+                        for x in breakdown]
 
     result = {
         "stars": solid,

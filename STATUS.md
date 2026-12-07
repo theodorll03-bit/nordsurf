@@ -33,7 +33,13 @@ Gren `fiks/unstad-vind` fra `origin/main` `d75f92c`. Gjort av stedfortrederen (C
   - Spørsmål b (lang sjø, S40, løftet 3.12 kl. 09-13Z på vestlig sjø på en «ødelagt» dag): ikke endret, regelen for lang sjø krever Theodors ja. Lagt fram for ham.
   - Merknader tatt inn: kommentaren om «Unstad 14 m/s» i `fetcher/spotside_felles.py`. Ikke tatt: kommentaren i `docs/js/app.js` (neste docs-endring), og å bruke nærmeste ekte modelltime for toppperioden i stedet for lineær utjevning (egen oppgave).
 - **Fysikk-kontrolløren (runde 2): GODKJENT.** Én grad vindretning flytter nå høyst 1 poeng (avrunding), ved 9-10 m/s høyst ca. 0,3 per grad. 2.12 kl. 10-11Z (244°) faller jevnt: 3 til 2 ved +2°, 1 ved +6°, 0 ved +10°. Merknader uten retting: kanten ved 232° (fralands mot skrått pålands) er 1,0 mot 2,33 poeng ved 14 m/s, mindre enn med de vanlige kurvene (1 mot 2,75), og 27.09 kl. 06Z ligger på 227°; 25.11 kl. 11Z har 0 poeng uten grunn (energien tok mest, glidningen 0,19 og tidevannet tippet den), som appen også gjorde før.
-- **Gjenstår:** Theodor ser tabellen, så fletting. Feiljegeren før fletting. Spørsmål b (lang sjø på vestlig sjø 3.12) ligger hos Theodor.
+- **Feiljegeren (07.12): ingen stoppere, fire viktige.** Alle 13 testfilene grønne hos den, og `rate()` på alle 18 inndatafiler uten unntak, også med ett og ett felt fjernet eller satt til 0. `wind_calm_ms` borte for Unstad: ingen feil (Python og app.js faller tilbake på de vanlige grensene, «13,9» kan ikke oppstå).
+  1. Appen viser «Stormsjø» med setningen «Mest vindsjø, lite ekte svell» (`docs/js/strings.js` notice.stormsjo) også i timer med krapp sjø og svellandel 0,9 ute. **Ikke rettet her (docs/ er ikke rørt i denne PR-en).** Feltet `krapp_sjo` er lagt i `publish.NAA_FIELDS`, så appen kan si «Krapp sjø ved stranda» i neste docs-PR (lagt i svar.md til Claude Code).
+  2. Regnestykket sa «Surfehøyde: blåst ut, mye vindsjø …» ved «Svellandel 91 %». Rettet: «blåst ut, krapp sjø ved stranda …» når regelen slo til (test 38).
+  3. Vinden får ordet før krapp sjø (3.12 kl. 04-05Z «Blåst ut», resten av dagen «Stormsjø»). Beholdt med vilje: tar vinden poengene, er «Blåst ut» riktig, og Theodor sa «blåst ut og ødelagt».
+  4. `bw_period` 0 ga krapp sjø. Rettet: periode 0 eller under er aldri krapp sjø (grunnregelen). `fjord_chop()` har samme svakhet, men er ikke rørt her (egen oppgave).
+  - Kosmetisk: gamle «Unstad 14 m/s» i kommentarer i `rating.py` og `publish.py` er rettet. `docs/js/app.js` linje 204, 228 og 458 venter på neste docs-endring.
+- **Gjenstår:** Theodor ser tabellen, så fletting. Spørsmål b (lang sjø på vestlig sjø 3.12) ligger hos Theodor.
 
 ## Tre små ting etter designfase 3 (S46 2 a, S49 a, S50 3 a), 26.-27.11.2026
 
