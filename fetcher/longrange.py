@@ -72,14 +72,21 @@ CONFIDENCE_START = {1: 90, 2: 85, 3: 80, 4: 70, 5: 65, 6: 55, 7: 55,
 #   tredje time ender under 0,3 m fra dag 4). Tillegg 0,50 m på dag 4 og 0,04 m per dag (90-prosentilen av forskjellen).
 # - «B» (fysikk-kontrolløren 27.11.2026): gradvis. Nedre 0,75 / 0,60 / 0,45 / 0,30 / 0,15 på dag 4-8 og 0 fra dag 9.
 #   Tillegg 0,30 m på dag 4 og 0,05 m per dag. Dekker 32 % av utfallene på dag 4 og 90 % på dag 14.
-# - «B7A8» (anbefalt i S54, den som er bygget): B på dag 4-7 og A fra dag 8.
+# - «B7A8» (anbefalt i S54): B på dag 4-7 og A fra dag 8.
+# VALGT: «A» (S54 a, svar.md 28.11.2026 kl. 12.55): «Kan bli flatt til …» fra dag 4, med øvre grense som vokser utover.
+# Fra dag 4 ender 34-36 % av varslene på minst 0,5 m flatt, så et spenn som «1,2-2,5 m» (B) ville dekket bare 3-4 av 10
+# utfall. Hoppet mellom dag 3 og 4 er ekte: der slutter kystmodellen (i ledetid, ikke kalenderdager: dagen telles i
+# kalenderdager, så de tidlige timene på kalenderdag 4 kan fortsatt ha BarentsWatch og likevel få «kan bli flatt til».
+# Det er på den forsiktige siden. Fysikk-kontrolløren 07.12.2026: for A betyr kalenderdagene lite, nedre grense er 0
+# allerede fra bolk 3, og én dag forskyvning endrer tillegget med 0,05 m på sett-høyden). B og B7A8 står igjen som tabeller til
+# sammenligning og når kurven regnes på nytt per spot (spots som treffer godt, kan da få et smalere spenn, som S-spørsmål).
 HOYDESPENN_FRA_DAG = 4
 SETT_FAKTOR = 1.27   # samme som i rating.py (sett = 1,27 × Hb)
 _KURVE_A = {d: (0.0, round(0.50 + 0.04 * (d - 4), 2)) for d in range(4, DAYS + 1)}
 _KURVE_B = {d: (round(max(0.0, 0.75 - 0.15 * (d - 4)), 2), round(0.30 + 0.05 * (d - 4), 2)) for d in range(4, DAYS + 1)}
 HOYDESPENN_KURVER = {"A": _KURVE_A, "B": _KURVE_B,
                      "B7A8": {d: (_KURVE_B if d <= RESERVE_LAST_DAY else _KURVE_A)[d] for d in range(4, DAYS + 1)}}
-HOYDESPENN_KURVE = "B7A8"   # FORELØPIG, se over
+HOYDESPENN_KURVE = "A"   # FORELØPIG, se over (S54 a)
 LANGT_FRAM_LINJE_FRA_DAG = RESERVE_LAST_DAY + 1   # «Langt fram, kan endre seg» på dag 8 og utover
 FLAT_SURF_M = 0.3   # under dette heter det «flatt» i appen (SMALL_SURF_MIN_M i docs/js/app.js)
 

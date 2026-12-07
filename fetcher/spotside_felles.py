@@ -2387,7 +2387,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 for k_ in longrange.HOYDESPENN_KURVER:   # alle tre kurvene kan velges ved å bytte én tabell: appen følger henteren
                     for d in range(1, 18):
                         assert lf["varianter"][k_][str(d)][1] == longrange.hoydespenn_tekst(1.52, 1.93, d, k_), (k_, d, lf["varianter"][k_][str(d)])
-                assert LF["kurve"] == "B7A8" and lf["med"]["4"][1] == "1,1–2,3" and lf["med"]["8"][1] == "flatt til 2,8" and lf["varianter"]["A"]["4"][1] == "flatt til 2,6" and lf["varianter"]["B"]["8"][1] == "flatt til 2,6", f"langt fram ({label}): {lf['med']['4']} {lf['med']['8']}"
+                assert LF["kurve"] == "A" and lf["med"]["4"][1] == "flatt til 2,6" and lf["med"]["8"][1] == "flatt til 2,8" and lf["varianter"]["B7A8"]["4"][1] == "1,1–2,3" and lf["varianter"]["B"]["8"][1] == "flatt til 2,6", f"langt fram ({label}): {lf['med']['4']} {lf['med']['8']}"
                 assert lf["nedre"] == ["1,2–2,4", "flatt til 2,4", "0,3–2,4"], f"langt fram ({label}): nedre grense som tall fra 0,3 m, ellers «flatt til»: {lf['nedre']}"
                 assert lf["smaa"][:2] == ["0,3–0,4", "flatt til 1,3"], f"langt fram ({label}): 0,3–0,4 m på dag 9: {lf['smaa']}"
                 assert lf["sjo"][:2] == ["2,7", None], f"langt fram ({label}): sjøen ved spoten (S45 2) er ikke surfehøyden og får ikke noe tillegg: {lf['sjo']}"
@@ -2396,20 +2396,26 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 assert lf["maalt"] == ["Treffer ca. 3 av 10 ganger så langt fram", "Treffer ca. 0 av 10 ganger så langt fram", "Treffer ca. 10 av 10 ganger så langt fram"] + ["Langt fram, kan endre seg"] * 5, f"langt fram ({label}): den målte linja bare med et heltall 0-10: {lf['maalt']}"
                 assert lf["utenLinje"] is None, f"langt fram ({label}): uten linje_fra_dag er det ingen linje: {lf['utenLinje']}"
                 # på skjermen: Unstad dag 9 (linja én gang under dommen, tillegget under tallet og kroppsmålet), dag 2 (som før), og uten feltet (som før)
-                def les_dag(dag, felt, mork=False):
+                def les_dag(dag, felt, mork=False, endre=None, fs=None):
                     page.evaluate("(lf) => { if(lf) DATA.langt_fram = lf; else delete DATA.langt_fram; }", felt)
                     go("#hjem", "#viewHjem:not([hidden])"); go("#spot=unstad", SPOT_KLAR)
-                    if mork:   # dagen uten tall: alle timene den datoen er mørke (settes tilbake under)
-                        page.evaluate("""(dag) => { const s = DATA.spots.find(x => x.id === 'unstad'); window.__lfm = [];
-                            for(const h of s.hours) if(dayKey(new Date(h.t)) === dag){ window.__lfm.push([h, h.light, h.daylight]); h.light = 'mørkt'; h.daylight = false; } }""", dag)
+                    if mork or endre:   # mork: dagen uten tall, alle timene den datoen er mørke. endre: «flat» eller «treffer_ikke» i alle timene den datoen (S54 d). Settes tilbake under.
+                        page.evaluate("""([dag, mork, endre]) => { const s = DATA.spots.find(x => x.id === 'unstad'); window.__lfm = [];
+                            for(const h of s.hours) if(dayKey(new Date(h.t)) === dag){ window.__lfm.push([h, JSON.parse(JSON.stringify(h))]);
+                                if(mork){ h.light = 'mørkt'; h.daylight = false; }
+                                if(endre){ h.stars = 0; h.breakdown = []; h.surf_height = endre === 'flat' ? 0.04 : 0.0; h.surf_height_sets = endre === 'flat' ? 0.05 : 0.0; h.low_reason = endre === 'flat' ? null : 'treffer_ikke'; } } }""", [dag, mork, endre])
                         go("#hjem", "#viewHjem:not([hidden])"); go("#spot=unstad", SPOT_KLAR)
+                    if fs:
+                        page.evaluate("(fs) => { document.documentElement.style.fontSize = fs; }", fs)
                     page.evaluate("""(dag) => document.querySelector('#viewSpot .dagknapp[data-day="' + dag + '"]').click()""", dag); page.wait_for_timeout(250)
                     ut = page.evaluate("""() => { const q = (s) => [...document.querySelectorAll(s)].filter(e => e.offsetParent).map(e => e.innerText.trim());
                         const d = document.querySelector('#viewSpot .dom'), ts = document.querySelector('#spOver .t-surf'), kb = document.querySelector('#spOver .svell-sub.kan-bli'), px = (e) => parseFloat(getComputedStyle(e).fontSize);
                         const stil = (e) => { if(!e) return null; const c = getComputedStyle(e); return [c.color, c.fontSize, c.fontWeight, c.opacity, c.filter, c.textDecorationLine, c.fontFamily].join('|'); };
                         const opp = (e) => { const a = []; for(let x = e; x && x.id !== 'viewSpot'; x = x.parentElement){ const c = getComputedStyle(x); a.push(c.opacity + c.filter); } return a.join(','); };
                         const stripe = document.querySelector('#spStripe');
-                        return {linjer: q('#viewSpot .dom-langt'), kanBli: q('#spOver .kan-bli'), dom: d.className + '|' + d.innerText, setn: q('#viewSpot .dom-setn'), farge: getComputedStyle(d.querySelector('.vurd') || d).color,
+                        const lf_ = [...document.querySelectorAll('#viewSpot .dom-langt')].filter(e => e.offsetParent);
+                        return {linjer: q('#viewSpot .dom-langt'), linjeEtter: lf_.map(e => !!e.closest('.lf-boks.etter')), linjeY: lf_.map(e => Math.round(e.getBoundingClientRect().top)), usikre: q('#viewSpot .sp-usikre'),
+                                over: document.querySelector('#spOver') ? Math.round(document.querySelector('#spOver').getBoundingClientRect().bottom - document.querySelector('#viewSpot .dom').getBoundingClientRect().top) : null, kanBli: q('#spOver .kan-bli'), dom: d.className + '|' + d.innerText, setn: q('#viewSpot .dom-setn'), farge: getComputedStyle(d.querySelector('.vurd') || d).color,
                                 ord: [stil(d.querySelector('.dom-ord b')), stil(d.querySelector('.dom-ord')), stil(d.querySelector('.vurd')), stil(d.querySelector('.dom-grunn')), stil(document.querySelector('#viewSpot .dom-setn')), opp(d.querySelector('.dom-ord b') || d)],
                                 stripe: stripe ? stripe.innerHTML.length + '#' + [stripe, ...stripe.querySelectorAll('*')].map(e => { const c = getComputedStyle(e); return [c.opacity, c.color, c.fill, c.backgroundColor, c.filter].join(' '); }).join(';') : null,
                                 stort: ts ? ts.innerText + '|' + ts.className + '|' + getComputedStyle(ts).fontSize + '|' + getComputedStyle(ts).color : null,
@@ -2418,13 +2424,32 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                                 kol: [...document.querySelectorAll('#viewSpot .dagknapp.stor')].map(e => ({dag: e.dataset.day, kb: [...e.querySelectorAll('.kan-bli')].map(x => x.innerText.trim()), aria: e.getAttribute('aria-label'), h: Math.round(e.getBoundingClientRect().height),
                                     hoyde: (e.querySelector('.dk-sub') || {}).innerText || '', ubrutt: [...e.querySelectorAll('.ubrutt')].every(x => x.getClientRects().length === 1), muted: [...e.querySelectorAll('.kan-bli')].every(x => getComputedStyle(x).color !== getComputedStyle(e.querySelector('.dk-sub')).color)})),
                                 fane: document.querySelector('.tabs') && document.querySelector('#spOver') ? [Math.round(document.querySelector('#spOver').getBoundingClientRect().bottom), Math.round(document.querySelector('.tabs').getBoundingClientRect().top)] : null}; }""")
-                    if mork:
-                        page.evaluate("() => { for(const [h, l, d] of window.__lfm){ h.light = l; h.daylight = d; } delete window.__lfm; }")
+                    if mork or endre:
+                        page.evaluate("() => { for(const [h, kopi] of window.__lfm){ for(const k of Object.keys(h)) delete h[k]; Object.assign(h, kopi); } delete window.__lfm; }")
+                    if fs:
+                        page.evaluate("() => { document.documentElement.style.fontSize = ''; }")
                     return ut
                 dag9, dag2 = [(dt.datetime.fromtimestamp(gen_ms / 1000, dt.timezone.utc) + dt.timedelta(days=n)).astimezone(OSLO).date().isoformat() for n in (8, 1)]
                 s9, s9u, s2, s2u = les_dag(dag9, LF), les_dag(dag9, None), les_dag(dag2, LF), les_dag(dag2, None)
                 s9m = les_dag(dag9, LF, mork=True)
+                # S54 d (svar.md 28.11.2026 kl. 12.55): «Flatt» og «Treffer ikke» fra dag 8 får også linja, dag 4-7 ikke
+                dag5 = (dt.datetime.fromtimestamp(gen_ms / 1000, dt.timezone.utc) + dt.timedelta(days=4)).astimezone(OSLO).date().isoformat()
+                s9f, s9t, s5f = les_dag(dag9, LF, endre="flat"), les_dag(dag9, LF, endre="treffer_ikke"), les_dag(dag5, LF, endre="flat")
+                if mobile:   # stor tekst: linja står under KL.-blokka, og KL.-blokka står der den står uten linja (feiljegeren 27.11.2026)
+                    s9s, s9su = les_dag(dag9, {**LF, "spenn": {}}, fs="130%"), les_dag(dag9, None, fs="130%")   # uten tillegget «Kan bli …», så bare linja skiller dem
                 page.evaluate("() => { delete DATA.langt_fram; }")
+                for x_, navn_ in ((s9f, "Flatt"), (s9t, "Treffer ikke")):
+                    assert x_["linjer"] == ["Langt fram, kan endre seg"] and x_["kanBli"] == [] and x_["dom"].split("|")[1].startswith("0"), f"langt fram ({label}): en dag med «{navn_}» på dag 9 har linja (S54 d), men ikke noe tillegg: {x_['dom']} {x_['linjer']}"
+                assert "treffer ikke" in s9t["dom"].lower() and "flatt" in s9f["dom"].lower(), (s9f["dom"], s9t["dom"])
+                assert s5f["linjer"] == [], f"langt fram ({label}): «Flatt» på dag 5 har ikke linja (den står fra dag 8): {s5f['linjer']}"
+                if mobile:
+                    # S54 e: «Dag 4–7 er usikre» står også på mobil, én gang, over dagrekka
+                    assert [x_.lower() for x_ in s9["usikre"]] == ["dag 4–7 er usikre"] and [x_.lower() for x_ in s2["usikre"]] == ["dag 4–7 er usikre"], f"langt fram ({label}): «Dag 4–7 er usikre» på mobil: {s9['usikre']}"
+                    assert s9["linjeEtter"] == [False], f"langt fram ({label}): ved vanlig tekst står linja under dommen: {s9['linjeEtter']}"
+                    assert s9s["linjer"] == ["Langt fram, kan endre seg"] and s9s["linjeEtter"] == [True] and s9su["linjer"] == [], f"langt fram ({label}): ved 130 % tekst står linja én gang, under KL.-blokka: {s9s['linjer']} {s9s['linjeEtter']}"
+                    assert s9s["over"] == s9su["over"] and s9s["fane"][0] == s9su["fane"][0] and s9s["linjeY"][0] >= s9s["fane"][0], f"langt fram ({label}): ved 130 % tekst flytter linja ikke KL.-blokka, og står under den (bunnen {s9s['over']} med, {s9su['over']} uten): {s9s['fane']} {s9su['fane']}"
+                else:
+                    assert s9["usikre"] == [], f"langt fram ({label}): på PC står «Dag 4–7 er usikre» over «Neste 7 dager», ikke over dagrekka på mobil"
                 assert s9["linjer"] == ["Langt fram, kan endre seg"] and s9u["linjer"] == [] and s2["linjer"] == [], f"langt fram ({label}): linja står én gang på dag 9, ikke på dag 2 og ikke uten feltet: {s9} {s9u} {s2}"
                 assert s9m["linjer"] == [] and s9m["kanBli"] == [] and not any(c.isdigit() for c in s9m["dom"].split("|")[1][:2]), f"langt fram ({label}): en dag uten tall (bare mørke timer) har verken linje eller tillegg: {s9m['dom']} {s9m['linjer']}"
                 assert s9["stripe"] == s9u["stripe"] and s9["stripe"], f"langt fram ({label}): timestripa på dag 9 er den samme med og uten feltet (ikke blekere, samme stolper)"
@@ -2450,7 +2475,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     assert len(s9["kanBli"]) == 1 and s9["kanBli"][0].startswith("Kan bli ") and s9["kanBli"][0].endswith(" m"), f"langt fram ({label}): tillegget står én gang under tallet på dag 9: {s9}"
                     assert s9["rolig"] == [True, True, True, True, True], f"langt fram ({label}): tillegget er mindre enn tallet, i muted, vanlig vekt, på én linje og spennet ubrutt: {s9}"
                     assert s9["sx"] <= 0 and (not mobile or s9["fane"][0] <= s9["fane"][1]), f"langt fram ({label}): ingen vannrett rulling, og KL.-blokka står over fanelinja: {s9}"
-                print(f"langt fram ({label}): modellens høyde, kroppsmål, poeng, ord og farge som før alle dager, tillegget fra dag 4 som longrange.hoydespenn_tekst() (A, B og B7A8), «flatt til» bare under 0,3 m, linja fra dag 8, gammelt varsel som før (dag 9: {s9['kanBli']}) - OK")
+                print(f"langt fram ({label}): modellens høyde, kroppsmål, poeng, ord og farge som før alle dager, tillegget fra dag 4 som longrange.hoydespenn_tekst() (A, B og B7A8), «flatt til» bare under 0,3 m, linja fra dag 8 også på «Flatt» og «Treffer ikke» (S54 d), under KL.-blokka ved 130 % tekst på mobil, «Dag 4–7 er usikre» på mobil (S54 e), gammelt varsel som før (dag 9: {s9['kanBli']}) - OK")
                 ctx.close()
             if tillegg:
                 # ---- S21 a, S24 a og S26 på skjermen: alle timene på én spot er svak vind uten svell og uten poengtap, og vinden dreier fra

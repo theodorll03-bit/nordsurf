@@ -178,18 +178,29 @@
   // ordet etter tallet er karakteren (fase 3 punkt 5); årsaken («Blåst ut») står på egen linje (domGrunn)
   const domOrd = (b)=> b.cls==="forbud" ? STR.hjem.forbud : b.cls==="dark" ? STR.hjem.morktOrd : b.cls==="over" ? STR.hjem.over : b.cls==="miss" ? STR.hjem.mangler : karakter(b.h).ord;
   const domGrunn = (b)=> b.h && b.st!=null ? karakter(b.h).aarsak : null;
-  function domHtml(s, d, b){
+  function domHtml(s, d, b, mobil){
     const n = b.st!=null ? Math.min(5, b.st) : null;
     // beste vindu som klokkeslett; dager med seks timer mellom varslene har bare tidspunktet
     // et vindu som er over, er ikke et råd (fysikk-kontrolløren 19.11.2026) - samme regel som favorittradene og forsiden
     const vindu = n!=null && n >= 1 && H.fsApent(b) ? (d.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(b.h.t))) : null;
     const setn = H.favSetning(s, b, true);
-    // dag 8 og utover: én rolig linje per dag, under dommen (svar.md 27.11.2026 kl. 08.40). Bare dager med tall.
-    const langt = n!=null && b.h && H.langtFramLinje ? H.langtFramLinje(b.h) : null;
+    // dag 8 og utover: én rolig linje per dag, under dommen (svar.md 27.11.2026 kl. 08.40). Alle dager med en vurdering,
+    // også «Flatt» og «Treffer ikke» (S54 d, svar.md 28.11.2026 kl. 12.55: begge veier er like usikre). Ikke på dager uten
+    // vurdering (bare mørke timer, mangler data). På mobil står linja i en egen boks (langtFramHtml), se under.
+    const langt = !mobil ? langtFram(b, n) : null;
     return `<div class="dom r-${n!=null ? n : 0}">
         <div class="dom-v">${n!=null ? `<span class="vurd vurd-xl t-tall" role="img" aria-label="${esc(starsAriaLost(n, b.h))}">${n}</span>` : ""}<span class="dom-ord"><b>${esc(domOrd(b) + (n!=null ? H.usikkertTillegg(b.h) : ""))}</b>${domGrunn(b) ? `<span class="dom-grunn">${esc(domGrunn(b))}</span>` : ""}<span class="etikett">${esc(relDay(midtPaa(d.key)))}</span></span></div>
         ${vindu ? `<div class="dom-h"><span class="etikett">${esc(STR.spot.best)}</span><span class="t-vindu">${esc(vindu)}</span></div>` : ""}
       </div>${setn ? `<p class="dom-setn">${esc(setn)}</p>` : ""}${langt ? `<p class="sub dom-langt">${esc(langt)}</p>` : ""}`;
+  }
+  const langtFram = (b, n)=> n!=null && b.h && H.langtFramLinje ? H.langtFramLinje(b.h) : null;
+  // Mobil: linja står under dommen når det er plass, og under KL.-blokka ved stor tekst (boksen smalere enn 17,5rem, som
+  // tillegget «Kan bli …» i ui.css). Den samme linja står da to steder i HTML-en, men bare én synes, og den andre er
+  // display:none (også for skjermleseren). Før (feiljegeren 27.11.2026) skjøv linja KL.-blokka 19-34 px under fanelinja
+  // ved 130-150 % tekst. hvor: "i-dom" eller "etter".
+  function langtFramHtml(b, n, hvor){
+    const t = langtFram(b, n);
+    return t ? `<div class="lf-boks ${hvor}"><p class="sub dom-langt">${esc(t)}</p></div>` : "";
   }
   function faktaHtml(s, h, t){
     const f = faktaDeler(s, h, t);
@@ -325,9 +336,10 @@
       <div class="sp-inn">
         <p class="etikett sp-meta">${esc(meta)}</p>${merker.length ? `<p class="etikett sp-merker">${esc(merker.join(" · "))}</p>` : ""}
         ${foto ? `<p class="kredit linje">${kreditHtml()}</p>` : ""}
+        <p class="etikett sp-usikre">${esc(STR.web.usikre)}</p>
         ${dagvelgerHtml(s, dager, d)}
-        ${domHtml(s, d, b)}
-        <div id="spOver">${over()}</div>
+        ${domHtml(s, d, b, true)}${langtFramHtml(b, b.st!=null ? Math.min(5, b.st) : null, "i-dom")}
+        <div id="spOver">${over()}</div>${langtFramHtml(b, b.st!=null ? Math.min(5, b.st) : null, "etter")}
         <div class="sek-spot"><h2 class="h2">${esc(STR.spot.timeForTime)}</h2>${morkeKol ? `<p class="sub">${esc(STR.lightOnly)}</p>` : ""}</div>
         <div id="spStripe">${Timestripe.html(s, d, idx, best, H)}</div>
         <div class="sp-tilbakena" id="spTilbakeNa">${tilbakeNa()}</div>

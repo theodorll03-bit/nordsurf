@@ -368,7 +368,7 @@ def main():
     import notify
     lf = overview["langt_fram"]
     assert lf == longrange.langt_fram() and set(lf) == {"spenn", "kurve", "forelopig", "flat_m", "linje_fra_dag", "treff_av_10"}, lf
-    assert lf["kurve"] == longrange.HOYDESPENN_KURVE == "B7A8" and lf["forelopig"] is True, "kurven er foreløpig til arkivet har et par måneder"
+    assert lf["kurve"] == longrange.HOYDESPENN_KURVE == "A" and lf["forelopig"] is True, "kurve A (S54 a, svar.md 28.11.2026 kl. 12.55), foreløpig til arkivet har et par måneder"
     assert sorted(map(int, lf["spenn"])) == list(range(4, 17)), "dag 1-3 skal ikke ha noe spenn (Theodor: «Dag 1–3 som i dag»)"
     assert all(longrange.hoydespenn(d, k) is None for d in (None, 0, 1, 2, 3, 17, 40) for k in longrange.HOYDESPENN_KURVER)
     for k in longrange.HOYDESPENN_KURVER:   # alle tre: nedre faktor 0 til 1 som aldri øker, tillegg som aldri er under 0
@@ -377,7 +377,8 @@ def main():
         assert k == "B7A8" or [o for _, o in sp] == sorted(o for _, o in sp), (k, sp)
     assert [longrange.hoydespenn(d, "A") for d in (4, 8, 14)] == [(0.0, 0.64), (0.0, 0.84), (0.0, 1.14)]
     assert [longrange.hoydespenn(d, "B") for d in (4, 5, 6, 7, 8, 9, 10, 14, 16)] == [(0.75, 0.38), (0.6, 0.44), (0.45, 0.51), (0.3, 0.57), (0.15, 0.64), (0.0, 0.7), (0.0, 0.76), (0.0, 1.02), (0.0, 1.14)]
-    assert [longrange.hoydespenn(d) for d in (4, 7, 8, 14)] == [(0.75, 0.38), (0.3, 0.57), (0.0, 0.84), (0.0, 1.14)], "B til og med dag 7, A fra dag 8"
+    assert [longrange.hoydespenn(d, "B7A8") for d in (4, 7, 8, 14)] == [(0.75, 0.38), (0.3, 0.57), (0.0, 0.84), (0.0, 1.14)], "B7A8: B til og med dag 7, A fra dag 8"
+    assert [longrange.hoydespenn(d) for d in range(4, 17)] == [longrange.hoydespenn(d, "A") for d in range(4, 17)] and all(longrange.hoydespenn(d)[0] == 0 for d in range(4, 17)), "S54 a: «kan bli flatt til …» fra dag 4"
     assert lf["linje_fra_dag"] == 8 and lf["flat_m"] == 0.3
     assert lf["treff_av_10"] is None, "den målte linja publiseres ikke før målet er valgt (STATUS.md 27.11.2026)"
     assert all("langt_fram" not in d for d in details.values()), "feltet står bare øverst i oversikten"
@@ -387,8 +388,8 @@ def main():
     tx = longrange.hoydespenn_tekst
     assert [tx(1.5, 1.91, d) for d in (1, 2, 3, 17)] == [None] * 4 and tx(None, None, 9) is None
     assert tx(1.5, 1.91, 14) == "flatt til 3,1" and tx(0.31, 0.39, 9) == "flatt til 1,3" and tx(4.84, 6.15, 11) == "flatt til 7,1"
-    assert tx(1.66, 2.11, 4) == "1,2–2,5" and tx(3.46, 4.39, 6) == "1,6–4,9" and tx(1.66, 2.11, 4, "A") == "flatt til 2,8" and tx(1.5, 1.91, 14, "B") == "flatt til 2,9"
-    assert tx(0.39, 0.5, 4) == "flatt til 0,9" and tx(0.4, 0.51, 4) == "0,3–0,9", "«flatt til» bare når nedre grense etter kurven er under 0,3 m"
+    assert tx(1.66, 2.11, 4) == "flatt til 2,8" and tx(3.46, 4.39, 6) == "flatt til 5,1" and tx(1.66, 2.11, 4, "B") == "1,2–2,5" and tx(3.46, 4.39, 6, "B") == "1,6–4,9" and tx(1.5, 1.91, 14, "B") == "flatt til 2,9"
+    assert tx(0.39, 0.5, 4) == "flatt til 1,1" and tx(0.39, 0.5, 4, "B") == "flatt til 0,9" and tx(0.4, 0.51, 4, "B") == "0,3–0,9", "«flatt til» bare når nedre grense etter kurven er under 0,3 m"
     for k in longrange.HOYDESPENN_KURVER:
         for d in range(4, 17):
             for a in (0.05, 0.3, 1.0, 5.0):
@@ -401,15 +402,15 @@ def main():
     for tt in (None, "2026-11-26T22:00Z", "2026-11-26T23:00Z", "2026-11-28T12:00Z", "2026-11-28T22:59Z"):   # dag 1-3, og timen uten «t»
         assert notify.describe({"name": "X"}, w13(dict(t13, day=9, **({"t": tt} if tt else {}))), n13)[1] == "1,5 m (sett 1,9 m), 12 s, fralands", tt
     # dagen telles i kalenderdager i norsk tid (ikke timens «day»): 28.11 kl. 23Z er 29.11 kl. 00 i Norge, altså dag 4
-    assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-11-28T23:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli 1,1–2,3 m, 12 s, fralands", "modellens høyde står som før, spennet er et tillegg"
-    assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-12-01T12:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli 0,7–2,4 m, 12 s, fralands"
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-11-28T23:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli flatt til 2,6 m, 12 s, fralands", "modellens høyde står som før, spennet er et tillegg"
+    assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-12-01T12:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli flatt til 2,7 m, 12 s, fralands"
     assert notify.describe({"name": "X"}, w13(dict(t13, day=1, t="2026-12-04T12:00Z")), n13)[1] == "1,5 m (sett 1,9 m), kan bli flatt til 2,8 m, 12 s, fralands"
     U = dt.timezone.utc
     assert [longrange.dag_fram(dt.datetime(2026, 11, 27, 10, tzinfo=U), dt.datetime(2026, 11, 30, k, tzinfo=U)) for k in (0, 8, 10, 13, 22)] == [4] * 5, "hele mandag 30.11 er dag 4 i varselet 27.11 kl. 10Z"
     assert longrange.dag_fram(dt.datetime(2026, 11, 27, 10, tzinfo=U), dt.datetime(2026, 11, 30, 23, tzinfo=U)) == 5 and longrange.dag_fram(dt.datetime(2026, 11, 27, 23, tzinfo=U), dt.datetime(2026, 11, 27, 23, tzinfo=U)) == 1
     assert longrange.dag_fram(dt.datetime(2026, 11, 27, 22, 59, tzinfo=U), dt.datetime(2026, 11, 27, 23, tzinfo=U)) == 2 and longrange.dag_fram(dt.datetime(2026, 11, 27, 10, tzinfo=U), dt.datetime(2026, 11, 26, 10, tzinfo=U)) is None
     assert longrange._f1(2.84 + 0.51) == "3,4" and longrange._f1(1.91 + 1.14) == "3,1" and longrange._f1(0.3) == "0,3" and longrange._f1(0.249) == "0,2" and longrange._f1(1.66 * 0.75) == "1,2" and longrange._f1(0.25) == "0,3"
-    print("13: «langt_fram» øverst i oversikten (kurvene A, B og B7A8, B7A8 valgt og foreløpig), timene urørt, push har modellens høyde med spennet som tillegg - OK")
+    print("13: «langt_fram» øverst i oversikten (kurvene A, B og B7A8, A valgt og foreløpig), timene urørt, push har modellens høyde med spennet som tillegg - OK")
     print("Alle tester ok")
 
 

@@ -736,6 +736,14 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .sp-inn{padding-top:10px}
 .sp-meta,.sp-merker{margin:0}
 .sp-merker{margin-top:var(--s1);color:var(--ink)}
+/* «Dag 4–7 er usikre» (S54 e, svar.md 28.11.2026 kl. 12.55): samme linje som over «Neste 7 dager» på PC, rett over dagrekka */
+.sp-usikre{margin:var(--s1) 0 0;color:var(--muted)}
+/* «Langt fram, kan endre seg» på mobil: under dommen når det er plass, under KL.-blokka ved stor tekst (boksen smalere
+   enn 17,5rem, samme grense som tillegget «Kan bli …»), så linja ikke skyver KL.-blokka under fanelinja. Bare én av de
+   to synes. */
+.lf-boks{container-type:inline-size}
+.lf-boks.etter > .dom-langt{display:none;margin-top:var(--s2)}
+@container (max-width: 17.5rem){ .lf-boks.i-dom > .dom-langt{display:none} .lf-boks.etter > .dom-langt{display:block} }
 .kredit{margin:6px 0 0;font-family:var(--mono);font-stretch:87.5%;font-size:.6875rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}   /* stor tekst: «Copernicus/Kartverket» brytes i stedet for å gå ut av kolonnen (feiljegeren, funn 18) */
 .kredit.liten{margin-top:10px}
 .kredit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
