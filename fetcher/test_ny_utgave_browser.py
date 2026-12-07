@@ -139,6 +139,12 @@ ARK_JS = r"""() => { const s = document.querySelector('#sheet'), k = document.qu
   const ut = {rullet: s.scrollTop, ark: sr.top, linje: k.hidden ? 0 : k.getBoundingClientRect().bottom, avbryt: synlig('#cancelLog'), spot: synlig('#logSpot'), naar: synlig('#logTime')};
   const b = document.querySelector('#saveLog'); b.scrollIntoView({block: 'end'}); const r = b.getBoundingClientRect();
   ut.lagre = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b && r.bottom <= innerHeight + 0.5; s.scrollTop = 0; return ut; }"""
+# elementene som stikker ut til høyre (de innerste først), for feilmeldingen når siden kan rulles vannrett
+STIKKER_UT_JS = r"""() => [...document.querySelectorAll('body *')].filter(e => { const r = e.getBoundingClientRect();
+    return r.width > 0 && r.right > innerWidth + 1 && ![...e.children].some(c => c.getBoundingClientRect().right > innerWidth + 1); })
+  .slice(0, 8).map(e => { const r = e.getBoundingClientRect();
+    return `${e.tagName.toLowerCase()}${e.id ? '#' + e.id : ''}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : ''} `
+      + `[${Math.round(r.left)}-${Math.round(r.right)}] ${JSON.stringify((e.textContent || '').trim().slice(0, 40))} ws=${getComputedStyle(e).whiteSpace}`; })"""
 LINJE_JS = r"""() => { const k = document.querySelector('#nyUtgaveKnapp'), r = k.getBoundingClientRect();
   return {skjult: k.hidden, tekst: k.textContent, topp: r.top, venstre: r.left, bredde: r.width, hoyde: r.height,
           nyh: parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ny-h')) || 0,
@@ -323,6 +329,8 @@ def main():
                 assert not l["skjult"] and l["overst"], f"{hva}: linja skal ligge øverst og kunne trykkes: {l}"
                 assert abs(l["topp"]) < 0.5 and abs(l["venstre"]) < 0.5 and abs(l["bredde"] - bredde) < 1.5, f"{hva}: full bredde øverst: {l}"
                 assert l["hoyde"] >= 44 and abs(l["nyh"] - l["hoyde"]) < 0.6 and abs(l["plass"] - l["hoyde"]) < 0.6, f"{hva}: 44 px og plassen holdt av: {l}"
+                if rulling and l["hscroll"]:   # si hvilket element som stikker ut (stille når alt får plass)
+                    l["stikker_ut"] = page.evaluate(STIKKER_UT_JS)
                 assert not l["renner"] and not (rulling and l["hscroll"]), f"{hva}: teksten skal få plass uten vannrett rulling: {l}"
                 return l
 
