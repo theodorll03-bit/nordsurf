@@ -1314,7 +1314,9 @@
         "barentswatch_point": "400 m ut (spotansvarlig 10.11.2026: stranda ligger i le av skjæret 800-900 m ut, og regelen fra 15.10 valgte 1500 m utenfor skjæret; lavere sikkerhet)"
       },
       "area": "Senja",
-      "forelopig_fra": "2026-11-10"
+      "forelopig_fra": "2026-11-10",
+      "reserve_share_cap": 0.18,
+      "_reserve_share_cap": "S55 b (svar.md 28.11.2026 kl. 12.55): foreløpig tak i reserven (timer uten BarentsWatch, i praksis dag 4 og utover) til første observasjon, som Breivikeidets tak var. Høyden ved spoten er aldri mer enn 0,18 av svellet ute (rating.reserve_cap_height()). 0,18 er medianen av høyden BarentsWatch-sonen brukte delt på svellet ute i vinduet (analytikeren 27.11.2026, observasjoner/reserve-for-hoy-2026-11-27.md; parene i bw_calibration ga 0,17-0,24). I reserven ga Bøvær 3-4 ganger høyden kystmodellen ga når dagen kom nær, og 13 av 24 timer endte flatt i BarentsWatch-sonen (ingen observasjon). Løftes av seg selv når forste_observasjon settes. Gjelder ikke timer med BarentsWatch."
     },
     {
       "id": "berlevag-sandfjorden",

@@ -1,5 +1,35 @@
 # Nordsurf: status
 
+## Bøvær: foreløpig tak 0,18 av svellet ute i reserven (S55 b), 07.12.2026
+
+Gren `fiks/bovaer-seines-tak` fra `origin/main`. Svaret står i `privat/kontor/svar.md` 28.11.2026 kl. 12.55 (stedfortrederen): b for Bøvær, a for Seines nå, c nei. Lokalt, ikke pushet.
+
+- **Hva:** nytt felt `reserve_share_cap: 0.18` på Bøvær i `spots.json`, og `rating.reserve_cap_height()`. I timer uten BarentsWatch er høyden ved spoten `min(svell ute × transfer × retning, 0,18 × svell ute)`. Et tak, ikke en andel: der eksponeringen alt gir mindre (kanten og skyggen), er høyden som før. Retning og periode røres ikke, BarentsWatch-timer er urørt, og taket løftes av seg selv når Bøvær får `forste_observasjon`. «Hvorfor» får linja «Tak 0,18 av svellet ute (…): foreløpig, kystmodellen har gitt mye mindre her». Dokumentert i CLAUDE.md under «Lokalkunnskap». Test 50 i `test_rating.py` (test 49 bruker Bøvær uten feltet, fordi den prøver S48-taket alene).
+- **Før og etter, varselet 07.12.2026 kl. 13Z, 14 dager, alle 32 spots (5 427 timer).** Dagens kode gjenskaper de publiserte poengene i 5 427 av 5 427 timer. Endret: bare Bøvær, 12 timer, alle torsdag 10.12 (kalenderdag 4, reserve). Alle andre spots: 0 timer endret.
+
+| Bøvær 10.12 (UTC) | Svell ute | Før: høyde ved spoten / surfehøyde / poeng | Etter | Lys |
+|---|---|---|---|---|
+| 01Z | 1,94 m fra 261°, 10,0 s | 0,50 / 0,89 / 2 | 0,349 (under flat-sperren 0,35) / 0,00 / **0** | mørkt |
+| 02Z | 2,24 m fra 264°, 10,3 s | 0,58 / 1,02 / 2 | 0,40 / 0,76 / 1 | mørkt |
+| 03Z | 2,62 m fra 266°, 13,1 s | 0,68 / 1,27 / 3 | 0,47 / 0,94 / 3 | mørkt |
+| 04Z | 2,88 m fra 268°, 12,8 s | 0,75 / 1,35 / 3 | 0,52 / 1,01 / 3 | mørkt |
+| 05Z | 2,92 m fra 268°, 12,3 s | 0,76 / 1,35 / 3 | 0,53 / 1,00 / 3 | mørkt |
+| 06Z | 2,76 m fra 268°, 12,1 s | 0,72 / 1,28 / 3 | 0,50 / 0,95 / 3 | mørkt |
+| 07Z | 2,52 m fra 268°, 11,8 s | 0,66 / 1,18 / 3 | 0,45 / 0,88 / 3 | mørkt |
+| 08Z | 2,24 m fra 268°, 11,5 s | 0,58 / 1,06 / 3 | 0,40 / 0,79 / 3 | lyst |
+| 09Z | 2,00 m fra 268°, 11,1 s | 0,52 / 0,96 / 2 | 0,36 / 0,71 / 1 | lyst |
+| 10Z | 1,78 m fra 268°, 10,8 s | 0,46 / 0,86 / 2 | 0,32 / 0,00 / **0** | lyst |
+| 11Z | 1,56 m fra 266°, 10,6 s | 0,41 / 0,77 / 2 | 0,28 / 0,00 / **0** | lyst |
+| 12Z | 1,44 m fra 265°, 10,4 s | 0,37 / 0,72 / 1 | 0,26 / 0,00 / 0 | lyst |
+
+  Overganger: 2→0 tre timer (01Z, 10Z, 11Z; to lyse), 2→1 to, 1→0 én, og seks timer står på 3 med ca. 25 % lavere surfehøyde. Ingen går opp. Dag 1–3 og alle BarentsWatch-timer er urørt. De tre timene som går ned 2 poeng, er godkjent i svaret (retningen følger det målte).
+- **Hvorfor så lite:** Bøvær har nå lært transfer 0,26 fra BarentsWatch-parene (0,6 da S55 ble regnet 27.11), så taket tar bare 0,26 → 0,18 inne i vinduet. Resten av reserven i dagens varsel er flat uansett (svellet ute er lite eller kommer fra nord, utenfor vinduet 251–326°).
+- **Nye tall som støtter taket (28.11–08.12, kl. 06–15Z):** der reserven dag 4–7 sa minst 0,5 m, endte 95 av 107 timer flatt med kystmodellen. BarentsWatch-sonen brukte 0,11 av svellet ute i median (83 ekte timer, 12 døgn).
+- **Kjent kant, til Theodor:** taket gjelder timer uten BarentsWatch. I 02Z-kjøringene slutter BarentsWatch før midnatt dag 3, så de siste timene av dag 3 er reserve og får taket. Regnet på de lagrede inndatafilene: 19 timer på dag 3 endres, 2 av dem fra 2 til 0. I varselet kl. 13Z: 0. Svaret sa «dag 1–3 røres ikke». Å begrense taket til dag 4 og utover krever at ratingen får vite dagen (den settes etter ratingen i `fetch.py`). Ikke gjort; lagt fram.
+- **Seines (S55 a):** regnet på nytt med timene etter 27.11, ikke kodet. 70 av 107 timer endte flatt (65 %, mot 18 av 19 i S55), og kystmodellen brukte 0,22 av svellet ute i median (mot 0,09). Utkast til S-spørsmål med tabell: `privat/kontor/observasjoner/utvikler-bovaer-seines-2026-12-07.md`. Anbefaling: tak 0,22.
+- **Tester (lokalt, ikke docs/ rørt):** test_rating 8 s, test_pipeline 5 s, test_exposure_learn 0 s, test_backtest 1 s, test_docs_cache 1 s, test_publish 5 s, test_matrise 2 s, test_kallregnskap 0 s, test_kandidater 5 s, test_spotfabrikk 0 s, test_vakthund 0 s, test_display_only 1 s, tools/kontrast.py 0 s. Alle grønne. Nettlesertestene er ikke kjørt (docs/ er ikke endret).
+- **Fysikk-kontrolløren (07.12): ikke godkjent ennå, ett punkt må avgjøres av Theodor.** (1) Dag 3 i 02Z-kjøringene (se «Kjent kant» over): godkjenningen av fall på 2 poeng eller mer gjelder «med dette: … dag 1–3 røres ikke», så de 2 timene på dag 3 som går fra 2 til 0 er ikke dekket. Kontrolløren mener regelen etter kilde er fysisk best (taket gjør hoppet i skjøten mindre, et dagkrav ville gitt to skjøter), og anbefaler å spørre om ja til den. **Ikke pushet før svaret finnes;** blir det nei, begrenses taket til dag 4 og utover. (2) Rettet: når taket er brukt, dempes ikke Hb ekstra for diffraksjon (ville dempet retningen to ganger hvis transfer faller tilbake til 0,6; med lært 0,26 skjer det ikke i dag). (3) Til ettertanke, ikke rettet (tallet er godkjent): 0,18 tar med seg BarentsWatch-punktets periodestraff (punktet 400 m ut i le av skjæret, 7,1 s mot 13 s ute), er likt for alle perioder, og gjør Bøvær flat i reserven når svellet ute er under ca. 1,94 m. Vurderes på nytt ved første observasjon. (4) Rettet: «13 av 24 timer endte flatt» står nå som BarentsWatch-sonens resultat, ikke en observasjon.
+
 ## Tre små ting etter designfase 3 (S46 2 a, S49 a, S50 3 a), 26.-27.11.2026
 
 Gren `design/sma-etter-fase3`, fra `origin/main` `d1f0c2e`, med main `f1bf142` flettet inn i runde 2. Svarene står i `privat/kontor/svar.md` 26.11.2026 kl. 20.20. Bare visning: `fetcher/rating.py`, `spots.json` og `data/` er ikke rørt. Lokalt, ikke pushet.

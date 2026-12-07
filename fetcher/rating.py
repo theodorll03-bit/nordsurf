@@ -932,6 +932,22 @@ def fjord_chop(hour, spot):
     return bw >= FJORD_CHOP_MIN_HEIGHT_M and p < FJORD_CHOP_MAX_PERIOD_S
 
 
+def reserve_cap_height(hour, spot):
+    """S55 b (svar.md 28.11.2026 kl. 12.55, Theodors ja via stedfortrederen): foreløpig tak på høyden i reserven
+    (timer uten BarentsWatch, i praksis dag 4 og utover) for en spot med `reserve_share_cap` i spots.json: høyden ved
+    spoten er aldri mer enn den andelen av svellet ute. Gjelder bare Bøvær (0,18). Grunnlag: i reserven ga Bøvær 3-4
+    ganger høyden kystmodellen ga når dagen kom nær (13 av 24 målte timer endte flatt), og BarentsWatch-sonen brukte
+    0,18 av svellet ute i median (observasjoner/reserve-for-hoy-2026-11-27.md). Ingen har surfet der, så taket er
+    foreløpig som Breivikeidets tak var, og løftes når spoten får `forste_observasjon`. Det er et tak, ikke en andel:
+    der svell ute × transfer × eksponering alt er lavere (kanten av vinduet, skyggen), er høyden som før.
+    Retning og periode røres ikke. Returnerer taket i meter, eller None når det ikke gjelder."""
+    spot = spot or {}
+    andel = spot.get("reserve_share_cap")
+    if andel is None or spot.get("forste_observasjon") or hour.get("swell_offshore") is None:
+        return None
+    return hour["swell_offshore"] * andel
+
+
 def spot_height(hour, spot=None):
     """Beste anslag på bølgehøyde på spoten, hvilken kilde det kom fra, og
     (bare for BarentsWatch) detaljene bak beregningen (se barentswatch_height).
@@ -976,6 +992,10 @@ def spot_height(hour, spot=None):
         else:
             retning = exposure(hour.get("dir_offshore"), spot, hour.get("period"))
         h = hour["swell_offshore"] * transfer * retning
+        # S55 b (svar.md 28.11.2026 kl. 12.55): foreløpig tak i reserven for en spot med reserve_share_cap, til første observasjon
+        tak = reserve_cap_height(hour, spot)
+        if tak is not None and tak < h:
+            h = tak
         if floor is not None and floor > h:
             h = floor
         return h, "svell_ute", None
@@ -1586,6 +1606,11 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         items.append(f"BarentsWatch {_fmt_m(bw_h)} signifikant")
     else:
         items.append(f"Signifikant høyde {_fmt_m(h)} ute ved spoten")
+        tak = reserve_cap_height(hour, spot) if source == "svell_ute" else None
+        if tak is not None and h is not None and abs(h - tak) < 1e-9:
+            # S55 b: taket er brukt i timen. Linja sier hvorfor høyden er lavere enn svell ute × andel × eksponering.
+            items.append((f"Tak {spot['reserve_share_cap']:.2f} av svellet ute ({_fmt_m(hour['swell_offshore'])}): "
+                          "foreløpig, kystmodellen har gitt mye mindre her").replace(".", ",", 1))
     if source == "barentswatch" and bw_detail is not None:
         share_pct = round(bw_detail["swell_share"] * 100)
         items.append(f"Svellandel: {share_pct} % ({'lang sjø regnet som svell' if long_sea_used else _share_word(bw_detail['swell_share'])})")
@@ -2287,9 +2312,14 @@ def rate(hour, spot, _long_sea=True):
         # for samme svell (0 mot 2 poeng ved 343-344 og 31-32 grader). Samme tanke som override-unntaket over.
         # (bw_tillit 23.11.2026: gjelder alle fjord-spots, ikke bare den med myk kant)
         gap_soft = fjord_in_window(hour, spot)
+        # S55 b (fysikk-kontrolløren 07.12.2026): når Bøvær-taket er brukt, er høyden BarentsWatch-sonens samlede andel
+        # (der dempes Hb aldri en gang til). Ekstra demping her ville dempet retningen to ganger.
+        tak = reserve_cap_height(hour, spot)
+        reserve_cap_used = tak is not None and h is not None and abs(h - tak) < 1e-9
         needs_extra_damping = (raw_exposure_zero(dir_off, spot)
                                 and exposure_override_cap(dir_off, spot) is None
-                                and not gap_soft)
+                                and not gap_soft
+                                and not reserve_cap_used)
         hb_damping = diffraction_damping(dir_hit, period) if needs_extra_damping else 1.0
     elif source == "barentswatch":
         hb_damping = 1.0

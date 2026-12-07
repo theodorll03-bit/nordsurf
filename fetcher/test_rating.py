@@ -3490,7 +3490,8 @@ for i49, sp49 in spots.items():
         assert not unconfirmed_cap_applies(sp49, "barentswatch") and unconfirmed_cap_applies(sp49, "svell_ute") and unconfirmed_cap_applies(sp49, "metno_korrigert")
 # 49.2 en ekte time: Bøvær 03.12.2026 kl. 09Z i varselet 26.11 kl. 18Z (reserven, svell 1,9 m fra 259° med 13,6 s,
 # sidevind 6,7 m/s). 4 poeng før taket, 3 etter. Surfehøyden, ordet og vinden er som før, og timen er ikke merket usikker.
-BO49 = spots["bovaer"]
+# Uten S55-taket (reserve_share_cap, test 50): her prøves bare taket på 3 poeng, og timen er fra før S55 b.
+BO49 = {k: v for k, v in spots["bovaer"].items() if k != "reserve_share_cap"}
 t49 = {"t": "2026-12-03T09:00Z", "height_offshore": 1.8, "swell_offshore": 1.88, "swell_model": "gfs", "dir_offshore": 259, "period": 13.6,
        "swell_peak_period": None, "turn": 6.6, "wind_speed": 6.7, "wind_dir": 194.2, "gust": None,
        "tide": {"level": 0.73, "state": "høy", "rising": False, "cm": 170}, "light": "skumring", "daylight": True,
@@ -3519,7 +3520,7 @@ assert bw49["height_source"] == "barentswatch" and "unconfirmed_cap_from" not in
 n49 = n49_tak = 0
 tatt49 = set()
 for i49 in tak49:
-    sp49 = spots[i49]
+    sp49 = {k: v for k, v in spots[i49].items() if k != "reserve_share_cap"}   # S55-taket løftes også av forste_observasjon (test 50)
     w49 = sp49["swell_window"] if isinstance(sp49["swell_window"][0], (int, float)) else sp49["swell_window"][0]
     midt49 = (w49[0] + ((w49[1] - w49[0]) % 360) / 2) % 360
     # 4 poeng i reserven krever nok energi (2000 kJ) og en surfehøyde innenfor spotens beste spenn: et smalt felt rundt 1,7-2,0 m med 13-15 s
@@ -3556,5 +3557,59 @@ for i49 in GAMLE49 + ("breivikeidet",):
         assert "unconfirmed_cap_from" not in r and not any(l.startswith("Ny spot") for l in r["breakdown"]), i49
 print(f"49: S48 a - taket på 3 gjelder {len(tak49)} nye spots uten observasjon i timer uten BarentsWatch; Bøvær 03.12 kl. 09Z går fra {fri49['stars']} til {r49['stars']}, "
       f"{n49_tak} av {n49} regnede reservetimer ({len(tatt49)} spots) går fra 4 til 3, ingen opp, bokføringen summerer, Breivikeidet og de åtte første er urørt - OK")
+
+
+# ---------- 50: Bøvær, foreløpig tak 0,18 av svellet ute i reserven til første observasjon (S55 b, svar.md 28.11.2026 kl. 12.55) ----------
+# «Bøvær får det foreløpige taket 0,18 av svellet ute i reservesonen (dag 4 og utover) til første observasjon, som på
+# Breivikeidet. [...] dag 1–3 røres ikke.» Seines: a (ingenting nå). c (alle ni kystspotene): nei.
+from rating import reserve_cap_height, spot_height
+BO50 = spots["bovaer"]
+assert BO50["reserve_share_cap"] == 0.18 and not BO50.get("forste_observasjon")
+# 50.1 bare Bøvær har taket
+assert sorted(i for i, sp in spots.items() if sp.get("reserve_share_cap") is not None) == ["bovaer"]
+# 50.2 en ekte time: Bøvær 03.12.2026 kl. 09Z i varselet 26.11 kl. 18Z (samme som 49.2). Svell 1,88 m fra 259°, 13,6 s.
+# Uten taket 1,13 m ved spoten og 4 poeng (3 med S48-taket). Med taket 0,18 × 1,88 = 0,34 m: under flat-sperren, 0 poeng.
+r50 = rate(dict(t49), BO50)
+show("50: Bøvær 03.12 kl. 09Z (reserven, tak 0,18)", r50)
+assert r50["height_source"] == "svell_ute" and abs(r50["height"] - 0.34) < 0.005 and r50["surf_height"] == 0.0 and r50["stars"] == 0, (r50["height"], r50["stars"])
+assert any(l.startswith("Tak 0,18 av svellet ute (1,9 m): ") for l in r50["breakdown"]), r50["breakdown"]
+# 50.3 løftes når spoten får første observasjon: samme svar som uten feltet
+fri50 = rate(dict(t49), dict(BO50, forste_observasjon="2026-12-10"))
+assert fri50 == rate(dict(t49), {**BO49, "forste_observasjon": "2026-12-10"}) and fri50["stars"] == 4 and abs(fri50["height"] - 1.13) < 0.005
+assert reserve_cap_height(t49, dict(BO50, forste_observasjon="2026-12-10")) is None
+# 50.4 timer med BarentsWatch (dag 1-3) røres ikke: likt med og uten feltet, for mange høyder, retninger og perioder
+n50 = 0
+for bw50 in (0.3, 0.6, 1.0, 1.6, 2.4):
+    for d50 in (255.0, 275.0, 290.0, 320.0):
+        for per50 in (8.0, 12.0, 15.0):
+            h50 = dict(t49, swell_offshore=2.5, dir_offshore=d50, period=per50, bw_height=bw50, bw_dir=290.0, bw_period=per50 - 1)
+            a50, b50 = rate(dict(h50), BO50), rate(dict(h50), BO49)
+            assert a50["height_source"] == "barentswatch" and a50 == b50, (bw50, d50, per50)
+            n50 += 1
+# 50.5 i reserven er høyden min(uten taket, 0,18 × svell ute): aldri høyere, og lik når eksponeringen alt gir mindre
+# (kanten og skyggen utenfor vinduet 251-326°). Retning, periode og alt annet enn høyden er urørt av selve taket.
+n50_tak = n50_lik = 0
+for sv50 in (0.8, 1.5, 2.5, 4.0):
+    for d50 in range(200, 360, 5):
+        for per50 in (7.0, 10.0, 14.0):
+            h50 = {"height_offshore": sv50 + 0.3, "swell_offshore": sv50, "swell_model": "gfs", "dir_offshore": float(d50), "period": per50,
+                   "turn": 3.0, "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None}
+            ha50, _, _ = spot_height(h50, BO50)
+            hb50, _, _ = spot_height(h50, BO49)
+            assert abs(ha50 - min(hb50, 0.18 * sv50)) < 1e-9 and ha50 <= hb50 + 1e-12, (sv50, d50, per50)
+            if ha50 < hb50 - 1e-9:
+                n50_tak += 1
+            else:
+                n50_lik += 1
+                a50, b50 = rate(dict(h50), BO50), rate(dict(h50), BO49)
+                assert a50 == b50, (sv50, d50, per50)
+assert n50_tak > 100 and n50_lik > 100, (n50_tak, n50_lik)
+# 50.6 de andre spotene (også Seines, S55 a) har ikke taket: reserve_cap_height() gir None
+for i50, sp50 in spots.items():
+    if i50 == "bovaer" or not sp50.get("enabled"):
+        continue
+    assert reserve_cap_height({"swell_offshore": 2.0}, sp50) is None, i50
+print(f"50: S55 b - Bøvær 03.12 kl. 09Z går fra {fri50['stars']} til {r50['stars']} poeng (0,34 m ved spoten), {n50} BarentsWatch-timer urørt, "
+      f"{n50_tak} reservetimer kappet og {n50_lik} like (kanten og skyggen), løftes av forste_observasjon, bare Bøvær - OK")
 
 print("Alle tester ok")
