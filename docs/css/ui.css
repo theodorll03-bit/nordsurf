@@ -275,7 +275,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .ingen-treff{padding:var(--s4) var(--s2);color:var(--muted)}
 /* søkesiden (mobil) */
 .soktopp{position:sticky;top:0;display:flex;gap:var(--s3);align-items:center;padding:calc(var(--s2) + env(safe-area-inset-top,0px)) 0 10px;background:var(--surface);z-index:5}
-.soktopp .sok-field{flex:1}
+.soktopp .sok-field{flex:1;min-width:0}   /* ellers holder inndatafeltets egen bredde feltet oppe, og «Avbryt» skyves ut til høyre på 320 px (CI, Linux-skrift, 07.12.2026) */
 /* søkefeltet: 2 px blekkstrek under (SPEC §6C punkt 1), likt på mobil og i toppen på nettsiden */
 .sok-field{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 2px;background:transparent;box-shadow:inset 0 -2px 0 var(--ink);color:var(--ink)}
 .sok-field:focus-within{box-shadow:inset 0 -3px 0 var(--ink);outline:2px solid var(--focus);outline-offset:2px}

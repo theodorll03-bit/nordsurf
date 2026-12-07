@@ -260,6 +260,9 @@ def main():
             page.wait_for_selector(KNAPP + ":not([hidden])")
             assert page.evaluate(UTGAVE_JS) == "A" and page.evaluate("window.__sammeDokument === true"), "første økt: gammel utgave står til trykk"
             # varseldataene fra den gamle cachen er flyttet over (detaljfila for Unstad er ikke hentet etter byttet)
+            # «controllerchange» (og dermed linja) kommer når aktiveringen STARTER, før activate-hendelsen er ferdig med å flytte
+            # dataene. Appen tåler det (nettleseren holder forespørsler tilbake til aktiveringen er ferdig), testen må vente på det samme
+            page.wait_for_function("navigator.serviceWorker.controller && navigator.serviceWorker.controller.state === 'activated'")
             flyttet = page.evaluate(i_cache, "nordsurf-utgaveB")
             assert "/data/spots/unstad.json" in flyttet, f"varseldataene skal overleve utgavebyttet: {flyttet}, cacher {page.evaluate('caches.keys()')}"
             # trykk uten nett: ingen lasting, appen sier hvorfor, og varselet står
