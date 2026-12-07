@@ -1,6 +1,6 @@
-# Testlab for treffsikkerhet - 2026-11-30 17:28 UTC
+# Testlab for treffsikkerhet - 2026-12-07 17:34 UTC
 
-Saker: 15 (15 faste observasjoner, 0 logger, 0 benchmarks). WW3-arkiv: 4235 spot-timer. Vindmålinger: 0 spot-timer.
+Saker: 15 (15 faste observasjoner, 0 logger, 0 benchmarks). WW3-arkiv: 5531 spot-timer. Vindmålinger: 0 spot-timer.
 
 ## Forbehold: faste observasjoner er justeringsgrunnlag, ikke en uavhengig test
 
@@ -152,5 +152,5 @@ Ikke evaluert per variant: grunnlinje 0, ww3_svell 5, energi_tp 0, energi_ww3 5,
 - Kolonnen 'Grunnlinje på SAMME saker' er dagens rating regnet på nøyaktig de sakene varianten evaluerte - sammenlign den, ikke grunnlinjeraden øverst, når varianten hopper over saker.
 - Dekning: WW3-arkivet ('fersk', 48 t) og inndata-bildet (72 t) tas bare ukentlig - logger/benchmarks i dagene imellom får 'ikke evaluert' i variantene som trenger dem.
 - Benchmarks: fyll data/benchmarks.json (format i fila) med tall fra surf-forecast/Surfline; inndataene for timen hentes fra data/backtest/inputs/ (skrives av workflowen hver uke og kan kjøres oftere).
-- laert_eksponering: del B kjører i SKYGGEMODUS i produksjonen (Theodor 14.10.2026) - varianten viser hva ratingen ville blitt med læringen koblet inn. Lærte bøtter lang/kort (par) per spot: grotfjord 0/0 (31 par), tromvik 0/0 (86 par), ersfjordstranda 0/0 (97 par), russelv 0/0 (138 par), lenangsoyra 0/0 (131 par), steinkrossa 0/3 (56 par), unstad 0/0 (154 par), farstadsanden 0/0 (28 par), bleik 0/0 (64 par), bunes 0/0 (56 par), ducks 0/0 (91 par), eggum 0/0 (71 par), haukland 0/0 (134 par), horseid 0/0 (107 par), hoyvika 0/0 (97 par), kvalnes 0/0 (139 par), kvalvika 0/0 (122 par), skagsanden 0/0 (134 par), stave 0/0 (79 par), the-frog 0/0 (110 par), utakleiv 0/0 (130 par), vikten 0/0 (143 par), bovaer 0/0 (86 par), berlevag-sandfjorden 0/0 (19 par), persfjord 0/0 (69 par), seines 0/0 (0 par), breivikeidet 0/0 (92 par). Uten lærte bøtter er varianten identisk med grunnlinja.
+- laert_eksponering: del B kjører i SKYGGEMODUS i produksjonen (Theodor 14.10.2026) - varianten viser hva ratingen ville blitt med læringen koblet inn. Lærte bøtter lang/kort (par) per spot: grotfjord 0/0 (54 par), tromvik 0/0 (98 par), ersfjordstranda 0/0 (121 par), russelv 0/0 (153 par), lenangsoyra 0/0 (150 par), steinkrossa 0/5 (77 par), unstad 0/0 (181 par), farstadsanden 0/0 (32 par), bleik 0/0 (100 par), bunes 0/0 (72 par), ducks 0/0 (125 par), eggum 0/0 (102 par), haukland 0/0 (166 par), horseid 0/0 (140 par), hoyvika 0/0 (131 par), kvalnes 0/0 (169 par), kvalvika 0/0 (155 par), skagsanden 0/0 (167 par), stave 0/0 (115 par), the-frog 0/0 (150 par), utakleiv 0/0 (159 par), vikten 0/0 (176 par), bovaer 0/0 (132 par), berlevag-sandfjorden 0/0 (26 par), persfjord 0/0 (105 par), seines 0/0 (19 par), breivikeidet 0/0 (124 par). Uten lærte bøtter er varianten identisk med grunnlinja.
 - Testlaben endrer aldri spots.json eller ratingen.
