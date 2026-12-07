@@ -587,6 +587,7 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
   .spw-time .svell{margin-top:12px}
   .spw-time .t-surf.ingen{font-size:2.5rem;line-height:1.2;font-weight:500}   /* «–» (mørk time, Flatt, Treffer ikke): en tynn strek, ikke en bjelke i 72 px (feiljegeren, runde 4 k) */
   .spw-time .svell > .svell-sub{margin-top:var(--s3)}   /* kommaet i 96 px går under linja */
+  .spw-time .svell > .svell-sub.kan-bli{display:block;margin-top:var(--s1)}   /* PC: alltid egen linje under kroppsmålet */
   .spw-time .maal{grid-template-columns:104px auto 1fr}
   @media (max-width: 1359px){   /* smalere enn full bredde: forklaringa får egen linje under tallet, ellers renner den ut over skiva */
     .spw-time .maal{grid-template-columns:104px minmax(0,1fr)}
@@ -735,6 +736,14 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .sp-inn{padding-top:10px}
 .sp-meta,.sp-merker{margin:0}
 .sp-merker{margin-top:var(--s1);color:var(--ink)}
+/* «Dag 4–7 er usikre» (S54 e, svar.md 28.11.2026 kl. 12.55): samme linje som over «Neste 7 dager» på PC, rett over dagrekka */
+.sp-usikre{margin:var(--s1) 0 0;color:var(--muted)}
+/* «Langt fram, kan endre seg» på mobil: under dommen når det er plass, under KL.-blokka ved stor tekst (boksen smalere
+   enn 17,5rem, samme grense som tillegget «Kan bli …»), så linja ikke skyver KL.-blokka under fanelinja. Bare én av de
+   to synes. */
+.lf-boks{container-type:inline-size}
+.lf-boks.etter > .dom-langt{display:none;margin-top:var(--s2)}
+@container (max-width: 17.5rem){ .lf-boks.i-dom > .dom-langt{display:none} .lf-boks.etter > .dom-langt{display:block} }
 .kredit{margin:6px 0 0;font-family:var(--mono);font-stretch:87.5%;font-size:.6875rem;line-height:1.4;color:var(--muted);overflow-wrap:anywhere}   /* stor tekst: «Copernicus/Kartverket» brytes i stedet for å gå ut av kolonnen (feiljegeren, funn 18) */
 .kredit.liten{margin-top:10px}
 .kredit a{color:inherit;text-decoration:underline;text-underline-offset:2px}
@@ -792,6 +801,14 @@ h1,h2,h3{margin:0;font-family:var(--display);font-weight:600;letter-spacing:-.02
 .t-surf.spenn{--surf:calc(var(--t-svell) * .75)}   /* et spenn («1,4–1,7») har dobbelt så mange tegn */
 .t-surf.mork,.t-surf.ingen{color:var(--muted)}
 .svell-sub{margin-top:var(--s1);font-size:1rem;line-height:1.375}
+/* Langt fram: usikkerhetsspennet er et rolig tillegg etter kroppsmålet, aldri sterkere enn tallet. Det står på samme
+   linje som kroppsmålet når det er plass (da er blokka like høy som uten), ellers på linja under. Spennet med enheten
+   brytes aldri midt i. På mobil ved stor tekst (blokka smalere enn 17,5rem: fra ca. 142 % på 430 px, 128 % på 390 px
+   og 103 % på 320 px) er tillegget utelatt, så KL.-blokka ikke går under fanelinja der den ikke gjør det uten. */
+.svell.surf > .svell-sub{display:inline-block;margin-right:var(--s3);vertical-align:top}
+.svell-sub.kan-bli{color:var(--muted);margin-right:0}
+.ubrutt{white-space:nowrap}
+@media (max-width: 1023px){ @container (max-width: 17.5rem){ .svell.surf > .svell-sub.kan-bli{display:none} } }
 .maalene{display:grid;margin-top:var(--s3)}
 .maal:not(:last-child){box-sizing:border-box;min-height:45px;padding-bottom:10px}   /* en rad er minst 44 px (45, for etiketten kan stå en brøkdel av en piksel lavere), så trykkflatene bak etikettene ikke ligger oppå hverandre (feiljegeren 25.11.2026, funn 16) */
 .maal{display:grid;grid-template-columns:110px auto 1fr;align-items:baseline;column-gap:12px}
