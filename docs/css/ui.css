@@ -1096,6 +1096,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .knapp1:disabled:hover,.primary:disabled:hover,.knapp1:disabled:active,.primary:disabled:active{background:var(--ink);color:var(--bg)}
 :root :focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 :root .dagknapp:focus-visible,:root .srad:focus-visible,:root .faner button:focus-visible,:root .chip:focus-visible,:root .chips button:focus-visible{outline-offset:-2px}   /* i rader som ruller sidelengs ville ringen blitt klippet */
+:root .dagknapp.stor:focus-visible{outline-offset:var(--ruteluft)}   /* «Neste 7 dager» på PC ruller ikke sidelengs, og kortet har ingen sidepadding: ringen legges utenfor, ikke oppå første tegn (feiljegeren 08.12.2026, PR 68) */
 :root .sok-field input:focus-visible{outline:none}   /* ringen står rundt hele feltet (.sok-field:focus-within) */
 
 /* ---------- «Ny utgave. Trykk for å oppdatere» (S51 a, 27.11.2026) ----------

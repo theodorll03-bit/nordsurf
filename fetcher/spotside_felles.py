@@ -1981,14 +1981,20 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     for conf, zone in ((95, "barentswatch"), (80, "barentswatch"), (79, "reserve"), (55, "langtid"), (54, "langtid")):
                         assert page.evaluate("([c, z]) => Spot.sikkerhet({confidence: c, zone: z})", [conf, zone]) == sikkerhet(conf, zone)
                     # 07.12.2026 (svar.md kl. 14.40, punkt 3 e): teksten følger bw_tillit. En fjord-spot sier aldri bare «kystmodell 100 m»:
-                    # med andelshøyden (share_height/gap_floor) «havmodell × andel», ellers (svellet utenfor gapet eller under 7 s, der
-                    # rating.py regner den som kyst-spot) «kystmodell 100 m (svellet er utenfor vinduet)» (fysikk-kontrolløren 07.12.2026). Kyst som før.
+                    # med andelshøyden (share_height/gap_floor) «havmodell × andel», ellers (rating.py regner den som kyst-spot) «kystmodell 100 m (grunn)»: utenfor vinduet bare med kjent retning over 2° utenfor
+                    # det tegnede vinduet, «perioden er under 7 s» inne i vinduet, ellers «andelen er ikke brukt» (fysikk-kontrolløren 08.12.2026). Kyst som før.
                     for conf, zone, ekstra, tillit, ventet in ((85, "barentswatch", {"share_height": True}, "fjord", "Høy sikkerhet · havmodell × andel"),
                                                               (60, "reserve", {"gap_floor": True}, "fjord", "Middels sikkerhet · havmodell × andel"),
-                                                              (85, "barentswatch", {}, "fjord", "Høy sikkerhet · kystmodell 100 m (svellet er utenfor vinduet)"),
+                                                              (85, "barentswatch", {}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
+                                                              (85, "barentswatch", {"dir_offshore": 300, "swell_offshore": 2.0, "period": 9}, "fjord", "Høy sikkerhet · kystmodell 100 m (svellet er utenfor vinduet)"),
+                                                              (85, "barentswatch", {"dir_offshore": 32, "swell_offshore": 2.0, "period": 9}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
+                                                              (85, "barentswatch", {"dir_offshore": 33, "swell_offshore": 2.0, "period": 9}, "fjord", "Høy sikkerhet · kystmodell 100 m (svellet er utenfor vinduet)"),
+                                                              (85, "barentswatch", {"dir_offshore": 10, "swell_offshore": 2.0, "period": 6.5}, "fjord", "Høy sikkerhet · kystmodell 100 m (perioden er under 7 s)"),
+                                                              (85, "barentswatch", {"dir_offshore": 10, "swell_offshore": None, "period": 6.5}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
+                                                              (85, "barentswatch", {"dir_offshore": 10, "swell_offshore": 2.0, "period": 6.5, "swell_model": "total_fallback"}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
                                                               (60, "reserve", {}, "fjord", "Middels sikkerhet · havmodell"), (50, "langtid", {}, "fjord", "Lav sikkerhet · langtidsmodell"),
                                                               (85, "barentswatch", {}, "kyst", "Høy sikkerhet · kystmodell 100 m"), (85, "barentswatch", {}, None, "Høy sikkerhet · kystmodell 100 m")):
-                        got = page.evaluate("([c, z, e, b]) => Spot.sikkerhet({confidence: c, zone: z, ...e}, b ? {bw_tillit: b} : {})", [conf, zone, ekstra, tillit])
+                        got = page.evaluate("([c, z, e, b]) => Spot.sikkerhet({confidence: c, zone: z, ...e}, b ? {bw_tillit: b, swell_window_tegnet: [345, 30], swell_window: [5, 15]} : {})", [conf, zone, ekstra, tillit])
                         assert got == ventet, (conf, zone, ekstra, tillit, got)
                     # 07.12.2026 (punkt 3 b): hardt mellomrom mellom tall og enhet i alt appen skriver (esc), aldri i feltverdier brukeren skrev
                     for inn_, ut_ in (("1,6 m", "1,6\u00a0m"), ("ca. 7 t fra", "ca. 7\u00a0t fra"), ("5 m/s · kast 7", "5\u00a0m/s · kast 7"), ("80 %", "80\u00a0%"), ("3 sett", "3 sett"), ("2 stjerner", "2 stjerner"), ("kl. 12 i dag", "kl. 12 i dag")):

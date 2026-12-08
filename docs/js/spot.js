@@ -78,8 +78,21 @@
     // en vanlig kyst-spot i rating.py, og høyden ER kystmodellens tall (fysikk-kontrolløren 07.12.2026). Da sier teksten det,
     // og hvorfor andelen ikke er brukt, så «kystmodell 100 m» aldri står alene på en fjord-spot. Ordlyden er
     // enkel for vanlige folk (svar.md 08.12.2026 kl. 09.30, S59 3).
+    // Grunnen følger rating.fjord_share_height()/gap_swell_in_window() (fysikk-kontrolløren 08.12.2026): utenfor vinduet
+    // bare når retningen er kjent og mer enn 2° (GAP_EDGE_DEG) utenfor det tegnede vinduet; inne i vinduet med periode
+    // under 7 s (GAP_MIN_PERIOD_S) sier den det; mangler retning, svell eller periode, påstås ingen grunn.
     const fjord = !!(s && s.bw_tillit==="fjord");
-    const sone = andel && h.zone!=="langtid" ? (fjord ? "havmodell × andel" : "havmodell") : h.zone==="barentswatch" ? (fjord ? "kystmodell 100 m (svellet er utenfor vinduet)" : "kystmodell 100 m") : h.zone==="reserve" ? "havmodell" : h.zone==="langtid" ? "langtidsmodell" : null;
+    const fjordGrunn = ()=>{
+      const d = h.dir_offshore, w = visVindu(s);
+      if(d==null || h.swell_offshore==null || h.swell_model==="total_fallback" || !w) return "andelen er ikke brukt";
+      const secs = Array.isArray(w[0]) ? w : [w];
+      const avst = Math.min(...secs.map(([a, b])=> ((d - a + 360) % 360) <= ((b - a + 360) % 360) ? 0
+        : Math.min(Math.abs(((d - a + 540) % 360) - 180), Math.abs(((d - b + 540) % 360) - 180))));
+      if(avst > 2) return "svellet er utenfor vinduet";
+      if(h.period!=null && h.period < 7) return "perioden er under 7 s";
+      return "andelen er ikke brukt";
+    };
+    const sone = andel && h.zone!=="langtid" ? (fjord ? "havmodell × andel" : "havmodell") : h.zone==="barentswatch" ? (fjord ? `kystmodell 100 m (${fjordGrunn()})` : "kystmodell 100 m") : h.zone==="reserve" ? "havmodell" : h.zone==="langtid" ? "langtidsmodell" : null;
     return [ord, sone].filter(Boolean).join(" · ") || "–";
   }
 
