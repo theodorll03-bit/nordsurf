@@ -369,7 +369,7 @@ function karakter(h){
   if(w===STR.starWords[0] || w===STR.wordSmall) return {ord: w, aarsak: null};
   return {ord: STR.karakter0, aarsak: w===STR.wordNotNow ? null : w};
 }
-// Forklaringen bak ordet (vises øverst i «Hvorfor denne ratingen?»)
+// Forklaringen bak ordet (vises øverst i «Hvorfor denne vurderingen?» på spotsiden)
 function ratingWordExplain(h){
   if(h && !h.stars && (h.low_reason==="flat" || !h.low_reason) && h.surf_height!=null && (h.surf_height >= MUSHY_SURF_MIN_M || tideTookLast(h))) return zeroCause(h).explain;
   const w = ratingWord(h); return (STR.wordExplain && STR.wordExplain[w]) || null;
@@ -730,7 +730,7 @@ const SHELTER_EXPLAINER = "Hvor åpen spoten er mot havet, før noe er lært fra
 function localRulesHtml(h){
   // 06.10.2026, Theodors oppgave (Magnus, lokal surfer - se CLAUDE.md sin
   // "Lokalkunnskap"): egen, tydelig merket celle under Detaljer - IKKE i den
-  // vanlige stjerne-forklaringen (openBreakdown). Tom (ingen linjer, ingen
+  // vanlige stjerne-forklaringen. Tom (ingen linjer, ingen
   // stjerner trukket) vises ikke i det hele tatt.
   const lr = h.local_rules;
   if(!lr || (!(lr.lines||[]).length && !lr.stars_lost)) return "";
@@ -1425,7 +1425,7 @@ function closeSheet(){
   $("#sheet").classList.remove("open"); $("#scrim").classList.remove("open"); $("#sheet").setAttribute("aria-hidden","true");
 }
 $("#cancelLog").onclick = closeSheet; $("#scrim").onclick = closeSheet;
-document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeSheet(); closeBreakdown(); } });
+document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeSheet(); } });
 
 /* ---------- "Logg fra bilde" (ROADMAP oppgave F) ----------
    Bildet lastes ALDRI opp eller lagres noe sted - bare lest i minnet her
@@ -1571,22 +1571,6 @@ function breakdownTabellHtml(lines){
     return `<div${i===lines.length-1 ? ' class="total"' : ""}><dt class="etikett">${esc(d.etikett)}</dt><dd class="hv-v${d.virkning ? "" : " bred"}">${esc(d.verdi)}</dd>${d.virkning ? `<dd class="hv-e">${esc(d.virkning)}</dd>` : ""}</div>`;
   }).join("")}</dl>`;
 }
-function breakdownRowHtml(line, isTotal){
-  line = breakdownOrd(line);
-  const idx = line.indexOf(": ");
-  if(idx<0) return `<div class="row${isTotal?" total":""}"><span class="lead">${esc(line)}</span></div>`;
-  return `<div class="row${isTotal?" total":""}"><span class="lead">${esc(line.slice(0,idx))}</span><span class="eff">${esc(line.slice(idx+2))}</span></div>`;
-}
-function openBreakdown(h){
-  if(!h.breakdown || !h.breakdown.length) return;
-  const ex = ratingWordExplain(h);
-  $("#bdBody").innerHTML = (ex ? `<p class="bd-note"><b>${esc(ratingWord(h))}</b>: ${esc(ex)}</p>` : "") + h.breakdown.map((line,i)=>breakdownRowHtml(line, i===h.breakdown.length-1)).join("");
-  $("#bdSheet").classList.add("open"); $("#bdScrim").classList.add("open"); $("#bdSheet").setAttribute("aria-hidden","false");
-}
-function closeBreakdown(){
-  $("#bdSheet").classList.remove("open"); $("#bdScrim").classList.remove("open"); $("#bdSheet").setAttribute("aria-hidden","true");
-}
-$("#bdClose").onclick = closeBreakdown; $("#bdScrim").onclick = closeBreakdown;
 $("#saveLog").onclick = async ()=>{
   const spot = $("#logSpot").value;
   const t = new Date($("#logTime").value);
