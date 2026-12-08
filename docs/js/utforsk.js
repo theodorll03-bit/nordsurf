@@ -10,9 +10,10 @@
   const $$ = (s, r)=> [...(r||document).querySelectorAll(s)];
   const fmtWd = new Intl.DateTimeFormat("nb-NO", {weekday:"short", timeZone:TZ});
   const fmtWdLong = new Intl.DateTimeFormat("nb-NO", {weekday:"long", timeZone:TZ});
-  let coast = null, coastLoading = null, inited = false, S = null;
+  let inited = false, S = null;
   const H = ()=> Front.helpers;
   const min5 = (n)=> Math.min(5, n||0);
+  const datoKort = (key)=> `${Number(key.slice(8, 10))}.${Number(key.slice(5, 7))}`;   // «2026-10-16» -> «16.10»
 
   function dayChips(){
     // «Nå» er alltid første brikke; «I morgen» og datoene settes ut fra datoen, ikke posisjonen - etter mørket
@@ -75,12 +76,6 @@
     Kart.setWind(best ? valueFor(best, S.utforskDay).h : null, best && best.id);
   }
   function regionsHere(){ return (DATA.regions || []).filter(r=> r.extent); }
-  function ensureCoast(){
-    // coast.json (SVG, Nord-Norge) - bare til det kompakte kartet på Hjem (mobil); kartet selv er MapLibre (S3)
-    if(coast) return true;
-    coastLoading = coastLoading || fetch("geo/coast.json", {cache:"force-cache"}).then(r=>r.json()).then(c=>{ coast = c; Kart.setCoast(c); if(!(S && S.view==="utforsk") && window.Front) Front.refresh(); }).catch(e=>console.error(e));
-    return false;
-  }
   let libReady = false, libLoading = null;
   function ensureInit(){
     if(inited) return true;
@@ -88,7 +83,7 @@
       libLoading = libLoading || Kart.loadLib().then(()=>{ libReady = true; if(S && S.view==="utforsk") render(S); }).catch(e=>{ libLoading = null; console.error(e); });
       return false;
     }
-    Kart.init($("#kart"), coast, DATA.spots, {
+    Kart.init($("#kart"), null, DATA.spots, {
       valueOf: (p)=> valueFor(p.s, S.utforskDay),
       onPick: (id)=>{ S.picked = S.picked===id ? null : id; renderKort(); Kart.setSelected(S.picked); lagene(); },
       onMoveEnd: ()=>{ if(S && S.view==="utforsk" && !S.picked) lagene(); },
@@ -129,7 +124,8 @@
   function kortHtml(s){
     const v = valueFor(s, S.utforskDay); const h = v.h;
     const t = v.t ? new Date(v.t) : null;
-    const tid = S.utforskDay==null ? "nå" : t ? `${fmtWdLong.format(t)} kl. ${fmtHour.format(t)}` : cap(fmtWdLong.format(new Date(S.utforskDay + "T11:00:00Z")));
+    // ukedagen står aldri uten dato (Theodor 02.12.2026 kl. 15.20, punkt 2): «fredag 16.10 kl. 12»
+    const tid = S.utforskDay==null ? "nå" : t ? `${fmtWdLong.format(t)} ${datoKort(S.utforskDay)} kl. ${fmtHour.format(t)}` : `${cap(fmtWdLong.format(new Date(S.utforskDay + "T11:00:00Z")))} ${datoKort(S.utforskDay)}`;
     // mørk time: verken høyde eller vurderingsord, bare «–» (S44 3, som Hjem og Søk). Ordet er karakteren, årsaken står under (fase 3 punkt 5)
     // Er tallet totalhøyden ved spoten (Stormsjø, Blåst ut uten surfehøyde), heter feltet «Sjø», og tallet etter ordet har «sjø» foran (S45 2)
     const hoyde = v.forbud || v.rute ? null : H().ordOgHoyde(h).hoyde, k = !v.rute && h ? karakter(h) : null, sjo = !!hoyde && H().erSjo(h);
@@ -158,7 +154,7 @@
     const reg = S.utforskView;
     const spots = DATA.spots.filter(s=> !reg || H().regionOf(s)===reg).map(s=>({s, v: valueFor(s, S.utforskDay)}))
       .sort((a, b)=> srt(b.v) - srt(a.v) || ((b.v.h && b.v.h.surf_height)||0) - ((a.v.h && a.v.h.surf_height)||0) || a.s.name.localeCompare(b.s.name, "nb"));
-    const dag = S.utforskDay==null ? "nå" : cap(fmtWdLong.format(new Date(S.utforskDay + "T11:00:00Z")));
+    const dag = S.utforskDay==null ? "nå" : `${cap(fmtWdLong.format(new Date(S.utforskDay + "T11:00:00Z")))} ${datoKort(S.utforskDay)}`;
     const shown = S.listeAlle ? spots : spots.slice(0, 30);
     // B4 steg 6: papirstil - seksjonsstart, navnet i Martian, tallet i ruta og 1 px hair mellom radene (SPEC §4, tabeller på web)
     el.innerHTML = `<section class="sek"><h2 class="h2">Beste først</h2><p class="sub">${esc(dag)}${reg ? ` · ${esc(reg)}` : ""}</p></section><div class="alfa lang" role="list">${shown.map(({s, v})=>
@@ -183,18 +179,16 @@
     Kart.setSelected(S.picked);
     renderKort(); renderListe(); lagene();
   }
-  // det kompakte kartet på Hjem (mobil): spotene med tallet for dagen i lista (dag = dayKey, som favorittradene)
-  function hjemKart(spots, dayKey, W){
-    if(!ensureCoast()) return "";
+  // punktene til kartet på Hjem (mobil, docs/js/hjemkart.js): spotene med tallet for dagen i lista (dag = dayKey, som radene)
+  function hjemPunkter(spots, dayKey){
     // spotene i nærheten av startstedet (topplinja: «Fra Tromsø»), innen 150 km; ellers alle
     const K = window.KJORETID, km = (s)=> !K ? 0 : 111 * Math.hypot(s.spot.lat - K.fra.lat, (s.spot.lon - K.fra.lon) * Math.cos(K.fra.lat * Math.PI / 180));
     const naer = spots.filter(s=> s.spot && km(s) <= 150);
-    const pts = (naer.length ? naer : spots.filter(s=> s.spot)).map(s=>{ const v = valueFor(s, dayKey);
-      return {id: s.id, name: s.name, lat: s.spot.lat, lon: s.spot.lon, gap: Kart.midtVindu(visVindu(s)), st: v.st, tall: v.rute ? "" : String(min5(v.st)), miss: v.miss,
+    return (naer.length ? naer : spots.filter(s=> s.spot)).map(s=>{ const v = valueFor(s, dayKey);
+      return {id: s.id, name: s.name, lat: s.spot.lat, lon: s.spot.lon, st: v.st, tall: v.rute ? "" : String(min5(v.st)), rute: v.rute || null,
         // uten tall: «–» (mangler), «Mørkt» eller forbudet etter navnet; er dagens lys over, står bare navnet (raden under sier det)
         ord: !v.rute || v.rute==="over" ? "" : v.miss ? "–" : v.word}; });
-    return Kart.hjemKart(pts, W, 220);
   }
   window.addEventListener("resize", ()=>{ if(inited && S && S.view==="utforsk"){ Kart.setArea(area()); const e = viewExtent(); if(e) Kart.setExtent(e, false); } });
-  window.Utforsk = { render, hjemKart, valueFor };
+  window.Utforsk = { render, hjemPunkter, valueFor };
 })();

@@ -134,6 +134,22 @@ def pairs(toks, tema="lys"):
     # tallet --paa-god (tekst), ringen på kartet står på --bg, og «3» i matrisen på PC er stor tekst i --god.
     out.append(("tallet --paa-god på havfargen --god (ruta for 3)", col("paa-god"), col("god"), TEXT_MIN))
     out.append(("havfargen --god på --bg (fyll, ring og stor tekst)", col("god"), col("bg"), GRAPHIC_MIN))
+    # Kartet på Hjem (designfase 4, Theodor 02.12.2026): havet --kart-hav er likt i begge temaene, landet --kart-land er papir om dagen
+    # og BARE LITT lysere enn havet i mørketid (bevisst under 3:1 - land og hav skal ikke konkurrere med merkene). Merkene (ruter i
+    # --r1..--r5, hul 0 i --bg med strek i --ink) må synes mot både hav og land: fyllet selv, eller kanten i --bg rundt ruta.
+    for flate in ("kart-hav", "kart-land"):
+        for n in range(1, 6):
+            fyll, kant = col(f"r{n}"), col("bg")
+            beste = max((fyll, kant), key=lambda c: ratio(c, col(flate)))
+            out.append((f"merket for {n} (fyllet eller kanten --bg) mot --{flate} (grafikk)", beste, col(flate), GRAPHIC_MIN))
+        beste = max((col("bg"), col("ink")), key=lambda c: ratio(c, col(flate)))
+        out.append((f"merket for 0 (papir med strek i --ink) mot --{flate} (grafikk)", beste, col(flate), GRAPHIC_MIN))
+    out.append(("navnene på kartet: --ink på glorien --bg", col("ink"), col("bg"), TEXT_MIN))
+    if tema == "lys":
+        out.append(("land --kart-land mot hav --kart-hav om dagen (grafikk)", col("kart-land"), col("kart-hav"), GRAPHIC_MIN))
+    else:
+        lys = ratio(col("kart-land"), col("kart-hav"))
+        assert col("kart-hav") == rgb("#002941", toks) and 1.1 <= lys <= 1.8, f"mørketid: landet skal være bare litt lysere enn havet (1,1-1,8:1), er {lys:.2f}"
     return out
 
 
