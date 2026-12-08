@@ -40,7 +40,8 @@ Kontrast (WCAG): ink på bg 13,1:1. Muted på bg er 5,98:1 om dagen og 6,98:1 i 
 ## 3. Skrift
 
 - **Martian Mono** (variabel: bredde 75–112,5, vekt 100–800) brukes til tall, klokkeslett, spotnavn, etiketter og faner. Store navn og tall har font-stretch 87,5 %. Navn over 12–13 tegn får 75 %.
-- **Familjen Grotesk** (400/500/600) brukes til setninger, overskrifter og forklaringer.
+- **Familjen Grotesk** (400/600) brukes til setninger, overskrifter og forklaringer.
+- **Vekter:** Martian 500 (etiketter) og 800 (tall, navn, titler, knapper og valgt fane). Familjen 400 og 600. 700 finnes ikke (fase 4, del 2).
 - Begge har OFL-lisens og kan ligge selv i docs/fonts.
 
 | Rolle | App | Web | Spesifikasjon |
@@ -54,13 +55,17 @@ Kontrast (WCAG): ink på bg 13,1:1. Muted på bg er 5,98:1 om dagen og 6,98:1 i 
 | Liste: navn | 20/22 | 26 | Martian 800, VERSALER |
 | Liste: tall | 44/40 | 44/38 | Martian 800 |
 | Etikett | 11/14 | 12/16 | Martian 500, VERSALER, 0,04 em, muted |
-| Seksjonstittel | 11 | 12 | Martian 700, VERSALER, ink |
+| Seksjonstittel | 12 | 12 | Martian 800, VERSALER, ink |
+| Tall i rader, titler i ark (`--t-data`) | 22/24 | 24/26 | Martian 800 eller Familjen 600 |
+| Setninger i rader og felt (`--t-tekst`) | 16/22 | 16/22 | Familjen 400 |
+| Sekundærtekst (`--t-liten`) | 14/20 | 14/20 | Familjen 400, muted |
+| Kreditt (`--t-kreditt`) | 11 | 11 | Martian 400, muted |
 
 Høyst rundt 8 etiketter med versaler per mobilskjerm. Minste tekst er 11 px.
 
 ## 4. Avstand og seksjoner
 
-- Avstandsskala: 4, 8, 16, 24, 40, 64. På web kommer 96 og 144 i tillegg.
+- Avstandsskala: 4, 8, 16, 24, 40, 64. På web kommer 96 og 144 i tillegg. All luft (padding, margin, gap) er et trinn eller et navngitt unntak, se «Fase 4, del 2» i §9.
 - **Seksjonsstart:** 2 px ink-strek, 3 px luft, 0,75 px ink-strek, 8–10 px luft, så tittelen (venstre) og eventuelt en kommentar i muted (høyre).
 - **Lister på mobil:** ingen streker mellom radene, men 20–24 px luft.
 - **Tabeller på web:** 1 px hair mellom radene.
@@ -289,6 +294,21 @@ Fase 4, PR 1 (26.11.2026, rydding som ikke synes). Ingenting på skjermen er end
 - **Enheten** («m», «m/s», «s») er `.enhet`. **Etikettstilen** står i to regler (med og uten 87,5 % bredde). Like brede tall (`tabular-nums`) står på tall, tabeller og felt, ikke på all tekst.
 - **Testen** `fetcher/test_tokens.py` (kalles fra `test_docs_cache.py`) blir rød ved en ny rå verdi i padding, margin eller gap, en skriftstørrelse uten `--t-*`, en vekt utenfor 400, 500, 600 og 800, og en `var()` som aldri får verdi. Unntakslista kan bare krympe.
 - **Bevis:** `tools/pikselsjekk.py` tar bilder av skjermene i ti oppsett med fast klokke og sammenlikner piksler og beregnede stiler. Lokalt verktøy, ikke i CI.
+
+Fase 4, del 2 (27.11.2026, de synlige endringene). Ingen tall, poeng, ord eller data er endret. Der dette avsnittet og resten av fila spriker, gjelder dette. Tre av punktene er valg som venter på svar fra stedfortrederen, og er merket.
+
+- **Luft (§4):** all padding, margin og gap er et trinn på skalaen. 5 og 6 px ble 4 eller 8, 10 og 12 ble 8 (16 i tabellrader, knapperader og paneler på PC), 14, 18 og 20 ble 16, 22 og 28 ble 24, 34 og 36 ble 40, 60 ble 64. På skjermer lavere enn 700 px er alt rundet ned.
+- **Navngitte unntak** (i `:root`, låst i `fetcher/test_tokens.py`): `--ruteluft` 2 px, `--strek-luft` 3 px, `--dag4` 12 px, `--seksjon-luft` 12,75 px, `--trykk-luft` 14 px, `--trykkflate` 44 px, `--web-kant` 32 px (minste sidemarg på nettsiden) og `--vindlag-halv` 1000 px. Luft i em og rem som følger tekststørrelsen står på unntakslista (8 steder).
+- **Navneplata på mobil-spotsiden** går 40 px ned over bildekanten (§6B sa 34), 24 px på lave skjermer.
+- **Timestripa:** segmentene står 4 px under streken og stolpene 8 px under segmentene. Mobil er 1 px høyere, PC 2 px lavere.
+- **Vekter (§3):** 700 er borte. Seksjonstitler, knapper, tekstknapper, karakterordet og tall er 800. Etiketter, årsakslinja, enheten etter et tall og faner som ikke er valgt er 500. Familjen er 400 og 600.
+- **Ett pilsett:** retning er drage-pilen fra timestripa overalt (KL.-blokka, skiva, timestripa og tidevannsraden). Den peker dit svellet eller vinden går. Fylt betyr i vinduet (svell) eller fralands (vind), omriss alt annet. Tidevannet har pila opp eller ned i stedet for tegnene «↑» og «↓» (§6B punkt 6). Kartets vindstreker er en egen figur.
+- **Én vinkel:** åpne, lukk, tilbake og videre er samme vinkel i fire retninger med 2 px strek (`vinkel()` i app.js). Nedtrekkslista tegner sin egen i CSS, fordi den må følge temaet.
+- **Like brede tall** står på tall, tabeller og felt, ikke på `body` og `button`. Det synes bare før nettskriften er lastet.
+- **Valg 2 a (venter på svar): skrift mellom trinnene.** 13, 14 og 15 px er 14 (`--t-liten`) for setninger og 12 (`--t-etikett`) for etiketter. 16 px er trinnet `--t-tekst`. 18 px er brødtekst (17 på mobil, 18 på PC). 20, 22, 24 og 28 px er `--t-data` (22 på mobil, 24 på PC). Varselets sikkerhet i kildelinja og banneret om gammelt varsel er brødtekst (17 px), aldri 14.
+- **Valg 3 b (venter på svar): tallstørrelsene.** Vurderingstallet har fire størrelser: dommen (76/128), listene og «Neste 7 dager» (44, §6C punkt 4 sa 48), ruta (24 px rute, tallet 19 px) og ruta uten tall (14 px). To navngitte unntak: matrisen på PC-forsiden (18, 30 og 48 px, §6D punkt 5) og forsidetallet på PC (76 px).
+- **Valg 1 a (venter på svar): ett kompass på PC-spotsiden.** Skiva står i kolonne 10 til 12. Forklaringen til skiva (svell fra, vind fra, vindu) står vannrett under dommen og knappene i kolonne 1 til 5. «Spotten»-figuren (§6C punkt 6) er borte, og «Om spotten» står alene nederst. Kolonnene ved dommen slutter høyst 64 px fra hverandre fra 1360 px bredde.
+- **Testen** `fetcher/test_tokens.py`: 8 unntak for avstand (før 166), 11 for skrift (før 64), 0 for vekt (før 29) og 0 i JS (før 4). Bare trinnene og de navngitte unntakene kan brukes, og verdiene deres er låst.
 
 Langt fram (27.11.2026, svar.md 27.11.2026 kl. 08.40; runde 2 etter fysikk-kontrolløren samme dag; runde 4 etter S54, svar.md 28.11.2026 kl. 12.55).
 

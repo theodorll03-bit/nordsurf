@@ -60,4 +60,29 @@ print("Alle skript workflowene kjører finnes - OK")
 if os.environ.get("GITHUB_WORKFLOW") != "Hent varsel":
     import test_tokens   # noqa: E402
     test_tokens.main()
+# 07.12.2026 (svar.md kl. 14.40, punkt 2): flyfotoet og toppbildet er Kartverkets Sentinel-2 (CC BY 4.0), aldri EOxCloudless
+# (CC BY-NC-SA, bare i skissene i privat/). Ingen kode, stil, data eller bilde under docs/ nevner eller henter EOx. Bare
+# tekstfilene som forklarer forbudet (*.md) får nevne navnet. Hvert kornfoto har en oppføring i kilder.json fra Kartverket,
+# og alle utgavene appen bruker (topp, skive, nettsidens topp og flyfotoet) finnes for hver spot med bilde.
+import json as _json   # noqa: E402
+_docs = _root / "docs"
+_eox = []
+for _f in _docs.rglob("*"):
+    if not _f.is_file() or _f.suffix.lower() == ".md":
+        continue
+    _b = _f.read_bytes()
+    if b"eox" in _b.lower() if _f.suffix.lower() in (".js", ".css", ".html", ".json", ".svg", ".webmanifest", ".txt") else (b"eox.at" in _b.lower() or b"eoxcloudless" in _b.lower()):
+        _eox.append(str(_f.relative_to(_root)))
+assert not _eox, f"EOx står i docs/: {_eox}"
+_kilder = _json.loads((_docs / "img" / "spots" / "kilder.json").read_text(encoding="utf-8"))
+_sb = (_docs / "js" / "spotbilder.js").read_text(encoding="utf-8")
+_ids = _json.loads(_sb[_sb.index("{"):_sb.rindex("}") + 1])["ids"]
+for _i in _ids:
+    assert "Kartverket" in _kilder[_i]["kilde"] and "Sentinel-2" in _kilder[_i]["kilde"] and _kilder[_i]["lisens"] == "CC BY 4.0", (_i, _kilder.get(_i))
+    for _v in ("", "-skive", "-web", "-kart"):
+        for _tema in ("trykk", "lodd"):
+            assert (_docs / "img" / "spots" / f"{_i}-{_tema}{_v}.jpg").is_file(), f"mangler img/spots/{_i}-{_tema}{_v}.jpg"
+_hemmelige = {s["id"] for s in _json.loads((_root / "spots.json").read_text(encoding="utf-8"))["spots"] if s.get("status") == "hemmelig"}
+assert not (_hemmelige & set(_ids)) and not [f for f in (_docs / "img" / "spots").iterdir() if f.name.split("-trykk")[0].split("-lodd")[0] in _hemmelige], "hemmelig spot har bilde i docs/"
+print(f"Ingen EOx i docs/, {len(_ids)} spots med alle fire kornfoto-utgaver fra Kartverket - OK")
 print("Alle tester ok")

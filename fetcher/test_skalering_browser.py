@@ -152,7 +152,7 @@ def main():
                     # det leses, og minst én setning må ha en høyde, ellers kan ikke vakten slå til.
                     page.evaluate("() => { window.__authV = window.Auth; window.Auth = {state: {ready: true, user: {id: 't'}, profile: null, favorites: new Set(DATA.spots.slice(0, 30).map(s => s.id))}, toggleFavorite: async () => {}}; Front.refresh(); }")
                     page.wait_for_selector("#viewHjem .favliste:not(.regionliste) a.favlinje")
-                    setn = page.evaluate("[...document.querySelectorAll('#viewHjem .favliste:not(.regionliste) a.favlinje .setn')].map(e => e.textContent.trim())")
+                    setn = page.evaluate("[...document.querySelectorAll('#viewHjem .favliste:not(.regionliste) a.favlinje .setn')].map(e => e.textContent.trim().replace(/\\u00a0/g, ' '))")   # hardt mellomrom før enheten (07.12.2026) leses som vanlig
                     hoyder = [m for t in setn for m in re.findall(r"\d+(?:,\d)?(?:–\d+(?:,\d)?)? m(?![/\w])", t)]
                     assert hoyder, f"ingen av favorittsetningene har en høyde, så vakten mot «0,0» prøver ingenting: {setn[:5]}"
                     txt = hoyder + [d for t in setn for d in t.replace(".", "").split(", ")]
@@ -163,7 +163,7 @@ def main():
                     heads = page.evaluate("[...document.querySelectorAll('#viewHjem .regionliste .uke b')].map(e => e.textContent.trim())")
                     idag = page.query_selector("#viewHjem .uke b.idag, #viewHjem .uke i.over")
                 else:
-                    txt = page.evaluate("[...document.querySelectorAll('#forside td.fs-sv, #forside td.fs-bst, #forside .fs-fakta')].map(e => e.textContent.trim())")
+                    txt = page.evaluate("[...document.querySelectorAll('#forside td.fs-sv, #forside td.fs-bst, #forside .fs-fakta')].map(e => e.textContent.trim().replace(/\\u00a0/g, ' '))")
                     uke = page.evaluate("[...document.querySelectorAll('#forside .t-listetall, #forside .fs-tall, #forside .fs-matrise .mx')].map(e => e.textContent.trim())")
                     # celler uten tall (mangler, mørkt, forbud, over) har ord eller «–», aldri et siffer
                     tomme = [t for t in page.evaluate("[...document.querySelectorAll('#forside .fs-matrise td.tom')].map(e => e.textContent.trim())") if re.search(r"\d", t)]
