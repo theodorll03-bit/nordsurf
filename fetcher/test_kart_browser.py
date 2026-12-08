@@ -629,28 +629,27 @@ def main():
             an = page.evaluate("[getComputedStyle(document.querySelector('#vindLag rect')).animationName, getComputedStyle(document.querySelector('#kileG .arc')).animationName]")
             assert an == ["none", "none"], an
             print("6b: prefers-reduced-motion → ingen animasjon i vind og kile - OK")
-            # 6c. Hjem-kartet (B 4.0 steg 5): et tall står aldri for en spot uten tall (fysikk-kontrolløren 16.11.2026).
-            # To spots på samme sted slås sammen; ett felles tall bare når begge har samme tall.
-            # coast.json lastes først når Hjem-kartet blir bedt om (Utforsk selv bruker MapLibre)
-            page.wait_for_function("(() => { const s = DATA.spots.find(x => x.id === 'grotfjord'); return Utforsk.hjemKart([s], s.dager[0].d, 390) !== ''; })()")
+            # 6c. Hjem-kartet (designfase 4, docs/js/hjemkart.js): et tall står aldri for en spot uten tall (fysikk-kontrolløren 16.11.2026).
+            # To spots på samme sted slås sammen; ruta har tallet til den beste, og navnene får eget tall bare når de er ulike.
+            page.evaluate("HjemKart.last()"); page.wait_for_function("HjemKart.klar()")
             hk = page.evaluate("""() => {
-                const lapp = (pts) => { const svg = Kart.hjemKart(pts, 390, 220); if(!svg) return null;
-                    const t = new DOMParser().parseFromString(svg, 'image/svg+xml').querySelector('text.hk-lapp'); return t ? t.textContent.replace(/\\s+/g, ' ').trim() : ''; };
-                const a = (o) => ({id: 'a', name: 'Aa', lat: 69.78, lon: 18.55, gap: 300, miss: false, ord: '', ...o}), b = (o) => ({id: 'b', name: 'Bb', lat: 69.781, lon: 18.552, gap: 300, miss: false, ord: '', ...o});
+                const m = (pts) => { const r = HjemKart.merkerFor(pts, 390, 200); return r.length === 1 ? [r[0].tall, r[0].navn, r[0].cls] : r.map(x => [x.tall, x.navn, x.cls]); };
+                const a = (o) => ({id: 'a', name: 'Aa', lat: 69.78, lon: 18.55, ord: '', rute: null, ...o}), b = (o) => ({id: 'b', name: 'Bb', lat: 69.781, lon: 18.552, ord: '', rute: null, ...o});
                 const s = DATA.spots.find(x => x.id === 'grotfjord'), d = s.dager[0], før = d.status;
-                d.status = 'over'; const over = Utforsk.valueFor(s, d.d), overKart = Utforsk.hjemKart([s], d.d, 390); d.status = før;
-                const overLapp = overKart ? new DOMParser().parseFromString(overKart, 'image/svg+xml').querySelector('text.hk-lapp').textContent.trim() : null;
-                return {like: lapp([a({st: 2, tall: '2'}), b({st: 2, tall: '2'})]), ulike: lapp([a({st: 2, tall: '2'}), b({st: 0, tall: '0'})]),
-                    mangler: lapp([a({st: 2, tall: '2'}), b({st: 0, tall: '', ord: '–', miss: true})]), ingen: lapp([a({st: 0, tall: '', ord: 'Mørkt'}), b({st: 0, tall: '', ord: '–', miss: true})]),
-                    nullOgMangler: lapp([a({st: 0, tall: '', ord: '–', miss: true}), b({st: 0, tall: '0'})]), alene: lapp([a({st: 0, tall: '', ord: 'Mørkt'})]),
-                    over: {rute: over.rute, word: over.word}, overLapp}; }""")
-            assert hk["like"] == "AA · BB 2", hk
-            assert hk["ulike"] == "AA 2 · BB 0", hk
-            assert hk["mangler"] == "AA 2 · BB –", hk
-            assert hk["nullOgMangler"] == "BB 0 · AA –", hk   # spoten med tall først, og 0 gjelder bare den
-            assert hk["ingen"] == "AA MØRKT · BB –" and hk["alene"] == "AA MØRKT", hk
-            assert hk["over"] == {"rute": "over", "word": "Dagens lys er over"} and hk["overLapp"] == "GRØTFJORD", hk
-            print("6c: Hjem-kartet: felles tall bare når alle har samme tall, ellers tall eller ord per navn; «dagens lys er over» gir aldri 0 - OK")
+                d.status = 'over'; const over = Utforsk.valueFor(s, d.d), overPkt = Utforsk.hjemPunkter([s], d.d); d.status = før;
+                return {like: m([a({st: 2, tall: '2'}), b({st: 2, tall: '2'})]), ulike: m([a({st: 2, tall: '2'}), b({st: 0, tall: '0'})]),
+                    mangler: m([a({st: 2, tall: '2'}), b({st: 0, tall: '', ord: '–', rute: 'miss'})]), ingen: m([a({st: 0, tall: '', ord: 'Mørkt', rute: 'mork'}), b({st: 0, tall: '', ord: '–', rute: 'miss'})]),
+                    nullOgMangler: m([a({st: 0, tall: '', ord: '–', rute: 'miss'}), b({st: 0, tall: '0'})]), alene: m([a({st: 0, tall: '', ord: 'Mørkt', rute: 'mork'})]),
+                    fire: m([a({st: 4, tall: '4'})]), tallOgOver: m([a({st: 3, tall: '3'}), b({st: 0, tall: '', ord: '', rute: 'over'})]), over: {rute: over.rute, word: over.word}, overMerke: m(overPkt)}; }""")
+            assert hk["like"] == ["2", "AA · BB", "r-2"], hk
+            assert hk["ulike"] == ["2", "AA 2 · BB 0", "r-2"], hk
+            assert hk["mangler"] == ["2", "AA 2 · BB –", "r-2"], hk
+            assert hk["nullOgMangler"] == ["0", "BB 0 · AA –", "r-0"], hk   # spoten med tall først, og 0 gjelder bare den
+            assert hk["ingen"] == ["", "AA MØRKT · BB –", "mork"] and hk["alene"] == ["", "AA MØRKT", "mork"], hk
+            assert hk["fire"] == ["4", "AA", "r-4"], hk
+            assert hk["tallOgOver"] == ["3", "AA 3 · BB –", "r-3"], hk   # et navn står aldri uten verdi etter et annet navns tall   # tallet står i ruta, navnet alene ved siden av
+            assert hk["over"] == {"rute": "over", "word": "Dagens lys er over"} and hk["overMerke"] == ["", "GRØTFJORD", "over"], hk
+            print("6c: Hjem-kartet: tallet i ruta, felles tall bare når alle har samme tall, ellers tall eller ord per navn; «dagens lys er over» gir aldri 0 - OK")
             ctx.close()
 
             print("5b: Utforsk-brikkene er regionene (nord til sør), ingen lapp over kildemerket/brikkene/knappene - OK")
