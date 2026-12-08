@@ -166,7 +166,8 @@ jobs:
       - name: Lag appens datafiler (oversikt + én fil per spot)
         run: python fetcher/publish.py
       # S40 (svar.md 24.11.2026): inndataene lagres varig hver dag, ikke bare mandager (backtest.yml). Døgnets første
-      # varsel (UTC), 72 timer per spot, ca. 1,2 MB. Går i samme commit som læringsdataene under: ingen ekstra commit.
+      # varsel (UTC), 72 timer per spot, komprimert (.json.gz, ca. 0,11 MB mot 1,3 MB ukomprimert - S52 a, 27.11.2026).
+      # Går i samme commit som læringsdataene under: ingen ekstra commit.
       # Står ETTER publish.py, som skriver forecast.json uten «hemmelig»-spots. Feiler steget, går kjøringen videre.
       - name: Inndata-bilde, døgnets første varsel (S40)
         if: ${{ github.event.inputs.proeve != 'true' }}
@@ -250,7 +251,8 @@ jobs:
       - name: Lag appens datafiler (oversikt + én fil per spot)
         run: python fetcher/publish.py
       # S40 (svar.md 24.11.2026): inndataene lagres varig hver dag, ikke bare mandager (backtest.yml). Døgnets første
-      # varsel (UTC), 72 timer per spot, ca. 1,2 MB. Går i samme commit som læringsdataene under: ingen ekstra commit.
+      # varsel (UTC), 72 timer per spot, komprimert (.json.gz, ca. 0,11 MB mot 1,3 MB ukomprimert - S52 a, 27.11.2026).
+      # Går i samme commit som læringsdataene under: ingen ekstra commit.
       # Står ETTER publish.py, som skriver forecast.json uten «hemmelig»-spots. Feiler steget, går kjøringen videre.
       - name: Inndata-bilde, døgnets første varsel (S40)
         if: ${{ github.event.inputs.proeve != 'true' }}

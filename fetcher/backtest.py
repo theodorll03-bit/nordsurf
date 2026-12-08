@@ -69,6 +69,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
+import backtest_inputs  # noqa: E402
 import calibrate  # noqa: E402
 import exposure_learn  # noqa: E402
 import fetch  # noqa: E402
@@ -237,14 +238,31 @@ def log_cases(logs):
 
 
 def load_inputs_archive():
-    """{spot: {t: hour_inputs}} fra data/backtest/inputs/*.json (skrevet av
-    workflowen, kompakt kopi av forecast.json sine inndata per time)."""
+    """{spot: {t: hour_inputs}} fra data/backtest/inputs/ (skrevet av
+    workflowen, kompakt kopi av forecast.json sine inndata per time).
+
+    S52 a (27.11.2026): leser både .json (bildene fra før) og .json.gz (nye). Hvert tidsstempel leses én gang:
+    ligger det i begge slag, brukes den komprimerte fila, og det står i loggen (også om innholdet er ulikt).
+    En fil som ikke lar seg lese (ødelagt eller avkuttet) hoppes over med en advarsel - den gir aldri halve data;
+    finnes det andre slaget for samme tidsstempel, brukes det i stedet. Senere tidsstempel vinner for samme time."""
     out = {}
-    for f in sorted(glob.glob(str(INPUTS_DIR / "*.json"))):
-        try:
-            d = json.loads(Path(f).read_text(encoding="utf-8"))
-        except Exception:
+    for stamp, paths in backtest_inputs.snapshot_files(INPUTS_DIR):
+        read = []
+        for f in paths:
+            try:
+                read.append((f, backtest_inputs.read_snapshot(f)))
+            except Exception as e:
+                print(f"ADVARSEL inndata-arkivet: {f.name} kan ikke leses ({type(e).__name__}: {e}) - hoppes over")
+        if not read:
             continue
+        f, d = read[0]
+        if len(paths) > 1:
+            if len(read) > 1:
+                kanon = lambda x: json.dumps(x, sort_keys=True)   # 1 og 1.0, 0 og False er ulike her (ikke i ==)
+                same = "innholdet er likt" if kanon(read[1][1]) == kanon(d) else "INNHOLDET ER ULIKT"
+                print(f"MERK inndata-arkivet: {stamp} finnes i begge slag ({same}) - bruker {f.name}, {read[1][0].name} telles ikke")
+            else:
+                print(f"MERK inndata-arkivet: {stamp} finnes i begge slag, men bare {f.name} kan leses - bruker den")
         if not d.get("time_axis_verified"):
             continue   # fra før tidsakse-oppslaget (07.10.2026): lå seks timer feil - ikke brukbar
         for sid, hours in d.get("spots", {}).items():

@@ -43,6 +43,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import longrange
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "data" / "forecast.json"
 OUT = ROOT / "docs" / "data"
@@ -434,6 +436,8 @@ def split(forecast, exclude=DETAIL_EXCLUDE, now=None, regions_cfg=None, days=SUM
         regions_cfg, cfg_spots = load_spots_cfg()
     top = {k: v for k, v in forecast.items() if k != "spots"}
     overview = dict(top, format="oversikt-2", run=run, summary_days=days, regions=[], spots=[])
+    # Høydespennet langt fram og linja fra dag 8 (svar.md 27.11.2026 kl. 08.40): bare visning, se longrange.hoydespenn()
+    overview["langt_fram"] = longrange.langt_fram()
     details = {}
     for s in spots:
         hours = [vis_lang_sjo(h) for h in s.get("hours", [])]   # S40: timer med lang sjø vises med den sjøen ratingen brukte

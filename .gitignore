@@ -9,6 +9,8 @@ docs/data/oversikt.json
 docs/data/spots/
 docs/data/.publish-tmp/
 privat/
+# S52 a (27.11.2026): en avbrutt skriving av et inndata-bilde kan etterlate en .tmp - den skal ikke i git
+data/backtest/inputs/*.tmp
 # Lokal forhåndsvisning (tools/forhandsvis.sh): repokopi, docs-kopi og ferske data - aldri i git
 forhandsvis/
 # Fotavtrykk (Theodor 10.11.2026, docs/drift/github-fotavtrykk.md punkt e 7): skjermbildene nettlesertestene skriver
