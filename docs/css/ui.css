@@ -861,7 +861,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
    oppå hverandre (feiljegeren, runde 2 viktig 1) */
 .sp-inn .kilder.sikk{margin-top:var(--s3);line-height:0}   /* 32 px til teksten */
 .kilder.sikk + .kilder{margin-top:var(--trykk-luft)}
-.kilder.sikk .forklar{margin:0}
+.kilder.sikk .forklar{margin:0;line-height:var(--lh-brod)}   /* sikkerheten kan gå over to linjer (Breivikeidet på 320-390): 16 px linjeavstand la linjene oppå hverandre (gjennomgangen 08.12.2026) */
 .kilder a{color:inherit;text-underline-offset:2px}
 /* S38 2 a: etiketter som åpner forklaringsarket. Trykkflaten er 44 px høy (14 px over og under en 16 px linje) uten å
    flytte teksten, og prikkete strek under viser at de kan trykkes. Fokus: den felles ringen (:root :focus-visible). */
