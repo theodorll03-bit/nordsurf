@@ -18,8 +18,8 @@ on:
     # (7 per døgn). Kjøringen kl. 00:17 UTC (01:17/02:17 norsk tid) er tatt bort - om natta går det 6 timer
     # (21:17 → 03:17). Følger med: fetcher/publish.py naa_hours() (nå-timene dekker hullet), docs/js/app.js
     # staleLimitHours(), fetcher/vakthund.py maks_alder() og .github/workflows/vakthund.yml.
-    # Fra 02.12.2026 starter den eksterne klokka (cron-job.org, se privat/kontor/ekstern-klokke.md) hentingen kl. 03:17-21:17
-    # norsk tid hver tredje time med workflow_dispatch. GitHubs egen plan er bare én reservekjøring i døgnet, mellom klokkas
+    # Fra 02.12.2026 starter den eksterne klokka (cron-job.org, se privat/kontor/ekstern-klokke.md) hentingen hver tredje time
+    # med workflow_dispatch, kl. 03:17-00:17 norsk tid (02:17-23:17 UTC om vinteren, åtte i døgnet). GitHubs egen plan er bare én reservekjøring i døgnet, mellom klokkas
     # kjøringer (svar.md 02.12.2026 kl. 15.55). Klokka har gått uten feil 02.12-07.12.
     - cron: "47 13 * * *"
   workflow_dispatch:          # kjør manuelt fra Actions-fanen
