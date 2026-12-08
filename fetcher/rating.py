@@ -927,7 +927,7 @@ def fjord_chop(hour, spot):
     if not fjord_in_window(hour, spot):
         return False
     bw, p = hour.get("bw_height"), hour.get("bw_period")
-    if bw is None or p is None:
+    if bw is None or p is None or p <= 0:   # en periode på 0 eller under er ikke en måling (som coast_chop(), svar.md 07.12.2026 kl. 15.20)
         return False
     return bw >= FJORD_CHOP_MIN_HEIGHT_M and p < FJORD_CHOP_MAX_PERIOD_S
 

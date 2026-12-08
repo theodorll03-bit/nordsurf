@@ -2581,6 +2581,7 @@ assert rate(dict(bre_2211[8], bw_height=1.2, bw_period=8.5, bw_dir=20.0), B39)["
 k39 = lambda **kw: rate(dict(bre_2211[8], **kw), B39)
 assert fjord_chop(dict(bre_2211[8], bw_height=0.6, bw_period=3.99), B39) and not fjord_chop(dict(bre_2211[8], bw_height=0.59, bw_period=3.99), B39)
 assert not fjord_chop(dict(bre_2211[8], bw_height=0.6, bw_period=4.0), B39) and not fjord_chop(dict(bre_2211[8], bw_height=0.6, bw_period=None), B39)
+assert not fjord_chop(dict(bre_2211[8], bw_height=0.6, bw_period=0.0), B39) and not fjord_chop(dict(bre_2211[8], bw_height=0.6, bw_period=-1.0), B39)   # 0 er ikke en måling (svar.md 07.12.2026 kl. 15.20, punkt 3)
 r39k = k39(bw_height=0.6, bw_period=3.99)
 assert r39k["stars"] == r36[8]["stars"] == 2 and r39k["uncertain"] and not r39k["sources_disagree"], (r39k["stars"], r39k["sources_disagree"])
 assert r39k["sources_disagree_reason"] is None and r39k["height"] == r36[8]["height"]
