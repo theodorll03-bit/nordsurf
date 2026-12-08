@@ -34,8 +34,10 @@ AVSTAND = re.compile(r"^(padding|margin|scroll-margin|scroll-padding)(-|$)|^(gri
 LAAST = {"--s1": "4px", "--s2": "8px", "--s3": "16px", "--s4": "24px", "--s5": "40px", "--s6": "64px", "--s7": "96px", "--s8": "144px",
          "--ruteluft": "2px", "--strek-luft": "3px", "--dag4": "12px", "--seksjon-luft": "12.75px", "--trykk-luft": "14px", "--trykkflate": "44px",
          "--web-kant": "32px", "--vindlag-halv": "1000px"}
-# variabler som regnes ut av de låste: sidemargen på nettsiden, fanelinjas høyde og hvor langt navneplata går ned over bildet
-AVSTAND_VAR = set(LAAST) | {"--web-marg", "--nav-h", "--ned"}
+# variabler som regnes ut av de låste: sidemargen på nettsiden, fanelinjas høyde og hvor langt navneplata går ned over bildet.
+# --ny-h er høyden på linja «Ny utgave. Trykk for å oppdatere», målt i app.js (PR 64, flettet inn 08.12.2026): som --nav-h en
+# høyde som holdes av, ikke luft som velges
+AVSTAND_VAR = set(LAAST) | {"--web-marg", "--nav-h", "--ned", "--ny-h"}
 MED_ENHET = re.compile(r"(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:px|r?em|ch|ex|[dsl]?v[whib]|cq[whib]|vmin|vmax|pt|cm|mm)\b")
 VEKTER = {"400", "500", "600", "800", "normal", "inherit"}
 TILLATT_SKRIFT = re.compile(r"^(inherit|var\(--t-[\w-]+\)|(?:min|max|clamp|calc)\(.*var\(--t-[\w-]+\).*\))$")

@@ -214,6 +214,17 @@
        FORELØPIG: ordene i denne blokka er tatt fra skissene eller foreslått av Claude, og venter på Theodors ja
        (lista står i privat/design-b4/steg-6/nettside-steg6.md, «Ord som mangler»). Ord som fantes fra før
        (Svell fra, Vind, Tidevann, Lys, Oppdatert, Best, Mørkt …) hentes fra STR.spot og STR.hjem. */
+    /* Usikkerheten langt fram (svar.md 27.11.2026 kl. 08.40, Theodor): modellens høyde står som før, og fra dag 4 står
+       usikkerhetsspennet som et rolig tillegg. Dag 8 og utover har én rolig linje. Poengene, ordet og fargen står som
+       modellen sier. */
+    langtFram: {
+      flattTil: (m) => `flatt til ${m}`,          // nedre grense under flat-grensa: «flatt til 2,4», ikke «0,2–2,4»
+      kanBliFor: "kan bli", spennM: (spenn) => `${spenn} m`,   // tillegget: «kan bli flatt til 3,1 m», «kan bli 1,2–2,5 m»
+      kanBli: (spenn) => `kan bli ${spenn} m`,    // det samme som ren tekst (skjermleser)
+      linje: "Langt fram, kan endre seg",
+      maalt: (n) => `Treffer ca. ${n} av 10 ganger så langt fram`,
+    },
+
     web: {
       morketid: "Mørketid",                      // temaknappen i toppen (SPEC §6C punkt 1)
       lagreFav: "Lagre som favoritt", fjernFav: "Fjern fra favoritter",
@@ -306,6 +317,9 @@
     // Logger (designrevisjonen fase 2 punkt 3): tom tilstand står én gang per seksjon. Gjelder setningen bare noen av
     // spotene, står navnene (eller antallet) foran
     logger: {noen: (navn) => `${navn}:`, antall: (n) => `${n} spots:`},
+    // S51 a (svar.md 27.11.2026 kl. 10.25): linja øverst når en ny utgave av appen er klar. Teksten er ordrett fra svaret.
+    nyUtgave: {linje:"Ny utgave. Trykk for å oppdatere", ulagret:"Du har noe som ikke er lagret. Det forsvinner hvis du oppdaterer nå. Oppdatere likevel?",
+      utenNett:"Du er uten nett. Prøv igjen når du er på nett."},
     breakdownTitle: "Hvorfor denne ratingen?",
     explainClose: "Lukk",
     thisHour: "Denne timen", howComputed: "Slik regnes det ut",
