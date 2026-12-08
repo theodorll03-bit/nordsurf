@@ -934,8 +934,8 @@ def fjord_chop(hour, spot):
 
 def reserve_cap_height(hour, spot):
     """S55 b (svar.md 28.11.2026 kl. 12.55, Theodors ja via stedfortrederen): foreløpig tak på høyden i reserven
-    (timer uten BarentsWatch, i praksis dag 4 og utover) for en spot med `reserve_share_cap` i spots.json: høyden ved
-    spoten er aldri mer enn den andelen av svellet ute. Gjelder bare Bøvær (0,18). Grunnlag: i reserven ga Bøvær 3-4
+    (timer uten BarentsWatch; følger kilden, ikke dagen, S57 a) for en spot med `reserve_share_cap` i spots.json: høyden ved
+    spoten er aldri mer enn den andelen av svellet ute. Gjelder Bøvær (0,18) og Seines (0,22, S58 b). Grunnlag: i reserven ga Bøvær 3-4
     ganger høyden kystmodellen ga når dagen kom nær (13 av 24 målte timer endte flatt), og BarentsWatch-sonen brukte
     0,18 av svellet ute i median (observasjoner/reserve-for-hoy-2026-11-27.md). Ingen har surfet der, så taket er
     foreløpig som Breivikeidets tak var, og løftes når spoten får `forste_observasjon`. Det er et tak, ikke en andel:
@@ -2380,6 +2380,7 @@ def rate(hour, spot, _long_sea=True):
     # demping ved 8 s eller kortere, 60 % av dempingen ved 14 s eller lengre,
     # lineært imellom (diffraction_period_weight()). Dempingsfaktoren blir
     # 1 - (1 - dir_hit) × p(T): ved 8 s som før (dir_hit), ved 14 s mildere.
+    reserve_cap_used, hb_fri = False, None   # S55 b og S58 b: taket i reserven (se under)
     if source == "svell_ute":
         dir_off = hour.get("dir_offshore")
         # 23.11.2026 (S27, feiljegeren): for en gap-spot med myk kant har spot_height() allerede brukt
@@ -2388,7 +2389,7 @@ def rate(hour, spot, _long_sea=True):
         # for samme svell (0 mot 2 poeng ved 343-344 og 31-32 grader). Samme tanke som override-unntaket over.
         # (bw_tillit 23.11.2026: gjelder alle fjord-spots, ikke bare den med myk kant)
         gap_soft = fjord_in_window(hour, spot)
-        # S55 b (fysikk-kontrolløren 07.12.2026): når Bøvær-taket er brukt, er høyden BarentsWatch-sonens samlede andel
+        # S55 b (fysikk-kontrolløren 07.12.2026): når taket (Bøvær, Seines) er brukt, er høyden BarentsWatch-sonens samlede andel
         # (der dempes Hb aldri en gang til). Ekstra demping her ville dempet retningen to ganger.
         tak = reserve_cap_height(hour, spot)
         reserve_cap_used = tak is not None and h is not None and abs(h - tak) < 1e-9
@@ -2397,6 +2398,21 @@ def rate(hour, spot, _long_sea=True):
                                 and not gap_soft
                                 and not reserve_cap_used)
         hb_damping = diffraction_damping(dir_hit, period) if needs_extra_damping else 1.0
+        # S55 b og S58 b (08.12.2026, stedfortrederen): et tak skal aldri løfte en time. Uten demping kan Hb med taket bli
+        # høyere enn den dempede Hb uten taket, når transfer er 0,6 og rå eksponering er 0 (Seines 18.12 kl. 06Z i
+        # varselet 08.12 kl. 08Z: 0,75 → 0,76 m og 1 → 2 poeng). Hb er derfor den laveste av de to. hb_fri er Hb slik
+        # timen ville vært uten taket (med dempingen den da ville fått); den brukes også for height_score() under.
+        if reserve_cap_used:
+            h_fri, _, _ = spot_height(hour, {k: v for k, v in spot.items() if k != "reserve_share_cap"})
+            if h_fri is None or h_fri < FLAT_HS_THRESHOLD:
+                hb_fri = 0.0
+            else:
+                hb_fri = breaking_height(h_fri, period)
+                if (raw_exposure_zero(dir_off, spot) and exposure_override_cap(dir_off, spot) is None
+                        and not gap_soft):
+                    hb_fri *= diffraction_damping(dir_hit, period)
+            if hb_raw is not None and hb_fri is not None and hb_fri < hb_raw:
+                hb_damping = hb_fri / hb_raw
     elif source == "barentswatch":
         hb_damping = 1.0
     else:
@@ -2407,6 +2423,11 @@ def rate(hour, spot, _long_sea=True):
     surf_height_sets = None if surf_height is None else surf_height * SURF_SETS_FACTOR
 
     hs = height_score(surf_height, spot)
+    # S55 b og S58 b (fysikk-kontrolløren 08.12.2026): taket er en forsiktighetsregel, ikke et anslag av høyden. Over
+    # ideal_height ville en lavere høyde gitt flere poeng (height_score() faller over idealet), og da ville taket løfte
+    # timen (Seines 254°, 4 m, 9 s: 2 → 3 poeng). Når taket er brukt, gjelder den laveste av de to høydepoengene.
+    if reserve_cap_used and hb_fri is not None:
+        hs = min(hs, height_score(hb_fri * surf_factor, spot))
     ps = period_score(period)
     ds = direction_score(hour.get("dir_offshore"), spot, source)
     score = hs * ps * ds

@@ -3675,8 +3675,8 @@ print(f"49: S48 a - taket på 3 gjelder {len(tak49)} nye spots uten observasjon 
 from rating import reserve_cap_height, spot_height
 BO50 = spots["bovaer"]
 assert BO50["reserve_share_cap"] == 0.18 and not BO50.get("forste_observasjon")
-# 50.1 bare Bøvær har taket
-assert sorted(i for i, sp in spots.items() if sp.get("reserve_share_cap") is not None) == ["bovaer"]
+# 50.1 Bøvær og Seines (S58 b, test 51) har taket, ingen andre
+assert sorted(i for i, sp in spots.items() if sp.get("reserve_share_cap") is not None) == ["bovaer", "seines"]
 # 50.2 en ekte time: Bøvær 03.12.2026 kl. 09Z i varselet 26.11 kl. 18Z (samme som 49.2). Svell 1,88 m fra 259°, 13,6 s.
 # Uten taket 1,13 m ved spoten og 4 poeng (3 med S48-taket). Med taket 0,18 × 1,88 = 0,34 m: under flat-sperren, 0 poeng.
 r50 = rate(dict(t49), BO50)
@@ -3714,12 +3714,95 @@ for sv50 in (0.8, 1.5, 2.5, 4.0):
                 a50, b50 = rate(dict(h50), BO50), rate(dict(h50), BO49)
                 assert a50 == b50, (sv50, d50, per50)
 assert n50_tak > 100 and n50_lik > 100, (n50_tak, n50_lik)
-# 50.6 de andre spotene (også Seines, S55 a) har ikke taket: reserve_cap_height() gir None
+# 50.6 de andre spotene har ikke taket: reserve_cap_height() gir None (Seines har sitt eget fra S58 b, test 51)
 for i50, sp50 in spots.items():
-    if i50 == "bovaer" or not sp50.get("enabled"):
+    if i50 in ("bovaer", "seines") or not sp50.get("enabled"):
         continue
     assert reserve_cap_height({"swell_offshore": 2.0}, sp50) is None, i50
 print(f"50: S55 b - Bøvær 03.12 kl. 09Z går fra {fri50['stars']} til {r50['stars']} poeng (0,34 m ved spoten), {n50} BarentsWatch-timer urørt, "
-      f"{n50_tak} reservetimer kappet og {n50_lik} like (kanten og skyggen), løftes av forste_observasjon, bare Bøvær - OK")
+      f"{n50_tak} reservetimer kappet og {n50_lik} like (kanten og skyggen), løftes av forste_observasjon, bare Bøvær og Seines - OK")
+
+
+# ---------- 51: Seines, foreløpig tak 0,22 av svellet ute i reserven til første observasjon (S58 b, svar.md 08.12.2026 kl. 09.30) ----------
+# «Tak 0,22 på Seines i reservesonen.» Samme mekanisme som Bøvær (test 50). Taket følger kilden (S57 a): det gjelder alle
+# timer uten BarentsWatch, også de siste timene av dag 3 når BarentsWatch slutter før midnatt.
+SE51 = spots["seines"]
+SE51_FRI = {k: v for k, v in SE51.items() if k != "reserve_share_cap"}
+assert SE51["reserve_share_cap"] == 0.22 and not SE51.get("forste_observasjon")
+# 51.1 en ekte time: Seines 21.12.2026 kl. 12Z i varselet 08.12 kl. 08Z (reserven, lyst). Svell 1,43 m fra 255° med 14,4 s.
+# Uten taket 0,63 m ved spoten, 1,24 m surfehøyde og 3 poeng. Med taket 0,22 × 1,434 = 0,32 m: under flat-sperren, 0 poeng.
+t51 = {"height_offshore": 1.0, "swell_offshore": 1.434, "swell_model": "gfs", "dir_offshore": 255, "period": 14.4, "swell_peak_period": None,
+       "turn": None, "wind_speed": 4.89, "wind_dir": 121, "gust": 5.4, "tide": {"level": 0.37, "state": "middels", "rising": False, "cm": 170},
+       "light": "skumring", "daylight": True, "bw_height": None, "bw_dir": None, "bw_period": None, "height_spot_model": None, "dir_spot": None}
+fri51, r51 = rate(dict(t51), SE51_FRI), rate(dict(t51), SE51)
+show("51: Seines 21.12 kl. 12Z (reserven, tak 0,22)", r51)
+assert (fri51["stars"], fri51["surf_height"], fri51["height"]) == (3, 1.24, 0.63), (fri51["stars"], fri51["surf_height"], fri51["height"])
+assert r51["height_source"] == "svell_ute" and abs(r51["height"] - 0.32) < 0.005 and r51["surf_height"] == 0.0 and r51["stars"] == 0, (r51["height"], r51["stars"])
+assert any(l.startswith("Tak 0,22 av svellet ute (1,4 m): ") for l in r51["breakdown"]), r51["breakdown"]
+# 51.2 løftes når spoten får første observasjon
+assert rate(dict(t51), dict(SE51, forste_observasjon="2026-12-21")) == rate(dict(t51), {**SE51_FRI, "forste_observasjon": "2026-12-21"})
+# 51.3 timer med BarentsWatch røres ikke
+for bw51 in (0.3, 0.8, 1.6):
+    for d51 in (256.0, 270.0, 300.0):
+        h51 = dict(t51, swell_offshore=2.5, dir_offshore=d51, bw_height=bw51, bw_dir=295.0, bw_period=12.0)
+        a51 = rate(dict(h51), SE51)
+        assert a51["height_source"] == "barentswatch" and a51 == rate(dict(h51), SE51_FRI), (bw51, d51)
+# 51.4 i reserven er høyden min(uten taket, 0,22 × svell ute)
+for sv51 in (0.8, 1.5, 2.5, 4.0):
+    for d51 in range(230, 340, 2):
+        h51 = {"height_offshore": sv51 + 0.3, "swell_offshore": sv51, "swell_model": "gfs", "dir_offshore": float(d51), "period": 12.0,
+               "turn": 3.0, "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None}
+        ha51, _, _ = spot_height(h51, SE51)
+        hb51, _, _ = spot_height(h51, SE51_FRI)
+        assert abs(ha51 - min(hb51, 0.22 * sv51)) < 1e-9, (sv51, d51)
+print(f"51: S58 b - Seines 21.12 kl. 12Z går fra {fri51['stars']} til {r51['stars']} poeng (0,32 m ved spoten), BarentsWatch-timer urørt, løftes av forste_observasjon - OK")
+
+
+# ---------- 52: et tak løfter aldri en time (S55 b og S58 b, rettelse 08.12.2026) ----------
+# Når taket er brukt, dempes Hb ikke en gang til for diffraksjon (fysikk-kontrolløren 07.12, test 50). Men med transfer 0,6
+# (ikke lært) og rå eksponering 0 kunne udempet Hb med taket bli høyere enn dempet Hb uten taket. Hb er derfor den laveste
+# av de to. Uten rettelsen gikk Seines 18.12 kl. 06Z i varselet 08.12 kl. 08Z fra 1 til 2 poeng (0,75 → 0,76 m).
+from rating import raw_exposure_zero, breaking_height
+t52 = {"height_offshore": 1.54, "swell_offshore": 1.843, "swell_model": "gfs", "dir_offshore": 262, "period": 10.4, "swell_peak_period": None,
+       "turn": None, "wind_speed": 4.8, "wind_dir": 116.0, "gust": None, "tide": {"level": 0.96, "state": "høy", "rising": False, "cm": 231},
+       "light": "mørkt", "daylight": False, "bw_height": None, "bw_dir": None, "bw_period": None, "height_spot_model": None, "dir_spot": None}
+# 52.1 timen er et slikt tilfelle: rå eksponering 0, taket brukt, og udempet Hb med taket er over surfehøyden uten taket
+assert raw_exposure_zero(262, SE51) and SE51.get("transfer") is None
+fri52, r52 = rate(dict(t52), SE51_FRI), rate(dict(t52), SE51)
+udempet52 = breaking_height(reserve_cap_height(t52, SE51), 10.4) * SE51.get("surf_factor", 1.0)
+assert abs(r52["height"] - 0.22 * 1.843) < 0.005 and r52["height"] < fri52["height"]
+assert udempet52 > fri52["surf_height"] + 0.005, (udempet52, fri52["surf_height"])
+# 52.2 med rettelsen: samme poeng, samme surfehøyde og samme ord som uten taket
+assert (r52["stars"], r52["surf_height"], r52["low_reason"]) == (fri52["stars"], fri52["surf_height"], fri52["low_reason"]) == (1, 0.75, "treffer_ikke"), \
+    (r52["stars"], r52["surf_height"], r52["low_reason"], fri52["stars"], fri52["surf_height"], fri52["low_reason"])
+# 52.3 syntetisk: transfer 0,6, alle retninger med rå eksponering 0 (og noen uten), mange høyder og perioder, begge spotene.
+# Med taket er surfehøyden og poengene aldri høyere enn uten.
+n52 = n52_null = n52_stor = 0
+for i52, sp52 in (("seines", SE51), ("bovaer", spots["bovaer"])):
+    sp52 = dict(sp52, transfer=0.6)
+    sp52_fri = {k: v for k, v in sp52.items() if k != "reserve_share_cap"}
+    for d52 in range(200, 360, 1):
+        for sv52 in (1.0, 1.8, 2.5, 4.0, 6.0):
+            for per52 in (7.0, 9.0, 10.4, 12.0, 14.0, 17.0):
+                h52 = {"height_offshore": sv52 + 0.3, "swell_offshore": sv52, "swell_model": "gfs", "dir_offshore": float(d52), "period": per52,
+                       "turn": 3.0, "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None}
+                a52, b52 = rate(dict(h52), sp52), rate(dict(h52), sp52_fri)
+                assert a52["surf_height"] <= b52["surf_height"] + 1e-9, (i52, d52, sv52, per52, a52["surf_height"], b52["surf_height"])
+                # Poengene går aldri opp, heller ikke når surfehøyden uten taket er over ideal_height (fysikk-kontrolløren
+                # 08.12.2026: da gjelder den laveste av de to høydepoengene, ellers ville 1 251 av timene her gått opp)
+                assert a52["stars"] <= b52["stars"], (i52, d52, sv52, per52, a52["stars"], b52["stars"])
+                n52_stor += b52["surf_height"] > sp52["ideal_height"][1] and a52["height"] < b52["height"]
+                n52 += 1
+                if raw_exposure_zero(float(d52), sp52) and reserve_cap_height(h52, sp52) is not None and a52["height"] < b52["height"]:
+                    n52_null += 1
+assert n52_null > 50 and n52_stor > 500, (n52_null, n52_stor)
+# 52.4 eksempelet fra kontrolløren: Seines 254°, 4 m, 9 s, transfer 0,6. Uten taket 2,16 m og 2 poeng (over idealet 0,8-2,0 m),
+# med taket 1,34 m. Poengene står på 2, og høydepoengene er de samme som uten taket.
+h524 = {"height_offshore": 4.3, "swell_offshore": 4.0, "swell_model": "gfs", "dir_offshore": 254.0, "period": 9.0,
+        "turn": 3.0, "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None}
+a524, b524 = rate(dict(h524), dict(SE51, transfer=0.6)), rate(dict(h524), dict(SE51_FRI, transfer=0.6))
+assert (b524["surf_height"], b524["stars"], a524["surf_height"], a524["stars"]) == (2.16, 2, 1.34, 2), (b524["surf_height"], b524["stars"], a524["surf_height"], a524["stars"])
+print(f"52: et tak løfter aldri - Seines 18.12 kl. 06Z står på {r52['stars']} poeng ({r52['surf_height']} m), {n52} syntetiske timer "
+      f"({n52_null} med rå eksponering 0 og taket brukt) aldri høyere surfehøyde med taket; aldri flere poeng ({n52_stor} kappede timer med høyden uten taket over ideal_height) - OK")
 
 print("Alle tester ok")

@@ -1319,7 +1319,7 @@
       "area": "Senja",
       "forelopig_fra": "2026-11-10",
       "reserve_share_cap": 0.18,
-      "_reserve_share_cap": "S55 b (svar.md 28.11.2026 kl. 12.55): foreløpig tak i reserven (timer uten BarentsWatch, i praksis dag 4 og utover) til første observasjon, som Breivikeidets tak var. Høyden ved spoten er aldri mer enn 0,18 av svellet ute (rating.reserve_cap_height()). 0,18 er medianen av høyden BarentsWatch-sonen brukte delt på svellet ute i vinduet (analytikeren 27.11.2026, observasjoner/reserve-for-hoy-2026-11-27.md; parene i bw_calibration ga 0,17-0,24). I reserven ga Bøvær 3-4 ganger høyden kystmodellen ga når dagen kom nær, og 13 av 24 timer endte flatt i BarentsWatch-sonen (ingen observasjon). Løftes av seg selv når forste_observasjon settes. Gjelder ikke timer med BarentsWatch."
+      "_reserve_share_cap": "S55 b (svar.md 28.11.2026 kl. 12.55): foreløpig tak i reserven (timer uten BarentsWatch, også de siste timene av dag 3 når BarentsWatch slutter før midnatt, S57 a) til første observasjon, som Breivikeidets tak var. Høyden ved spoten er aldri mer enn 0,18 av svellet ute (rating.reserve_cap_height()). 0,18 er medianen av høyden BarentsWatch-sonen brukte delt på svellet ute i vinduet (analytikeren 27.11.2026, observasjoner/reserve-for-hoy-2026-11-27.md; parene i bw_calibration ga 0,17-0,24). I reserven ga Bøvær 3-4 ganger høyden kystmodellen ga når dagen kom nær, og 13 av 24 timer endte flatt i BarentsWatch-sonen (ingen observasjon). Løftes av seg selv når forste_observasjon settes. Gjelder ikke timer med BarentsWatch."
     },
     {
       "id": "berlevag-sandfjorden",
@@ -1459,7 +1459,9 @@
       },
       "_ideal_height": "standard, ubekreftet (Theodors ja 10.11.2026)",
       "area": "Bodø",
-      "forelopig_fra": "2026-11-10"
+      "forelopig_fra": "2026-11-10",
+      "reserve_share_cap": 0.22,
+      "_reserve_share_cap": "S58 b (svar.md 08.12.2026 kl. 09.30, stedfortrederen): foreløpig tak i reserven (timer uten BarentsWatch, også de siste timene av dag 3 når BarentsWatch slutter før midnatt, S57 a) til første observasjon, samme mekanisme som Bøvær (rating.reserve_cap_height()). Høyden ved spoten er aldri mer enn 0,22 av svellet ute. 0,22 er medianen av høyden BarentsWatch-sonen brukte delt på svellet ute i vinduet (74 ekte timer 28.11-08.12, kvartiler 0,10 og 0,28; observasjoner/utvikler-bovaer-seines-2026-12-07.md). Reserven brukte 0,44, og 70 av 107 reservetimer med minst 0,5 m endte flatt i BarentsWatch-sonen (ingen observasjon). Løftes av seg selv når forste_observasjon settes. Gjelder ikke timer med BarentsWatch."
     },
     {
       "id": "breivikeidet",
