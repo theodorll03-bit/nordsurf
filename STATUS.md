@@ -24,7 +24,7 @@ Gren `design/spotside-pc-0712`: lokale commits, ikke pushet, ingen PR. Oppdrag: 
   - (d) Kildelinja står én gang, under toppbildet.
   - (e) Datateksten følger `bw_tillit`:
     - fjord med andelshøyde: «havmodell × andel»;
-    - fjord ellers: «kystmodell 100 m, ikke fjordandel»;
+    - fjord ellers: «kystmodell 100 m (svellet er utenfor vinduet)» (S59 3, 08.12);
     - kyst som før.
 - **4. «Neste 7 dager» på PC-forsiden:**
   - Spotnavnet lenker til spoten, og hver rute til `#spot=<id>&d=<dag>`. Spotsiden velger da dagens beste time.

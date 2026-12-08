@@ -1972,10 +1972,10 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert page.evaluate("([c, z]) => Spot.sikkerhet({confidence: c, zone: z})", [conf, zone]) == sikkerhet(conf, zone)
                     # 07.12.2026 (svar.md kl. 14.40, punkt 3 e): teksten følger bw_tillit. En fjord-spot sier aldri bare «kystmodell 100 m»:
                     # med andelshøyden (share_height/gap_floor) «havmodell × andel», ellers (svellet utenfor gapet eller under 7 s, der
-                    # rating.py regner den som kyst-spot) «kystmodell 100 m, ikke fjordandel» (fysikk-kontrolløren 07.12.2026). Kyst som før.
+                    # rating.py regner den som kyst-spot) «kystmodell 100 m (svellet er utenfor vinduet)» (fysikk-kontrolløren 07.12.2026). Kyst som før.
                     for conf, zone, ekstra, tillit, ventet in ((85, "barentswatch", {"share_height": True}, "fjord", "Høy sikkerhet · havmodell × andel"),
                                                               (60, "reserve", {"gap_floor": True}, "fjord", "Middels sikkerhet · havmodell × andel"),
-                                                              (85, "barentswatch", {}, "fjord", "Høy sikkerhet · kystmodell 100 m, ikke fjordandel"),
+                                                              (85, "barentswatch", {}, "fjord", "Høy sikkerhet · kystmodell 100 m (svellet er utenfor vinduet)"),
                                                               (60, "reserve", {}, "fjord", "Middels sikkerhet · havmodell"), (50, "langtid", {}, "fjord", "Lav sikkerhet · langtidsmodell"),
                                                               (85, "barentswatch", {}, "kyst", "Høy sikkerhet · kystmodell 100 m"), (85, "barentswatch", {}, None, "Høy sikkerhet · kystmodell 100 m")):
                         got = page.evaluate("([c, z, e, b]) => Spot.sikkerhet({confidence: c, zone: z, ...e}, b ? {bw_tillit: b} : {})", [conf, zone, ekstra, tillit])

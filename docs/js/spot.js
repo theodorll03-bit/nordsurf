@@ -76,9 +76,10 @@
     // Lenangsøyra) er høyden svellet ute × andelen når svellet kommer gjennom gapet (andelsHoyde: share_height/gap_floor fra
     // rating.py), og da står «havmodell × andel». Ellers (svellet utenfor det tegnede vinduet, eller under 7 s) er fjord-spoten
     // en vanlig kyst-spot i rating.py, og høyden ER kystmodellens tall (fysikk-kontrolløren 07.12.2026). Da sier teksten det,
-    // og at fjordandelen ikke er brukt, så «kystmodell 100 m» aldri står alene på en fjord-spot.
+    // og hvorfor andelen ikke er brukt, så «kystmodell 100 m» aldri står alene på en fjord-spot. Ordlyden er
+    // enkel for vanlige folk (svar.md 08.12.2026 kl. 09.30, S59 3).
     const fjord = !!(s && s.bw_tillit==="fjord");
-    const sone = andel && h.zone!=="langtid" ? (fjord ? "havmodell × andel" : "havmodell") : h.zone==="barentswatch" ? (fjord ? "kystmodell 100 m, ikke fjordandel" : "kystmodell 100 m") : h.zone==="reserve" ? "havmodell" : h.zone==="langtid" ? "langtidsmodell" : null;
+    const sone = andel && h.zone!=="langtid" ? (fjord ? "havmodell × andel" : "havmodell") : h.zone==="barentswatch" ? (fjord ? "kystmodell 100 m (svellet er utenfor vinduet)" : "kystmodell 100 m") : h.zone==="reserve" ? "havmodell" : h.zone==="langtid" ? "langtidsmodell" : null;
     return [ord, sone].filter(Boolean).join(" · ") || "–";
   }
 
