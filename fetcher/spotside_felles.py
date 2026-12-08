@@ -115,6 +115,32 @@ def _watchdog(navn, grense_s):
     t = threading.Timer(grense_s, _kill); t.daemon = True; t.start(); return t
 
 
+def _nb(x, _sett=None):
+    """Hardt mellomrom (07.12.2026, punkt 3 b) leses som vanlig mellomrom i påstandene, så de sammenligner ordene som før.
+    Playwright kan gi tilbake sirkulære objekter: hvert objekt gås gjennom én gang, på plass."""
+    if isinstance(x, str):
+        return x.replace("\xa0", " ")
+    if not isinstance(x, (list, dict)):
+        return x
+    _sett = set() if _sett is None else _sett
+    if id(x) in _sett:
+        return x
+    _sett.add(id(x))
+    nokler = range(len(x)) if isinstance(x, list) else list(x.keys())
+    for k in nokler:
+        x[k] = _nb(x[k], _sett)
+    return x
+
+
+def vask(page):
+    """Tekst fra siden kommer tilbake med vanlige mellomrom (_nb). page.raa_evaluate gir teksten som den står, med hardt mellomrom."""
+    page.raa_evaluate = page.evaluate
+    for navn in ("evaluate", "inner_text", "text_content", "get_attribute"):
+        f = getattr(page, navn)
+        setattr(page, navn, (lambda f: lambda *a, **k: _nb(f(*a, **k)))(f))
+    return page
+
+
 def split_gammelt(fc, **kw):
     """publish.split() uten feltet «langt_fram» (27.11.2026): alle påstandene i denne fila fra før feltet kom, kjører mot
     et varsel uten det. Det er beviset på at et gammelt varsel tegnes som før. Det nye står i «langt fram» nederst i løkka."""
@@ -398,7 +424,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 mobile = vp[0] < 1024
                 ctx = browser.new_context(viewport={"width": vp[0], "height": vp[1]}, color_scheme="dark", locale="nb-NO", timezone_id="Europe/Oslo",
                                           device_scale_factor=2 if mobile else 1, is_mobile=mobile, has_touch=mobile)
-                page = ctx.new_page(); page.set_default_timeout(ELEMENT_TIMEOUT_MS)
+                page = vask(ctx.new_page()); page.set_default_timeout(ELEMENT_TIMEOUT_MS)
                 page.clock.set_fixed_time(T0)
                 page.on("pageerror", lambda e, label=label: errors.append(f"{label}: {e}"))
                 page.on("console", lambda m, label=label: errors.append(f"{label} console: {m.text}") if m.type == "error" and "ERR_FAILED" not in m.text and "404" not in m.text else None)
@@ -663,7 +689,10 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     # Overskriften sier aldri noe annet enn lista (SPEC §8). Hver setning må kjennes igjen - en ukjent setning
                     # er en feil - og sjekkes mot rutene: bare «0» er ingen surf, en rute uten tall (mangler data) er det aldri.
                     assert 1 <= len(hj["set"]) <= 2, f"overskriften skal være én eller to setninger: {hj['set']}"
-                    rader = hj["rader"]
+                    # ukestripa starter i dag (02.12.2026 kl. 15.20), radene og overskriften på dagen radene viser (i morgen etter
+                    # lyset): kolonnene leses fra radenes dag, og dagnavnet uten datoen («to 15» -> «to»)
+                    i0 = (dt.date.fromisoformat(page.evaluate("Front.state.hjemDag")) - TODAY).days
+                    rader = [{**r, "celler": r["celler"][i0:], "cls": r["cls"][i0:], "dager": [d.split()[0] for d in r["dager"][i0:]]} for r in hj["rader"]]
 
                     def kol(dag):
                         dagnavn = {"i dag": WD[TODAY.weekday()], "i morgen": WD[(TODAY.weekday() + 1) % 7]}.get(dag, dag)
@@ -1023,7 +1052,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     fakta = tekst("#spOver .fakta-linje" if mobile else "#spMeta")
                     assert (fakta.startswith("Lys ") if mobile else " Lys " in fakta) and "Oppdatert" in fakta, fakta
                     # retningsskiva: vinduet sies likt som rating.in_sector, og sikkerheten står i kildelinja
-                    assert vindu_tekst(h, SP["unstad"]) in tekst("#spUnder .skive-forkl"), (tekst("#spUnder .skive-forkl"), h["dir_offshore"], h.get("directness"))
+                    forkl_sel = "#spUnder .skive-forkl" if mobile else "#spForkl .skive-forkl"   # PC: forklaringen står under dommen (fase 4 del 2, valg 1 a)
+                    assert vindu_tekst(h, SP["unstad"]) in tekst(forkl_sel), (tekst(forkl_sel), h["dir_offshore"], h.get("directness"))
                     sa = page.get_attribute("#spUnder .skive", "aria-label")
                     inne = any(rating.in_sector(h["dir_offshore"], sec) for sec in rating.window_sectors(SP["unstad"]))
                     assert sa.startswith(f"Unstad kl. {v['hh']}: svell fra {r0(h['dir_offshore'])} grader, {'innenfor' if inne else 'utenfor'} svellvinduet"), sa
@@ -1037,9 +1067,20 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     # kornfotoet: Trykk i lyst tema og Lodd i mørkt, med kreditering under navnet og kortformen under skiva
                     page.wait_for_function("[...document.querySelectorAll('#viewSpot .sp-foto')].some(b => getComputedStyle(b).display !== 'none' && b.naturalWidth > 0)")
                     foto = page.evaluate("[...document.querySelectorAll('#viewSpot .sp-foto')].filter(b => getComputedStyle(b).display !== 'none').map(b => [b.getAttribute('src'), b.alt])")
-                    assert foto == [[f"img/spots/unstad-{'lodd' if scheme == 'mork' else 'trykk'}.jpg", "Satellittbilde av Unstad ovenfra, nord opp"]], foto
-                    for sel in (INN + " > .kredit", "#viewSpot .kredit.liten"):
-                        k = tekst(sel); assert "Sentinel-2" in k and "CC BY 4.0" in k and "Kartverket" in k, (sel, k)
+                    assert foto == [[f"img/spots/unstad-{'lodd' if scheme == 'mork' else 'trykk'}{'' if mobile else '-web'}.jpg", "Satellittbilde av Unstad ovenfra, nord opp"]], foto
+                    k = tekst(INN + " > .kredit"); assert "Sentinel-2" in k and "CC BY 4.0" in k and "Kartverket" in k, k
+                    # 07.12.2026 (punkt 3 d): kildelinja for satellittbildet står én gang over Kilder (rett under toppbildet), ikke også
+                    # under skiva. Og «Kystlinje mangler …» står aldri for brukeren (punkt 3 a).
+                    kred = page.evaluate("() => [...document.querySelectorAll('#viewSpot .kredit')].filter(e => e.offsetParent && /Sentinel-2/.test(e.textContent)).length")
+                    assert kred == 1 and not page.query_selector("#viewSpot .kredit.liten"), f"kildelinja for satellittbildet skal stå én gang: {kred}"
+                    # feiljegeren 07.12.2026 (punkt 3): hele krediteringen er ikke et eget «Bildet:»-avsnitt på mobil, men står i kildeavsnittet,
+                    # som i kildelista nederst på PC
+                    kav = page.evaluate("() => [...document.querySelectorAll('#viewSpot p.kilder')].filter(e => e.offsetParent && /Kilder:/.test(e.textContent)).map(e => e.textContent)")
+                    assert not page.query_selector("#viewSpot p.kilder.foto") and all("Laget av Sentinel-2" in x for x in kav), kav
+                    assert "Kystlinje mangler" not in page.inner_text("#viewSpot") and "Henter kystlinjen" not in page.inner_text("#viewSpot")
+                    # punkt 3 b: ingen vanlig mellomrom mellom tall og enhet i teksten på spotsiden
+                    hengende = page.evaluate(r"() => (document.querySelector('#viewSpot').innerText.match(/.{0,30}\d (m\/s|m|s|cm|km|kJ|t|min|%)(?![\p{L}\p{N}])/gu) || [])")
+                    assert not hengende, f"vanlig mellomrom mellom tall og enhet (skal være hardt): {hengende}"
                     # tilbakeknappen følger stakken: hit kom vi fra Utforsk (PC har toppmenyen i stedet, og regionen lenker til Utforsk)
                     if mobile:
                         assert page.get_attribute("#spotBack", "aria-label") == "Tilbake til Utforsk" and tekst("#spotBack") == "Utforsk", (page.get_attribute("#spotBack", "aria-label"), tekst("#spotBack"))
@@ -1049,7 +1090,22 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert page.locator(".dagvelger.sju .dagknapp.stor").count() == 7, page.locator(".dagvelger.sju .dagknapp").count()
                         etik = page.evaluate("[...document.querySelectorAll('#tstripe .tetik > *')].map(e => e.textContent.replace(/\\s+/g, ' ').trim())")
                         assert etik[:2] == ["Kl.", "Vurdering"] and etik[2] in ("Surf m", "Sjø m", "Surf / sjø m") and etik[3:5] == ["Svell fra", "Vind m/s"] and (len(etik) == 6) == bool(page.query_selector("#tstripe .tsvg")), etik
-                        page.wait_for_selector("#miniKort .minikart path.land")
+                        # ett kompass (fase 4 del 2, valg 1 a): skiva øverst, ingen «Spotten»-figur nederst, forklaringen til skiva under
+                        # dommen, og kolonnene ved dommen slutter høyst 64 px fra hverandre (hullet ved dommen er fylt) fra 1360 px
+                        assert not page.query_selector("#miniKort, .minikart") and page.locator("#spUnder .skive").count() == 1 and page.locator(".skive-forkl").count() == 1
+                        # «Spotten» er flyfotoet (07.12.2026, punkt 2): Kartverkets Sentinel-2 i temaets utgave (Trykk/Lodd, «-kart»), med
+                        # vinduet, fralandssektoren, toppen og målestokken på plater, og bildeteksten uten egen kildelinje (punkt 3 d)
+                        ff = page.evaluate("""() => { const f = document.querySelector('#flyfoto'); if(!f) return null;
+                            return {b: [...f.querySelectorAll('img.ff-b')].filter(i => getComputedStyle(i).display !== 'none').map(i => i.getAttribute('src')),
+                              plater: [...f.querySelectorAll('.ff-plate')].map(p => p.textContent), vindu: f.querySelectorAll('path.ff-vindu').length,
+                              fra: f.querySelectorAll('path.ff-fra:not(.u)').length, aria: f.querySelector('.ff-bilde').getAttribute('aria-label'), fig: f.querySelector('figcaption').textContent}; }""")
+                        assert ff and ff["b"] == [f"img/spots/unstad-{'lodd' if scheme == 'mork' else 'trykk'}-kart.jpg"], ff
+                        vt_ = ", ".join(f"{a}–{b}°" for a, b in ([SP["unstad"]["swell_window"]] if not isinstance(SP["unstad"]["swell_window"][0], list) else SP["unstad"]["swell_window"]))
+                        assert ff["plater"][0] == f"Svellvindu {vt_}" and ff["plater"][1].startswith("Fralands ") and "Topp" in ff["plater"] and ff["plater"][-1] == "500 m", ff
+                        assert ff["vindu"] >= 1 and ff["fra"] >= 1 and ff["aria"].startswith("Satellittbilde av Unstad ovenfra, nord opp.") and "Sentinel" not in ff["fig"], ff
+                        assert page.evaluate("() => [...document.querySelectorAll('#viewSpot .spw-hode .sp-foto')].filter(b => getComputedStyle(b).display !== 'none').map(b => b.getAttribute('src'))") == [f"img/spots/unstad-{'lodd' if scheme == 'mork' else 'trykk'}-web.jpg"]
+                        kol = page.evaluate("['.spw-dom', '.spw-time', '.spw-skive'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().bottom))")
+                        assert page.viewport_size["width"] < 1360 or max(kol) - min(kol) <= 64, f"kolonnene ved dommen (dom, time, skive) slutter på {kol} {where}"
                     shot("unstad-na", scheme); audit("unstad-na")
                     # S38 2 a: etikettene i KL.-blokka, skiva og kildelinja åpner forklaringsarket. Trykkflaten er minst 44 px høy,
                     # fokus er synlig, og Escape lukker arket og gir fokus tilbake til etiketten
@@ -1402,7 +1458,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert linje.startswith(dato) and f"Fra {FRA_NAVN}" in linje and f"Oppdatert {gen:%H:%M}" in linje and linje.endswith(f"{len(OV)} spots"), f"datolinja: {linje}, ventet «{dato} …»"
                         # «Neste 7 dager» per spot i Steinkrøssas region: dagen uten tall er «–», aldri 0
                         page.click(f"#forside [data-fsreg='{OV[MISS_ID]['region']}']"); page.wait_for_selector(f"#forside [data-fsreg='{OV[MISS_ID]['region']}'][aria-pressed='true']")
-                    miss_cells = page.evaluate("""() => { const rad = [...document.querySelectorAll('#viewHjem .regionliste a.favlinje, #forside table.fs-matrise tbody tr')].find(r => r.textContent.includes('Steinkrøssa'));
+                    miss_cells = page.evaluate("""() => { const rad = [...document.querySelectorAll('#viewHjem .regionliste .favrad, #forside table.fs-matrise tbody tr')].find(r => r.textContent.includes('Steinkrøssa'));
                         return rad ? [...rad.querySelectorAll('.uke i, td')].map(c => ({cls: c.className, txt: c.textContent.trim()})) : null; }""")
                     assert miss_cells, "fant ikke Steinkrøssa på Hjem"
                     if mobile:
@@ -1412,7 +1468,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         # nå-timen (S38 1 b) prøves under, i lys, før det lysner og etter midnatt.
                         reg_r = page.evaluate("""() => { const H = Front.helpers, key = Front.state.hjemDag;
                             return [...document.querySelectorAll('#viewHjem .regionliste a.favlinje')].map(r => { const s = DATA.spots.find(s => r.getAttribute('href') === '#spot=' + s.id), b = H.dayBest(s, key);
-                                return {navn: s.name, tall: r.querySelector('.t-listetall').textContent.trim(), st: b.st, meta: r.querySelector('.etikett').textContent, setn: !!r.querySelector('.setn'), uke: r.querySelectorAll('.uke i').length}; }); }""")
+                                return {navn: s.name, tall: r.querySelector('.t-listetall').textContent.trim(), st: b.st, meta: r.querySelector('.etikett').textContent, setn: !!r.querySelector('.setn'), uke: r.parentElement.querySelectorAll('.uke i').length}; }); }""")
                         assert reg_r, "ingen regionrader på Hjem"
                         for r in reg_r:
                             assert r["tall"] == ("" if r["st"] is None else str(min(5, r["st"]))), f"regionraden skal vise dagens tall (dayBest): {r}"
@@ -1468,7 +1524,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             page.evaluate("Front.refresh()"); page.wait_for_timeout(150)
                             lys_ = page.evaluate("""() => { const H = Front.helpers, key = Front.state.hjemDag; return {merk: !!document.querySelector('#viewHjem #hjemMerk'), dag: key, tekst: document.querySelector('#viewHjem').textContent.includes('Tallene gjelder i morgen'),
                                 rader: [...document.querySelectorAll('#viewHjem .regionliste a.favlinje')].map(r => { const s = DATA.spots.find(s => r.getAttribute('href') === '#spot=' + s.id), h = H.naaOf(s), b = H.dayBest(s, key), oh = h ? H.ordOgHoyde(h) : null;
-                                    const e = r.querySelector('.etikett'), ledd = [...e.querySelectorAll('.ledd')], sist = ledd[ledd.length - 1], enh = sist.querySelector('.enh');
+                                    const e = r.querySelector('.etikett'), ledd = [...e.querySelectorAll('.ledd')], sist = ledd[ledd.length - 1], enh = sist.querySelector('.enhet');
                                     return {navn: s.name, st: b.st, tall: r.querySelector('.t-listetall').textContent.trim(), meta: e.textContent, sist: sist.textContent.replace(/\s+/g, ' ').trim().replace(/^· /, ''), aria: r.getAttribute('aria-label'),
                                       mork: !!h && H.mork(h), kjent: !!h && H.known(h), forbud: H.forbudNa(s), ord: oh ? oh.ord.replace(/\s+nå$/, '') + (H.mork(h) ? '' : H.usikkertTillegg(h)) : null, hoyde: oh ? oh.hoyde : null, dagord: b.h ? ratingWord(b.h) : null,
                                       enhStil: enh ? getComputedStyle(enh).textTransform : null, hoyreUt: Math.round(sist.getBoundingClientRect().right - r.getBoundingClientRect().right), overflyt: e.scrollWidth - e.clientWidth}; })}; }""")
@@ -1506,8 +1562,137 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             const r = document.querySelector(`#viewHjem .regionliste a.favlinje[href="#spot=${s.id}"]`), ut = {navn: s.name, meta: r.querySelector('.etikett').textContent.replace(/\\s+/g, ' '), aria: r.getAttribute('aria-label')};
                             delete h.long_sea; Front.refresh(); return ut; }""")
                         assert usk and ", usikkert" in usk["meta"] and ", usikkert" in usk["aria"] and "Nå " not in usk["meta"], f"«usikkert» mangler på dagens ord i regionraden: {usk}"
-                    cell = miss_cells[4]   # T0 er kl. 22:10 - dagens lys er over, ukeradene starter i morgen (PR #12 punkt c), så dag 5 er rute 4
+                    # T0 er kl. 22:10 - dagens lys er over. PC: matrisen starter i morgen (PR #12 punkt c), så dag 5 er rute 4. Mobil: ukestripa
+                    # starter alltid i dag, med grå «–» for i dag (Theodor 02.12.2026 kl. 15.20), så dag 5 er rute 5
+                    cell = miss_cells[5 if mobile else 4]
                     assert ("miss" in cell["cls"] or "tom" in cell["cls"]) and cell["txt"] in ("", "–"), f"dagen uten tall skal være stiplet uten tall på Hjem: {cell}"
+                    # 07.12.2026 (svar.md kl. 14.40, punkt 4): radene og rutene i «Neste 7 dager» er lenker. Navnet åpner spoten, hver rute
+                    # åpner spotsiden på den dagen (#spot=<id>&d=<dag>), med peker og synlig fokusring. Kolonnen for i dag viser «–» når
+                    # lyset er over (ikke en tom kolonne). T0 er kl. 22:10, så én spot utenfor regionen får lys i dag en stund, ellers
+                    # starter uka i morgen og kolonnen for i dag finnes ikke. Mobil: en rute i ukestripa åpner samme dag.
+                    if not mobile:
+                        mx = page.evaluate("""() => { const s = DATA.spots.find(x => x.id === 'farstadsanden'), d0 = s.dager[0], kopi = {...d0};
+                            d0.status = 'dark'; delete d0.lys_til; Front.refresh();
+                            const t = document.querySelector('#forside table.fs-matrise'), dager = [...t.querySelectorAll('thead th')].slice(1);
+                            const rader = [...t.querySelectorAll('tbody tr')].map(tr => ({navn: (tr.querySelector('th a.mx-navn') || {getAttribute(){ return null; }}).getAttribute('href'),
+                              celler: [...tr.querySelectorAll('td')].map(td => { const a = td.querySelector('a.mx-lenke'); return {txt: td.textContent.trim(), href: a ? a.getAttribute('href') : null, peker: a ? getComputedStyle(a).cursor : null, aria: a ? a.getAttribute('aria-label') : null}; })}));
+                            const ut = {idag: dager.findIndex(th => th.classList.contains('idag')), n: dager.length, rader, keys: DATA.spots[0].dager.map(d => d.d)};
+                            Object.keys(d0).forEach(k => delete d0[k]); Object.assign(d0, kopi); Front.refresh(); return ut; }""")
+                        assert mx["idag"] == 0 and mx["n"] == 7 and mx["rader"], mx
+                        for r_ in mx["rader"]:
+                            assert r_["navn"] and r_["navn"].startswith("#spot=") and "&" not in r_["navn"], r_
+                            assert [c_["href"] for c_ in r_["celler"]] == [f"{r_['navn']}&d={k_}" for k_ in mx["keys"][:7]], r_
+                            assert all(c_["peker"] == "pointer" and c_["aria"] for c_ in r_["celler"]), r_
+                            assert r_["celler"][0]["txt"] == "–", f"i dag etter at lyset er over skal vise «–», ikke ingenting: {r_}"
+                        # fokusringen: Tab fra navnet går til første rute, og ringen synes
+                        page.focus("#forside table.fs-matrise tbody tr:first-child a.mx-navn"); page.keyboard.press("Tab")
+                        ring = page.evaluate("() => { const a = document.activeElement; return {cls: a.className, ring: getComputedStyle(a).outlineStyle, w: getComputedStyle(a).outlineWidth}; }")
+                        assert ring["cls"] == "mx-lenke" and ring["ring"] == "solid" and ring["w"] == "2px", ring
+                        # en rute åpner spotsiden på den dagen
+                        href_ = mx["rader"][0]["celler"][2]["href"]
+                        page.click(f"#forside table.fs-matrise a.mx-lenke[href='{href_}']"); page.wait_for_selector("#viewSpot .dagknapp[aria-pressed='true']")
+                        valgt_ = page.get_attribute("#viewSpot .dagknapp[aria-pressed='true']", "data-day")
+                        assert valgt_ == mx["keys"][2], (valgt_, href_)
+                        page.evaluate("location.hash = '#hjem'"); page.wait_for_selector("#forside table.fs-matrise a.mx-lenke")
+                    else:
+                        # feiljegeren 07.12.2026 (punkt 1-2): rutene i ukestripa er ekte lenker UTENFOR lenka til spoten, minst 44 x 44 px,
+                        # med aria-label (spot, dag, dato, tall) og synlig fokusring; ingen rute ligger inni en annen lenke
+                        uk = page.evaluate("""() => { const rad = document.querySelector('#viewHjem .regionliste .favrad'), a = [...rad.querySelectorAll('.ukelenker a.dagrute')];
+                            const alle = [...document.querySelectorAll('#viewHjem a.dagrute')].map(e => e.getBoundingClientRect());
+                            return {href: rad.querySelector('a.favlinje').getAttribute('href'), n: a.length, dag: a[2].querySelector('i').dataset.day, lenke: a[2].getAttribute('href'),
+                                aria: a[2].getAttribute('aria-label'), peker: getComputedStyle(a[2]).cursor, inni: document.querySelectorAll('#viewHjem a.favlinje a, #viewHjem a.favlinje .uke i[data-day]').length,
+                                skjult: !!a[2].closest('[aria-hidden="true"]'), minB: Math.min(...alle.map(r => r.width)), minH: Math.min(...alle.map(r => r.height)),
+                                gruppe: rad.querySelector('.ukelenker').getAttribute('aria-label'), sw: document.documentElement.scrollWidth, vw: innerWidth}; }""")
+                        assert uk["n"] == 7 and uk["peker"] == "pointer" and uk["inni"] == 0 and not uk["skjult"], uk
+                        assert uk["lenke"] == f"{uk['href']}&d={uk['dag']}" and uk["gruppe"].endswith("neste 7 dager"), uk
+                        ord_ = page.evaluate("(l) => { const a = document.querySelector(`#viewHjem a.dagrute[href='${l}']`), k = karakter(Front.helpers.dayBest(DATA.spots.find(s => s.id === decodeURIComponent(l.split('&')[0].slice(6))), l.split('&d=')[1]).h); return [a.getAttribute('aria-label'), k.ord]; }", uk["lenke"]) if re.search(r"\d av 5", uk["aria"]) else None
+                        assert ord_ is None or f"av 5, {ord_[1]}" in ord_[0], f"ordet i ukelenka skal være karakteren, som raden og spotsiden: {ord_}"
+                        assert uk["minB"] >= 44 and uk["minH"] >= 44 and uk["sw"] <= uk["vw"], f"trykkflata i ukestripa skal være minst 44 x 44 px: {uk}"
+                        assert re.match(r"^.+ (mandag|tirsdag|onsdag|torsdag|fredag|lørdag|søndag) \d{1,2}\.\d{1,2}: (\d av 5, .+|Mørkt|Mangler data|Surfing forbudt|Dagens lys er over)$", uk["aria"]), uk["aria"]
+                        for bredde_ in (320, 375):   # minste bredde: stripa bruker sidemargen, aldri vannrett rulling
+                            page.set_viewport_size({"width": bredde_, "height": vp[1]}); page.wait_for_timeout(150)
+                            sm_ = page.evaluate("() => { const a = [...document.querySelectorAll('#viewHjem a.dagrute')].map(e => e.getBoundingClientRect()); return {b: Math.min(...a.map(r => r.width)), h: Math.min(...a.map(r => r.height)), sw: document.documentElement.scrollWidth}; }")
+                            assert sm_["b"] >= 44 - 0.01 and sm_["h"] >= 44 and sm_["sw"] <= bredde_, (bredde_, sm_)
+                        page.set_viewport_size({"width": vp[0], "height": vp[1]}); page.wait_for_timeout(150)
+                        page.focus(f"#viewHjem .regionliste a.dagrute[href='{uk['lenke']}']")
+                        ring_ = page.evaluate("() => { const e = document.activeElement, c = getComputedStyle(e); return {kl: e.className, stil: c.outlineStyle, bredde: c.outlineWidth, synlig: e.matches(':focus-visible')}; }")
+                        page.keyboard.press("Shift+Tab"); page.keyboard.press("Tab")
+                        ring_ = page.evaluate("() => { const e = document.activeElement, c = getComputedStyle(e); return {kl: e.className, stil: c.outlineStyle, bredde: c.outlineWidth, synlig: e.matches(':focus-visible')}; }")
+                        assert ring_["kl"] == "dagrute" and ring_["stil"] == "solid" and ring_["bredde"] == "2px" and ring_["synlig"], ring_
+                        page.click(f"#viewHjem .regionliste a.dagrute[href='{uk['lenke']}']"); page.wait_for_selector("#viewSpot .dagknapp[aria-pressed='true']")
+                        assert page.get_attribute("#viewSpot .dagknapp[aria-pressed='true']", "data-day") == uk["dag"] and page.evaluate("location.hash") == uk["lenke"]
+                        page.evaluate("location.hash = '#hjem'"); page.wait_for_selector("#viewHjem .regionliste a.favlinje")
+                        # ---- ukestripa etter lyset (Theodor 02.12.2026 kl. 15.20, punkt 1-2). T0 er onsdag kl. 22:10: stripa starter i dag med en grå
+                        # «–» og «ON 14», og slutter på tirsdag - aldri på neste onsdag. Ukedag og dato under hver rute ("TO 15"), alle rader ----
+                        st_ = page.evaluate("""() => [...document.querySelectorAll('#viewHjem .ukelenker')].map(u => [...u.querySelectorAll('a.dagrute')].map(a => ({
+                            t: a.querySelector('i').textContent.trim(), cls: a.querySelector('i').className, dag: a.querySelector('i').dataset.day, merke: a.querySelector('b').innerText.trim(),
+                            farge: getComputedStyle(a.querySelector('i')).color, muted: getComputedStyle(document.documentElement).getPropertyValue('--muted').trim()})))""")
+                        assert st_ and page.evaluate("Front.state.hjemMorgen"), "T0 skal være etter lyset (radene gjelder i morgen)"
+                        for rad_ in st_:
+                            assert [c["dag"] for c in rad_] == [(TODAY + dt.timedelta(days=k)).isoformat() for k in range(7)], rad_
+                            assert [c["merke"] for c in rad_] == [f"{WD[(TODAY + dt.timedelta(days=k)).weekday()][:2].upper()} {(TODAY + dt.timedelta(days=k)).day}" for k in range(7)], rad_
+                            assert rad_[0]["t"] == "–" and "over" in rad_[0]["cls"], f"i dag etter lyset skal være grå «–»: {rad_[0]}"
+                        # ---- kartet på Hjem (Theodor 02.12.2026 kl. 15.45 og 16.10): under overskriften, høyst 40 % av første skjerm, kant til kant,
+                        # samme hav i begge temaene, land papir om dagen og bare litt lysere enn havet i mørketid, ingen strek eller glød langs kysten,
+                        # merkene er ruter med dagens tall (samme tall og farge som lista), Kartverket som kilde ----
+                        hk_ = page.evaluate("""() => { const b = document.querySelector('#viewHjem .hjemkart-blokk'), o = document.querySelector('#viewHjem .hjem-overskrift'); if(!b) return null;
+                            const svg = b.querySelector('svg').getBoundingClientRect(), land = b.querySelector('.hk-land'), cs = getComputedStyle(land), hav = getComputedStyle(b.querySelector('.hk-hav')).fill;
+                            const key = Front.state.hjemDag, H = Front.helpers;
+                            const mk = [...b.querySelectorAll('.hk-mk')].map(g => { const ids = g.dataset.ids.split(' '), s = DATA.spots.find(x => x.id === ids[0]), v = Utforsk.valueFor(s, key), t = g.querySelector('.hk-tall');
+                                return {id: ids[0], tall: t ? t.textContent : null, cls: g.getAttribute('class'), ventet: v.rute ? null : String(Math.min(5, v.st)), rute: v.rute || null,
+                                    fyll: getComputedStyle(g.querySelector('.hk-rute')).fill}; });
+                            return {topp: svg.top + scrollY, h: svg.height, w: svg.width, vw: innerWidth, vh: innerHeight, oBunn: o.getBoundingClientRect().bottom + scrollY, hav, land: cs.fill, strek: cs.stroke, filter: cs.filter,
+                                bg: getComputedStyle(document.body).backgroundColor, mk, kilde: b.querySelector('.hjemkart-kilde').textContent, lisens: (() => { const a = b.querySelector('.hjemkart-kilde a'); if(!a) return null; const r = a.getBoundingClientRect(); return {href: a.getAttribute('href'), txt: a.textContent, h: r.height, w: r.width}; })(), aria: b.querySelector('a.hjemkart').getAttribute('aria-label'),
+                                signal: getComputedStyle(document.documentElement).getPropertyValue('--signal').trim()}; }""")
+                        assert hk_, "kartet mangler på Hjem"
+                        assert hk_["topp"] >= hk_["oBunn"] and hk_["h"] <= 0.4 * hk_["vh"] and abs(hk_["w"] - hk_["vw"]) < 1, f"kartet: under overskriften, høyst 40 % av skjermen, kant til kant: {hk_}"
+                        assert hk_["hav"] == "rgb(0, 41, 65)", f"havet skal ha samme farge i begge temaene: {hk_['hav']}"
+                        assert hk_["strek"] == "none" and hk_["filter"] == "none", f"ingen strek eller glød langs kysten: {hk_}"
+                        lum_ = lambda c: (lambda v: 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2])([((x / 255) / 12.92 if x / 255 <= 0.03928 else ((x / 255 + 0.055) / 1.055) ** 2.4) for x in map(int, re.findall(r"\d+", c)[:3])])
+                        kon_ = (lum_(hk_["land"]) + 0.05) / (lum_(hk_["hav"]) + 0.05)
+                        if scheme == "lys":
+                            assert hk_["land"] == hk_["bg"], f"landet skal være papir om dagen: {hk_['land']} mot {hk_['bg']}"
+                        else:
+                            assert 1.1 <= kon_ <= 1.8, f"landet skal være bare litt lysere enn havet i mørketid: {kon_:.2f}"
+                        assert hk_["kilde"].strip() == "Kart: © Kartverket, CC BY 4.0 (bearbeidet)" and hk_["aria"], hk_
+                        assert hk_["lisens"] and hk_["lisens"]["txt"] == "CC BY 4.0" and hk_["lisens"]["href"].startswith("https://creativecommons.org/licenses/by/4.0") and hk_["lisens"]["h"] >= 44, f"lisensen under kartet skal være lenke med 44 px trykkflate: {hk_['lisens']}"
+                        assert hk_["mk"], "ingen merker på kartet"
+                        for m_ in hk_["mk"]:
+                            assert m_["tall"] == m_["ventet"], f"tallet i merket skal være dagens tall fra lista (og ingen tall uten tall): {m_}"
+                            assert (f"r-{m_['ventet']}" in m_["cls"].split()) if m_["ventet"] else (m_["rute"] in m_["cls"].split()), m_
+                        # bytte av region: det samme SVG-elementet og den samme stien (ingen ny tegning), kameraet glir gjennom mellomstillinger,
+                        # og under 4 x CPU-struping er ingen bilder under glidningen lengre enn 100 ms (målt lokalt: høyst 19 ms)
+                        if page.evaluate("[...document.querySelectorAll('.regionvelger [data-region]')].length") > 1:
+                            page.evaluate("() => { document.querySelector('.hk-land').__merket = 1; document.querySelector('.hjemkart-blokk').__merket = 1; }")
+                            cdp.send("Emulation.setCPUThrottlingRate", {"rate": 4})
+                            fra_ = page.evaluate("Front.state.region || ''")
+                            til_ = page.evaluate("(r) => [...document.querySelectorAll('.regionvelger [data-region]')].map(b => b.dataset.region).find(x => x !== r)", fra_ or page.evaluate("document.querySelector('.regionvelger [aria-pressed=\"true\"]').dataset.region"))
+                            page.evaluate("""() => { const R = window.__glid = {k: [], ts: []}; const f = (t) => { R.ts.push(t); const k = HjemKart.kamera(); if(k) R.k.push(Math.round(k.b)); if(R.ts.length < 90) requestAnimationFrame(f); }; requestAnimationFrame(f); }""")
+                            page.click(f".regionvelger [data-region='{til_}']"); page.wait_for_timeout(1500)
+                            gl_ = page.evaluate("""() => { const R = window.__glid, iv = R.ts.slice(1).map((t, i) => t - R.ts[i]);
+                                return {mellom: new Set(R.k).size, maksBilde: Math.max(...iv.slice(3)), samme: document.querySelector('.hk-land').__merket === 1 && document.querySelector('.hjemkart-blokk').__merket === 1, glir: HjemKart.glir()}; }""")
+                            cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
+                            assert gl_["samme"] and not gl_["glir"], f"kartet skal flyttes, ikke tegnes på nytt: {gl_}"
+                            assert gl_["mellom"] >= 4, f"kameraet skal gli gjennom mellomstillinger ved bytte av region: {gl_}"
+                            assert gl_["maksBilde"] < 100, f"glidningen hakker under 4 x CPU-struping: {gl_}"
+                            # prefers-reduced-motion: ingen animasjon, kartet står rett på det nye utsnittet
+                            cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark" if scheme == "mork" else "light"}, {"name": "prefers-reduced-motion", "value": "reduce"}]})
+                            page.click(".regionvelger [aria-pressed='false']")
+                            assert not page.evaluate("HjemKart.glir()"), "ingen glidning med prefers-reduced-motion"
+                            media(scheme)
+                            page.click(".regionvelger [data-region='Troms']"); page.wait_for_timeout(900)
+                            # navnelappene er målt med ekte tekst og holder minst 8 px fra kanten, også på 320 px (feiljegeren 07.12.2026)
+                            for bw_ in (320, 390):
+                                page.set_viewport_size({"width": bw_, "height": 568 if bw_ == 320 else 844}); page.evaluate("Front.refresh()"); page.wait_for_timeout(400)
+                                kant_ = page.evaluate("""() => { const svg = document.querySelector('#viewHjem .hjemkart-svg'), s = svg.getBoundingClientRect();
+                                    return [...svg.querySelectorAll('.hk-navn')].map(t => { const r = t.getBoundingClientRect(); return [t.textContent, Math.round(r.left - s.left), Math.round(s.right - r.right), s.width]; }); }""")
+                                assert kant_ and all(v_ >= 6 and h_ >= 6 for _, v_, h_, _w in kant_), f"navnelapper nærmere kanten enn 8 px (glorien regnet med) på {bw_} px: {kant_}"
+                            page.set_viewport_size({"width": 390, "height": 844}); page.evaluate("Front.refresh()"); page.wait_for_timeout(300)
+                            print(f"designfase 4 ({scheme}): kartet på Hjem ({hk_['h']:.0f} av {hk_['vh']} px, land/hav {kon_:.2f}:1, {len(hk_['mk'])} merker med dagens tall) glir ved bytte av region "
+                                  f"({gl_['mellom']} kamerastillinger, lengste bilde {gl_['maksBilde']:.0f} ms ved 4 x CPU-struping), ukestripa starter i dag med «–» og dato under ukedagen - OK")
+                    # punkt 3 b: ingen vanlig mellomrom mellom tall og enhet på Hjem/forsiden
+                    hengende = page.evaluate(r"() => (document.querySelector('#viewHjem').innerText.match(/.{0,30}\d (m\/s|m|s|cm|km|kJ|t|min|%)(?![\p{L}\p{N}])/gu) || [])")
+                    assert not hengende, f"vanlig mellomrom mellom tall og enhet på Hjem: {hengende}"
                     if not mobile:
                         # forsiden (SPEC §6D): hovedbildet er dagens beste, tabellen «Beste i dag» har samme dagstall som matrisen
                         page.click("#forside [data-fsreg='']"); page.wait_for_selector("#forside [data-fsreg=''][aria-pressed='true']")
@@ -1576,7 +1761,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             set: [...document.querySelectorAll('#viewHjem .hjem-overskrift span')].map(e => e.textContent.trim()),
                             rader: [...document.querySelectorAll('#viewHjem .favliste:not(.regionliste) .favlinje')].map(r => ({navn: r.querySelector('.t-navn').textContent.trim(), tall: r.querySelector('.t-listetall').textContent.trim(),
                                 meta: r.querySelector('.etikett').textContent.trim(), obs: (r.querySelector('.etikett.obs') || {}).textContent || null, href: r.getAttribute('href'),
-                                celler: [...r.querySelectorAll('.uke i')].map(c => c.textContent.trim()), cls: [...r.querySelectorAll('.uke i')].map(c => c.className), setn: (r.querySelector('.setn') || {}).textContent || '', dager: [...r.querySelectorAll('.uke b')].map(c => c.textContent.trim())})),
+                                celler: [...(r.closest('.favrad') || r).querySelectorAll('.uke i')].map(c => c.textContent.trim()), cls: [...(r.closest('.favrad') || r).querySelectorAll('.uke i')].map(c => c.className), setn: (r.querySelector('.setn') || {}).textContent || '', dager: [...(r.closest('.favrad') || r).querySelectorAll('.uke b')].map(c => c.textContent.trim())})),
                             ord: STR.starWords, nullord: [STR.starWords[0], STR.wordSmall, STR.wordMushy, STR.wordTide, STR.wordNotNow.replace(/\\s+nå$/, ''), STR.wordLittleSwell, STR.wordUncertain, STR.wordTooMuchWind, ...Object.values(STR.lowReason)], rediger: (document.querySelector('#favRediger') || {}).textContent || null, fjern: document.querySelectorAll('#viewHjem [data-fjern]').length})"""
                         uten = page.evaluate(HJEM_JS)
                         assert 1 <= len(uten["set"]) <= 2 and not uten["rader"] and uten["rediger"] is None, f"Hjem uten favoritter: {uten}"
@@ -1589,9 +1774,15 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         page.wait_for_selector("#viewHjem .favliste:not(.regionliste) a.favlinje")
                         hj = page.evaluate(HJEM_JS)
                         assert [r["href"] for r in hj["rader"]] and sorted(r["href"] for r in hj["rader"]) == sorted(f"#spot={i}" for i in FAV_IDS), f"favorittlinjene: {hj['rader']}"
+                        hdag = dt.date.fromisoformat(page.evaluate("Front.state.hjemDag"))
                         for r in hj["rader"]:
-                            assert r["tall"] == r["celler"][0] or (r["tall"] == "" and r["celler"][0] in ("", "–")), f"tallet foran {r['navn']} er ikke dagens rute: {r}"
+                            # ukestripa starter alltid i dag (Theodor 02.12.2026 kl. 15.20, punkt 1-2): «ON 14» med grå «–» når lyset er over,
+                            # så tallet foran raden (i morgen) er ruta for den dagen, ikke den første
+                            i0 = (hdag - TODAY).days
+                            assert r["tall"] == r["celler"][i0] or (r["tall"] == "" and r["celler"][i0] in ("", "–")), f"tallet foran {r['navn']} er ikke dagens rute: {r}"
                             assert len(r["celler"]) == 7 and len(r["dager"]) == 7, f"ukeoversikten på {r['navn']}: {r}"
+                            # ukedag og dato under hver rute, i dag først og sju dager på rad
+                            assert r["dager"] == [f"{WD[(TODAY + dt.timedelta(days=k)).weekday()][:2]} {(TODAY + dt.timedelta(days=k)).day}" for k in range(7)], r["dager"]
                             sid = r["href"].split("=")[1]; m = KJORETID.get(sid)
                             # «ca.» foran: tallene er anslag (svar 16.11.2026)
                             kj = None if not m else "ca. " + (f"{m // 60} t" + (f" {m % 60} min" if m % 60 else "") if m >= 60 else f"{m} min")
@@ -1606,7 +1797,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         # står bare mens vinduet er åpent. Spoten med det første vinduet den dagen radene viser, legges til som favoritt,
                         # klokka flyttes til 70 minutter etter at det vinduet er over (samme regel som på PC-forsiden over), og alt settes tilbake.
                         tf = lambda iso: dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
-                        vist = lambda sid, r: next((d for d in OV[sid]["dager"][:2] if WD[dt.date.fromisoformat(d["d"]).weekday()].startswith(r["dager"][0].lower())), None)
+                        vist = lambda sid, r: next((d for d in OV[sid]["dager"][:2] if d["d"] == hdag.isoformat()), None)
                         surfbar = lambda d: bool(d and d.get("slutt") and d.get("h") and (d["h"].get("stars") or 0) >= 1)
                         fdag = vist(FAV_IDS[0], hj["rader"][0])["d"]
                         fvind = sorted((tf(d["slutt"]), i) for i, x in OV.items() for d in x["dager"][:2] if d["d"] == fdag and surfbar(d))
@@ -1775,6 +1966,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     click_mk("unstad"); page.wait_for_selector("#kartKort:not([hidden])")
                     kort = page.text_content("#kartKort")
                     assert "Unstad" in kort and WD[day3.weekday()] in kort, f"kortet skal si Unstad og {WD[day3.weekday()]}: {kort[:120]}"
+                    # ukedagen står aldri uten dato (Theodor 02.12.2026 kl. 15.20, punkt 2): «fredag 16.10 kl. 12»
+                    assert f"{WD[day3.weekday()]} {day3.day}.{day3.month}" in kort, f"kortet skal ha datoen etter ukedagen: {kort[:160]}"
                     sel = next(m for m in markers() if m["id"] == "unstad")
                     assert "sel" in sel["cls"].split() and not sel["bare"], f"valgt markør skal beholde navnet: {sel}"
                     shot("utforsk-dag-valgt", scheme); audit("utforsk-dag-valgt")
@@ -1868,6 +2061,26 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert got == exp, (h_, got)
                     for conf, zone in ((95, "barentswatch"), (80, "barentswatch"), (79, "reserve"), (55, "langtid"), (54, "langtid")):
                         assert page.evaluate("([c, z]) => Spot.sikkerhet({confidence: c, zone: z})", [conf, zone]) == sikkerhet(conf, zone)
+                    # 07.12.2026 (svar.md kl. 14.40, punkt 3 e): teksten følger bw_tillit. En fjord-spot sier aldri bare «kystmodell 100 m»:
+                    # med andelshøyden (share_height/gap_floor) «havmodell × andel», ellers (rating.py regner den som kyst-spot) «kystmodell 100 m (grunn)»: utenfor vinduet bare med kjent retning over 2° utenfor
+                    # det tegnede vinduet, «perioden er under 7 s» inne i vinduet, ellers «andelen er ikke brukt» (fysikk-kontrolløren 08.12.2026). Kyst som før.
+                    for conf, zone, ekstra, tillit, ventet in ((85, "barentswatch", {"share_height": True}, "fjord", "Høy sikkerhet · havmodell × andel"),
+                                                              (60, "reserve", {"gap_floor": True}, "fjord", "Middels sikkerhet · havmodell × andel"),
+                                                              (85, "barentswatch", {}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
+                                                              (85, "barentswatch", {"dir_offshore": 300, "swell_offshore": 2.0, "period": 9}, "fjord", "Høy sikkerhet · kystmodell 100 m (svellet er utenfor vinduet)"),
+                                                              (85, "barentswatch", {"dir_offshore": 32, "swell_offshore": 2.0, "period": 9}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
+                                                              (85, "barentswatch", {"dir_offshore": 33, "swell_offshore": 2.0, "period": 9}, "fjord", "Høy sikkerhet · kystmodell 100 m (svellet er utenfor vinduet)"),
+                                                              (85, "barentswatch", {"dir_offshore": 10, "swell_offshore": 2.0, "period": 6.5}, "fjord", "Høy sikkerhet · kystmodell 100 m (perioden er under 7 s)"),
+                                                              (85, "barentswatch", {"dir_offshore": 10, "swell_offshore": None, "period": 6.5}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
+                                                              (85, "barentswatch", {"dir_offshore": 10, "swell_offshore": 2.0, "period": 6.5, "swell_model": "total_fallback"}, "fjord", "Høy sikkerhet · kystmodell 100 m (andelen er ikke brukt)"),
+                                                              (60, "reserve", {}, "fjord", "Middels sikkerhet · havmodell"), (50, "langtid", {}, "fjord", "Lav sikkerhet · langtidsmodell"),
+                                                              (85, "barentswatch", {}, "kyst", "Høy sikkerhet · kystmodell 100 m"), (85, "barentswatch", {}, None, "Høy sikkerhet · kystmodell 100 m")):
+                        got = page.evaluate("([c, z, e, b]) => Spot.sikkerhet({confidence: c, zone: z, ...e}, b ? {bw_tillit: b, swell_window_tegnet: [345, 30], swell_window: [5, 15]} : {})", [conf, zone, ekstra, tillit])
+                        assert got == ventet, (conf, zone, ekstra, tillit, got)
+                    # 07.12.2026 (punkt 3 b): hardt mellomrom mellom tall og enhet i alt appen skriver (esc), aldri i feltverdier brukeren skrev
+                    for inn_, ut_ in (("1,6 m", "1,6\u00a0m"), ("ca. 7 t fra", "ca. 7\u00a0t fra"), ("5 m/s · kast 7", "5\u00a0m/s · kast 7"), ("80 %", "80\u00a0%"), ("3 sett", "3 sett"), ("2 stjerner", "2 stjerner"), ("kl. 12 i dag", "kl. 12 i dag")):
+                        assert page.raa_evaluate("(s) => esc(s)", inn_) == ut_, (inn_, page.raa_evaluate("(s) => esc(s)", inn_))
+                    assert page.raa_evaluate("() => escRaw('Kari 2 m')") == "Kari 2 m"
                     # ---- 14. svellvinduet: nøyaktig som rating.in_sector ----
                     for sid, d in SP.items():
                         js = page.evaluate("(w) => Array.from({length: 360}, (_, deg) => inSwellWindow(deg, {swell_window: w}))", d["swell_window"])
@@ -2031,7 +2244,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     const k = q('.kredit.linje'), a = k.querySelector('a'), hode = q('.sp-hode, .spw-hode'), hv = q('#hvorfor'); hv.open = true;
                     const rader = [...hv.querySelectorAll('.hv-tab > div')].map(d => [...d.children].map(c => c.textContent.trim()));
                     const ut = {kredit: k.textContent.trim(), kredH: r(k).height,
-                        lenkeH: r(a).height, lenkeB: r(a).width, href: a.getAttribute('href'), hodeH: r(hode).height, kant: cs(hode).boxShadow, hele: (q('.kilder.foto') || document.querySelector('#bunn')).textContent,
+                        lenkeH: r(a).height, lenkeB: r(a).width, href: a.getAttribute('href'), hodeH: r(hode).height, kant: cs(hode).boxShadow, hele: (q('.kilder .foto') || document.querySelector('#bunn')).textContent,
                         tallBunn: r(q('.dom .t-tall')).bottom + scrollY, ordBunn: r(q('.dom-ord b')).bottom + scrollY, hero: parseFloat(cs(q('.t-hero')).fontSize), etikett: parseFloat(cs(q('.etikett')).fontSize),
                         fakta: cs(q('.fakta-linje')).color, ink: cs(document.body).color, rader, hvTekst: hv.textContent, uke2: (q('.uke2 .etikett') || {}).textContent || null, uke2Kant: q('.uke2 .rute') ? cs(q('.uke2 .rute')).borderTopStyle : null,
                         komma: [...document.querySelectorAll('#viewSpot .t-svell .des')].map(e => e.textContent)};
@@ -2039,7 +2252,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 assert f1["kredit"] == "Sentinel-2 · Copernicus/Kartverket · CC BY 4.0" and f1["kredH"] <= 46, f"under toppbildet skal det stå én linje (44 px høy, to linjer ville gitt 88) ({label}): {f1['kredit']!r}, {f1['kredH']} px"
                 assert f1["lenkeH"] >= 44 and f1["lenkeB"] >= 44 and f1["href"].startswith("https://creativecommons.org/licenses/by/4.0"), f"lisenslenka skal ha 44 px trykkflate ({label}): {f1['lenkeH']} x {f1['lenkeB']}"
                 assert "Laget av Sentinel-2" in f1["hele"] and "CESBIO og CNES" in f1["hele"] and "Farger og korn: Nordsurf" in f1["hele"], f"hele krediteringen skal stå under Kilder nederst ({label})"
-                assert round(f1["hodeH"]) == (160 if mobile else 260) and f1["hero"] == (60 if mobile else 96), f"toppbildet og navnet ({label}): {f1['hodeH']}, {f1['hero']}"
+                assert round(f1["hodeH"]) == (160 if mobile else round(min(300, max(260, vp[0] / 4)))) and f1["hero"] == (60 if mobile else 96), f"toppbildet og navnet ({label}): {f1['hodeH']}, {f1['hero']}"
                 assert f1["kant"] != "none" and "0px 0px 0px 1px" in f1["kant"], f"bildet skal ha kant i mørketid ({label}): {f1['kant']}"
                 # dommen (tall og ord) står i første skjermbilde på 390 x 663 og 1200 x 660 (mobil: over fanelinja på 64 px)
                 grense = 663 - 64 if mobile else 660
@@ -2494,7 +2707,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                                     h.update(wind_type="onshore", wind_speed=7.9, gust=12.0)
                     ov_sf, det_sf = split_gammelt(fc_sf)
                     ctx = browser.new_context(viewport={"width": 390, "height": 844}, locale="nb-NO", timezone_id="Europe/Oslo", device_scale_factor=2, is_mobile=True, has_touch=True)
-                    page = ctx.new_page(); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
+                    page = vask(ctx.new_page()); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
                     page.on("pageerror", lambda e, r=runde: errors.append(f"svak vind ({r}): {e}"))
                     route(page)
                     def sf_route(rt, req, ov_sf=ov_sf, det_sf=det_sf):
@@ -2538,7 +2751,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 ov_b, det_b = split_gammelt(fc_b)
                 assert det_b["breivikeidet"]["tide_regel"] is None and det_b["breivikeidet"]["local_rules"]["tide_level"]
                 ctx = browser.new_context(viewport={"width": 1440, "height": 900}, locale="nb-NO", timezone_id="Europe/Oslo", color_scheme="light")
-                page = ctx.new_page(); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
+                page = vask(ctx.new_page()); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
                 page.on("pageerror", lambda e: errors.append(f"S28 Om spotten: {e}"))
                 route(page)
                 def b_route(rt, req, ov_b=ov_b, det_b=det_b):
@@ -2596,7 +2809,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
             if wk:
                 try:
                     ctx = wk.new_context(viewport={"width": 390, "height": 663}, has_touch=True, locale="nb-NO", timezone_id="Europe/Oslo")
-                    page = ctx.new_page(); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
+                    page = vask(ctx.new_page()); page.set_default_timeout(ELEMENT_TIMEOUT_MS); page.clock.set_fixed_time(T0)
                     route(page)
                     page.route("**/data/oversikt.json", lambda rt, req: rt.fulfill(status=200, content_type="application/json", body=OV_BODY))
                     page.goto(f"http://127.0.0.1:{port}/index.html#innstillinger"); page.wait_for_selector("#viewSide:not([hidden]) #omrade")

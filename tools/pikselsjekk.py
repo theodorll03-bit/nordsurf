@@ -36,7 +36,7 @@ OPPSETT = {   # navn: (bredde, høyde, tema, skrift, kontrast)
     "pc1440": (1440, 900, "light", "", None), "pc1440d": (1440, 900, "dark", "", None),
 }
 HULL = ("surf_height", "surf_height_sets", "swell_offshore", "period", "dir_offshore", "energy_swell_kj", "wind_speed", "wind_dir", "gust", "air_temp", "water_temp", "confidence")
-STILER = ("color", "background-color", "background-image", "font-family", "font-size", "font-weight", "font-stretch", "font-style", "line-height", "letter-spacing",
+STILER = ("color", "background-color", "background-image", "font-family", "font-size", "font-weight", "font-stretch", "font-style", "font-variant-numeric", "line-height", "letter-spacing",
           "text-transform", "text-align", "text-decoration-line", "white-space", "display", "position", "top", "right", "bottom", "left", "margin", "padding", "gap",
           "border", "border-radius", "box-shadow", "outline", "opacity", "visibility", "overflow", "flex", "align-items", "justify-content", "grid-template-columns", "grid-template-rows",
           "grid-area", "min-width", "min-height", "max-width", "max-height", "width", "height", "transform", "z-index", "fill", "stroke", "stroke-width", "vertical-align", "cursor", "pointer-events")
@@ -306,7 +306,7 @@ def ta(repo, ut, oppsett, datasett, dekning):
                         ids = ("unstad", "farstadsanden", "steinkrossa") if dsnavn == "vanlig" else ("unstad", "grotfjord", "steinkrossa", "lenangsoyra", "tromvik", "ersfjordstranda", "russelv")
                         for sid in ids:
                             gaa(f"#spot={sid}", "#viewSpot:not([hidden]) .dom")
-                            pg.wait_for_function("id => !document.querySelector('.spw') || document.querySelector('#miniKort svg .land') || /mangler/.test((document.querySelector('#miniKort .kredit')||{}).textContent||'')", arg=sid)
+                            pg.wait_for_function("id => !document.querySelector('.spw') || !document.querySelector('#miniKort') || document.querySelector('#miniKort svg .land') || /mangler/.test((document.querySelector('#miniKort .kredit')||{}).textContent||'')", arg=sid)
                             bilde(f"spot-{sid}")
                             full = sid in ("unstad", "ersfjordstranda")
                             for k in ((1, 2, 3, 4, 5, 6, 8) if full else (1, 3)):

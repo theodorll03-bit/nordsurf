@@ -1212,6 +1212,11 @@ def five_star_losses(hour, spot, wind_parts, local_wind_raw, tide_pen, local_tid
     if (hour.get("wind_speed") is None or hour.get("wind_dir") is None or wind_parts["pen"] > 0 or local_wind_raw > 0
             or not (wind_parts["kind"] == "offshore" or (wind_parts["eff"] is not None and wind_parts["eff"] < FIVE_STAR_CALM_MS))):
         return "wind"
+    # Fysikk-kontrolløren 08.12.2026: en spot der fralandsvind er fri under en grense (Unstad, offshore_calm_ms), får ikke
+    # det femte poenget lettere enn før. Den vanlige fralandskurven med kast holder det fortsatt tilbake (fra 10 m/s).
+    if (wind_parts["kind"] == "offshore" and _offshore_calm(spot) is not None
+            and wind_curve_penalty(effective_wind(hour["wind_speed"], hour.get("gust")), "offshore") > 0):
+        return "wind"
     prefer = _tide_prefer(spot)
     if tide_pen > 0 or local_tide_raw > 0 or (prefer and (hour.get("tide") or {}).get("state") not in prefer):
         return "tide"
@@ -1385,13 +1390,22 @@ def blown_out_wind_ms(spot):
     return calm if calm is not None else BLOWN_OUT_WIND_MS
 
 
-def wind_calm_ms(spot):
+def wind_calm_ms(spot, wt=None):
     """Spotens egen vindgrense i m/s middelvind (wind_local.calm_below_ms), eller None for en spot uten egen
     vindkurve. Følger med hver time som "wind_calm_ms" (bare for spots med egen kurve), så teksten i
     regnestykket, dagens time i henteren (publish.wind_blamed()) og ordet på skjermen (calmWindWord() i
     docs/js/app.js) bruker samme grense som ratingen (fysikk-kontrolløren og feiljegeren 23.11.2026).
-    07.12.2026: None også for en egen kurve uten grense (Unstad), så ordene følger de vanlige grensene der."""
-    return _local_calm_ms(spot)
+    07.12.2026: None også for en egen kurve uten grense (Unstad), så ordene følger de vanlige grensene der.
+    08.12.2026 (Theodor: «fralandsvind er ikke noe problem på Unstad... det er pålandsvinden som ødelegger og blåser
+    ut»): med "offshore_calm_ms" i wind_local gjelder den grensa i timer med fralandsvind (wt "offshore"), så ordet
+    («For mye vind», «Blåst ut») og teksten ikke skylder på fralandsvind under grensa. Andre timer: de vanlige grensene."""
+    calm = _local_calm_ms(spot)
+    if calm is not None:
+        return calm
+    lw = local_wind(spot)
+    if lw and wt == "offshore" and lw.get("offshore_calm_ms") is not None:
+        return float(lw["offshore_calm_ms"])
+    return None
 
 
 def _wind_eff(speed, gust, spot):
@@ -1434,14 +1448,19 @@ def swell_damping(energy_swell_kj):
     return 1.0 - (1.0 - SWELL_DAMP_MIN) * f
 
 
-def _wind_raw_dir(eff, kind, spot, wind_dir):
+def _wind_raw_dir(eff, kind, spot, wind_dir, speed=None):
     """_wind_raw(), men for en spot med egen kurve og "blend_deg" [lo, hi] (bare Unstad, 07.12.2026) glir straffen
     lineært fra pålands (lo grader fra facing og nærmere) til skrått pålands (hi grader og mer). Fysikk-kontrolløren
     07.12.2026: Unstads pålandskurve er så mye strengere enn den skrå at et sprang ved 45° ga 2,3-3,0 poeng forskjell
     for noen få grader vindretning (varselets retning kan bomme med 10-20°). Navnet på vindtypen (wind_type()) er
-    det samme som før. Ukjent retning: som før (pålands)."""
-    raw = _wind_raw(eff, kind, spot)
+    det samme som før. Ukjent retning: som før (pålands).
+    08.12.2026 (Theodor: «fralandsvind er ikke noe problem på Unstad... det er pålandsvinden som ødelegger og blåser
+    ut»): med "offshore_calm_ms" tar fralandsvind ingenting under grensa i middelvind, uansett kast. Over grensa gjelder
+    fralandskurven, lest som de andre."""
     lw = local_wind(spot)
+    if kind == "offshore" and _offshore_calm(spot) is not None and speed is not None and speed < _offshore_calm(spot):
+        return 0.0
+    raw = _wind_raw(eff, kind, spot)
     blend = lw.get("blend_deg") if lw else None
     if not blend or wind_dir is None or kind not in ("onshore", "sideonshore") or spot.get("facing") is None:
         return raw
@@ -1453,29 +1472,61 @@ def _wind_raw_dir(eff, kind, spot, wind_dir):
     return f * _wind_raw(eff, "onshore", spot) + (1 - f) * _wind_raw(eff, "sideonshore", spot)
 
 
+def _offshore_calm(spot):
+    """wind_local.offshore_calm_ms som tall, eller None (bare Unstad, 08.12.2026)."""
+    lw = local_wind(spot)
+    return float(lw["offshore_calm_ms"]) if lw and lw.get("offshore_calm_ms") is not None else None
+
+
+def _offshore_edge_blend(speed, gust, wind_dir, spot, energy_swell_kj):
+    """(f, straff utenfor kanten) når vinden er fralands og innenfor "offshore_edge_deg" grader fra kanten av
+    spotens offshore_wind-sektor, ellers None. f går fra 0 (så langt inn i sektoren) til 1 (på kanten). Straffen
+    utenfor kanten regnes som for vinden én grad utenfor sektoren, med kast og demping fra svellet som der.
+    Fysikk-kontrolløren 08.12.2026: med fralands fritt under 14 m/s på Unstad ble spranget ved 232° og 70° opptil
+    2,8 poeng for én grad (4.12 hadde vinden på 231-242°). Samme grep som blend_deg ved 45° fra facing."""
+    lw = local_wind(spot)
+    deg = lw.get("offshore_edge_deg") if lw else None
+    sector = spot.get("offshore_wind")
+    if not deg or wind_dir is None or not sector or wind_type(wind_dir, spot) != "offshore":
+        return None
+    lo, hi = float(sector[0]), float(sector[1])
+    d_lo, d_hi = angle_diff(wind_dir, lo), angle_diff(wind_dir, hi)
+    d, edge, step = (d_hi, hi, 1.0) if d_hi <= d_lo else (d_lo, lo, -1.0)
+    if d >= float(deg):
+        return None
+    ndir = (edge + step) % 360
+    nkind = wind_type(ndir, spot) or "onshore"
+    npen = _wind_raw_dir(_wind_eff(speed, gust, spot), nkind, spot, ndir, speed)
+    if nkind != "offshore":
+        npen *= swell_damping(energy_swell_kj)
+    return 1.0 - d / float(deg), npen
+
+
 def wind_penalty(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
     """Vindstraff i stjerner (float, avrundes først i rate()). Ukjent vind: 1
-    (ikke full pott). Ukjent retning: verste fall (onshore)."""
-    if speed is None:
-        return 1.0
-    eff = _wind_eff(speed, gust, spot)
-    kind = wind_type(wind_dir, spot) or "onshore"
-    pen = _wind_raw_dir(eff, kind, spot, wind_dir)
-    if kind != "offshore":
-        pen *= swell_damping(energy_swell_kj)
-    return pen
+    (ikke full pott). Ukjent retning: verste fall (onshore). Samme tall som wind_penalty_parts()["pen"]."""
+    return wind_penalty_parts(speed, wind_dir, spot, gust, energy_swell_kj)["pen"]
 
 
 def wind_penalty_parts(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
     """Samme som wind_penalty(), men med leddene til forklaringen:
-    {eff, kind, raw, damp, pen}."""
+    {eff, kind, raw, damp, pen}.
+    08.12.2026 (Unstad, offshore_calm_ms): fralandsvind leses på middelvinden (eff er da middelvinden), som kurven
+    fra 23.11, så den er sammenhengende ved grensa (fysikk-kontrolløren 08.12.2026). Nær kanten av fralandssektoren
+    glir straffen mot vinden utenfor (offshore_edge_deg, _offshore_edge_blend())."""
     if speed is None:
         return {"eff": None, "kind": wind_type(wind_dir, spot), "raw": 1.0, "damp": 1.0, "pen": 1.0}
-    eff = _wind_eff(speed, gust, spot)
     kind = wind_type(wind_dir, spot) or "onshore"
-    raw = _wind_raw_dir(eff, kind, spot, wind_dir)
+    eff = speed if (kind == "offshore" and _offshore_calm(spot) is not None) else _wind_eff(speed, gust, spot)
+    raw = _wind_raw_dir(eff, kind, spot, wind_dir, speed)
     damp = swell_damping(energy_swell_kj) if kind != "offshore" else 1.0
-    return {"eff": eff, "kind": kind, "raw": raw, "damp": damp, "pen": raw * damp}
+    pen = raw * damp
+    edge = _offshore_edge_blend(speed, gust, wind_dir, spot, energy_swell_kj)
+    if edge is not None:
+        f, npen = edge
+        pen = (1.0 - f) * pen + f * npen
+        raw, damp = pen, 1.0
+    return {"eff": eff, "kind": kind, "raw": raw, "damp": damp, "pen": pen}
 
 
 def wind_label(speed, wind_type_):
@@ -1776,7 +1827,7 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
             # vindstyrken, nevnes den ikke. is_blown_out() krever low_hs, og da er potensialet 0 og vinden har ingenting
             # å ta: i dag er det derfor styrken som avgjør, og wind_took_points står som sikring hvis den regelen endres.
             # Bare tekst, ingen poeng eller høyder.
-            strong_wind = blown_out_wind_strong(wind_speed, gust, wt, wind_calm_ms(spot)) is True
+            strong_wind = blown_out_wind_strong(wind_speed, gust, wt, wind_calm_ms(spot, wt)) is True
             cause = "mye vindsjø og sterk vind" if (wind_took_points and wind_speed is not None) or strong_wind else "mye vindsjø"
             items.append(f"Surfehøyde: blåst ut, {cause}, ikke surfbart "
                          f"(BarentsWatch {_fmt_m(hour['bw_height'])} totalt ved punktet)")
@@ -1833,7 +1884,14 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
             damptxt += f", vinden teller først fra {blown_out_wind_ms(spot):.0f} m/s her"
         elif wp is not None and wpp["pen"] < wp - 1e-9:
             damptxt += ", lokal regel strengere"
-        items.append(f"Vind {wind_ms_text(wind_speed, wind_calm_ms(spot))} m/s {label}{gusttxt}{damptxt}: {_fmt_penalty(wp)}")
+        off_calm = wind_calm_ms(spot, wt) if wt == "offshore" and calm_local is None else None
+        if off_calm is not None and _offshore_edge_blend(wind_speed, gust, wind_dir, spot, energy_swell_kj) is not None:
+            # fysikk-kontrolløren 08.12.2026: nær kanten av sektoren teller vinden delvis som vinden rett utenfor
+            gusttxt += " (nær kanten av fralandssektoren, teller delvis som vinden utenfor)"
+        elif off_calm is not None and wind_speed < off_calm:
+            # 08.12.2026 (Unstad, offshore_calm_ms): fralandsvind tar ingenting under grensa
+            gusttxt += f" (fralandsvind teller først fra {off_calm:.0f} m/s middelvind her)"
+        items.append(f"Vind {wind_ms_text(wind_speed, wind_calm_ms(spot, wt))} m/s {label}{gusttxt}{damptxt}: {_fmt_penalty(wp)}")
     if tide_level_line:
         # 22.11.2026: spoten har en myk regel på vannstanden (tide_level_penalty()) - da er «tåler alt» feil.
         # 24.11.2026 (fysikk-kontrolløren, vilkår 2): det samme for en spot med lokal regel på flo og fjære
@@ -2695,7 +2753,7 @@ def rate(hour, spot, _long_sea=True):
         "zero_losses": zero_losses,
         "wind_type": wt,
         # spotens egen vindgrense (bare spots med egen vindkurve) - se wind_calm_ms(). Bare tekst og visning.
-        **({"wind_calm_ms": wind_calm_ms(spot)} if wind_calm_ms(spot) is not None else {}),
+        **({"wind_calm_ms": wind_calm_ms(spot, wt)} if wind_calm_ms(spot, wt) is not None else {}),
         "height": None if h is None else round(h, 2),
         "height_source": source,
         # Surfehøyde (der bølgene brekker) og settene - se breaking_height().

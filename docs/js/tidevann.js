@@ -86,8 +86,8 @@
     if(!lv) return `<div class="tv-les"><span class="tv-h">–</span><span class="tv-neste">Tidevann mangler</span></div>`;
     const nx = nesteEkstrem(ev, ms);
     const neste = !nx ? "" : erNa
-      ? `<b>${cap(nx.type)} ${hm(nx.ms)}</b> · <span class="num">${f1(nx.cm)} m</span> · ${omTekst(nx.ms - nowMs)}`
-      : `Neste: <b>${cap(nx.type)} ${hm(nx.ms)}</b> · <span class="num">${f1(nx.cm)} m</span>`;
+      ? `<b>${cap(nx.type)} ${hm(nx.ms)}</b> · <span class="num">${f1(nx.cm)}&nbsp;m</span> · ${omTekst(nx.ms - nowMs)}`
+      : `Neste: <b>${cap(nx.type)} ${hm(nx.ms)}</b> · <span class="num">${f1(nx.cm)}&nbsp;m</span>`;
     return `<div class="tv-les"><span class="tv-h num">${desTall(f1(lv.cm))}<small>m</small></span>
       <span class="tv-trend">${PIL(lv.stiger)}${lv.stiger ? "Stiger" : "Synker"}</span><span class="tv-neste">${neste}</span></div>`;
   }

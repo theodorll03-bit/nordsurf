@@ -2,12 +2,16 @@
 test_docs_cache.py (som alt går i CI), og kan kjøres for seg: python3 fetcher/test_tokens.py. Ren Python, under ett sekund.
 
 Reglene (docs/css/*.css og <style> i docs/*.html, også inni @media, @container og @supports):
-- padding, margin, gap, row-gap og column-gap: bare 0, auto, %, var(), env() og calc() av dem. Ingen egne px, rem eller em.
-- font-size (og størrelsen i font): var(--t-*), inherit, eller min(), max(), clamp() og calc() med en --t-* i.
-- font-weight (og vekten i font): 400, 500, 600, 800, normal, inherit. 700 er på vei ut (fase 4, PR 2).
+- padding, margin, gap, row-gap og column-gap (og grid-gap, scroll-margin og scroll-padding): bare 0, auto, %, env() og
+  var() av et trinn (--s1 til --s8) eller et navngitt unntak (AVSTAND_VAR), og calc() av dem. Ingen egne px, rem eller em.
+  Trinnene og unntakene har låste verdier (LAAST): en ny variabel med rå verdi, eller en ny verdi på en gammel, gjør testen rød.
+- font-size (og størrelsen i font): var(--t-*), inherit, eller min(), max(), clamp() og calc() med en --t-* i. Bare trinnene i
+  SKRIFT_VAR finnes: en ny --t-* i CSS-en gjør testen rød (de midlertidige --t-gml-* er borte, fase 4 del 2).
+- font-weight (og vekten i font): 400, 500, 600, 800, normal, inherit. 700 og «bold» finnes ikke (fase 4, del 2).
 - Hver var(--x) uten reserve må være definert i CSS-en eller settes fra JS. En tom variabel gir ingen feilmelding,
   bare feil størrelse (16 px) eller luft 0.
-- style="..." i docs/js og docs/index.html: ingen px i padding, margin og gap.
+- style="..." i docs/js og docs/index.html: ingen px i padding, margin og gap. Det samme gjelder style.cssText = "..." og
+  setAttribute("style", "...").
 
 Dagens unntak står i tokens_unntak.txt. Lista kan bare krympe: testen feiler når en ny verdi kommer til, når et unntak
 ikke lenger trengs, og når lista er kortere enn MAKS (da senkes MAKS, så tallet aldri går opp igjen)."""
@@ -23,11 +27,24 @@ from pikselsjekk import regler, uten_kommentarer  # noqa: E402
 UNNTAK = Path(__file__).resolve().parent / "tokens_unntak.txt"
 # Senkes når lista blir kortere, aldri heves. Hevet én gang, 26.11.2026, da main (designfase 3, runde 4 og 5) ble flettet
 # inn med tre verdier som alt var på skjermen: 9 px over «LANG SJØ UTE» og reservestørrelsene for surfetallet (før 165 og 62).
-MAKS = {"avstand": 166, "skrift": 64, "vekt": 29, "js": 4}
-AVSTAND = re.compile(r"^(padding|margin)(-|$)|^(gap|row-gap|column-gap)$")
+MAKS = {"avstand": 8, "skrift": 10, "vekt": 0, "js": 0}
+AVSTAND = re.compile(r"^(padding|margin|scroll-margin|scroll-padding)(-|$)|^(grid-)?(gap|row-gap|column-gap)$")
+# Trinnene (SPEC §4) og de navngitte unntakene, med verdiene de skal ha i :root. Lista er låst (fase 4, del 2): en ny variabel
+# med rå verdi kan ikke brukes i padding, margin eller gap, og verdiene kan ikke endres uten at denne lista endres.
+LAAST = {"--s1": "4px", "--s2": "8px", "--s3": "16px", "--s4": "24px", "--s5": "40px", "--s6": "64px", "--s7": "96px", "--s8": "144px",
+         "--ruteluft": "2px", "--strek-luft": "3px", "--dag4": "12px", "--seksjon-luft": "12.75px", "--trykk-luft": "14px", "--trykkflate": "44px",
+         "--web-kant": "32px", "--vindlag-halv": "1000px"}
+# variabler som regnes ut av de låste: sidemargen på nettsiden, fanelinjas høyde og hvor langt navneplata går ned over bildet.
+# --ny-h er høyden på linja «Ny utgave. Trykk for å oppdatere», målt i app.js (PR 64, flettet inn 08.12.2026): som --nav-h en
+# høyde som holdes av, ikke luft som velges
+AVSTAND_VAR = set(LAAST) | {"--web-marg", "--nav-h", "--ned", "--ny-h"}
 MED_ENHET = re.compile(r"(?<![\w.#-])-?(?:\d+\.?\d*|\.\d+)(?:px|r?em|ch|ex|[dsl]?v[whib]|cq[whib]|vmin|vmax|pt|cm|mm)\b")
 VEKTER = {"400", "500", "600", "800", "normal", "inherit"}
 TILLATT_SKRIFT = re.compile(r"^(inherit|var\(--t-[\w-]+\)|(?:min|max|clamp|calc)\(.*var\(--t-[\w-]+\).*\))$")
+# Skriftskalaen (SPEC §3). Låst liste: en ny --t-* må inn her, og da synes den i en gjennomgang.
+SKRIFT_VAR = {"--t-hero", "--t-tall", "--t-vindu", "--t-svell", "--t-overskrift", "--t-brod", "--t-navn", "--t-listetall", "--t-etikett",
+              "--t-liten", "--t-tekst", "--t-data", "--t-rutetall", "--t-kreditt",
+              "--t-mx-lav", "--t-mx-tre", "--t-mx-hoy", "--t-forsidetall"}   # de fire siste: navngitte unntak for vurderingstallet (valg 3 b)
 # settes av nettleseren eller en annen fil, ikke i docs/css: ingen i dag
 KJENTE_VAR = set()
 
@@ -44,7 +61,7 @@ def css_funn(fil, css):
             continue
         sel = " ".join(sel.split())
         for egenskap, verdi in dekl:
-            if AVSTAND.match(egenskap) and er_tall_uten_null(verdi):
+            if AVSTAND.match(egenskap) and (er_tall_uten_null(verdi) or set(re.findall(r"var\(\s*(--[\w-]+)", verdi)) - AVSTAND_VAR):
                 ut.append(("avstand", fil, sel, egenskap, verdi))
             vekt = storrelse = None
             if egenskap == "font-size":
@@ -55,7 +72,9 @@ def css_funn(fil, css):
                 m = re.match(r"^(?:(?:italic|normal)\s+)?(?:(\d{3}|bold|normal)\s+)?((?:[\w-]+\([^/]*\))|[^\s/]+)(?:\s*/|\s)", verdi)
                 assert m, f"{fil}: leser ikke font: {verdi}"
                 vekt, storrelse = m.group(1), m.group(2)
-            if storrelse is not None and not TILLATT_SKRIFT.match(storrelse):
+            if egenskap.startswith("--t-") and egenskap not in SKRIFT_VAR:
+                ut.append(("skrift", fil, sel, egenskap, verdi))
+            if storrelse is not None and (not TILLATT_SKRIFT.match(storrelse) or set(re.findall(r"var\(\s*(--t-[\w-]+)", storrelse)) - SKRIFT_VAR):
                 ut.append(("skrift", fil, sel, egenskap, verdi))
             if vekt is not None and vekt not in VEKTER:
                 ut.append(("vekt", fil, sel, egenskap, verdi))
@@ -64,12 +83,15 @@ def css_funn(fil, css):
 
 def js_funn(fil, kode):
     ut = []
-    for m in re.finditer(r"style=\\?([\"'])(.*?)\\?\1", kode):
+    for m in list(re.finditer(r"style=\\?([\"'])(.*?)\\?\1", kode)) + list(re.finditer(r"(?:\.cssText\s*\+?=\s*|setAttribute\(\s*[\"']style[\"']\s*,\s*)([\"'`])(.*?)\1", kode)):
         for d in re.split(r";(?![^{]*\})", m.group(2)):
             if ":" in d:
                 p, v = d.split(":", 1)
                 if AVSTAND.match(p.strip()) and er_tall_uten_null(v):
                     ut.append(("js", fil, "style", p.strip(), " ".join(v.split())))
+    # trinnene og skriftskalaen kan ikke få ny verdi fra JS (fysikk-kontrolløren 27.11.2026)
+    for m in re.finditer(r"(?:style=\\?[\"'][^\"'>]*?|setProperty\(\s*[\"'`]|cssText\s*\+?=\s*[\"'`][^\"'`]*?)(--(?:s\d|t-[\w-]+|ruteluft|strek-luft|dag4|seksjon-luft|trykk-luft|trykkflate|web-kant))\b", kode):
+        ut.append(("js", fil, "style", m.group(1), "satt fra JS"))
     for m in re.finditer(r"\.style\.((?:padding|margin)\w*|gap|rowGap|columnGap)\s*=\s*([^;\n]+)", kode):
         if er_tall_uten_null(m.group(2)):
             ut.append(("js", fil, "style", m.group(1), m.group(2).strip()))
@@ -89,6 +111,21 @@ def udefinerte(css, kode):
             if m.group(2) == ")" and m.group(1) not in definert:
                 ut.append((f, m.group(1)))
     return sorted(set(ut))
+
+
+def laaste_feil(css):
+    """Trinnene og de navngitte unntakene skal stå én gang, med verdien i LAAST."""
+    ut = []
+    alt = "\n".join(uten_kommentarer(t) for t in css.values())
+    for navn, verdi in LAAST.items():
+        funnet = re.findall(r"(?<![\w-])" + re.escape(navn) + r"\s*:\s*([^;}]+)", alt)
+        if [x.strip() for x in funnet] != [verdi]:
+            ut.append(f"{navn} skal være {verdi} og stå ett sted, fant {funnet}")
+    # fanelinjas høyde brukes i padding og er ikke et trinn: 64 px på mobil, 0 på nettsiden, ingenting annet
+    hoyder = {x.strip() for x in re.findall(r"(?<![\w-])--nav-h\s*:\s*([^;}]+)", alt)}
+    if hoyder - {"64px", "0px"}:
+        ut.append(f"--nav-h skal være 64px eller 0px, fant {sorted(hoyder)}")
+    return ut
 
 
 def les_unntak(tekst):
@@ -138,8 +175,21 @@ def selvtest():
     assert f("@supports (gap:1px){.a{gap:.5em}}") == [("avstand", "gap", ".5em")]
     assert f(".a{width:7px;top:3px;box-shadow:0 1px 2px red;transform:translate(4px)} /* .b{margin:7px} */") == []
     assert f("@keyframes k{from{margin:7px}} @font-face{font-weight:100 800}") == []
+    # hullene feiljegeren fant 27.11.2026: en ny variabel med rå verdi, grid-gap og scroll-margin, cssText og setAttribute
+    assert f(":root{--mitt:13px} .a{padding:var(--mitt)}") == [("avstand", "padding", "var(--mitt)")]
+    assert f(".a{margin:calc(-1 * var(--s3)) var(--ruteluft);padding:var(--web-marg)}") == [] and f(".a{gap:var(--s9)}") == [("avstand", "gap", "var(--s9)")]
+    assert f(".a{grid-gap:5px;scroll-margin-top:7px}") == [("avstand", "grid-gap", "5px"), ("avstand", "scroll-margin-top", "7px")]
+    assert js_funn("x.js", 'e.style.cssText = "padding:13px;color:red"; e.setAttribute("style", "margin:0 7px")') == [("js", "x.js", "style", "padding", "13px"), ("js", "x.js", "style", "margin", "0 7px")]
+    assert js_funn("x.js", 'h = `<p style="--s3:15px">`; e.style.setProperty("--t-brod", "9px")') == [("js", "x.js", "style", "--s3", "satt fra JS"), ("js", "x.js", "style", "--t-brod", "satt fra JS")]
+    assert js_funn("x.js", 'h = `<p style="--n:8;--y:3px">`; e.style.setProperty("--lx", "9px")') == []
+    assert len(laaste_feil({"a.css": ":root{--nav-h:70px;" + ";".join(f"{k}:{v}" for k, v in LAAST.items()) + "}"})) == 1
+    assert laaste_feil({"a.css": ":root{" + ";".join(f"{k}:{v}" for k, v in LAAST.items()) + "}"}) == []
+    assert len(laaste_feil({"a.css": ":root{" + ";".join(f"{k}:{v}" for k, v in LAAST.items()).replace("--s2:8px", "--s2:9px") + "}"})) == 1
+    assert len(laaste_feil({"a.css": ":root{" + ";".join(f"{k}:{v}" for k, v in LAAST.items()) + "} .b{--s3:15px}"})) == 1
     assert f(".a{font-size:var(--t-brod)} .b{font-size:min(var(--t-tall), 40vw)} .c{font-size:inherit;font:inherit}") == []
     assert f(".a{font-size:13px}") == [("skrift", "font-size", "13px")] and f(".a{font-size:var(--fs-body)}") == [("skrift", "font-size", "var(--fs-body)")]
+    assert f(":root{--t-mitt:13px}") == [("skrift", "--t-mitt", "13px")] and f(".a{font-size:var(--t-gml-15)}") == [("skrift", "font-size", "var(--t-gml-15)")]
+    assert f(".a{font-size:min(var(--t-etikett), var(--t-mitt))}") == [("skrift", "font-size", "min(var(--t-etikett), var(--t-mitt))")]
     assert f(".a{font:700 13px/1.4 var(--mono)}") == [("skrift", "font", "700 13px/1.4 var(--mono)"), ("vekt", "font", "700 13px/1.4 var(--mono)")]
     assert f(".a{font:var(--t-brod)/1.4 var(--mono);font-weight:800}") == [] and f(".a{font-weight:900}") == [("vekt", "font-weight", "900")]
     assert js_funn("x.js", 'h = `<p style="margin:8px 0;width:3px">`; e.style.paddingTop = "4px"') == [("js", "x.js", "style", "margin", "8px 0"), ("js", "x.js", "style", "paddingTop", '"4px"')]
@@ -160,6 +210,8 @@ def main():
         UNNTAK.write_text("\n".join(hode + ["\t".join(x) for x in sorted(funn)]) + "\n", encoding="utf-8")
     tomme = udefinerte(css, kode)
     assert not tomme, f"variabler som brukes, men aldri får en verdi: {tomme}"
+    laas = laaste_feil(css)
+    assert not laas, "trinnene og de navngitte unntakene (LAAST i fetcher/test_tokens.py):\n  " + "\n  ".join(laas)
     unntak = les_unntak(UNNTAK.read_text(encoding="utf-8"))
     f = feil(funn, unntak, MAKS)
     assert not f, "designvariablene (se toppen av fetcher/test_tokens.py):\n  " + "\n  ".join(f)

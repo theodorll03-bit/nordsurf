@@ -60,4 +60,47 @@ print("Alle skript workflowene kjører finnes - OK")
 if os.environ.get("GITHUB_WORKFLOW") != "Hent varsel":
     import test_tokens   # noqa: E402
     test_tokens.main()
+# 07.12.2026 (svar.md kl. 14.40, punkt 2): flyfotoet og toppbildet er Kartverkets Sentinel-2 (CC BY 4.0), aldri EOxCloudless
+# (CC BY-NC-SA, bare i skissene i privat/). Ingen kode, stil, data eller bilde under docs/ nevner eller henter EOx. Bare
+# tekstfilene som forklarer forbudet (*.md) får nevne navnet. Hvert kornfoto har en oppføring i kilder.json fra Kartverket,
+# og alle utgavene appen bruker (topp, skive, nettsidens topp og flyfotoet) finnes for hver spot med bilde.
+import json as _json   # noqa: E402
+_docs = _root / "docs"
+_eox = []
+for _f in _docs.rglob("*"):
+    if not _f.is_file() or _f.suffix.lower() == ".md":
+        continue
+    _b = _f.read_bytes()
+    if b"eox" in _b.lower() if _f.suffix.lower() in (".js", ".css", ".html", ".json", ".svg", ".webmanifest", ".txt") else (b"eox.at" in _b.lower() or b"eoxcloudless" in _b.lower()):
+        _eox.append(str(_f.relative_to(_root)))
+assert not _eox, f"EOx står i docs/: {_eox}"
+_kilder = _json.loads((_docs / "img" / "spots" / "kilder.json").read_text(encoding="utf-8"))
+_sb = (_docs / "js" / "spotbilder.js").read_text(encoding="utf-8")
+_ids = _json.loads(_sb[_sb.index("{"):_sb.rindex("}") + 1])["ids"]
+for _i in _ids:
+    assert "Kartverket" in _kilder[_i]["kilde"] and "Sentinel-2" in _kilder[_i]["kilde"] and _kilder[_i]["lisens"] == "CC BY 4.0", (_i, _kilder.get(_i))
+    for _v in ("", "-skive", "-web", "-kart"):
+        for _tema in ("trykk", "lodd"):
+            assert (_docs / "img" / "spots" / f"{_i}-{_tema}{_v}.jpg").is_file(), f"mangler img/spots/{_i}-{_tema}{_v}.jpg"
+_hemmelige = {s["id"] for s in _json.loads((_root / "spots.json").read_text(encoding="utf-8"))["spots"] if s.get("status") == "hemmelig"}
+assert not (_hemmelige & set(_ids)) and not [f for f in (_docs / "img" / "spots").iterdir() if f.name.split("-trykk")[0].split("-lodd")[0] in _hemmelige], "hemmelig spot har bilde i docs/"
+print(f"Ingen EOx i docs/, {len(_ids)} spots med alle fire kornfoto-utgaver fra Kartverket - OK")
+# kartet på Hjem (docs/geo/hjemkart.json, tools/lag_hjemkart.py) i takt med spots.json: nøyaktig de publiserte spotene
+# (ikke hemmelige, ikke enabled: false), én ramme per region, og hver spot inne i sin ramme (feiljegeren 07.12.2026)
+import math as _math
+_hk = _json.loads((_docs / "geo" / "hjemkart.json").read_text(encoding="utf-8"))
+_alle = _json.loads((_root / "spots.json").read_text(encoding="utf-8"))["spots"]
+_pub = [s for s in _alle if s.get("spot") and s.get("status") != "hemmelig" and s.get("enabled", True) is not False]
+assert _hk.get("spots") == sorted(s["id"] for s in _pub), (
+    "docs/geo/hjemkart.json er ute av takt med spots.json (en spot er lagt til, slått av eller gjort hemmelig) - kjør 'python3 tools/lag_hjemkart.py': "
+    f"bare i fila {sorted(set(_hk.get('spots') or []) - {s['id'] for s in _pub})}, mangler i fila {sorted({s['id'] for s in _pub} - set(_hk.get('spots') or []))}")
+_regioner = {s.get("region") or s.get("area") for s in _pub}
+assert set(_hk["rammer"]) == _regioner, f"hjemkart.json har rammer for {sorted(_hk['rammer'])}, ventet {sorted(_regioner)}"
+_n = 256 * 2 ** _hk["z"]
+for _s in _pub:
+    _x = (_s["spot"]["lon"] + 180) / 360 * _n - _hk["origo"][0]
+    _y = (1 - _math.asinh(_math.tan(_math.radians(_s["spot"]["lat"]))) / _math.pi) / 2 * _n - _hk["origo"][1]
+    _r = _hk["rammer"][_s.get("region") or _s.get("area")]
+    assert _r[0] <= _x <= _r[2] and _r[1] <= _y <= _r[3], f"{_s['id']} ligger utenfor rammen for sin region i hjemkart.json - kjør tools/lag_hjemkart.py"
+print(f"Kartet på Hjem: {len(_pub)} publiserte spots i {len(_regioner)} regioner, i takt med spots.json - OK")
 print("Alle tester ok")

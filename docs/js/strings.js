@@ -156,7 +156,8 @@
       fjernAria: (spot) => `Fjern ${spot} fra favoritter`,
       kjoreAria: (tid, sted) => `${tid} fra ${sted}`,
       ca: "ca.",   // foran kjøretiden: tallene er anslag (Theodors stedfortreder 16.11.2026)
-      kartKilde: "Kart: GSHHS",   // kystlinja i det kompakte kartet (docs/geo/coast.json)
+      kartKilde: {tekst: "Kart: © Kartverket, CC BY 4.0 (bearbeidet)", lisens: "CC BY 4.0", url: "https://creativecommons.org/licenses/by/4.0/"},   // kystlinja i kartet på Hjem (docs/geo/hjemkart.json, CC BY 4.0: endringen opplyses)
+      kartAria: (dag) => `Kart over spotene med tallene for ${dag}. Åpne Utforsk`,   // samme dag som radene (i morgen etter lyset)
       innstillinger: "Innstillinger",
       // «FRA TROMSØ ▾» øverst på mobil-Hjem åpner Innstillinger (designrevisjonen fase 2 punkt 5): det skjermleseren sier
       fraAria: (sted) => `Fra ${sted}. Innstillinger`,
@@ -166,6 +167,9 @@
       // ordet i metalinja når dagen ikke har noe tall, og det som er tapt på vind og tidevann
       forbud: "Surfing forbudt", morktOrd: "Mørkt", over: "Dagens lys er over", mangler: "Mangler data",
       taptVind: (n) => `−${n} vind`, taptTide: (n) => `−${n} tidevann`, apne: "Åpne spoten",
+      // ukestripa på mobil (feiljegeren 07.12.2026): hver rute er en lenke til spotsiden på den dagen
+      ukeGruppe: (navn) => `${navn}, neste 7 dager`,
+      dagrute: (navn, dag, dato, hva) => `${navn} ${dag} ${dato}: ${hva}`,
     },
 
     /* Spotsiden på mobil (design B 4.0, SPEC §6B). Etikettene settes i versaler av CSS. De siste linjene er
@@ -230,6 +234,15 @@
       rader: {kl: "Kl.", vurdering: "Vurdering", tideSub: "over sjøkartnull"},
       spotten: "Spotten", omSpotten: "Om spotten",
       fig: (n, navn) => `Fig. ${n} · ${navn}, nord opp.`,
+      // flyfotoet i «Spotten» (07.12.2026, punkt 2): platene oppå bildet, bildeteksten og etiketten skjermleseren leser
+      ff: {
+        vindu: "Svellvindu", fralands: "Fralands", topp: "Topp",
+        fig: (navn, b, h) => `Fig. 1 · ${navn}, nord opp. Utsnitt ${b} × ${h} km.`,
+        aria: (navn, vindu, fra, vender, svell, inne, skala, langSjo) => [`Satellittbilde av ${navn} ovenfra, nord opp.`,
+          vindu ? `Svellvinduet ${vindu} er tegnet som en kile fra toppen.` : null, fra ? `Fralands ${fra} er en stiplet bue.` : null,
+          vender ? `Den prikkete linja fra toppen viser at stranda vender mot ${vender}.` : null,
+          svell ? `${langSjo ? "Lang sjø ute" : "Svellet ute"} kommer fra ${svell}, ${inne ? "innenfor" : "utenfor"} vinduet.` : null, `Målestokk ${skala} m.`].filter(Boolean).join(" "),
+      },
       kartOsm: "Kart: © OpenStreetMap-bidragsytere",
       om: {vender: "Vender mot", hoyde: "Best høyde", data: "Data"},
       varselFra: (dag, kl) => `Varsel fra ${dag} kl. ${kl}`,

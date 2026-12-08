@@ -25,7 +25,7 @@
    i utsnittet tegnes, og klyngene regnes på nytt høyst én gang per bilde (requestAnimationFrame).
    Ren visning: verdi/ord per spot kommer fra utforsk.js.
 
-   Miniatyren på Hjem (PC) bruker fortsatt docs/geo/coast.json (SVG, Nord-Norge). */
+   Kartet på Hjem (mobil) er docs/js/hjemkart.js, med Kartverkets kyst som statisk fil (designfase 4). */
 (function(){
   // GAP: fra midten av merket til lappen (skiva bak ringen er 26 pt); ADV: bredden på ett tegn i Martian Mono 12/800
   const CLUSTER_PX = 48, PH = 28, GAP = 16, ADV = 8.4;
@@ -444,60 +444,9 @@
     const dl = Math.max(0.03, (Math.max(...la) - Math.min(...la)) * 0.6), dn = Math.max(0.08, (Math.max(...lo) - Math.min(...lo)) * 0.6);
     return [Math.min(...la) - dl, Math.min(...lo) - dn, Math.max(...la) + dl, Math.max(...lo) + dn];
   }
-  /* Det kompakte kartet på Hjem (mobil, SPEC §6A punkt 3, B 4.0 steg 5): 220 pt, kant til kant, samme stil som Utforsk -
-     hav i papir, land i --kartland og grunnvannsbåndet i --data under landet - men som SVG fra coast.json, ikke MapLibre,
-     så Hjem aldri venter på kartbiblioteket. pts: [{id, name, lat, lon, gap, st, tall, ord, miss}] - tall er "" når
-     spoten ikke har noe tall (mangler, mørkt, forbud, dagens lys over), og da står ord («–», «Mørkt») i stedet.
-     Merker nærmere enn 24 pt slås sammen til ett merke med navnene etter hverandre: «TROMVIK · GRØTFJORD 2» når
-     alle har samme tall, ellers tallet eller ordet bak hvert navn («TROMVIK 2 · GRØTFJORD –»), så et tall aldri
-     står for en spot det ikke gjelder (fysikk-kontrolløren 16.11.2026). Tomt når ingen av spotene ligger innenfor
-     coast.json (Lofoten til Lyngen). */
-  function hjemKart(list, W, Hh){
-    if(!coast || !thumbProj) return "";
-    const [w0, s0, e0, n0] = thumbProj.bbox;
-    const inn = list.filter(p=> p.lat!=null && p.lon!=null && p.lat >= s0 && p.lat <= n0 && p.lon >= w0 && p.lon <= e0)
-      .map(p=>({...p, x: thumbProj.x(p.lon), y: thumbProj.y(p.lat)}));
-    if(!inn.length) return "";
-    const asp = W / Hh, xs = inn.map(p=>p.x), ys = inn.map(p=>p.y);
-    // utsnittet: spotene med luft til merker og lapper, aldri tettere enn ca. 50 km i bredden, og innenfor coast.json
-    // (utenfor den finnes ingen kyst - landet ville stoppet i en rett kant)
-    let bw = Math.max(200, (Math.max(...xs) - Math.min(...xs)) * 1.4 + 80), bh = Math.max((Math.max(...ys) - Math.min(...ys)) * 1.5 + 60, bw / asp);
-    bw = Math.min(coast.vw, Math.max(bw, bh * asp)); bh = bw / asp;
-    const klem = (v, lo, hi)=> hi < lo ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v));
-    const vx = klem((Math.max(...xs) + Math.min(...xs)) / 2 - bw / 2, 0, coast.vw - bw), vy = klem((Math.max(...ys) + Math.min(...ys)) / 2 - bh / 2, 0, coast.vh - bh), k = W / bw;
-    const px = inn.map(p=>({...p, sx: (p.x - vx) * k, sy: (p.y - vy) * k}));
-    // sammenslåing innenfor 24 pt (grådig, høyeste tall først; spots uten tall sist)
-    const grupper = [], rang = (p)=> p.tall!=="" ? (p.st||0) : -1;
-    for(const p of px.sort((a, b)=> rang(b) - rang(a))){
-      const g = grupper.find(g=> Math.hypot(g.sx - p.sx, g.sy - p.sy) < 24);
-      if(g) g.m.push(p); else grupper.push({sx: p.sx, sy: p.sy, m: [p]});
-    }
-    // lappene: høyre, venstre, over, under - første plass som ikke treffer et annet merke eller en lapp; ellers bare ringen
-    const opptatt = grupper.map(g=>({x: g.sx - 13, y: g.sy - 13, w: 26, h: 26}));
-    const treff = (r)=> r.x < 4 || r.x + r.w > W - 4 || r.y < 2 || r.y + r.h > Hh - 2 || opptatt.some(q=> r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
-    const ringer = [], lapper = [];
-    for(const g of grupper){
-      const best = g.m[0], stor = (s)=> String(s).toLocaleUpperCase("nb-NO"), bak = (p)=> p.tall!=="" ? p.tall : stor(p.ord || "");
-      // ett felles tall bare når alle i gruppa har et tall og det er det samme; ellers tallet eller ordet bak hvert navn
-      const felles = g.m.every(p=> p.tall!=="" && p.tall===best.tall);
-      const deler = felles ? [[g.m.map(p=> stor(p.name)).join(" · "), best.tall]] : g.m.map(p=> [stor(p.name), bak(p)]);
-      const lengde = deler.reduce((n, [a, b])=> n + a.length + (b ? b.length + 1 : 0), 0) + (deler.length - 1) * 3;
-      const bredde = lengde * ADV, H2 = 16;
-      // et sammenslått merke peker mot vinduet til spoten med høyest tall
-      ringer.push(`<g class="hk-mk r-${best.tall!=="" ? Math.min(5, best.st||0) : 0}${best.miss ? " miss" : ""}" transform="translate(${g.sx.toFixed(1)} ${g.sy.toFixed(1)})">${ringInner(best.gap)}</g>`);
-      const valg = [[g.sx + 16, g.sy - H2 / 2, "start"], [g.sx - 16 - bredde, g.sy - H2 / 2, "end"], [g.sx - bredde / 2, g.sy - 16 - H2, "middle"], [g.sx - bredde / 2, g.sy + 16, "middle"]];
-      const v = valg.find(([x, y])=> !treff({x, y, w: bredde, h: H2}));
-      if(!v) continue;
-      const [x, y, anker] = v; opptatt.push({x, y, w: bredde, h: H2});
-      const tx = anker === "start" ? x : anker === "end" ? x + bredde : x + bredde / 2;
-      lapper.push(`<text class="hk-lapp" x="${tx.toFixed(1)}" y="${(y + 12).toFixed(1)}" text-anchor="${anker}">${deler.map(([a, b])=> `${esc(a)}${b ? ` <tspan>${esc(b)}</tspan>` : ""}`).join(" · ")}</text>`);
-    }
-    return `<svg class="hjemkart-svg" viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-      <g transform="scale(${k.toFixed(4)}) translate(${(-vx).toFixed(1)} ${(-vy).toFixed(1)})"><path class="vann" d="${coast.d}"/><path class="land" d="${coast.d}"/></g>${ringer.join("")}${lapper.join("")}</svg>`;
-  }
   // åpnes appen rett på Utforsk, lastes MapLibre parallelt med varseldataene i stedet for etter dem
   if(/^#utforsk/.test(location.hash)) loadLib().catch(()=>{});
   window.addEventListener("hashchange", ()=>{ if(/^#utforsk/.test(location.hash)) loadLib().catch(()=>{}); });
   window.Kart = { lag: Lag, init, loadLib, setCoast, setArea, setExtent: (e, a)=> Lag.setExtent(e, a), setSelected, redraw: ()=> draw(), offMapSpots, screenOf, extentOf, covers: (la, lo)=> Lag.covers(la, lo),
-    setWind, setWedge, hitClass, ringSvg, midtVindu, hjemKart, sentrum: ()=> map ? map.getCenter() : null, zoom: ()=> map ? map.getZoom() : null };
+    setWind, setWedge, hitClass, ringSvg, midtVindu, sentrum: ()=> map ? map.getCenter() : null, zoom: ()=> map ? map.getZoom() : null };
 })();

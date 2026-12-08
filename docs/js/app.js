@@ -2,7 +2,7 @@
    Ren visning: ALLE tall kommer fra varselet (docs/data/oversikt.json og spots/<id>.json, S2) slik fetcher/rating.py
    skrev dem - appen regner aldri stjerner eller høyder selv. Tekster i js/strings.js,
    forklaringer i js/explain.js, grafen i js/chart.js. Vanlig <script>, ikke modul -
-   js/map.js bruker flere av funksjonene her (tallHtml, heightMForDisplay, openSheet ...). */
+   js/map.js bruker flere av funksjonene her (heightMForDisplay, openSheet ...). */
 /* ---------- Oppsett ---------- */
 const TZ = "Europe/Oslo";
 const LOG_KEY = "nordsurf.logs.v1";
@@ -113,7 +113,13 @@ function relDayShort(d){
   return fmtDayShort.format(d).replace(/\.$/,"");
 }
 function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
-function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function escRaw(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+// Hardt mellomrom mellom tall og enhet overalt i appen (Theodor 07.12.2026, svar.md kl. 14.40, punkt 3 b: «1,6 m» ble brutt slik
+// at «m» sto alene på neste linje under «Tidevann»). All tekst appen skriver går gjennom esc(), så regelen står her én gang.
+// Feltverdier brukeren selv har skrevet (navn, repo, nøkkel) bruker escRaw() og endres aldri.
+const ENHET_RE = /(\d) (?=(?:m\/s|cm|mm|km|kJ|kW|min|grader|°C|m|s|t|%)(?![\p{L}\p{N}]))/gu;
+function hardtMellomrom(s){ return String(s).replace(ENHET_RE, "$1\u00a0"); }
+function esc(s){ return escRaw(hardtMellomrom(s)); }
 // Store mono-tall («0,7»): desimalkommaet pakkes i .des, som trekker sifrene sammen (ui.css). Bare visning.
 // Et spenn («1,4–1,7», surfehøyden og settene i KL.-blokka, fase 3) har to komma: begge pakkes.
 function desTall(txt){ return esc(txt).replace(/,/g, '<span class="des">,</span>'); }
@@ -369,12 +375,6 @@ function ratingWordExplain(h){
   const w = ratingWord(h); return (STR.wordExplain && STR.wordExplain[w]) || null;
 }
 // Vurderingen vises som tallet 0-5 (design B 4.0, SPEC §5): det samme tallet som stjernene var, bare vist som tall.
-// tallHtml: tallet alene, stort (korall fra 4, ellers blekk, 0 dempet). `lost` = poeng tapt på vind eller tidevann
-// (leses opp; på skjermen skriver spotsiden grunnen ut som tekst, «−1 tidevann»).
-function tallHtml(n, lost, big){
-  const v = Math.min(5, n||0);
-  return `<span class="rtall${big?" big":""} r-${v}" role="img" aria-label="${esc(STR.starsAria(v, lost||0))}"><b>${v}</b></span>`;
-}
 // ruteHtml: tallet i en 24 px rute (korall fylt fra 4, ellers omriss). `cls` i stedet for tall: «miss» (data mangler,
 // skravur), «mork» (mørk time, ingen vurdering) eller «forbud» - da er ruta tom og ordet ved siden av sier hvorfor.
 // Seksjonsstart (SPEC §4): den doble streken, tittelen til venstre og en kommentar i dempet til høyre. Brukt av Søk,
@@ -396,16 +396,16 @@ function loggSeksjon(deler){
   return ut.join("");
 }
 // Vinkelen til venstre («tilbake»). Størrelsen styres av CSS, eller settes her i px.
-function vinkel(px){ return `<svg viewBox="0 0 24 24"${px ? ` width="${px}" height="${px}"` : ""} aria-hidden="true"><path d="M15 5 L8 12 L15 19" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"/></svg>`; }
+// Ett pilsett (designfase 4, del 2). vinkel(): «åpne», «lukk», «tilbake» og «videre» er samme vinkel i fire retninger, alltid
+// 2 px strek. retningspil(): drage-pilen for retning. Den får retningen noe kommer FRA og peker dit det går. Fylt betyr
+// «i vinduet» (svell) eller «fralands» (vind), omriss alt annet. Kartets vindstreker er en egen figur.
+const VINKEL_ROT = {venstre: 0, opp: 90, hoyre: 180, ned: 270};
+function vinkel(px, retning, cls){ return `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24"${px ? ` width="${px}" height="${px}"` : ""} aria-hidden="true"><path d="M15 5 L8 12 L15 19"${VINKEL_ROT[retning] ? ` transform="rotate(${VINKEL_ROT[retning]} 12 12)"` : ""} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" vector-effect="non-scaling-stroke"/></svg>`; }
+function retningspil(fra, fylt, px, cls){ return `<svg${cls ? ` class="${cls}"` : ""} viewBox="0 0 24 24" width="${px || 13}" height="${px || 13}" aria-hidden="true" style="transform:rotate(${(Math.round(fra) + 180) % 360}deg)"><path d="M12 2 L19.5 20 L12 15.5 L4.5 20 Z" fill="${fylt ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="miter"/></svg>`; }
 function ruteHtml(n, cls){
   if(cls) return `<span class="vurd vurd-m rute ${cls}" aria-hidden="true"></span>`;
   const v = Math.min(5, n||0);
   return `<span class="vurd vurd-m rute r-${v}" role="img" aria-label="${esc(STR.starsAria(v, 0))}">${v}</span>`;
-}
-function windArrowHtml(h){
-  if(!h || h.wind_dir==null) return "";
-  // pila peker dit vinden BLÅSER (fra-retning + 180), som værpiler flest
-  return `<span class="wind-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" style="--rot:${Math.round(h.wind_dir+180)}deg"><path d="M12 3l5 7h-3v11h-4V10H7z"/></svg></span>`;
 }
 // Spoten har en myk regel på vannstanden der lavere vann er bedre (local_rules.tide_level i spots.json og
 // rating.tide_level_penalty(): ingen straff opp til full_below_cm, så økende mot max_at_cm). Da sies tidevannet
@@ -604,15 +604,15 @@ function detailsGrid(s, h, t){
   const calN = "transfer og surf-faktor";
   return `<div class="grid">
     ${tapCell("surf_height", STR.cell.surf, esc(surfHeadline(h)), "")}
-    ${tapCell("hs", STR.cell.hs, h.height!=null?`${nf1.format(h.height)} m`:"–", hsN)}
+    ${tapCell("hs", STR.cell.hs, h.height!=null?`${nf1.format(h.height)}&nbsp;m`:"–", hsN)}
     ${tapCell("swell", STR.cell.swell, swellV, swellN)}
     ${tapCell("energy", STR.cell.energy, kjText(h)||"–", h.swell_model==="total_fallback" ? esc(STR.kjEstimateSub) : (h.swell_offshore!=null?"svellenergi":"med totalhøyde, anslag"))}
     ${tapCell("windsea", STR.cell.share, shareV, shareN)}
     ${tapCell("direction", STR.cell.direction, dirV, dirN)}
     ${tapCell("exposure", STR.cell.exposure, h.transfer!=null?`${nf0.format(h.transfer*100)} %`:"–", STR.transferSub)}
-    ${tapCell("windsea", STR.cell.windsea, h.secondary_swell_height!=null?`${nf1.format(h.secondary_swell_height)} m`:"–", h.secondary_swell_height!=null?`${esc(STR.fromDir(compass(h.secondary_swell_dir)))}${h.secondary_swell_period!=null?`, ${nf0.format(h.secondary_swell_period)} s`:""}`:"")}
+    ${tapCell("windsea", STR.cell.windsea, h.secondary_swell_height!=null?`${nf1.format(h.secondary_swell_height)}&nbsp;m`:"–", h.secondary_swell_height!=null?`${esc(STR.fromDir(compass(h.secondary_swell_dir)))}${h.secondary_swell_period!=null?`, ${nf0.format(h.secondary_swell_period)} s`:""}`:"")}
     ${tapCell("period", STR.cell.period, h.period!=null?`${nf0.format(h.period)} s`:"–", h.bw_period!=null?`BarentsWatch ${nf0.format(h.bw_period)} s ved punktet`:"")}
-    ${tapCell("wind", STR.cell.wind, h.wind_speed!=null?`${windMsText(h)} m/s`:"–", windN)}
+    ${tapCell("wind", STR.cell.wind, h.wind_speed!=null?`${windMsText(h)}&nbsp;m/s`:"–", windN)}
     ${tapCell("tide", STR.cell.tide, esc(tideNow), `${tide?esc(STR.tideNext(tide.type, fmtTime.format(new Date(tide.time))))+". ":""}${esc(!(s.tide && s.tide.length) && tideLowBest(s) ? tideLowBestTekst(s) : STR.tidePref(s.tide))}`)}
     ${tapCell("sources", lt.k, esc(lt.v), esc(lt.n))}
     ${tapCell("sources", STR.cell.temps, esc(STR.temps(water, air)), "")}
@@ -897,82 +897,6 @@ function currentHour(spot){
   const now = Date.now();
   let idx = (spot.hours||[]).findIndex(h => new Date(h.t).getTime() + 36e5 > now);
   return Math.max(0, idx);
-}
-
-/* ---------- Rapporter ---------- */
-const WIND_IMPRESSION_WORD = STR.reportWind;
-function reportItemHtml(r){
-  const mine = !!(window.Auth && Auth.state.user && r.user_id === Auth.state.user.id);
-  const name = r.profiles && r.profiles.display_name ? esc(r.profiles.display_name) : "Ukjent";
-  const d = new Date(r.created_at);
-  const extras = [
-    r.wave_height_m!=null ? `${nf1.format(r.wave_height_m)} m` : null,
-    r.wind_impression ? WIND_IMPRESSION_WORD[r.wind_impression] : null,
-  ].filter(Boolean).join(" · ");
-  return `<div class="report">
-    <div class="report-head">
-      <b>${name}</b>
-      <span class="report-time">${relDay(d)} kl. ${fmtTime.format(d)}</span>
-      ${mine?`<button type="button" class="report-del" data-id="${esc(r.id)}">Slett</button>`:""}
-    </div>
-    ${extras?`<p class="report-extras">${esc(extras)}</p>`:""}
-    <p class="report-text">${esc(r.text)}</p>
-  </div>`;
-}
-function reportFormHtml(){
-  const a = window.Auth && Auth.state;
-  if(!a || !a.user){
-    return `<p style="color:var(--muted);padding:14px 0">Logg inn for å se og skrive rapporter.</p>`;
-  }
-  if(!a.profile){
-    return `<p style="color:var(--muted);padding:14px 0">Sett et visningsnavn i <a href="#" id="gotoKonto">Innstillinger</a> før du kan skrive rapporter.</p>`;
-  }
-  return `<div class="report-form">
-    <textarea id="reportText" maxlength="500" rows="3" placeholder="Hvordan var det i vannet?"></textarea>
-    <div class="report-form-row">
-      <label for="reportWave">Bølgehøyde</label>
-      <input type="number" id="reportWave" step="0.1" min="0" max="10" placeholder="m">
-      <label for="reportWind">Vind</label>
-      <select id="reportWind">
-        <option value="">Ikke oppgitt</option>
-        <option value="offshore">${STR.reportWind.offshore}</option>
-        <option value="onshore">${STR.reportWind.onshore}</option>
-        <option value="side">Sidevind</option>
-        <option value="stille">Stille</option>
-      </select>
-    </div>
-    <div class="row-btns"><button class="primary" id="reportSend">Del rapport</button></div>
-  </div>`;
-}
-async function loadReportsUI(spotId){
-  const el = $("#reportsSection");
-  if(!el) return;
-  const a = window.Auth && Auth.state;
-  if(!a || !a.ready){ el.innerHTML = `<p style="color:var(--muted);padding:14px 0">Laster…</p>`; return; }
-  let listHtml = "";
-  if(a.user){
-    const reports = await Auth.listReports(spotId);
-    listHtml = reports.length ? reports.map(reportItemHtml).join("") : `<p style="color:var(--muted);padding:14px 0">Ingen rapporter ennå.</p>`;
-  }
-  if($("#reportsSection") !== el) return; // spot byttet mens vi ventet
-  el.innerHTML = listHtml + reportFormHtml();
-  const gk = $("#gotoKonto");
-  if(gk) gk.onclick = (e)=>{ e.preventDefault(); Front.go("innstillinger"); };
-  const send = $("#reportSend");
-  if(send) send.onclick = async ()=>{
-    const text = $("#reportText").value.trim();
-    if(!text) return;
-    const wave = $("#reportWave").value ? parseFloat($("#reportWave").value) : null;
-    const wind = $("#reportWind").value || null;
-    send.disabled = true;
-    try{ await Auth.postReport(spotId, text, wave, wind); await loadReportsUI(spotId); toast("Rapport delt"); }
-    catch(e){ toast("Kunne ikke dele rapport: " + e.message); send.disabled = false; }
-  };
-  document.querySelectorAll(".report-del").forEach(b=>b.onclick=async ()=>{
-    if(!confirm("Slette denne rapporten?")) return;
-    try{ await Auth.deleteReport(b.dataset.id); await loadReportsUI(spotId); }
-    catch(e){ toast("Kunne ikke slette: " + e.message); }
-  });
 }
 
 /* ---------- Logger ---------- */
@@ -1346,7 +1270,7 @@ function accountSectionHtml(){
     <div class="form">
       <p>Innlogget som ${esc(a.user.email)}.</p>
       <label for="authName">Visningsnavn</label>
-      <input type="text" id="authName" maxlength="30" placeholder="Kari" value="${esc(name)}">
+      <input type="text" id="authName" maxlength="30" placeholder="Kari" value="${escRaw(name)}">
       <div class="row-btns"><button class="primary" id="authSaveName">Lagre navn</button></div>
       <div class="row-btns"><button class="ghost" id="authLogout">Logg ut</button></div>
       <div class="row-btns"><button class="ghost" id="authDelete">Slett konto</button></div>
@@ -1417,8 +1341,8 @@ function renderSettings(){
     ${sekHtml("Sikkerhetskopi av logger")}
     <div class="form">
       <p>Loggene lagres i et privat GitHub-repo. Da mister du dem ikke, og varselet lærer av dem automatisk.</p>
-      <label for="syncRepo">Repo</label><input type="text" id="syncRepo" placeholder="brukernavn/nordsurf-logger" value="${esc(cfg.repo||"")}" autocapitalize="off" autocorrect="off" spellcheck="false">
-      <label for="syncToken">Tilgangsnøkkel</label><input type="password" id="syncToken" placeholder="github_pat_..." value="${esc(cfg.token||"")}" autocomplete="off">
+      <label for="syncRepo">Repo</label><input type="text" id="syncRepo" placeholder="brukernavn/nordsurf-logger" value="${escRaw(cfg.repo||"")}" autocapitalize="off" autocorrect="off" spellcheck="false">
+      <label for="syncToken">Tilgangsnøkkel</label><input type="password" id="syncToken" placeholder="github_pat_..." value="${escRaw(cfg.token||"")}" autocomplete="off">
       <p>${status}</p>
       <div class="row-btns"><button class="primary" id="saveSync">Lagre og synk</button></div>
     </div>

@@ -152,7 +152,7 @@ def main():
                     # det leses, og minst én setning må ha en høyde, ellers kan ikke vakten slå til.
                     page.evaluate("() => { window.__authV = window.Auth; window.Auth = {state: {ready: true, user: {id: 't'}, profile: null, favorites: new Set(DATA.spots.slice(0, 30).map(s => s.id))}, toggleFavorite: async () => {}}; Front.refresh(); }")
                     page.wait_for_selector("#viewHjem .favliste:not(.regionliste) a.favlinje")
-                    setn = page.evaluate("[...document.querySelectorAll('#viewHjem .favliste:not(.regionliste) a.favlinje .setn')].map(e => e.textContent.trim())")
+                    setn = page.evaluate("[...document.querySelectorAll('#viewHjem .favliste:not(.regionliste) a.favlinje .setn')].map(e => e.textContent.trim().replace(/\\u00a0/g, ' '))")   # hardt mellomrom før enheten (07.12.2026) leses som vanlig
                     hoyder = [m for t in setn for m in re.findall(r"\d+(?:,\d)?(?:–\d+(?:,\d)?)? m(?![/\w])", t)]
                     assert hoyder, f"ingen av favorittsetningene har en høyde, så vakten mot «0,0» prøver ingenting: {setn[:5]}"
                     txt = hoyder + [d for t in setn for d in t.replace(".", "").split(", ")]
@@ -161,19 +161,22 @@ def main():
                     uke = page.evaluate("[...document.querySelectorAll('#viewHjem .uke i')].map(e => e.textContent.trim())")
                     tomme = page.evaluate("[...document.querySelectorAll('#viewHjem .uke i.miss, #viewHjem .uke i.dark, #viewHjem .uke i.forbud, #viewHjem .uke i.over')].map(e => e.textContent.trim())")
                     heads = page.evaluate("[...document.querySelectorAll('#viewHjem .regionliste .uke b')].map(e => e.textContent.trim())")
-                    idag = page.query_selector("#viewHjem .uke b.idag, #viewHjem .uke i.over")
+                    # ukestripa på mobil starter alltid i dag (Theodor 02.12.2026 kl. 15.20): etter mørket er i dag første rute, grå «–»
+                    forste = page.evaluate("[...document.querySelectorAll('#viewHjem .regionliste .ukelenker')].map(u => [u.querySelector('i').className, u.querySelector('i').textContent.trim(), u.querySelector('b').className])")
+                    assert forste and all("over" in c and t == "–" and b == "idag" for c, t, b in forste), forste[:3]
+                    idag = None
                 else:
-                    txt = page.evaluate("[...document.querySelectorAll('#forside td.fs-sv, #forside td.fs-bst, #forside .fs-fakta')].map(e => e.textContent.trim())")
+                    txt = page.evaluate("[...document.querySelectorAll('#forside td.fs-sv, #forside td.fs-bst, #forside .fs-fakta')].map(e => e.textContent.trim().replace(/\\u00a0/g, ' '))")
                     uke = page.evaluate("[...document.querySelectorAll('#forside .t-listetall, #forside .fs-tall, #forside .fs-matrise .mx')].map(e => e.textContent.trim())")
                     # celler uten tall (mangler, mørkt, forbud, over) har ord eller «–», aldri et siffer
                     tomme = [t for t in page.evaluate("[...document.querySelectorAll('#forside .fs-matrise td.tom')].map(e => e.textContent.trim())") if re.search(r"\d", t)]
                     heads = page.evaluate("[...document.querySelectorAll('#forside .fs-matrise thead th, #forside .fs-seg button')].map(e => e.textContent.trim())")
                     idag = page.query_selector("#forside .fs-matrise thead th.idag")
                 assert not any(t in ("0,0", "0", "0 m") or t.startswith("0,0") for t in txt), [t for t in txt if t.startswith("0")][:5]
-                assert uke and all(t in ("0", "1", "2", "3", "4", "5") or (mobile and t == "") for t in uke), [t for t in uke if len(t) != 1][:5]
-                assert not any(tomme), [t for t in tomme if t][:5]
+                assert uke and all(t in ("0", "1", "2", "3", "4", "5") or (mobile and t in ("", "–")) for t in uke), [t for t in uke if len(t) != 1][:5]
+                assert not any(t not in ("", "–") for t in tomme), [t for t in tomme if t][:5]
                 assert heads and not any(h.startswith("I dag") for h in heads) and not idag, heads[:8]
-                print(f"PR #12 a-c ({label}): valgt region «{chip['txt']}» synlig, rekkefølge nord-sør, ingen «0,0», tabellen starter på i morgen etter mørket - OK")
+                print(f"PR #12 a-c ({label}): valgt region «{chip['txt']}» synlig, rekkefølge nord-sør, ingen «0,0», tabellen (PC) starter på i morgen og ukestripa (mobil) på i dag med «–» etter mørket - OK")
                 # ROADMAP K del C.4: «Foreløpig»/«Forbud nå» ved navnet, og ikke som dagens beste (hovedbildet på PC)
                 # «Beste økt» er borte på mobil (B 4.0 steg 5, Theodors svar 16.11.2026 punkt 3b); på PC er hovedbildet dagens beste
                 best_name = page.text_content("#forside .fs-helt .fs-navn").strip() if page.query_selector("#forside .fs-helt") else "(ikke på mobil)"

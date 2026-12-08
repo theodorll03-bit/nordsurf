@@ -153,7 +153,7 @@ def main():
 
                     def tide_rad():
                         return page.evaluate("""(() => { const m = [...document.querySelectorAll('#spOver .maal')].find(m => m.querySelector('.etikett').textContent.trim() === 'Tidevann');
-                            return m ? {v: m.querySelector('.mv').textContent.replace(/\s+/g, ' ').trim(), u: m.querySelector('.mu').textContent.replace(/\s+/g, ' ').trim()} : null; })()""")
+                            return m ? {v: m.querySelector('.mv').textContent.replace(/\s+/g, ' ').trim(), u: m.querySelector('.mu').textContent.replace(/\s+/g, ' ').trim(), pil: (p => p ? +(/rotate\((\d+)deg\)/.exec(p.getAttribute('style')) || [])[1] : null)(m.querySelector('.mu svg.tpil'))} : null; })()""")
 
                     def valgt_t(sid):
                         i = page.evaluate("(() => { const inp = document.querySelector('#tstripeVelg'); return +document.querySelector(`#tstripe .tk[data-k='${inp.value}']`).dataset.i; })()")
@@ -168,7 +168,8 @@ def main():
                             assert rad["u"].startswith("snur ") and any(f"{x.astimezone(OSLO):%H:%M}" in rad["u"] for x in naer), f"nær flo/fjære {hva} {where}: {rad}"
                         else:
                             nt = dt.datetime.fromisoformat(nxt["time"].replace("Z", "+00:00"))
-                            assert rad["u"].startswith("↑" if stiger else "↓") and rad["u"].endswith(f"{'høy' if stiger else 'lav'} {nt.astimezone(OSLO):%H:%M}"), f"retning {hva} {where}: {rad}, ventet {'↑ høy' if stiger else '↓ lav'} {nt.astimezone(OSLO):%H:%M}"
+                            # retningen er drage-pilen (ett pilsett, fase 4 del 2), og skjermleseren får ordet
+                            assert rad["u"].startswith("stigende" if stiger else "synkende") and rad["pil"] == (0 if stiger else 180) and rad["u"].endswith(f"{'høy' if stiger else 'lav'} {nt.astimezone(OSLO):%H:%M}"), f"retning {hva} {where}: {rad}, ventet {'pil opp, høy' if stiger else 'pil ned, lav'} {nt.astimezone(OSLO):%H:%M}"
                         return t
 
                     def kurve_ok(hva):
@@ -193,9 +194,8 @@ def main():
                     etikett = page.get_attribute("#tstripe .tsvg", "aria-label")
                     assert etikett.startswith("Tidevann: ") and "Farstadsanden er best på lav til middels vannstand" in etikett, f"etiketten {where}: {etikett}"
                     kurve_ok("Farstadsanden")
-                    if not mobile:   # minikartet på PC (SPEC §6C punkt 6): kompasset i ekte piksler
-                        page.wait_for_selector("#miniKort .minikart path.land")
-                        check_text("#viewSpot .minikart text", f"kompasset i minikartet {where}", 4)
+                    if not mobile:   # ett kompass på PC (fase 4 del 2, valg 1 a): minikartet er borte, skiva er sjekket over
+                        assert not page.query_selector("#viewSpot .minikart"), f"minikartet skal ikke tegnes {where}"
                     page.locator("#spStripe").screenshot(path=str(SHOT_DIR / f"farstadsanden_{label}_{scheme}.png"))
                     # ---- samhandling: piltast flytter valgt time for hele siden, også tidevannet ----
                     page.focus("#tstripeVelg"); page.keyboard.press("ArrowRight"); page.wait_for_timeout(250)

@@ -2348,8 +2348,13 @@ U38_uten = {k: v for k, v in U38.items() if k not in ("wind_local", "krapp_sjo")
 KINDS38 = ("onshore", "sideonshore", "side", "offshore")
 # 38.1: formen på feltene. Ingen gratisgrense, så ordene følger de vanlige grensene (8 m/s, wind_calm_ms finnes ikke).
 assert U38["wind_local"]["gusts"] is True and "calm_below_ms" not in U38["wind_local"] and U38["wind_local"]["blend_deg"] == [40, 50]
-assert U38["wind_local"]["curves"]["offshore"] == [list(p) for p in WIND_PENALTY_CURVES["offshore"]], "fralands er den vanlige kurven (fysikk-kontrolløren 07.12.2026)"
-assert U38["wind_local"]["source"] == "Lofoten Surfsenter 3.12, 5.12, 6.12 og 7.12.2026 (Theodor)"
+# 08.12.2026 (Theodor: «Men fralandsvind er ikke noe problem på unstad... det er pålandsvinden som ødelegger og blåser ut»):
+# fralands tar ingenting under 14 m/s middelvind (offshore_calm_ms), og over det kurven fra 23.11 lest med kast
+assert U38["wind_local"]["offshore_calm_ms"] == 14 and U38["wind_local"]["curves"]["offshore"] == [[14, 0], [18, 1], [22, 2]]
+assert U38["wind_local"]["offshore_edge_deg"] == 10
+assert _wind_calm_ms38(U38, "offshore") == 14.0 and all(_wind_calm_ms38(U38, k) is None for k in ("onshore", "sideonshore", "side", None))
+assert _wind_calm_ms38(spots["breivikeidet"], "offshore") == _wind_calm_ms38(spots["breivikeidet"]) == 8.0
+assert U38["wind_local"]["source"] == "Lofoten Surfsenter 3.12, 5.12, 6.12 og 7.12.2026, og Theodor 08.12.2026"
 assert set(U38["wind_local"]["curves"]) == set(KINDS38) and all(len(pkt) == 2 for kurve in U38["wind_local"]["curves"].values() for pkt in kurve)
 assert blown_out_wind_ms(U38) == 8.0 == blown_out_wind_ms(U38_uten) and _wind_calm_ms38(U38) is None
 assert U38["krapp_sjo"] == {"min_height_m": 1.0, "max_period_s": 8.0}
@@ -2358,7 +2363,7 @@ assert sorted(i for i, sp in spots.items() if sp.get("krapp_sjo")) == ["unstad"]
 assert spots["breivikeidet"]["wind_local"]["calm_below_ms"] == 8.0 and not spots["breivikeidet"]["wind_local"].get("gusts")
 # 38.2: kastene teller (som de vanlige kurvene), kurvene stiger aldri ned, pålands >= skrått pålands >= side >= fralands
 # for all vind, og pålands er aldri mildere enn den vanlige pålandskurven («strengere på direkte pålands»). Fralands er
-# den vanlige kurven (fysikk-kontrolløren 07.12.2026: ingen observasjon krever en strengere).
+# fra 08.12.2026 mildere enn den vanlige (Theodor: fralandsvind er ikke noe problem på Unstad).
 for v10 in range(0, 320):
     v38 = v10 / 10
     for g38 in (None, v38 + 3, v38 * 1.8):
@@ -2370,11 +2375,41 @@ for v10 in range(0, 320):
         assert all(_wind_raw(v38, k, U38) >= _wind_raw((v10 - 1) / 10, k, U38) - 1e-9 for k in KINDS38), v38
 # tallene i kurvene: 6, 7, 9, 10, 12, 14 og 18 m/s effektiv vind (pålands, skrått pålands, side, fralands)
 for v38, venter38 in ((6.0, (0.75, 0.0, 0.0, 0.0)), (7.0, (1.5, 0.0, 0.0, 0.0)), (9.0, (3.0, 0.0, 0.0, 0.0)),
-                      (10.0, (10 / 3, 0.5, 0.25, 0.0)), (12.0, (4.0, 1.5, 1.25, 0.5)), (14.0, (14 / 3, 7 / 3, 15 / 7, 1.0)),
-                      (18.0, (5.0, 11 / 3, 3.25, 2.0))):
+                      (10.0, (10 / 3, 0.5, 0.25, 0.0)), (12.0, (4.0, 1.5, 1.25, 0.0)), (14.0, (14 / 3, 7 / 3, 15 / 7, 0.0)),
+                      (18.0, (5.0, 11 / 3, 3.25, 1.0))):
     assert all(abs(_wind_raw(v38, k, U38) - e) < 1e-9 for k, e in zip(KINDS38, venter38)), (v38, [_wind_raw(v38, k, U38) for k in KINDS38])
-# gjennom wind_penalty_parts(): 12 m/s fralands (210°) med kast 20 teller som 14 og tar 1 poeng (5.12); før tok den 0
-assert wind_penalty_parts(12.0, 210.0, U38, 20.0)["eff"] == 14.0 and wind_penalty_parts(12.0, 210.0, U38, 20.0)["pen"] == 1.0
+# gjennom wind_penalty_parts(): fralands (210° og 160°) under 14 m/s middelvind tar ingenting, uansett kast (5.12: 12 m/s med
+# kast 20; 9.12 i varselet 8.12 kl. 02Z: 13,7 m/s med kast 23). Fra 14 m/s gjelder kurven fra 23.11 på middelvinden
+# (fysikk-kontrolløren 08.12.2026: sammenhengende ved 14): 0 ved 14, 0,5 ved 16, 1 ved 18, uansett kast.
+for _d38 in (210.0, 160.0, 100.0):
+    assert all(wind_penalty_parts(v / 10, _d38, U38, g)["pen"] == 0.0 for v in range(0, 140) for g in (None, v / 10 + 10, 40.0))
+assert wind_penalty_parts(14.0, 210.0, U38, 22.0)["pen"] == 0.0 and wind_penalty_parts(16.0, 210.0, U38, 30.0)["pen"] == 0.5
+assert wind_penalty_parts(18.0, 210.0, U38)["pen"] == 1.0 and wind_penalty_parts(16.0, 210.0, U38, 30.0)["eff"] == 16.0
+# fysikk-kontrolløren 08.12.2026: ved kantene av fralandssektoren (70° og 232°) glir straffen over 10 grader mot vinden rett
+# utenfor, så én grad vindretning nær kantene (60-90° og 215-245°) aldri flytter mer enn 0,35 poeng (8-20 m/s med kast
+# 1,6 × middelvind, med og uten kraftig svell). Rundt 45° fra facing gjør blend_deg det samme. Det største gjenværende
+# spranget (høyst 0,5, ved 17 m/s) er grensa mellom skrått pålands og side ved 80° fra facing (14,8°), fra 07.12. Langt inne i sektoren er
+# fralands fritt under 14 m/s.
+for _v38 in range(8, 21):
+    for _e38 in (None, 12000.0):
+        _p38 = [wind_penalty_parts(float(_v38), float(d % 360), U38, _v38 * 1.6, _e38)["pen"] for d in range(0, 361)]
+        _hopp38 = max(abs(a - b) for a, b in zip(_p38, _p38[1:]))
+        assert _hopp38 <= 0.5, (_v38, _e38, _hopp38)
+        assert max(abs(_p38[d] - _p38[d + 1]) for d in list(range(60, 90)) + list(range(215, 245))) <= 0.35, (_v38, _e38)
+assert wind_penalty_parts(12.0, 232.0, U38, 20.0)["pen"] == wind_penalty_parts(12.0, 233.0, U38, 20.0)["pen"]
+assert wind_penalty_parts(12.0, 222.0, U38, 20.0)["pen"] == 0.0 and wind_penalty_parts(12.0, 80.0, U38, 20.0)["pen"] == 0.0
+# teksten i kantsonen sier at vinden teller delvis, ikke at den ikke teller (fysikk-kontrolløren 08.12.2026, 4.12 kl. 11Z)
+_kant38 = rate({"height_offshore": 2.2, "swell_offshore": 2.0, "swell_model": "standard", "dir_offshore": 300.0, "period": 11.0,
+                "bw_height": 0.8, "bw_dir": 300.0, "bw_period": 10.0, "wind_speed": 13.5, "wind_dir": 231.0, "gust": 22.0}, U38)
+_vk38 = next(x for x in _kant38["breakdown"] if x.startswith("Vind "))
+assert "nær kanten av fralandssektoren, teller delvis som vinden utenfor" in _vk38 and "teller først fra" not in _vk38, _vk38
+# det femte poenget: fralands under 14 m/s tar ingen poeng, men holder fortsatt det femte tilbake fra 10 m/s effektiv vind
+assert rating.five_star_losses({"wind_speed": 13.9, "wind_dir": 160.0, "gust": 30.0}, U38,
+                               wind_penalty_parts(13.9, 160.0, U38, 30.0), 0.0, 0.0, 0.0) == "wind"
+assert rating.five_star_losses({"wind_speed": 5.0, "wind_dir": 160.0, "gust": 6.0, "tide": {"state": "lav"}}, U38,
+                               wind_penalty_parts(5.0, 160.0, U38, 6.0), 0.0, 0.0, 0.0) is None
+assert rating.blown_out_wind_strong(13.9, 30.0, "offshore", _wind_calm_ms38(U38, "offshore")) is False
+assert rating.blown_out_wind_strong(14.0, 14.0, "offshore", _wind_calm_ms38(U38, "offshore")) is True
 # glidningen mellom 40 og 50 grader fra facing (blend_deg): rent pålands til og med 40, rent skrått pålands fra og med 50,
 # midt mellom ved 45 (begge sider av stranda), og aldri et sprang på mer enn 0,35 poeng per grad (10 m/s, ingen kast)
 _f38 = U38["facing"]
@@ -2443,15 +2478,16 @@ for _dag in ("12-03", "12-05", "12-06", "12-07"):
     assert len(_t) == 6 and all(r38[k]["stars"] <= 1 for k in _t), (_dag, [r38[k]["stars"] for k in _t])
     assert all(r38[k]["low_reason"] in ("blown_out", "stormsjo") for k in _t), (_dag, [r38[k]["low_reason"] for k in _t])
 assert [gml38[k]["stars"] for k in H38 if k[:5] in ("12-03", "12-05", "12-06", "12-07")] == [1, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 0, 0, 0, 2, 3, 2]
-# 5.12, 6.12 og 7.12 får 0 i alle lyse timer. 6.12 og 7.12 (pålands) tar vinden alene (også uten krapp sjø-regelen).
-# 5.12 (fralands, den vanlige kurven) tar krapp sjø-regelen ned til 1 og vinden (kast 20 teller) den siste.
+# 6.12 og 7.12 (pålands) får 0 i alle lyse timer, og vinden tar dem alene (også uten krapp sjø-regelen). 5.12 (SV i
+# fralandssektoren, 11-12 m/s) tar krapp sjø-regelen ned til 1 og «Stormsjø"; vinden tar ingenting der fra 08.12.2026.
 _uten_krapp38 = {k: v for k, v in U38p.items() if k != "krapp_sjo"}
 for _k in [k for k in H38 if k[:5] in ("12-05", "12-06", "12-07")]:
-    assert r38[_k]["stars"] == 0 and r38[_k]["low_reason"] == "blown_out", (_k, r38[_k]["stars"], r38[_k]["low_reason"])
     if _k[:5] != "12-05":
+        assert r38[_k]["stars"] == 0 and r38[_k]["low_reason"] == "blown_out", (_k, r38[_k]["stars"], r38[_k]["low_reason"])
         assert rate(dict(H38[_k]), _uten_krapp38)["stars"] <= 1, _k
     else:
-        assert r38[_k].get("krapp_sjo") and rate(dict(H38[_k]), _uten_krapp38)["stars"] >= 1, _k
+        assert r38[_k]["stars"] == 1 and r38[_k]["low_reason"] == "stormsjo" and r38[_k].get("krapp_sjo"), (_k, r38[_k]["stars"])
+        assert r38[_k]["faded_wind"] == 0 and rate(dict(H38[_k]), _uten_krapp38)["stars"] >= 2, _k
 # 3.12: svak modellvind (2,9-7,8 m/s). Det er krapp sjø ved stranda (1,29-1,5 m med 5,4-7,8 s) som tar dagen: 0 kl. 08Z
 # (tidevannet tok resten), 1 kl. 09-13Z, ordet «Stormsjø». Uten krapp sjø-regelen hadde 10-13Z fortsatt 3 poeng.
 _t3 = [k for k in H38 if k.startswith("12-03")]
@@ -2486,6 +2522,16 @@ assert r38["12-07T09"]["swell_share"] > 0.9 and r38["12-07T09"].get("krapp_sjo")
 _v38 = next(x for x in r38["12-06T10"]["breakdown"] if x.startswith("Vind "))
 assert _v38.startswith("Vind 10 m/s pålands, kast 17 (teller som 12,3)") and "teller først fra" not in _v38, _v38
 assert "wind_calm_ms" not in r38["12-06T10"]
+# 38.4b: 9.12 kl. 09Z i varselet 8.12 kl. 02Z (Theodors skjermbilde 8.12: «Ikke surfbart, For mye vind», 10 m/s fralands
+# med kast 18 i varselet kl. 08Z). Fralands 13,7 m/s med kast 23: ingen poeng tapt på vind, linja sier at fralandsvind teller
+# først fra 14 m/s, ingen «sterk vind», og timen har wind_calm_ms 14, så appen sier «Flatt» og ikke «For mye vind».
+H38c = {"t": "2026-12-09T09:00Z", "bw_dir": 291.0, "bw_height": 0.68, "bw_height_max": 1.292, "bw_interpolated": False, "bw_period": 8.2, "bw_period_real_max_3h": 8.2, "daylight": True, "dir_offshore": 348, "gust": 23.3, "height_offshore": 3.3, "height_spot_model": 2.2, "light": "skumring", "period": 8.35, "secondary_swell_dir": 2, "secondary_swell_height": 0.2, "secondary_swell_period": 10.85, "swell_model": "gfs", "swell_offshore": 0.86, "tide": {"cm": 186, "level": 0.69, "rising": True, "state": "høy"}, "total_dir_offshore": 273, "total_height_offshore": 2.12, "total_model": "gfs", "total_period_offshore": 8.0, "turn": 94.8, "wind_dir": 160.0, "wind_speed": 13.7, "wind_wave_dir_offshore": 229, "wind_wave_height_offshore": 1.92, "wind_wave_period_offshore": 7.7}
+_r38c = rate(dict(H38c), U38p)
+assert _r38c["wind_type"] == "offshore" and _r38c["wind_calm_ms"] == 14.0 and _r38c["faded_wind"] == 0, _r38c.get("wind_calm_ms")
+_v38c = next(x for x in _r38c["breakdown"] if x.startswith("Vind "))
+assert _v38c == "Vind 13,7 m/s fralands, kast 23 (fralandsvind teller først fra 14 m/s middelvind her): ingen effekt", _v38c
+assert not any("sterk vind" in x for x in _r38c["breakdown"]), _r38c["breakdown"]
+assert rating.blown_out_wind_strong(H38c["wind_speed"], H38c["gust"], "offshore", _r38c["wind_calm_ms"]) is False
 # 38.5: støtte (ikke fast observasjon): Unstad 2.12.2026, Lofoten Surfsenters morgenrapport, «ikke ekstremt bra» (Theodor),
 # appen ga 3 og det var riktig (svar.md 02.12.2026 kl. 15.20). VSV 7,6-8,2 m/s skrått pålands med kast 12-13 og 0,68-0,8 m
 # med 10-11 s ved punktet: verken vinden eller krapp sjø-regelen tar noe.
@@ -2506,7 +2552,7 @@ for vdir38 in (295.0, 355.0, 20.0, 120.0, 220.0, 240.0):
             assert ny38 <= rate(dict(t38), _uk38)["stars"], (vdir38, v38, bwp38)
 # de faste observasjonene for Unstad 26.-28.09 er testet over med spots.json slik den står nå (16.1, 16.2, 17), og 21.11 i
 # test 44. Det femte poenget krever fortsatt ren vind (five_star_losses(), fralands eller under 3 m/s).
-print("38: Unstad 07.12.2026 - vindkurve med kast, strengest pålands; krapp sjø ved stranda gir høyst 1 og «Stormsjø»; 3.12, 5.12, 6.12 og 7.12 høyst 1 i alle lyse timer (5.-7.12: 0), 2.12 står på 3 - OK")
+print("38: Unstad 07.12.2026 - vindkurve med kast, strengest pålands, fralands tar ingenting under 14 m/s (08.12); krapp sjø ved stranda gir høyst 1 og «Stormsjø»; 3.12, 5.12, 6.12 og 7.12 høyst 1 i alle lyse timer (6.-7.12: 0), 2.12 står på 3 - OK")
 # 39: tillit til BarentsWatch per spot, bw_tillit (svar.md 23.11.2026 kl. 11.25, Theodor; fysikk-kontrolløren 23.11.2026;
 # kilder: observasjon 17.11.2026 og 22.11.2026, Theodor). "kyst" (alle spots uten feltet) er uendret. For "fjord" er
 # høyden svell ute × andelen i begge soner når svellet kommer fra det tegnede vinduet og perioden ute er minst 7 s, og
