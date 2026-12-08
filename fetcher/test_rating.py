@@ -2337,71 +2337,176 @@ assert not linje37(11.9, 20.0, 200.0) and linje37(12.0, 12.0, 200.0)            
 assert "wind_calm_ms" not in rate(dict(lav37, swell_offshore=0.6, wind_speed=3.0), {k: v for k, v in B37.items() if k != "wind_local"})
 print("37: Breivikeidet S27 - låst andel bare på fjord-spotene, reserven lik gap-grensa 343-32°, ingen vindstraff under 8 m/s, torsdag 26.11 gir 2 poeng som anslag på 1,6-2,0 m vann og 0 på 0,6 m (test 46) - OK")
 
-# 38: S29 a (Theodor 22.11.2026 og ja i svar.md 23.11.2026; forslag fra fysikk-kontrolløren 22.11.2026). Unstad har egen
-# vindkurve: under 14 m/s middelvind tar vinden ingen poeng, uansett retning og kast. Fra 14 m/s en mildere kurve
-# enn den vanlige, lest på middelvinden. Gjelder bare Unstad (og Breivikeidet med sin egen kurve, test 37).
+# 38: Unstads vindkurve og krapp sjø ved stranda (07.12.2026; svar.md 05.12.2026 kl. 14.15, Theodor: «Ja og ja. Strengere
+# på direkte pålands»; kilder: Lofoten Surfsenters story 3.12, 5.12, 6.12 og 7.12.2026, alle «blåst ut og ødelagt», Theodor).
+# Erstatter S29 a (23.11.2026: ingen poeng under 14 m/s middelvind). Kurvene leses på effektiv vind MED kast, pålands er
+# strengest og strengere enn den vanlige kurven fra 7 m/s, fralands mildest. I timer med BarentsWatch: minst 1,0 m med
+# toppperiode under 8 s ved punktet er krapp sjø ved stranda, «kildene uenige» (høyst 1 poeng) og «Stormsjø».
+from rating import coast_chop, wind_calm_ms as _wind_calm_ms38, disagree_reason as _disagree_reason38
 U38 = spots["unstad"]
-U38_uten = {k: v for k, v in U38.items() if k != "wind_local"}
+U38_uten = {k: v for k, v in U38.items() if k not in ("wind_local", "krapp_sjo")}
 KINDS38 = ("onshore", "sideonshore", "side", "offshore")
-# 38.1: formen på feltet og kilden
-assert U38["wind_local"]["calm_below_ms"] == 14.0 == blown_out_wind_ms(U38) and U38["wind_local"]["source"] == "Theodor 22.11.2026"
+# 38.1: formen på feltene. Ingen gratisgrense, så ordene følger de vanlige grensene (8 m/s, wind_calm_ms finnes ikke).
+assert U38["wind_local"]["gusts"] is True and "calm_below_ms" not in U38["wind_local"] and U38["wind_local"]["blend_deg"] == [40, 50]
+assert U38["wind_local"]["curves"]["offshore"] == [list(p) for p in WIND_PENALTY_CURVES["offshore"]], "fralands er den vanlige kurven (fysikk-kontrolløren 07.12.2026)"
+assert U38["wind_local"]["source"] == "Lofoten Surfsenter 3.12, 5.12, 6.12 og 7.12.2026 (Theodor)"
 assert set(U38["wind_local"]["curves"]) == set(KINDS38) and all(len(pkt) == 2 for kurve in U38["wind_local"]["curves"].values() for pkt in kurve)
-assert blown_out_wind_ms(U38_uten) == 8.0
-# 38.2: under 14 m/s middelvind ingen straff for noen vindtype, uansett kast. Fra 14 m/s aldri strengere enn de
-# vanlige kurvene (verken lest på middelvinden eller med kast), og aldri fallende med økende vind.
-for kind38 in KINDS38:
-    for v10 in range(0, 140):
-        for g38 in (None, v10 / 10 + 8, 30.0):
-            assert _wind_eff(v10 / 10, g38, U38) == v10 / 10 and _wind_raw(v10 / 10, kind38, U38) == 0.0, (kind38, v10, g38)
-    forrige38 = 0.0
-    for v10 in range(140, 320):
-        raw38 = _wind_raw(v10 / 10, kind38, U38)
-        assert raw38 <= wind_curve_penalty(v10 / 10, kind38) + 1e-9, (kind38, v10, raw38)
-        assert raw38 <= wind_curve_penalty(effective_wind(v10 / 10, v10 / 10 * 1.5), kind38) + 1e-9, (kind38, v10, raw38)
-        assert raw38 >= forrige38 - 1e-9, (kind38, v10, raw38, forrige38)
-        forrige38 = raw38
-# tallene i kurven: 14, 16, 18, 22 og 26 m/s (pålands, skrått pålands, side, fralands)
-for v38, venter38 in ((14.0, (0.0, 0.0, 0.0, 0.0)), (16.0, (1.0, 0.75, 0.5, 0.5)), (18.0, (2.0, 1.5, 1.0, 1.0)),
-                      (22.0, (3.0, 2.5, 2.0, 2.0)), (26.0, (4.0, 3.0, 3.0, 2.0))):
-    assert tuple(round(_wind_raw(v38, k, U38), 6) for k in KINDS38) == venter38, (v38, [_wind_raw(v38, k, U38) for k in KINDS38])
-# gjennom wind_penalty_parts(): 13,9 m/s rett inn (295°) med kast 22 tar ingenting på Unstad, men 4 poeng uten kurven
-assert wind_penalty_parts(13.9, 295.0, U38, 22.0)["pen"] == 0 and wind_penalty_parts(13.9, 295.0, U38_uten, 22.0)["pen"] == 4
+assert blown_out_wind_ms(U38) == 8.0 == blown_out_wind_ms(U38_uten) and _wind_calm_ms38(U38) is None
+assert U38["krapp_sjo"] == {"min_height_m": 1.0, "max_period_s": 8.0}
+assert sorted(i for i, sp in spots.items() if sp.get("krapp_sjo")) == ["unstad"], "krapp sjø ved stranda gjelder bare Unstad"
+# Breivikeidet er som før: grense på middelvinden, uten kast (test 37)
+assert spots["breivikeidet"]["wind_local"]["calm_below_ms"] == 8.0 and not spots["breivikeidet"]["wind_local"].get("gusts")
+# 38.2: kastene teller (som de vanlige kurvene), kurvene stiger aldri ned, pålands >= skrått pålands >= side >= fralands
+# for all vind, og pålands er aldri mildere enn den vanlige pålandskurven («strengere på direkte pålands»). Fralands er
+# den vanlige kurven (fysikk-kontrolløren 07.12.2026: ingen observasjon krever en strengere).
+for v10 in range(0, 320):
+    v38 = v10 / 10
+    for g38 in (None, v38 + 3, v38 * 1.8):
+        assert _wind_eff(v38, g38, U38) == effective_wind(v38, g38), (v38, g38)
+    raw38 = [_wind_raw(v38, k, U38) for k in KINDS38]
+    assert raw38[0] >= raw38[1] - 1e-9 and raw38[1] >= raw38[2] - 1e-9 and raw38[2] >= raw38[3] - 1e-9, (v38, raw38)
+    assert raw38[0] >= wind_curve_penalty(v38, "onshore") - 1e-9, (v38, raw38[0])
+    if v10:
+        assert all(_wind_raw(v38, k, U38) >= _wind_raw((v10 - 1) / 10, k, U38) - 1e-9 for k in KINDS38), v38
+# tallene i kurvene: 6, 7, 9, 10, 12, 14 og 18 m/s effektiv vind (pålands, skrått pålands, side, fralands)
+for v38, venter38 in ((6.0, (0.75, 0.0, 0.0, 0.0)), (7.0, (1.5, 0.0, 0.0, 0.0)), (9.0, (3.0, 0.0, 0.0, 0.0)),
+                      (10.0, (10 / 3, 0.5, 0.25, 0.0)), (12.0, (4.0, 1.5, 1.25, 0.5)), (14.0, (14 / 3, 7 / 3, 15 / 7, 1.0)),
+                      (18.0, (5.0, 11 / 3, 3.25, 2.0))):
+    assert all(abs(_wind_raw(v38, k, U38) - e) < 1e-9 for k, e in zip(KINDS38, venter38)), (v38, [_wind_raw(v38, k, U38) for k in KINDS38])
+# gjennom wind_penalty_parts(): 12 m/s fralands (210°) med kast 20 teller som 14 og tar 1 poeng (5.12); før tok den 0
+assert wind_penalty_parts(12.0, 210.0, U38, 20.0)["eff"] == 14.0 and wind_penalty_parts(12.0, 210.0, U38, 20.0)["pen"] == 1.0
+# glidningen mellom 40 og 50 grader fra facing (blend_deg): rent pålands til og med 40, rent skrått pålands fra og med 50,
+# midt mellom ved 45 (begge sider av stranda), og aldri et sprang på mer enn 0,35 poeng per grad (10 m/s, ingen kast)
+_f38 = U38["facing"]
+for _side38 in (1, -1):
+    _p38 = [wind_penalty_parts(10.0, (_f38 + _side38 * a) % 360, U38)["pen"] for a in range(36, 56)]
+    assert abs(_p38[4] - _wind_raw(10.0, "onshore", U38)) < 1e-9 and abs(_p38[14] - _wind_raw(10.0, "sideonshore", U38)) < 1e-9, _p38
+    assert abs(_p38[9] - (_wind_raw(10.0, "onshore", U38) + _wind_raw(10.0, "sideonshore", U38)) / 2) < 1e-9, _p38
+    assert all(abs(x - y) <= 0.35 for x, y in zip(_p38, _p38[1:])), _p38
+    assert all(x >= y - 1e-9 for x, y in zip(_p38, _p38[1:])), _p38
+assert wind_penalty_parts(10.0, (_f38 + 44) % 360, U38)["kind"] == "onshore" and wind_penalty_parts(10.0, (_f38 + 46) % 360, U38)["kind"] == "sideonshore"
 assert wind_penalty_parts(None, 295.0, U38)["pen"] == wind_penalty_parts(None, 295.0, U38_uten)["pen"] == 1    # ukjent styrke som før
-# 38.3: «blåst ut». Lav svellandel ute (GFS sin deling i svell og vindsjø) gir «blåst ut» som før, også under 14 m/s (samme ord med og
-# uten kurven). Vinden alene gir ikke «blåst ut» under 14 m/s pålands, men gjør det fra 14 m/s.
-def lav38(sv, v):
-    return {"height_offshore": 1.8, "swell_offshore": sv, "swell_model": "standard", "dir_offshore": 200.0, "period": 6.0,
-            "bw_height": 0.6, "bw_dir": 200.0, "bw_period": 3.0, "wind_speed": v, "wind_dir": 295.0, "gust": v + 3}
-for v38 in (7.0, 10.0, 13.9, 14.0):
-    med38, uten38 = rate(lav38(0.5, v38), U38), rate(lav38(0.5, v38), U38_uten)
-    assert med38["low_reason"] == uten38["low_reason"] == "blown_out" and med38["stars"] == uten38["stars"] == 0, (v38, med38["low_reason"])
-assert rate(lav38(1.6, 7.0), U38)["low_reason"] == rate(lav38(1.6, 7.0), U38_uten)["low_reason"] == "treffer_ikke"
-for v38 in (10.0, 13.9):
-    assert rate(lav38(1.6, v38), U38)["low_reason"] == "treffer_ikke" and rate(lav38(1.6, v38), U38_uten)["low_reason"] == "blown_out", v38
-assert rate(lav38(1.6, 14.0), U38)["low_reason"] == rate(lav38(1.6, 14.0), U38_uten)["low_reason"] == "blown_out"
-# «og sterk vind» i regnestykket følger Unstads egen grense (fysikk-kontrolløren og feiljegeren 23.11.2026): 14 m/s
-# middelvind, uansett kast. Under den sier linja bare «mye vindsjø», og timen har grensa med seg (wind_calm_ms).
-def linje38(v, g, vdir=295.0, sv=0.5):
-    r = rate(dict(lav38(sv, v), gust=g, wind_dir=vdir), U38)
-    assert r["low_reason"] == "blown_out" and r["stars"] == 0 and r["wind_calm_ms"] == 14.0, (v, g, r["low_reason"])
-    linjer = [x for x in r["breakdown"] if "blåst ut" in x]
-    assert len(linjer) == 1, r["breakdown"]
-    return "og sterk vind" in linjer[0]
-assert not linje38(7.0, 10.0) and not linje38(10.0, 13.0) and not linje38(13.9, 22.0) and linje38(14.0, 14.0)
-# Unstad 22.11.2026 kl. 11Z (kontrollørens tilfelle): 8,2 m/s skrått pålands, kast 14, svellandel 0,13
-skra38 = next(float(d) for d in range(0, 360, 5) if _wind_type_s24b(float(d), U38) == "sideonshore")
-assert not linje38(8.2, 14.0, skra38, sv=0.24)
-assert "wind_calm_ms" not in rate(lav38(0.5, 7.0), U38_uten)
-# 38.4: kurven gjør aldri en time dårligere. Samme time med og uten kurven, for alle vindtyper og styrker 0-30 m/s.
-for vdir38 in (295.0, 355.0, 20.0, 120.0):
+# 38.3: krapp sjø ved stranda (coast_chop()). Grensene, manglende data, og aldri for fjord-spots eller spots uten feltet.
+_k38 = {"bw_height": 1.0, "bw_period": 7.9}
+assert coast_chop(_k38, U38) and not coast_chop(dict(_k38, bw_height=0.99), U38) and not coast_chop(dict(_k38, bw_period=8.0), U38)
+assert not coast_chop(dict(_k38, bw_height=None), U38) and not coast_chop(dict(_k38, bw_period=None), U38)
+assert not coast_chop(dict(_k38, bw_period=0.0), U38) and not coast_chop(dict(_k38, bw_period=-1.0), U38)   # feiljegeren: 0 er ikke en måling
+assert not coast_chop(_k38, U38_uten) and not coast_chop(_k38, spots["breivikeidet"]) and not coast_chop(_k38, dict(spots["breivikeidet"], krapp_sjo=U38["krapp_sjo"]))
+# 38.4: de fire dagene, alle lyse timer kl. 08-13Z (varselet fra samme dag kl. 02Z, data/backtest/inputs/). Før: 1-3 poeng
+# 3.12, 2-3 poeng 5.12, 2-3 poeng 6.12 og 0-3 poeng 7.12, og vinden tok 0 poeng i alle timer. Kravet: høyst 1, mål 0.
+H38 = {
+    "12-02T09": {"t": "2026-12-02T09:00Z", "bw_height": 0.68, "bw_dir": 295.0, "bw_period": 10.4, "bw_height_max": 1.292, "bw_interpolated": False, "swell_offshore": 0.98, "height_offshore": 3.1, "dir_offshore": 258, "period": 14.05, "swell_model": "gfs", "secondary_swell_height": 0.18, "secondary_swell_dir": 29, "secondary_swell_period": 7.45, "height_spot_model": 2.2, "turn": 6.3, "wind_speed": 7.6, "wind_dir": 241.0, "gust": 12.3, "tide": {"level": 0.41, "state": "middels", "rising": False, "cm": 142}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 11.4, "total_height_offshore": 2.88, "total_dir_offshore": 240, "total_period_offshore": 11.3, "wind_wave_height_offshore": 2.7, "wind_wave_dir_offshore": 242, "wind_wave_period_offshore": 11.3},
+    "12-02T10": {"t": "2026-12-02T10:00Z", "bw_height": 0.703, "bw_dir": 296.0, "bw_period": 10.733, "bw_height_max": 1.336, "bw_interpolated": True, "swell_offshore": 1.6, "height_offshore": 3.4, "dir_offshore": 259, "period": 14.0, "swell_model": "gfs", "secondary_swell_height": 0.2, "secondary_swell_dir": 31, "secondary_swell_period": 7.25, "height_spot_model": 2.5, "turn": 8.3, "wind_speed": 8.0, "wind_dir": 244.0, "gust": 13.1, "tide": {"level": 0.18, "state": "lav", "rising": False, "cm": 120}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 11.4, "total_height_offshore": 3.1, "total_dir_offshore": 245, "total_period_offshore": 12.15, "wind_wave_height_offshore": 2.66, "wind_wave_dir_offshore": 243, "wind_wave_period_offshore": 11.35},
+    "12-02T11": {"t": "2026-12-02T11:00Z", "bw_height": 0.727, "bw_dir": 297.0, "bw_period": 11.067, "bw_height_max": 1.381, "bw_interpolated": True, "swell_offshore": 2.8, "height_offshore": 4.0, "dir_offshore": 253, "period": 9.55, "swell_model": "standard", "secondary_swell_height": 0.14, "secondary_swell_dir": 186, "secondary_swell_period": 6.0, "height_spot_model": 3.0, "turn": 18.3, "wind_speed": 8.2, "wind_dir": 244.0, "gust": 13.4, "tide": {"level": 0.03, "state": "lav", "rising": False, "cm": 107}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 11.4, "total_height_offshore": 3.5, "total_dir_offshore": 259, "total_period_offshore": 14.3, "wind_wave_height_offshore": 3.5, "wind_wave_dir_offshore": 252, "wind_wave_period_offshore": 14.3},
+    "12-02T12": {"t": "2026-12-02T12:00Z", "bw_height": 0.75, "bw_dir": 298.0, "bw_period": 11.4, "bw_height_max": 1.425, "bw_interpolated": False, "swell_offshore": 3.04, "height_offshore": 4.4, "dir_offshore": 256, "period": 9.95, "swell_model": "standard", "secondary_swell_height": 0.14, "secondary_swell_dir": 187, "secondary_swell_period": 6.0, "height_spot_model": 3.5, "turn": 17.5, "wind_speed": 7.9, "wind_dir": 239.0, "gust": 13.4, "tide": {"level": 0.01, "state": "lav", "rising": True, "cm": 105}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 11.4, "total_height_offshore": 3.86, "total_dir_offshore": 260, "total_period_offshore": 14.35, "wind_wave_height_offshore": 3.86, "wind_wave_dir_offshore": 254, "wind_wave_period_offshore": 14.35},
+    "12-02T13": {"t": "2026-12-02T13:00Z", "bw_height": 0.8, "bw_dir": 297.667, "bw_period": 11.133, "bw_height_max": 1.52, "bw_interpolated": True, "swell_offshore": 3.2, "height_offshore": 4.6, "dir_offshore": 258, "period": 10.1, "swell_model": "standard", "secondary_swell_height": 0.12, "secondary_swell_dir": 187, "secondary_swell_period": 6.1, "height_spot_model": 3.7, "turn": 16.1, "wind_speed": 8.0, "wind_dir": 235.0, "gust": 13.2, "tide": {"level": 0.11, "state": "lav", "rising": True, "cm": 116}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 11.4, "total_height_offshore": 4.12, "total_dir_offshore": 259, "total_period_offshore": 14.15, "wind_wave_height_offshore": 4.12, "wind_wave_dir_offshore": 255, "wind_wave_period_offshore": 14.15},
+    "12-03T08": {"t": "2026-12-03T08:00Z", "bw_height": 1.287, "bw_dir": 284.333, "bw_period": 5.367, "bw_height_max": 2.445, "bw_interpolated": True, "swell_offshore": 1.26, "height_offshore": 3.5, "dir_offshore": 242, "period": 11.8, "swell_model": "gfs", "height_spot_model": 3.0, "turn": 40.1, "wind_speed": 7.5, "wind_dir": 243.0, "gust": 14.2, "tide": {"level": 0.91, "state": "høy", "rising": False, "cm": 187}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 5.9, "total_height_offshore": 3.16, "total_dir_offshore": 271, "total_period_offshore": 11.0, "wind_wave_height_offshore": 2.98, "wind_wave_dir_offshore": 275, "wind_wave_period_offshore": 10.85},
+    "12-03T09": {"t": "2026-12-03T09:00Z", "bw_height": 1.35, "bw_dir": 280.0, "bw_period": 5.9, "bw_height_max": 2.565, "bw_interpolated": False, "swell_offshore": 0.88, "height_offshore": 3.4, "dir_offshore": 245, "period": 12.05, "swell_model": "gfs", "height_spot_model": 2.9, "turn": 37.8, "wind_speed": 2.9, "wind_dir": 264.0, "gust": 16.9, "tide": {"level": 0.71, "state": "høy", "rising": False, "cm": 169}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.12, "total_dir_offshore": 271, "total_period_offshore": 10.95, "wind_wave_height_offshore": 3.08, "wind_wave_dir_offshore": 273, "wind_wave_period_offshore": 10.9},
+    "12-03T10": {"t": "2026-12-03T10:00Z", "bw_height": 1.4, "bw_dir": 280.667, "bw_period": 6.3, "bw_height_max": 2.66, "bw_interpolated": True, "swell_offshore": 0.96, "height_offshore": 3.4, "dir_offshore": 247, "period": 12.0, "swell_model": "gfs", "height_spot_model": 2.9, "turn": 35.7, "wind_speed": 3.5, "wind_dir": 219.0, "gust": 6.0, "tide": {"level": 0.46, "state": "middels", "rising": False, "cm": 145}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.1, "total_dir_offshore": 272, "total_period_offshore": 10.9, "wind_wave_height_offshore": 3.04, "wind_wave_dir_offshore": 273, "wind_wave_period_offshore": 10.85},
+    "12-03T11": {"t": "2026-12-03T11:00Z", "bw_height": 1.45, "bw_dir": 281.333, "bw_period": 6.7, "bw_height_max": 2.755, "bw_interpolated": True, "swell_offshore": 2.36, "height_offshore": 3.3, "dir_offshore": 291, "period": 10.75, "swell_model": "gfs", "height_spot_model": 2.8, "turn": 9.3, "wind_speed": 7.8, "wind_dir": 241.0, "gust": 13.1, "tide": {"level": 0.21, "state": "lav", "rising": False, "cm": 122}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.06, "total_dir_offshore": 273, "total_period_offshore": 10.8, "wind_wave_height_offshore": 2.32, "wind_wave_dir_offshore": 254, "wind_wave_period_offshore": 11.5},
+    "12-03T12": {"t": "2026-12-03T12:00Z", "bw_height": 1.5, "bw_dir": 282.0, "bw_period": 7.1, "bw_height_max": 2.85, "bw_interpolated": False, "swell_offshore": 2.3, "height_offshore": 3.4, "dir_offshore": 292, "period": 10.5, "swell_model": "gfs", "height_spot_model": 2.9, "turn": 11.7, "wind_speed": 5.7, "wind_dir": 220.0, "gust": 12.8, "tide": {"level": 0.05, "state": "lav", "rising": False, "cm": 107}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 9.2, "total_height_offshore": 3.04, "total_dir_offshore": 273, "total_period_offshore": 10.7, "wind_wave_height_offshore": 1.98, "wind_wave_dir_offshore": 244, "wind_wave_period_offshore": 11.45},
+    "12-03T13": {"t": "2026-12-03T13:00Z", "bw_height": 1.29, "bw_dir": 287.333, "bw_period": 7.8, "bw_height_max": 2.451, "bw_interpolated": True, "swell_offshore": 2.2, "height_offshore": 3.4, "dir_offshore": 293, "period": 10.45, "swell_model": "gfs", "height_spot_model": 2.9, "turn": 14.2, "wind_speed": 5.1, "wind_dir": 182.0, "gust": 13.9, "tide": {"level": 0.0, "state": "lav", "rising": True, "cm": 103}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 9.2, "total_height_offshore": 3.02, "total_dir_offshore": 275, "total_period_offshore": 10.6, "wind_wave_height_offshore": 2.06, "wind_wave_dir_offshore": 245, "wind_wave_period_offshore": 11.6},
+    "12-05T08": {"t": "2026-12-05T08:00Z", "bw_height": 1.14, "bw_dir": 273.0, "bw_period": 6.7, "bw_height_max": 2.166, "bw_interpolated": True, "swell_offshore": 2.78, "height_offshore": 5.1, "dir_offshore": 272, "period": 9.5, "swell_model": "standard", "secondary_swell_height": 0.1, "secondary_swell_dir": 88, "secondary_swell_period": 9.75, "height_spot_model": 3.7, "turn": 1.1, "wind_speed": 11.9, "wind_dir": 212.0, "gust": 20.2, "tide": {"level": 0.97, "state": "høy", "rising": True, "cm": 203}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 6.7, "total_height_offshore": 4.78, "total_dir_offshore": 256, "total_period_offshore": 11.4, "wind_wave_height_offshore": 4.78, "wind_wave_dir_offshore": 250, "wind_wave_period_offshore": 11.4},
+    "12-05T09": {"t": "2026-12-05T09:00Z", "bw_height": 1.14, "bw_dir": 273.0, "bw_period": 6.7, "bw_height_max": 2.166, "bw_interpolated": False, "swell_offshore": 2.82, "height_offshore": 5.2, "dir_offshore": 269, "period": 9.6, "swell_model": "standard", "secondary_swell_height": 0.08, "secondary_swell_dir": 33, "secondary_swell_period": 9.6, "height_spot_model": 3.7, "turn": 1.9, "wind_speed": 12.0, "wind_dir": 210.0, "gust": 20.5, "tide": {"level": 1.0, "state": "høy", "rising": False, "cm": 206}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 6.7, "total_height_offshore": 4.8, "total_dir_offshore": 256, "total_period_offshore": 11.55, "wind_wave_height_offshore": 4.8, "wind_wave_dir_offshore": 249, "wind_wave_period_offshore": 11.55},
+    "12-05T10": {"t": "2026-12-05T10:00Z", "bw_height": 1.143, "bw_dir": 273.0, "bw_period": 6.7, "bw_height_max": 2.172, "bw_interpolated": True, "swell_offshore": 2.82, "height_offshore": 5.2, "dir_offshore": 269, "period": 9.65, "swell_model": "standard", "secondary_swell_height": 0.06, "secondary_swell_dir": 33, "secondary_swell_period": 9.0, "height_spot_model": 3.7, "turn": 1.9, "wind_speed": 11.4, "wind_dir": 208.0, "gust": 19.9, "tide": {"level": 0.9, "state": "høy", "rising": False, "cm": 195}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 6.7, "total_height_offshore": 4.82, "total_dir_offshore": 256, "total_period_offshore": 11.65, "wind_wave_height_offshore": 4.82, "wind_wave_dir_offshore": 249, "wind_wave_period_offshore": 11.65},
+    "12-05T11": {"t": "2026-12-05T11:00Z", "bw_height": 1.147, "bw_dir": 273.0, "bw_period": 6.7, "bw_height_max": 2.179, "bw_interpolated": True, "swell_offshore": 2.8, "height_offshore": 5.3, "dir_offshore": 270, "period": 9.7, "swell_model": "standard", "secondary_swell_height": 0.06, "secondary_swell_dir": 33, "secondary_swell_period": 8.2, "height_spot_model": 3.7, "turn": 0.8, "wind_speed": 11.9, "wind_dir": 212.0, "gust": 20.3, "tide": {"level": 0.7, "state": "høy", "rising": False, "cm": 173}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 6.7, "total_height_offshore": 4.86, "total_dir_offshore": 256, "total_period_offshore": 11.7, "wind_wave_height_offshore": 4.86, "wind_wave_dir_offshore": 249, "wind_wave_period_offshore": 11.7},
+    "12-05T12": {"t": "2026-12-05T12:00Z", "bw_height": 1.15, "bw_dir": 273.0, "bw_period": 6.7, "bw_height_max": 2.185, "bw_interpolated": False, "swell_offshore": 2.8, "height_offshore": 5.4, "dir_offshore": 270, "period": 9.7, "swell_model": "standard", "secondary_swell_height": 0.04, "secondary_swell_dir": 33, "secondary_swell_period": 7.5, "height_spot_model": 3.7, "turn": 1.0, "wind_speed": 11.5, "wind_dir": 208.0, "gust": 20.2, "tide": {"level": 0.44, "state": "middels", "rising": False, "cm": 144}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 6.7, "total_height_offshore": 4.88, "total_dir_offshore": 255, "total_period_offshore": 11.7, "wind_wave_height_offshore": 4.88, "wind_wave_dir_offshore": 249, "wind_wave_period_offshore": 11.7},
+    "12-05T13": {"t": "2026-12-05T13:00Z", "bw_height": 1.21, "bw_dir": 275.333, "bw_period": 6.433, "bw_height_max": 2.299, "bw_interpolated": True, "swell_offshore": 2.98, "height_offshore": 5.3, "dir_offshore": 261, "period": 9.7, "swell_model": "standard", "secondary_swell_height": 0.16, "secondary_swell_dir": 9, "secondary_swell_period": 7.0, "height_spot_model": 3.7, "turn": 10.1, "wind_speed": 11.9, "wind_dir": 213.0, "gust": 20.4, "tide": {"level": 0.21, "state": "lav", "rising": False, "cm": 117}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 6.7, "total_height_offshore": 4.9, "total_dir_offshore": 255, "total_period_offshore": 11.7, "wind_wave_height_offshore": 4.9, "wind_wave_dir_offshore": 249, "wind_wave_period_offshore": 11.7},
+    "12-06T08": {"t": "2026-12-06T08:00Z", "bw_height": 1.39, "bw_dir": 285.667, "bw_period": 6.167, "bw_height_max": 2.641, "bw_interpolated": True, "swell_offshore": 2.34, "height_offshore": 3.9, "dir_offshore": 248, "period": 9.5, "swell_model": "standard", "secondary_swell_height": 0.8, "secondary_swell_dir": 316, "secondary_swell_period": 6.6, "height_spot_model": 3.2, "turn": 29.0, "wind_speed": 9.2, "wind_dir": 256.0, "gust": 17.3, "tide": {"level": 0.87, "state": "høy", "rising": True, "cm": 197}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.54, "total_dir_offshore": 254, "total_period_offshore": 12.7, "wind_wave_height_offshore": 3.54, "wind_wave_dir_offshore": 265, "wind_wave_period_offshore": 12.7},
+    "12-06T09": {"t": "2026-12-06T09:00Z", "bw_height": 1.49, "bw_dir": 282.0, "bw_period": 7.1, "bw_height_max": 2.831, "bw_interpolated": False, "swell_offshore": 2.3, "height_offshore": 3.8, "dir_offshore": 248, "period": 9.55, "swell_model": "standard", "secondary_swell_height": 0.86, "secondary_swell_dir": 307, "secondary_swell_period": 6.75, "height_spot_model": 3.1, "turn": 29.2, "wind_speed": 10.6, "wind_dir": 263.0, "gust": 18.6, "tide": {"level": 0.99, "state": "høy", "rising": True, "cm": 213}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.5, "total_dir_offshore": 254, "total_period_offshore": 12.65, "wind_wave_height_offshore": 3.5, "wind_wave_dir_offshore": 264, "wind_wave_period_offshore": 12.65},
+    "12-06T10": {"t": "2026-12-06T10:00Z", "bw_height": 1.507, "bw_dir": 282.0, "bw_period": 7.1, "bw_height_max": 2.863, "bw_interpolated": True, "swell_offshore": 2.22, "height_offshore": 3.8, "dir_offshore": 246, "period": 9.65, "swell_model": "standard", "secondary_swell_height": 0.78, "secondary_swell_dir": 317, "secondary_swell_period": 6.75, "height_spot_model": 3.0, "turn": 31.3, "wind_speed": 10.3, "wind_dir": 260.0, "gust": 17.3, "tide": {"level": 0.98, "state": "høy", "rising": False, "cm": 213}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.46, "total_dir_offshore": 254, "total_period_offshore": 12.6, "wind_wave_height_offshore": 3.46, "wind_wave_dir_offshore": 263, "wind_wave_period_offshore": 12.6},
+    "12-06T11": {"t": "2026-12-06T11:00Z", "bw_height": 1.523, "bw_dir": 282.0, "bw_period": 7.1, "bw_height_max": 2.894, "bw_interpolated": True, "swell_offshore": 2.12, "height_offshore": 3.8, "dir_offshore": 244, "period": 9.75, "swell_model": "standard", "secondary_swell_height": 0.72, "secondary_swell_dir": 327, "secondary_swell_period": 6.7, "height_spot_model": 3.0, "turn": 33.9, "wind_speed": 10.6, "wind_dir": 267.0, "gust": 17.5, "tide": {"level": 0.86, "state": "høy", "rising": False, "cm": 197}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.44, "total_dir_offshore": 254, "total_period_offshore": 12.55, "wind_wave_height_offshore": 3.44, "wind_wave_dir_offshore": 263, "wind_wave_period_offshore": 12.55},
+    "12-06T12": {"t": "2026-12-06T12:00Z", "bw_height": 1.54, "bw_dir": 282.0, "bw_period": 7.1, "bw_height_max": 2.926, "bw_interpolated": False, "swell_offshore": 2.04, "height_offshore": 3.8, "dir_offshore": 242, "period": 9.8, "swell_model": "standard", "secondary_swell_height": 0.64, "secondary_swell_dir": 337, "secondary_swell_period": 6.85, "height_spot_model": 3.0, "turn": 35.8, "wind_speed": 9.3, "wind_dir": 305.0, "gust": 17.2, "tide": {"level": 0.64, "state": "middels", "rising": False, "cm": 169}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.42, "total_dir_offshore": 255, "total_period_offshore": 12.5, "wind_wave_height_offshore": 3.42, "wind_wave_dir_offshore": 263, "wind_wave_period_offshore": 12.5},
+    "12-06T13": {"t": "2026-12-06T13:00Z", "bw_height": 1.553, "bw_dir": 282.0, "bw_period": 7.1, "bw_height_max": 2.951, "bw_interpolated": True, "swell_offshore": 2.04, "height_offshore": 3.7, "dir_offshore": 243, "period": 9.75, "swell_model": "standard", "secondary_swell_height": 0.58, "secondary_swell_dir": 325, "secondary_swell_period": 7.35, "height_spot_model": 3.0, "turn": 35.9, "wind_speed": 9.4, "wind_dir": 275.0, "gust": 20.8, "tide": {"level": 0.39, "state": "middels", "rising": False, "cm": 137}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.42, "total_dir_offshore": 255, "total_period_offshore": 12.5, "wind_wave_height_offshore": 3.42, "wind_wave_dir_offshore": 264, "wind_wave_period_offshore": 12.5},
+    "12-07T08": {"t": "2026-12-07T08:00Z", "bw_height": 1.0, "bw_dir": 306.0, "bw_period": 6.267, "bw_height_max": 1.9, "bw_interpolated": True, "swell_offshore": 4.24, "height_offshore": 4.6, "dir_offshore": 266, "period": 11.4, "swell_model": "gfs", "height_spot_model": 3.5, "turn": 12.4, "wind_speed": 8.1, "wind_dir": 303.0, "gust": 16.7, "tide": {"level": 0.74, "state": "høy", "rising": True, "cm": 185}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 10.4, "total_height_offshore": 4.24, "total_dir_offshore": 255, "total_period_offshore": 11.4},
+    "12-07T09": {"t": "2026-12-07T09:00Z", "bw_height": 1.04, "bw_dir": 311.0, "bw_period": 4.2, "bw_height_max": 1.976, "bw_interpolated": False, "swell_offshore": 4.18, "height_offshore": 4.6, "dir_offshore": 267, "period": 11.5, "swell_model": "gfs", "height_spot_model": 3.5, "turn": 13.0, "wind_speed": 9.6, "wind_dir": 310.0, "gust": 16.2, "tide": {"level": 0.92, "state": "høy", "rising": True, "cm": 211}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 10.4, "total_height_offshore": 4.18, "total_dir_offshore": 254, "total_period_offshore": 11.5},
+    "12-07T10": {"t": "2026-12-07T10:00Z", "bw_height": 1.107, "bw_dir": 311.0, "bw_period": 4.2, "bw_height_max": 2.103, "bw_interpolated": True, "swell_offshore": 4.1, "height_offshore": 4.6, "dir_offshore": 269, "period": 11.6, "swell_model": "gfs", "height_spot_model": 3.7, "turn": 15.0, "wind_speed": 12.9, "wind_dir": 316.0, "gust": 20.2, "tide": {"level": 1.0, "state": "høy", "rising": True, "cm": 222}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 4.2, "total_height_offshore": 4.14, "total_dir_offshore": 254, "total_period_offshore": 11.6, "wind_wave_height_offshore": 4.26, "wind_wave_dir_offshore": 267, "wind_wave_period_offshore": 11.6},
+    "12-07T11": {"t": "2026-12-07T11:00Z", "bw_height": 1.173, "bw_dir": 311.0, "bw_period": 4.2, "bw_height_max": 2.229, "bw_interpolated": True, "swell_offshore": 3.68, "height_offshore": 4.5, "dir_offshore": 256, "period": 11.65, "swell_model": "gfs", "height_spot_model": 3.8, "turn": 30.9, "wind_speed": 8.3, "wind_dir": 334.0, "gust": 22.0, "tide": {"level": 0.95, "state": "høy", "rising": False, "cm": 215}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 4.2, "total_height_offshore": 4.16, "total_dir_offshore": 254, "total_period_offshore": 11.6, "wind_wave_height_offshore": 3.44, "wind_wave_dir_offshore": 287, "wind_wave_period_offshore": 10.3},
+    "12-07T12": {"t": "2026-12-07T12:00Z", "bw_height": 1.24, "bw_dir": 311.0, "bw_period": 4.2, "bw_height_max": 2.356, "bw_interpolated": False, "swell_offshore": 3.54, "height_offshore": 4.5, "dir_offshore": 258, "period": 11.6, "swell_model": "gfs", "height_spot_model": 3.7, "turn": 27.7, "wind_speed": 12.0, "wind_dir": 327.0, "gust": 19.5, "tide": {"level": 0.79, "state": "høy", "rising": False, "cm": 194}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 5.0, "total_height_offshore": 4.16, "total_dir_offshore": 255, "total_period_offshore": 11.6, "wind_wave_height_offshore": 2.82, "wind_wave_dir_offshore": 304, "wind_wave_period_offshore": 8.95},
+    "12-07T13": {"t": "2026-12-07T13:00Z", "bw_height": 1.367, "bw_dir": 310.667, "bw_period": 4.467, "bw_height_max": 2.597, "bw_interpolated": True, "swell_offshore": 2.92, "height_offshore": 4.5, "dir_offshore": 252, "period": 9.05, "swell_model": "standard", "secondary_swell_height": 0.4, "secondary_swell_dir": 348, "secondary_swell_period": 7.25, "height_spot_model": 3.6, "turn": 32.5, "wind_speed": 10.3, "wind_dir": 327.0, "gust": 18.8, "tide": {"level": 0.56, "state": "middels", "rising": False, "cm": 161}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 5.0, "total_height_offshore": 4.12, "total_dir_offshore": 255, "total_period_offshore": 11.6, "wind_wave_height_offshore": 4.12, "wind_wave_dir_offshore": 273, "wind_wave_period_offshore": 11.6},
+}
+U38p = dict(U38)
+_sm38, _raw38, _ = _fetch.resolve_exposure(U38p, _exposure_baseline_real, "Unstad")
+U38p["exposure_smoothed"], U38p["exposure_raw"] = _sm38, _raw38
+U38p["exposure_distance_km"], U38p["exposure_width_km"] = _fetch.resolve_obstacle_geometry(U38p, _exposure_baseline_real)
+U38p["transfer"], U38p["surf_factor"] = 0.62, 1.45   # som i produksjonen 07.12 (transfer fra BarentsWatch-parene, surf_factor_prior)
+U38p_uten = {k: v for k, v in U38p.items() if k not in ("wind_local", "krapp_sjo")}
+U38p_gml = dict(U38p_uten, wind_local={"source": "Theodor 22.11.2026", "calm_below_ms": 14.0, "curves": {
+    "offshore": [[14, 0], [18, 1], [22, 2]], "side": [[14, 0], [18, 1], [22, 2], [26, 3]],
+    "sideonshore": [[14, 0], [18, 1.5], [22, 2.5], [26, 3]], "onshore": [[14, 0], [18, 2], [22, 3], [26, 4]]}})
+r38 = {k: rate(dict(h), U38p) for k, h in H38.items()}
+gml38 = {k: rate(dict(h), U38p_gml) for k, h in H38.items()}
+for _k in H38:
+    show(f"38.4: Unstad {_k} (før {gml38[_k]['stars']})", r38[_k])
+for _dag in ("12-03", "12-05", "12-06", "12-07"):
+    _t = [k for k in H38 if k.startswith(_dag)]
+    assert len(_t) == 6 and all(r38[k]["stars"] <= 1 for k in _t), (_dag, [r38[k]["stars"] for k in _t])
+    assert all(r38[k]["low_reason"] in ("blown_out", "stormsjo") for k in _t), (_dag, [r38[k]["low_reason"] for k in _t])
+assert [gml38[k]["stars"] for k in H38 if k[:5] in ("12-03", "12-05", "12-06", "12-07")] == [1, 3, 3, 3, 3, 3, 2, 3, 3, 3, 3, 2, 2, 3, 3, 3, 3, 3, 0, 0, 0, 2, 3, 2]
+# 5.12, 6.12 og 7.12 får 0 i alle lyse timer. 6.12 og 7.12 (pålands) tar vinden alene (også uten krapp sjø-regelen).
+# 5.12 (fralands, den vanlige kurven) tar krapp sjø-regelen ned til 1 og vinden (kast 20 teller) den siste.
+_uten_krapp38 = {k: v for k, v in U38p.items() if k != "krapp_sjo"}
+for _k in [k for k in H38 if k[:5] in ("12-05", "12-06", "12-07")]:
+    assert r38[_k]["stars"] == 0 and r38[_k]["low_reason"] == "blown_out", (_k, r38[_k]["stars"], r38[_k]["low_reason"])
+    if _k[:5] != "12-05":
+        assert rate(dict(H38[_k]), _uten_krapp38)["stars"] <= 1, _k
+    else:
+        assert r38[_k].get("krapp_sjo") and rate(dict(H38[_k]), _uten_krapp38)["stars"] >= 1, _k
+# 3.12: svak modellvind (2,9-7,8 m/s). Det er krapp sjø ved stranda (1,29-1,5 m med 5,4-7,8 s) som tar dagen: 0 kl. 08Z
+# (tidevannet tok resten), 1 kl. 09-13Z, ordet «Stormsjø». Uten krapp sjø-regelen hadde 10-13Z fortsatt 3 poeng.
+_t3 = [k for k in H38 if k.startswith("12-03")]
+assert [r38[k]["stars"] for k in _t3] == [0, 1, 1, 1, 1, 1], [r38[k]["stars"] for k in _t3]
+assert all(r38[k].get("krapp_sjo") and r38[k]["sources_disagree"] for k in _t3)
+assert [rate(dict(H38[k]), _uten_krapp38)["stars"] for k in _t3[2:]] == [3, 3, 3, 3]
+assert [r38[k]["low_reason"] for k in _t3] == ["stormsjo"] * 6, [r38[k]["low_reason"] for k in _t3]
+_lin38 = r38["12-03T10"]["breakdown"]
+assert "Krapp sjø ved stranda: BarentsWatch 1,4 m med 6,3 s toppperiode (minst 1,0 m under 8 s gir høyst 1 poeng her)" in _lin38, _lin38
+assert _lin38.index("Krapp sjø ved stranda: BarentsWatch 1,4 m med 6,3 s toppperiode (minst 1,0 m under 8 s gir høyst 1 poeng her)") + 1 == \
+    next(i for i, x in enumerate(_lin38) if x.startswith("Kilder uenige"))
+assert "krapp sjø ved stranda (6,3 s toppperiode)" in r38["12-03T10"]["sources_disagree_reason"]
+# fysikk-kontrolløren 07.12.2026: 7,8 s står som «7,8 s», aldri «8 s» rett ved «under 8 s» (én desimal, rundet ned)
+assert any(x.startswith("Krapp sjø ved stranda: BarentsWatch 1,3 m med 7,8 s toppperiode") for x in r38["12-03T13"]["breakdown"])
+assert rating._fmt_s_floor(7.96) == "7,9" and rating._fmt_s_floor(6.0) == "6,0" and rating._fmt_s_floor(4.2) == "4,2"
+# fysikk-kontrolløren 07.12.2026: nesten alt ute er langt svell fra havsiden (bw_swell_dominates()), og den korte perioden
+# ved punktet settes til side som ellers. Unstad 28.11 kl. 09Z i varselet fra 27.11 kl. 01Z (ingen observasjon): 5,3 m med
+# 16,5 s ute, fralands 8,7 m/s, 1,16 m med 6,7 s ved punktet og 12,4 s tre timer senere. Ingen krapp sjø, 4 poeng som før.
+# Regelen ser timen FØR omregningen til lang sjø: på 3.12 er bw_swell_dominates() usann (svellandel 0,26-0,72).
+H38b = {"t": "2026-11-28T09:00Z", "bw_height": 1.16, "bw_dir": 273.0, "bw_period": 6.7, "bw_height_max": 2.204, "bw_interpolated": False, "swell_offshore": 5.34, "height_offshore": 5.1, "dir_offshore": 246, "period": 16.55, "swell_model": "gfs", "secondary_swell_height": 0.42, "secondary_swell_dir": 29, "secondary_swell_period": 9.1, "height_spot_model": 3.7, "turn": 23.9, "wind_speed": 8.7, "wind_dir": 196.0, "gust": 14.4, "tide": {"level": 0.14, "state": "lav", "rising": True, "cm": 94}, "light": "skumring", "daylight": True, "total_model": "gfs", "bw_period_real_max_3h": 12.4, "total_height_offshore": 5.36, "total_dir_offshore": 255, "total_period_offshore": 16.55}
+assert rating.bw_swell_dominates(H38b, U38p) and not coast_chop(H38b, U38p)
+_r38b = rate(dict(H38b), U38p)
+assert _r38b["stars"] == rate(dict(H38b), U38p_gml)["stars"] == 4 and not _r38b.get("krapp_sjo"), _r38b["stars"]
+assert not any(rating.bw_swell_dominates(H38[k], U38p) for k in H38 if k[:5] in ("12-03", "12-05", "12-06", "12-07"))
+assert not any("–" in x for x in _lin38 if "rapp" in x), "ingen tankestreker"
+# feiljegeren 07.12.2026: i en blåst ut-time med krapp sjø sier linja «krapp sjø ved stranda», ikke «mye vindsjø» (svellandelen ute
+# er høy). 7.12 kl. 09Z: svellandel over 0,9, pålands 9,6 m/s med kast 16.
+_bl38 = [x for x in r38["12-07T09"]["breakdown"] if x.startswith("Surfehøyde: blåst ut")]
+assert len(_bl38) == 1 and _bl38[0].startswith("Surfehøyde: blåst ut, krapp sjø ved stranda og sterk vind"), r38["12-07T09"]["breakdown"]
+assert r38["12-07T09"]["swell_share"] > 0.9 and r38["12-07T09"].get("krapp_sjo")
+# vindlinja sier kastene og hva de teller som, og ingen «teller først fra» lenger
+_v38 = next(x for x in r38["12-06T10"]["breakdown"] if x.startswith("Vind "))
+assert _v38.startswith("Vind 10 m/s pålands, kast 17 (teller som 12,3)") and "teller først fra" not in _v38, _v38
+assert "wind_calm_ms" not in r38["12-06T10"]
+# 38.5: støtte (ikke fast observasjon): Unstad 2.12.2026, Lofoten Surfsenters morgenrapport, «ikke ekstremt bra» (Theodor),
+# appen ga 3 og det var riktig (svar.md 02.12.2026 kl. 15.20). VSV 7,6-8,2 m/s skrått pålands med kast 12-13 og 0,68-0,8 m
+# med 10-11 s ved punktet: verken vinden eller krapp sjø-regelen tar noe.
+for _k in [k for k in H38 if k.startswith("12-02")]:
+    assert r38[_k]["stars"] == gml38[_k]["stars"] == 3 and not r38[_k].get("krapp_sjo"), (_k, r38[_k]["stars"])
+# 38.6: endringen kan bare senke i forhold til det som var live (kurven fra 23.11 uten krapp sjø-regelen), og krapp sjø-regelen
+# alene kan bare senke. Mot de VANLIGE kurvene er skrått pålands og side mildere under ca. 13 m/s (21.11 og 2.12), så der
+# gjelder det ikke.
+_gml38 = dict(U38_uten, wind_local=U38p_gml["wind_local"])
+_uk38 = {k: v for k, v in U38.items() if k != "krapp_sjo"}
+for vdir38 in (295.0, 355.0, 20.0, 120.0, 220.0, 240.0):
     for v38 in range(0, 31, 2):
-        t38 = {"height_offshore": 2.2, "swell_offshore": 2.0, "swell_model": "standard", "dir_offshore": 300.0, "period": 11.0,
-               "bw_height": 1.6, "bw_dir": 300.0, "bw_period": 10.0, "wind_speed": float(v38), "wind_dir": vdir38, "gust": v38 * 1.4}
-        assert rate(dict(t38), U38)["stars"] >= rate(dict(t38), U38_uten)["stars"], (vdir38, v38)
-# de faste observasjonene for Unstad 26.-28.09 er testet over med spots.json slik den står nå, altså med kurven
-# (05.10 finnes bare som vindretninger i test 21.2). Det femte poenget krever fortsatt ren vind (five_star_losses(),
-# fralands eller under 3 m/s) også på Unstad og Breivikeidet: kurven endrer ikke den sperra (feiljegeren 23.11.2026).
-print("38: Unstad S29 a - egen vindkurve: ingen vindstraff under 14 m/s middelvind, mildere kurve fra 14 m/s, lav svellandel gir «blåst ut» som før, aldri dårligere enn uten kurven - OK")
+        for bwp38 in (5.0, 10.0):
+            t38 = {"height_offshore": 2.2, "swell_offshore": 2.0, "swell_model": "standard", "dir_offshore": 300.0, "period": 11.0,
+                   "bw_height": 1.6, "bw_dir": 300.0, "bw_period": bwp38, "wind_speed": float(v38), "wind_dir": vdir38, "gust": v38 * 1.4}
+            ny38 = rate(dict(t38), U38)["stars"]
+            assert ny38 <= rate(dict(t38), _gml38)["stars"], (vdir38, v38, bwp38)
+            assert ny38 <= rate(dict(t38), _uk38)["stars"], (vdir38, v38, bwp38)
+# de faste observasjonene for Unstad 26.-28.09 er testet over med spots.json slik den står nå (16.1, 16.2, 17), og 21.11 i
+# test 44. Det femte poenget krever fortsatt ren vind (five_star_losses(), fralands eller under 3 m/s).
+print("38: Unstad 07.12.2026 - vindkurve med kast, strengest pålands; krapp sjø ved stranda gir høyst 1 og «Stormsjø»; 3.12, 5.12, 6.12 og 7.12 høyst 1 i alle lyse timer (5.-7.12: 0), 2.12 står på 3 - OK")
 # 39: tillit til BarentsWatch per spot, bw_tillit (svar.md 23.11.2026 kl. 11.25, Theodor; fysikk-kontrolløren 23.11.2026;
 # kilder: observasjon 17.11.2026 og 22.11.2026, Theodor). "kyst" (alle spots uten feltet) er uendret. For "fjord" er
 # høyden svell ute × andelen i begge soner når svellet kommer fra det tegnede vinduet og perioden ute er minst 7 s, og
@@ -2882,7 +2987,9 @@ assert r["stars"] == 1 and (r["faded_wind"], r["local_rules"]["stars_lost"]) == 
 # 15,6 m/s (−0,4): vinden, som før. Poengene er de samme.
 t41u = {"height_offshore": 1.2, "swell_offshore": 1.0, "swell_model": "standard", "dir_offshore": 300.0, "period": 11.0,
         "bw_height": 0.8, "bw_dir": 300.0, "bw_period": 10.0, "wind_dir": 30.0, "tide": {"level": 0.9, "state": "høy", "rising": True}}
-u0, u1, u2 = (rate(dict(t41u, wind_speed=v, gust=v), U38) for v in (1.0, 15.2, 15.6))
+# 07.12.2026: med Unstads vindkurve fra 23.11 (byttet i test 38), fordi testen gjelder bokføringen og ikke kurven.
+U42u = dict(U38_uten, wind_local=U38p_gml["wind_local"])
+u0, u1, u2 = (rate(dict(t41u, wind_speed=v, gust=v), U42u) for v in (1.0, 15.2, 15.6))
 assert u0["stars"] == 2 and u1["stars"] == u2["stars"] == 1 and u1["wind_type"] == "side", (u0["stars"], u1["stars"], u2["stars"])
 assert (u1["faded_wind"], u1["local_rules"]["stars_lost"]) == (0, 1) and (u2["faded_wind"], u2["local_rules"]["stars_lost"]) == (1, 0), (u1["faded_wind"], u2["faded_wind"])
 # 42.7: spots uten tidevannsregel (alle unntatt Unstad, Farstadsanden og Breivikeidet): vinden får alt den tar, som før.
@@ -2980,8 +3087,11 @@ for v43, tall43 in ((7.4, "7"), (7.5, "7,5"), (7.96, "7,9"), (8.0, "8"), (8.6, "
 p43 = {v43: rate(dict(bre_2211[9], wind_speed=v43, gust=None, wind_dir=20.0, tide=None), B37) for v43 in (7.4, 7.5, 7.96, 7.999, 8.0, 8.6)}
 assert [r["stars"] for r in p43.values()] == [2, 2, 2, 2, 0, 0], [r["stars"] for r in p43.values()]
 assert [next(l for l in r["breakdown"] if l.startswith("Vind ")).split(" m/s")[0] for r in p43.values()] == ["Vind 7", "Vind 7,5", "Vind 7,9", "Vind 7,9", "Vind 8", "Vind 9"]
-for v43, tall43 in ((12.6, "13"), (13.5, "13,5"), (13.99, "13,9"), (14.0, "14")):
+# 07.12.2026: Unstad har ikke lenger egen grense (test 38), så tallene vises som for andre spots. Med kurven fra 23.11 som før.
+for v43, tall43 in ((12.6, "13"), (13.5, "14"), (13.99, "14"), (14.0, "14")):
     assert vindlinje43(U38, v43, 295.0)[0].startswith(f"Vind {tall43} m/s"), (v43, vindlinje43(U38, v43, 295.0)[0])
+for v43, tall43 in ((12.6, "13"), (13.5, "13,5"), (13.99, "13,9"), (14.0, "14")):
+    assert vindlinje43(U42u, v43, 295.0)[0].startswith(f"Vind {tall43} m/s"), (v43, vindlinje43(U42u, v43, 295.0)[0])
 # en spot uten egen grense: som før (Grøtfjord og Breivikeidet uten kurven)
 assert vindlinje43(spots["grotfjord"], 7.6, 20.0)[0].startswith("Vind 8 m/s") and vindlinje43(B41_s19, 7.96, 20.0)[0].startswith("Vind 8 m/s")
 print("43: S28 vindtallet - 7,5-7,99 m/s på Breivikeidet og 13,5-13,99 på Unstad vises med én desimal rundet ned, alt annet som før - OK")

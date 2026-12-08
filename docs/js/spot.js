@@ -237,16 +237,29 @@
   // ordet etter tallet er karakteren (fase 3 punkt 5); årsaken («Blåst ut») står på egen linje (domGrunn)
   const domOrd = (b)=> b.cls==="forbud" ? STR.hjem.forbud : b.cls==="dark" ? STR.hjem.morktOrd : b.cls==="over" ? STR.hjem.over : b.cls==="miss" ? STR.hjem.mangler : karakter(b.h).ord;
   const domGrunn = (b)=> b.h && b.st!=null ? karakter(b.h).aarsak : null;
-  function domHtml(s, d, b){
+  function domHtml(s, d, b, mobil){
     const n = b.st!=null ? Math.min(5, b.st) : null;
     // beste vindu som klokkeslett; dager med seks timer mellom varslene har bare tidspunktet
     // et vindu som er over, er ikke et råd (fysikk-kontrolløren 19.11.2026) - samme regel som favorittradene og forsiden
     const vindu = n!=null && n >= 1 && H.fsApent(b) ? (d.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(b.h.t))) : null;
     const setn = H.favSetning(s, b, true);
+    // dag 8 og utover: én rolig linje per dag, under dommen (svar.md 27.11.2026 kl. 08.40). Alle dager med en vurdering,
+    // også «Flatt» og «Treffer ikke» (S54 d, svar.md 28.11.2026 kl. 12.55: begge veier er like usikre). Ikke på dager uten
+    // vurdering (bare mørke timer, mangler data). På mobil står linja i en egen boks (langtFramHtml), se under.
+    const langt = !mobil ? langtFram(b, n) : null;
     return `<div class="dom r-${n!=null ? n : 0}">
         <div class="dom-v">${n!=null ? `<span class="vurd vurd-xl t-tall" role="img" aria-label="${esc(starsAriaLost(n, b.h))}">${n}</span>` : ""}<span class="dom-ord"><b>${esc(domOrd(b) + (n!=null ? H.usikkertTillegg(b.h) : ""))}</b>${domGrunn(b) ? `<span class="dom-grunn">${esc(domGrunn(b))}</span>` : ""}<span class="etikett">${esc(relDay(midtPaa(d.key)))}</span></span></div>
         ${vindu ? `<div class="dom-h"><span class="etikett">${esc(STR.spot.best)}</span><span class="t-vindu">${esc(vindu)}</span></div>` : ""}
-      </div>${setn ? `<p class="dom-setn">${esc(setn)}</p>` : ""}`;
+      </div>${setn ? `<p class="dom-setn">${esc(setn)}</p>` : ""}${langt ? `<p class="sub dom-langt">${esc(langt)}</p>` : ""}`;
+  }
+  const langtFram = (b, n)=> n!=null && b.h && H.langtFramLinje ? H.langtFramLinje(b.h) : null;
+  // Mobil: linja står under dommen når det er plass, og under KL.-blokka ved stor tekst (boksen smalere enn 17,5rem, som
+  // tillegget «Kan bli …» i ui.css). Den samme linja står da to steder i HTML-en, men bare én synes, og den andre er
+  // display:none (også for skjermleseren). Før (feiljegeren 27.11.2026) skjøv linja KL.-blokka 19-34 px under fanelinja
+  // ved 130-150 % tekst. hvor: "i-dom" eller "etter".
+  function langtFramHtml(b, n, hvor){
+    const t = langtFram(b, n);
+    return t ? `<div class="lf-boks ${hvor}"><p class="sub dom-langt">${esc(t)}</p></div>` : "";
   }
   function faktaHtml(s, h, t){
     const f = faktaDeler(s, h, t);
@@ -303,7 +316,11 @@
     const underStrek = !h ? null : h._forbud ? STR.hjem.forbud : H.hoydeMangler(h) ? cap(STR.spot.mangler) : mork ? null : ratingWord(h);
     // et spenn («10,2–13,0») regnes ett tegn bredere: enheten og Linux-skriftens bredere sifre fikk det til å stikke 2 px ut av
     // kolonnen på 1440 i CI (07.12.2026), med denne marginen er det ca. 10 % luft også med andre skriftmetrikker
-    const stort = hoyde ? `<div class="t-svell t-surf${hoyde.includes("–") ? " spenn" : ""}" style="--n:${hoyde.length + (hoyde.includes("–") ? 1 : 0)}">${desTall(hoyde)}<small class="enhet">m</small></div>${kroppshoyde(h) ? `<div class="svell-sub">${esc(kroppshoyde(h))}</div>` : ""}`
+    // Langt fram (svar.md 27.11.2026 kl. 08.40): tallet og kroppsmålet står som modellen sier. Usikkerhetsspennet står på
+    // etter kroppsmålet, i muted: «Kan bli flatt til 3,1 m». På samme linje når det er plass, ellers på linja under, og
+    // spennet brytes aldri midt i. Aldri større eller sterkere enn tallet. Utelatt på mobil ved stor tekst (ui.css).
+    const kanBli = hoyde && H.kanBliHtml ? H.kanBliHtml(h, true) : null;
+    const stort = hoyde ? `<div class="t-svell t-surf${hoyde.includes("–") ? " spenn" : ""}" style="--n:${hoyde.length + (hoyde.includes("–") ? 1 : 0)}">${desTall(hoyde)}<small class="enhet">m</small></div>${kroppshoyde(h) ? `<div class="svell-sub">${esc(kroppshoyde(h))}</div>` : ""}${kanBli ? `<div class="svell-sub kan-bli">${kanBli}</div>` : ""}`
       : h && H.known(h) ? `<div class="t-svell t-surf ingen">–</div>${underStrek ? `<div class="svell-sub">${esc(underStrek)}</div>` : ""}`
       : `<div class="svell-sub">${esc(cap(STR.spot.mangler))}</div>`;
     const surf = `<div class="svell surf${sjo ? " sjo" : ""}"><div class="etikett">${forklar(sjo ? "hs" : "surf_height", `${PIL("", null, IK_SURF)}${esc(sjo ? STR.sjo : STR.spot.surf)}`)}</div>${stort}</div>`;
@@ -379,9 +396,10 @@
       <div class="sp-inn">
         <p class="etikett sp-meta">${esc(meta)}</p>${merker.length ? `<p class="etikett sp-merker">${esc(merker.join(" · "))}</p>` : ""}
         ${foto ? `<p class="kredit linje">${kreditHtml()}</p>` : ""}
+        <p class="etikett sp-usikre">${esc(STR.web.usikre)}</p>
         ${dagvelgerHtml(s, dager, d)}
-        ${domHtml(s, d, b)}
-        <div id="spOver">${over()}</div>
+        ${domHtml(s, d, b, true)}${langtFramHtml(b, b.st!=null ? Math.min(5, b.st) : null, "i-dom")}
+        <div id="spOver">${over()}</div>${langtFramHtml(b, b.st!=null ? Math.min(5, b.st) : null, "etter")}
         <div class="sek-spot"><h2 class="h2">${esc(STR.spot.timeForTime)}</h2>${morkeKol ? `<p class="sub">${esc(STR.lightOnly)}</p>` : ""}</div>
         <div id="spStripe">${Timestripe.html(s, d, idx, best, H)}</div>
         <div class="sp-tilbakena" id="spTilbakeNa">${tilbakeNa()}</div>
@@ -448,12 +466,13 @@
     const vindu = n!=null && n >= 1 && H.fsApent(b) ? (x.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(h.t))) : null;   // som i domHtml: et vindu som er over, vises ikke
     const ht = n!=null && h ? H.hoydeMedMerke(h) : null, sjo = !!ht && H.erSjo(h), surf = n!=null ? (ht || "–") : "", grunn = domGrunn(b), ord = domOrd(b) + (n!=null ? H.usikkertTillegg(h) : "");   // «, usikkert» ved lang sjø (S40), som i listene
     const vind = h && h.wind_speed!=null ? windLabel(h) : "";
-    const aria = `${cap(fmtDato.format(at))}: ${n!=null ? STR.starsAria(n, 0) + ", " + ord + (grunn ? ", " + grunn.toLowerCase() : "") : domOrd(b).toLowerCase()}${vindu ? `, ${STR.spot.best.toLowerCase()} ${vindu}` : ""}${surf && surf!=="–" ? `, ${sjo ? "" : STR.spot.surf.toLowerCase() + " "}${surf}` : ""}`;
+    const kanBli = ht && H.kanBli ? H.kanBli(h) : null;   // langt fram: usikkerhetsspennet som tillegg, sist i kolonnen
+    const aria = `${cap(fmtDato.format(at))}: ${n!=null ? STR.starsAria(n, 0) + ", " + ord + (grunn ? ", " + grunn.toLowerCase() : "") : domOrd(b).toLowerCase()}${vindu ? `, ${STR.spot.best.toLowerCase()} ${vindu}` : ""}${surf && surf!=="–" ? `, ${sjo ? "" : STR.spot.surf.toLowerCase() + " "}${surf}` : ""}${kanBli ? `, ${kanBli}` : ""}`;
     return `<button type="button" class="dagknapp stor r-${n!=null ? n : 0}${n==null ? " " + b.cls : ""}" data-day="${x.key}" aria-pressed="${x.key===valgt}" aria-label="${esc(aria)}">
         <span class="ud">${esc(ukedagKort(at))} ${x.key.slice(8, 10)}.${x.key.slice(5, 7)}</span>
         <span class="dk-v">${n!=null ? `<span class="vurd dk-tall">${n}</span>` : ""}<span class="dk-ord">${esc(ord)}</span></span>
         ${grunn ? `<span class="dk-grunn">${esc(grunn)}</span>` : ""}<span class="dk-best">${vindu ? `${esc(STR.spot.best)} ${esc(vindu)}` : "–"}</span>
-        <span class="dk-sub">${esc(surf)}</span><span class="dk-sub">${esc(vind)}</span></button>`;
+        <span class="dk-sub">${esc(surf)}</span><span class="dk-sub">${esc(vind)}</span>${kanBli ? `<span class="dk-sub kan-bli">${H.kanBliHtml(h)}</span>` : ""}</button>`;
   }
   function omSpottenHtml(s, h){
     // det spoten selv har i spots.json, og sikkerheten for timen som er valgt. Beskrivelsen (én eller to setninger) står

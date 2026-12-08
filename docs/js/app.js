@@ -1289,6 +1289,7 @@ function wireAccountSection(){
       try{
         await Auth.sendLoginLink(email);
         msg.textContent = "Sjekk e-posten din for innloggingslenke.";
+        $("#authEmail").defaultValue = $("#authEmail").value;   // lenken er sendt: feltet er ikke lenger ulagret (NyUtgave.ulagret())
         msg.style.display = "block";
       }catch(e){
         msg.textContent = "Kunne ikke sende lenke: " + e.message;
@@ -1383,6 +1384,7 @@ function openSheet(spotId, time){
   logDraft = {spot: spotId || (Front.state.spotId || DATA.spots[0].id), stars:null, size:null, wind:null, type:"own", source:null};
   $("#logSpot").innerHTML = DATA.spots.map(s=>`<option value="${s.id}"${s.id===logDraft.spot?" selected":""}>${esc(s.name)}</option>`).join("");
   $("#logTime").value = localInputValue(time || new Date());
+  $("#logTime").defaultValue = $("#logTime").value;   // NyUtgave.ulagret(): tiden teller som endret først når brukeren flytter den
   $("#logTime").oninput = updateLogTimeText;  // følger også tid endret for hånd
   updateLogTimeText();
   $("#starPick").innerHTML = [0,1,2,3,4,5].map(n=>`<button aria-pressed="false" data-n="${n}"><b>${n}</b>${PICK_WORDS[n]}</button>`).join("");
@@ -1413,7 +1415,10 @@ function openSheet(spotId, time){
     logDraft[g.dataset.group] = on ? null : (b.dataset.v || b.textContent);
   }));
   $("#sheet").classList.add("open"); $("#scrim").classList.add("open"); $("#sheet").setAttribute("aria-hidden","false");
-  setTimeout(()=>$("#starPick button").focus(), 50);
+  // Arket åpner alltid fra toppen: fokus på første poengknapp skal ikke rulle «Avbryt», «Spot» og «Når» ut av syne på lave
+  // skjermer (feiljegeren 27.11.2026: 375×548 åpnet rullet 270 px med linja for ny utgave, 24 px uten)
+  $("#sheet").scrollTop = 0;
+  setTimeout(()=>{ $("#starPick button").focus({preventScroll:true}); $("#sheet").scrollTop = 0; }, 50);
 }
 window.openSheet = openSheet;
 function closeSheet(){
@@ -1665,7 +1670,76 @@ async function start(){
   }
 }
 // start() kalles fra js/front.js når kartmotoren er lastet (kart først, 09.10.2026).
-if("serviceWorker" in navigator && location.protocol==="https:" && !window.__FORECAST__) navigator.serviceWorker.register("sw.js").catch(()=>{});
+/* ---------- «Ny utgave» (S51 a, svar.md 27.11.2026 kl. 10.25) ----------
+   sw.js leverer skallet fra cache først, så en installert app åpner med den GAMLE utgaven første gang etter en
+   publisering, mens varseldata alltid er ferske. Den nye service workeren installeres i bakgrunnen og tar over
+   (skipWaiting + clients.claim i sw.js): da kommer «controllerchange» hit. Hadde siden en service worker da den ble
+   åpnet, er det en ny utgave, og linja øverst vises. Første installasjon (ingen fra før) gir ingen linje.
+   Siden lastes ALDRI på nytt av seg selv: bare et trykk på linja gjør det, og er loggarket åpent eller et felt
+   endret, spør den først. Linja står utenfor visningene (index.html), så den tegnes ikke på nytt med varselet. */
+const NyUtgave = (()=>{
+  let vist = false, venter = false, pekere = 0;
+  const knapp = ()=> $("#nyUtgaveKnapp");
+  // høyden reserveres i CSS (--ny-h): innholdet, de faste toppene og arkene flyttes ned, ingenting havner under linja
+  function hoyde(){ const k = knapp(); document.documentElement.style.setProperty("--ny-h", (k && !k.hidden ? k.getBoundingClientRect().height : 0) + "px"); }
+  // Linja skal ikke komme midt i et trykk (feiljegeren 27.11.2026, viktig 4): er en finger eller museknapp nede, venter den
+  // til den er sluppet og trykket har landet.
+  addEventListener("pointerdown", ()=>{ pekere++; }, true);
+  const slipp = ()=>{ pekere = Math.max(0, pekere - 1); if(venter && !pekere) setTimeout(()=>{ if(venter && !pekere){ venter = false; vis(); } }, 350); };
+  addEventListener("pointerup", slipp, true); addEventListener("pointercancel", slipp, true);
+  function vis(){
+    const k = knapp(); if(vist || !k) return;
+    if(pekere){ venter = true; return; }
+    vist = true;
+    // Er siden rullet, skal lesestedet stå stille: mål et element midt på skjermen før og etter, og rull like mye som det
+    // flyttet seg (0 i en nettleser som holder stedet selv). På toppen av siden får innholdet flytte seg ned.
+    const rullet = window.scrollY > 0, anker = rullet ? document.elementFromPoint(innerWidth / 2, innerHeight / 2) : null;
+    const y0 = anker ? anker.getBoundingClientRect().top : 0;
+    k.textContent = STR.nyUtgave.linje; k.hidden = false; k.onclick = trykk; hoyde();
+    if(anker && anker.isConnected){ const dy = anker.getBoundingClientRect().top - y0; if(dy) window.scrollBy(0, dy); }
+    if(window.ResizeObserver) new ResizeObserver(hoyde).observe(k); else addEventListener("resize", hoyde);
+  }
+  // Ulagret arbeid: et loggark der noe er valgt eller endret, eller et synlig felt (rapport, navn, e-post, synk, søk) med
+  // annen tekst enn den som sto der. Et loggark som bare er åpnet, er ikke ulagret.
+  function ulagret(){
+    if($("#sheet").classList.contains("open")){
+      const d = logDraft || {};
+      if(d.stars != null || d.size || d.wind || d.type !== "own" || $("#logSource").value || $("#logSpot").value !== d.spot
+        || $("#logTime").value !== $("#logTime").defaultValue) return true;
+    }
+    return [...document.querySelectorAll("textarea, input")].some(el=>
+      !/^(range|file|checkbox|radio|hidden|button|submit)$/.test(el.type) && el.value !== el.defaultValue
+      && !el.closest("[hidden]") && !el.closest(".sheet"));
+  }
+  function trykk(){
+    // Uten nett lastes ingenting: det som står på skjermen, skal stå (feiljegeren 27.11.2026, viktig 2)
+    if(navigator.onLine === false){ toast(STR.nyUtgave.utenNett, null, null, 6000); return; }
+    if(ulagret() && !confirm(STR.nyUtgave.ulagret)) return;
+    location.reload();
+  }
+  return {vis, ulagret};
+})();
+// Service workeren: bare på https (og i nettlesertesten for dette, som setter __NORDSURF_SW_TEST__ på localhost)
+if("serviceWorker" in navigator && (location.protocol==="https:" || window.__NORDSURF_SW_TEST__) && !window.__FORECAST__){
+  const sw = navigator.serviceWorker;
+  // Den første «controllerchange» etter en førstegangsinstallasjon er ikke en ny utgave: siden hadde ingen service worker,
+  // og det fantes ingen aktiv fra før. Alle senere bytter i samme økt er det (feiljegeren 27.11.2026, viktig 3a). En hardt
+  // omlastet side (uten kontroll, men med aktiv service worker fra før) hopper ikke over noe.
+  let reg = null, sistSjekket = Date.now(), hoppOver = false;
+  sw.addEventListener("controllerchange", ()=>{ if(hoppOver){ hoppOver = false; return; } NyUtgave.vis(); });
+  sw.getRegistration().catch(()=>null).then(r=>{ hoppOver = !sw.controller && !(r && r.active); return sw.register("sw.js"); })
+    .then(r=>{ reg = r; }).catch(()=>{});
+  // Nettleseren ser bare etter ny sw.js når siden lastes. En app som hentes fram fra bakgrunnen, eller en fane som står
+  // framme i timevis, laster ikke: se etter når appen blir synlig igjen og ellers hver halvtime mens den er synlig.
+  // Aldri oftere enn hver halvtime. Uten nett feiler update() stille.
+  const HALVTIME = 30*60e3;
+  const seEtter = ()=>{
+    if(document.visibilityState !== "visible" || !reg || Date.now() - sistSjekket < HALVTIME) return;
+    sistSjekket = Date.now(); reg.update().catch(()=>{});
+  };
+  document.addEventListener("visibilitychange", seEtter);
+  setInterval(seEtter, HALVTIME + 5e3);
+}
 
 /* ---------- "Var du der?" (ROADMAP oppgave F) ----------
    Appen er statisk og har ingen egen historikk-API - s.hours fra

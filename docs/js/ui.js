@@ -123,6 +123,60 @@
     const a = nf1.format(v.a), b = v.b!=null ? nf1.format(v.b) : null;
     return b!=null && b!==a ? `${a}–${b}` : a;
   }
+  // Usikkerheten langt fram (svar.md 27.11.2026 kl. 08.40, Theodor: «Tallet står som modellen sier.»). BARE VISNING:
+  // høyden, poengene, ordet, fargen og stolpene er som modellen sier, overalt. Fra dag 4 står usikkerhetsspennet som et
+  // rolig tillegg ved siden av eller under («kan bli flatt til 3,1 m», «kan bli 1,2–2,5 m»), aldri i stedet for tallet.
+  // Per dag fram kommer [nedre faktor på surfehøyden, tillegg i meter på sett-høyden] fra henteren
+  // (DATA.langt_fram.spenn, longrange.hoydespenn(): foreløpig kurve, målt i arkivet). Dagen regnes som i henteren
+  // (dagFram under): hele kalenderdager i norsk tid, dag 1 er datoen varselet er laget. Mangler feltet (gammelt varsel), eller er
+  // tallet sjøen ved spoten og ikke surfehøyden, er det ikke noe tillegg. Nedre grense er aldri under 0, og «flatt til»
+  // står bare når nedre grense etter kurven er under flat-grensa.
+  const langtFram = ()=> (DATA && DATA.langt_fram && typeof DATA.langt_fram==="object") ? DATA.langt_fram : null;
+  const flatM = ()=> { const L = langtFram(); return L && L.flat_m > 0 ? L.flat_m : SMALL_SURF_MIN_M; };
+  // Dagen fram telles i hele kalenderdager i norsk tid: dag 1 er datoen varselet er laget (Europe/Oslo), dag 2 dagen
+  // etter. Alle timer på samme dato har altså samme dag, uansett når på døgnet varselet er laget (feiljegeren
+  // 27.11.2026: med 24-timers bolker fra kjøringen delte skillet mellom dag 3 og 4 én kalenderdag i to). Samme regel
+  // som longrange.dag_fram() i henteren, og samme datoer som ukerutene og «Neste 7 dager» bruker (dayKey).
+  const datoMs = (ms)=> { const [y, m, d] = dayKey(new Date(ms)).split("-").map(Number); return Date.UTC(y, m - 1, d); };
+  function dagFram(h){
+    const g = DATA && DATA.generated ? Date.parse(DATA.generated) : NaN, t = h && h.t ? Date.parse(h.t) : NaN;
+    if(!Number.isFinite(g) || !Number.isFinite(t)) return null;
+    const d = Math.round((datoMs(t) - datoMs(g)) / 864e5) + 1;
+    return d >= 1 ? d : null;
+  }
+  // Tallene i spennet rundes likt i appen og i henteren (longrange._f1), med de samme flyttallsoperasjonene: til tideler
+  // med halve opp, med en milliondel i margin. 2,84 + 0,51 (3,3499999999999996 som flyttall) blir «3,4» begge steder
+  // (feiljegeren 27.11.2026: appen sa «3,3», push «3,4»).
+  const spennTall = (x)=> nf1.format(Math.floor(x * 10 + 0.5 + 1e-6) / 10);
+  function spennFor(h, v){
+    const L = langtFram(), d = dagFram(h);
+    if(!L || !L.spenn || d==null || !v || visesSomSjo(h)) return null;
+    const f = L.spenn[String(d)];
+    if(!Array.isArray(f) || f.length!==2 || !f.every(Number.isFinite) || f[0] < 0 || f[0] > 1 || f[1] < 0) return null;
+    if(f[0]===1 && f[1]===0) return null;
+    return (v.b!=null ? v.b : v.a) + f[1] >= flatM() ? f : null;   // «flatt til 0,2» sier ingenting: da er det ikke noe tillegg
+  }
+  // Usikkerhetsspennet uten enhet: «flatt til 3,1» eller «1,2–2,5». null når timen ikke har noe (dag 1–3, ingen høyde, sjø).
+  function spennTekst(h){
+    const v = hoydeVist(h), f = v ? spennFor(h, v) : null;
+    if(!f) return null;
+    const lo = Math.max(0, v.a * f[0]), hi = spennTall((v.b!=null ? v.b : v.a) + f[1]);
+    if(lo < flatM()) return STR.langtFram.flattTil(hi);
+    const l = spennTall(lo);
+    return l!==hi ? `${l}–${hi}` : l;
+  }
+  // Tillegget slik det står som ren tekst (skjermleser): «kan bli flatt til 3,1 m». null uten spenn.
+  function kanBli(h){ const t = spennTekst(h); return t ? STR.langtFram.kanBli(t) : null; }
+  // Tillegget til skjermen: spennet med enheten brytes aldri midt i («kan bli» kan stå på linja over). null uten spenn.
+  function kanBliHtml(h, stor){ const t = spennTekst(h); if(!t) return null; const f = STR.langtFram.kanBliFor; return `${esc(stor ? cap(f) : f)} <span class="ubrutt">${esc(STR.langtFram.spennM(t))}</span>`; }
+  // «Langt fram, kan endre seg»: én linje per dag fra dag 8 (linje_fra_dag), bare for en dag med tall. Har henteren
+  // målt treffsikkerheten (treff_av_10, et heltall 0 til 10), sier linja det i stedet.
+  function langtFramLinje(h){
+    const L = langtFram(), d = dagFram(h);
+    if(!L || d==null || !(L.linje_fra_dag >= 1) || d < L.linje_fra_dag) return null;
+    const n = L.treff_av_10;
+    return Number.isInteger(n) && n >= 0 && n <= 10 ? STR.langtFram.maalt(n) : STR.langtFram.linje;
+  }
   // S40 (V1): timer regnet med lang sjø (long_sea, i dag bare Unstad) er usikre (høyst 3 poeng). Ordet får «, usikkert»
   // der det står alene (overskrift, rad, tabell, kart-kort), og setningen med tallene får «Usikkert varsel.»
   const usikkertTillegg = (h)=> h && h.long_sea ? `, ${STR.hjem.usikkert}` : "";
@@ -799,7 +853,7 @@
       if(bi >= 0) S.idx = bi;
       else if(idxs.length) S.idx = idxs.reduce((a, i)=> Math.abs(+fmtHour.format(new Date(s.hours[i].t)) - 12) < Math.abs(+fmtHour.format(new Date(s.hours[a].t)) - 12) ? i : a, idxs[0]);
     }
-    Spot.render(root, forbudKopi(s), S, {regionOf, stedText, forbudInfo, forbudLinje, close: closeSpot, nowIdx, usable, mork, known, stars, dkOf, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, usikkertTillegg, isDesktop, dayBest, favSetning, kjoreText, vinduKl, merker, fsApent, ordOgHoyde});
+    Spot.render(root, forbudKopi(s), S, {regionOf, stedText, forbudInfo, forbudLinje, close: closeSpot, nowIdx, usable, mork, known, stars, dkOf, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, spennTekst, kanBli, kanBliHtml, langtFramLinje, dagFram, usikkertTillegg, isDesktop, dayBest, favSetning, kjoreText, vinduKl, merker, fsApent, ordOgHoyde});
   }
   function render(behold){
     if(!DATA) return;
@@ -883,6 +937,6 @@
   }
   function refresh(){ if(DATA && started && S.view!=="sok") redraw(true); }
   function goLegacy(mode){ const map = {home:"hjem", list:"hjem", peek:"hjem", half:"hjem", map:"utforsk", logger:"logger", innstillinger:"innstillinger"}; go(map[mode] || "hjem"); }
-  window.Front = { start, refresh, openSpot, go: goLegacy, state: S, closeSpot, helpers: {favSetning, usikkertTillegg, lysIDag, kjoreText, vinduKl, regionOf, stedText, forbudNa, forbudInfo, forbudLinje, naaVisning, iBesteOkt, nowIdx, usable, mork, known, stars, lightOf, dayBest, overskrift, fsHelt, fsHeltHtml, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, ordOgHoyde, naHtml, windText, weekDays, search, norm, byRatingNow, dkOf, isDesktop, naaOf, regions, chosenRegion, setRegion, scope} };
+  window.Front = { start, refresh, openSpot, go: goLegacy, state: S, closeSpot, helpers: {favSetning, usikkertTillegg, lysIDag, kjoreText, vinduKl, regionOf, stedText, forbudNa, forbudInfo, forbudLinje, naaVisning, iBesteOkt, nowIdx, usable, mork, known, stars, lightOf, dayBest, overskrift, fsHelt, fsHeltHtml, heightText, hoydeVist, hoydeMangler, erSjo, hoydeMedMerke, spennTekst, kanBli, kanBliHtml, langtFramLinje, dagFram, ordOgHoyde, naHtml, windText, weekDays, search, norm, byRatingNow, dkOf, isDesktop, naaOf, regions, chosenRegion, setRegion, scope} };
   window.start();
 })();

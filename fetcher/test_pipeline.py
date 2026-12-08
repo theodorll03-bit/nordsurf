@@ -1640,10 +1640,14 @@ with _tmp18.TemporaryDirectory() as _d18:
                                                      {"id": "ny", "status": "forelopig", "hours": _h18[:5]}]}
     (_d18 / "fc.json").write_text(json.dumps(_fc18("2026-11-21T03:00:00+00:00")), encoding="utf-8")
     _p18 = backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn")
-    assert _p18 is not None and _p18.name == "2026-11-21T03.json"
-    _o18 = json.loads(_p18.read_text(encoding="utf-8"))
+    # S52 a (27.11.2026): bildet skrives komprimert (.json.gz) - innholdet er det samme (test 9 i test_backtest.py)
+    assert _p18 is not None and _p18.name == "2026-11-21T03.json.gz"
+    import gzip as _gzip18
+    _raa18 = _gzip18.decompress(_p18.read_bytes()).decode("utf-8")
+    _o18 = json.loads(_raa18)
+    assert _o18 == backtest_inputs.read_snapshot(_p18)
     assert set(_o18["spots"]) == {"unstad", "ny"}, "en hemmelig spot skal aldri i inndata-arkivet"
-    assert "skjult" not in _p18.read_text(encoding="utf-8")
+    assert "skjult" not in _raa18
     _t18 = _o18["spots"]["unstad"]["2026-11-21T05:00:00Z"]
     # bare inndata (ikke resultatet), og det som mangler lagres ikke - aldri som 0
     assert _t18 == {"bw_height": 0.4, "wind_wave_height_offshore": 2.6}, _t18
@@ -1663,10 +1667,15 @@ with _tmp18.TemporaryDirectory() as _d18:
     # senere kjøring samme døgn: ingenting skrives. Nytt døgn: ny fil. Uten --daglig (mandagens testlab): skriver alltid.
     (_d18 / "fc.json").write_text(json.dumps(_fc18("2026-11-21T09:00:00+00:00")), encoding="utf-8")
     assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn") is None
-    assert sorted(f.name for f in (_d18 / "inn").iterdir()) == ["2026-11-21T03.json"]
-    assert backtest_inputs.main([], _d18 / "fc.json", _d18 / "inn").name == "2026-11-21T09.json"
+    assert sorted(f.name for f in (_d18 / "inn").iterdir()) == ["2026-11-21T03.json.gz"]
+    assert backtest_inputs.main([], _d18 / "fc.json", _d18 / "inn").name == "2026-11-21T09.json.gz"
     (_d18 / "fc.json").write_text(json.dumps(_fc18("2026-11-22T03:00:00+00:00")), encoding="utf-8")
-    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn").name == "2026-11-22T03.json"
+    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn").name == "2026-11-22T03.json.gz"
+    # døgnregelen gjelder også når døgnets bilde ligger ukomprimert fra før S52 (som 2026-11-27T01.json): ingenting skrives
+    (_d18 / "gml").mkdir()
+    (_d18 / "gml" / "2026-11-22T01.json").write_text("{}", encoding="utf-8")
+    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "gml") is None
+    assert [f.name for f in (_d18 / "gml").iterdir()] == ["2026-11-22T01.json"] and (_d18 / "gml" / "2026-11-22T01.json").read_text(encoding="utf-8") == "{}"
 # «Hent varsel» kjører det daglige bildet i begge veier (matrise og sekvensiell), ETTER publish.py (som tar ut hemmelige
 # spots av forecast.json), og fila går i den samme commiten som læringsdataene (ingen ekstra commit fra boten)
 _wf18 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
@@ -1674,6 +1683,17 @@ assert _wf18.count("python fetcher/backtest_inputs.py --daglig") == 2 and _wf18.
 for _del18 in _wf18.split("\n  sekvensiell:"):
     assert _del18.index("run: python fetcher/publish.py") < _del18.index("backtest_inputs.py --daglig") < _del18.index('git commit -m "Nytt varsel (læringsdata)"')
 assert _wf18.count('git commit -m') == 2, "det daglige bildet skal ikke ha sin egen commit"
+# S52 a: lagringen legger til hele mappa (ikke et *.json-mønster som ville gått glipp av .json.gz), også i testlabens workflow,
+# ingen .gitignore-linje treffer fila, og .gitattributes sier at den er binær (ingen linjeskift-omgjøring, ingen tekstdiff)
+_rot18 = Path(__file__).resolve().parent.parent
+_bt18 = (_rot18 / ".github" / "workflows" / "backtest.yml").read_text(encoding="utf-8")
+assert "git add -A data/backtest " in _bt18 and "python fetcher/backtest_inputs.py" in _bt18
+assert "*" not in "".join(l for l in (_wf18 + _bt18).splitlines() if "git add" in l and "data/backtest" in l), "ikke noe filmønster i lagringen"
+assert "data/backtest/inputs/*.json.gz binary" in (_rot18 / ".gitattributes").read_text(encoding="utf-8").splitlines()
+import subprocess as _sp18
+_ign18 = _sp18.run(["git", "check-ignore", "-q", "data/backtest/inputs/2026-11-28T03.json.gz"], cwd=_rot18, timeout=20)
+assert _ign18.returncode == 1, "inndata-bildet skal ikke være ignorert av git"
+assert _sp18.run(["git", "check-ignore", "-q", "data/backtest/inputs/2026-11-28T03.json.gz.tmp"], cwd=_rot18, timeout=20).returncode == 0, "en .tmp etter en avbrutt skriving skal ikke i git"
 # V5 (feiljegeren 25.11.2026): steget står foran opplastingen, så verken en feil eller tidsgrensa får stoppe jobben
 for _del18 in _wf18.split("\n  sekvensiell:"):
     _steg18 = _del18[_del18.index("- name: Inndata-bilde, døgnets første varsel"):_del18.index("- name: Last opp varselet")]
