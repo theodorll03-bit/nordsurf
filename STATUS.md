@@ -1,5 +1,92 @@
 # Nordsurf: status
 
+## PC-spotsiden og «Neste 7 dager», 07.12.2026
+
+**Flettet med main 08.12.2026** (PR 64 ny utgave, PR 65 Unstad-vind, PR 66 langt fram), før PR mot main (S59, svar.md 08.12.2026 kl. 09.30: ja). Begge siders funksjon er beholdt: grenens trinn og tokener i `ui.css` sammen med mains nye regler (`.sp-usikre`, `.lf-boks`, `.svell-sub.kan-bli`, `min-width:0` på søkefeltet); i `spot.js` både grenens `--n` med +1 for spenn og mains «Kan bli …» i KL.-blokka; i `ui.js` både `S.dIso` og mains liste til `Spot.render`; i `spotside_felles.py` både `_nb`/`vask` og `split_gammelt`. `sw.js` er mains fil (med `flyttData`, grenen hadde bare endret hashen) med ny hash. To rettelser for at `test_tokens.py` skal være grønn: «Ny utgave»-linja brukte `--t-gml-15`, som er borte på grenen, og har nå `--t-liten` (15 px ble 14, som andre setninger mellom trinnene); `--ny-h` (linjas høyde, målt i app.js) godtas som `--nav-h`. PC 1440 på dag 4 og 5 (Unstad): «Dag 4–7 er usikre» står til høyre over «Neste 7 dager», «kan bli flatt til …» står sist i kolonnene fra dag 4 og på egen linje under kroppsmålet i KL.-blokka, ingen vannrett rulling.
+
+Gren `design/spotside-pc-0712`: lokale commits, ikke pushet, ingen PR. Oppdrag: Theodors liste i `privat/kontor/svar.md` 07.12.2026. `fetcher/rating.py`, `spots.json` og `data/` er like main. Ingen tall eller stjerner er endret.
+
+- **1. Tomrommet i venstre kolonne:** oppsettet fra fase 4 del 2 (valg 1 a, ett kompass, forklaringen under dommen) er beholdt. Det gir minst tomrom. Målt på dagens live-varsel kl. 15.30 (dom, time og skive slutter på, i px):
+
+  | | Breivikeidet 1280 | Unstad 1280 | Breivikeidet 1440 | Unstad 1440 |
+  |---|---|---|---|---|
+  | før | 814 / 888 / 849 | 837 / 882 / 829 | 814 / 834 / 863 | 837 / 832 / 843 |
+  | etter | 854 / 928 / 850 | 877 / 922 / 830 | 854 / 874 / 864 | 877 / 872 / 844 |
+
+  Alt starter 40 px lenger ned, fordi toppbildet er høyere. Tomrommet under dommen er 74 og 45 px på 1280 (uendret) og 20 og 0 px på 1440 (før 49 og 6). På 1280 bestemmer timeblokka høyden.
+- **2. «Spotten» er et flyfoto:**
+  - Utsnittet er nytt, `-kart`: Kartverket Sentinel-2 2025, 2,1 × 1,4 km, nord opp, spoten i midten.
+  - Oppå bildet er tegnet svellvinduet, fralandssektoren, en prikket linje for hvilken vei stranda vender, svellpila for valgt time og en målestokk på 500 m.
+  - Det andre kompasset er borte.
+  - «Om spotten» viser `beskrivelse` hvis feltet finnes. Ingen spot har det, og ingen tekst er funnet på.
+- **3. Småfiks:**
+  - (a) «Kystlinje mangler» er borte, sammen med minikartet.
+  - (b) Hardt mellomrom mellom tall og enhet, i `esc()` og i HTML-malene.
+  - (c) Toppbildet på PC bruker det brede utsnittet `-web` i 4:1, opptil 300 px høyt. Høyere går ikke: dommen må stå i første skjermbilde på 1200 × 660.
+  - (d) Kildelinja står én gang, under toppbildet.
+  - (e) Datateksten følger `bw_tillit`:
+    - fjord med andelshøyde: «havmodell × andel»;
+    - fjord ellers: «kystmodell 100 m (svellet er utenfor vinduet)» (S59 3, 08.12);
+    - kyst som før.
+- **4. «Neste 7 dager» på PC-forsiden:**
+  - Spotnavnet lenker til spoten, og hver rute til `#spot=<id>&d=<dag>`. Spotsiden velger da dagens beste time.
+  - Pekeren og fokusringen synes.
+  - Etter lyset står «–» i dagens kolonne.
+  - På mobil åpner et trykk i ukestripa i favorittraden den dagen.
+- **Fysikk-kontrolløren:**
+  - Den fant én feil: «havmodell» sto på alle fjord-timer, også de 57 timene i BarentsWatch-sonen der høyden er kystmodellens (Russelv og Lenangsøyra). Rettet som foreslått, og testen er snudd.
+  - Mindre funn, rettet: svellpila vises nå i mørke timer som på skiva, og aria-teksten sier «svellet ute» eller «lang sjø ute».
+- **Feiljegerens funn (samme dag):**
+  - **Ukestripa på mobil:** sju ekte lenker utenfor lenka til spoten. Hver har minst 44 × 44 px trykkflate (stripa går over hele radens bredde, og på 320 px også over sidemargen), aria-label som «Unstad onsdag 9.12: 3 av 5, Bra» og synlig fokusring.
+  - **Krediteringen på mobil:** den hele står inne i kildeavsnittet, ikke som eget «Bildet:»-avsnitt.
+  - **1240-1359 px:** timeblokka får fire kolonner. Tomrommet under dommen på Breivikeidet 1280 er nå 20 px (før 74).
+  - **Fysikk-kontrolløren:** aria-ordet var feil. Det er nå karakteren, som på raden og spotsiden.
+- **Tester:** alle 18 er grønne. Nye tester dekker 3 b, 3 e, lenkene og «–» i dag (PC og mobil), og at det ikke finnes EOx i docs/.
+- **Gjenstår, Theodors valg:**
+  - Beskrivelsestekst per spot.
+  - Toppbilde eller ingen.
+  - Ordlyden for fjord.
+  - Datoene i ukestripa på mobil (02.12).
+  - Repoet blir 8,6 MB større av bildene.
+  - Rapport: `privat/kontor/observasjoner/utvikler-spotside-pc-2026-12-07.md`.
+
+## Designrevisjonen fase 4, del 2: de synlige endringene, 27.11.2026
+
+Gren `design/revisjon-fase4-del2` (fra main `ca56364`). Lokalt, ikke pushet, ingen PR: stedfortrederen skal se bildene først, og tre valg er ikke besvart. Ingen tall, poeng, ord eller data er endret. `fetcher/rating.py`, `spots.json`, `strings.js` og `data/` er like main. Plan: `privat/kontor/observasjoner/teknisk-plan-fase4-2026-11-25.md`. Rapport: `privat/kontor/observasjoner/utvikler-design-fase4-del2-2026-11-27.md`. SPEC §9 «Fase 4, del 2» sier hva som nå er sant.
+
+**Felles (fire commits):**
+- Luft: all padding, margin og gap er et trinn (4, 8, 16, 24, 40, 64) eller et navngitt unntak i `:root`. Åtte navngitte: `--ruteluft` 2, `--strek-luft` 3, `--dag4` 12, `--seksjon-luft` 12,75, `--trykk-luft` 14, `--trykkflate` 44, `--web-kant` 32 og `--vindlag-halv` 1000 px. `--trykkflate` og `--web-kant` sto ikke i planen: 44 px holder av plass til lukkeknappen på kortet i Utforsk, og 32 px er sidemargen kartutsnittene og spotsiden på 1024 px er tilpasset. Lave skjermer er rundet ned.
+- Vekt 700 er borte (29 steder): 800 på tall, titler og knapper, 500 på etiketter, 600 i Familjen.
+- Ett pilsett (drage-pilen, fylt i vinduet og ved fralandsvind) og én vinkel i fire retninger.
+- Feiljegerens kosmetiske funn fra PR 1: ubrukte `@keyframes`, `.enh`, død JS (`tallHtml`, `windArrowHtml`, rapportkoden), `tabular-nums` bort fra `body` og `button`, og hullene i `test_tokens.py`.
+
+**Tre valg, én commit hver (anbefalingen er bygd, kan snus alene):** valg 2 a skrift mellom trinnene (15 px blir 14, sikkerhet og gammelt varsel 17), valg 3 b tallstørrelsene («Neste 7 dager» 44, matrisen og forsidetallet som unntak), valg 1 a ett kompass på PC-spotsiden.
+
+**Målt (main mot grenen, samme varsel og klokke, Chromium):**
+
+| | main | grenen |
+|---|---|---|
+| Unntak i `tokens_unntak.txt`: avstand / skrift / vekt / JS | 166 / 64 / 29 / 4 | 8 / 11 / 0 / 0 |
+| Regionlista på mobil-Hjem, hele rader i ett skjermbilde: 320 × 568 / 375 × 548 / 390 × 844 | 3 / 3 / 5 | 3 / 3 / 5 |
+| ... med det ekte testvarselet (kveld) | 4 / 4 / 6 | 4 / 4 / 6 |
+| Regionrad, høyde (én linje meta) og avstand til neste | 96 og 120 px | 92 og 116 px |
+| Favorittrad, snitt på 390 | 165,5 px | 159,5 px |
+| Timeblokka (KL.-blokka), snitt av 41 målinger: 320 / 375 × 548 / 390 | 262,8 / 254,3 / 372,7 px | 254,9 / 249,5 / 368,7 px |
+| Minste luft mellom timeblokka og fanelinja etter dagbytte: 320 / 375 × 548 / 390 | 7,9 / 8,3 / 8,3 px | 7,9 / 8,3 / 8,3 px |
+| PC-spotsiden 1440: kolonnene dom / time / skive slutter på | 723 / 843 / 1049 px | 837 / 832 / 843 px |
+| PC-spotsiden: bunnen av beste vindu (1280 × 800 og 1440 × 900) | 608 px | 608 px |
+| PC-forsiden: bunnen av «BEST» i hovedbildet | 868 px | 864 px |
+
+- Ingen tekst under 11 px og ingen vannrett rulling i noen av de 190 målte skjermene. `tools/kontrast.py` er grønn.
+- «BEST» i hovedbildet på PC-forsiden står under første skjerm på 1280 × 800 både før og etter (868 og 864 px), og innenfor på 1440 × 900.
+- På 1280 px slutter kolonnene ved dommen 69 px fra hverandre i en time med 0 (53 px i en vanlig time). Testen krever høyst 64 px fra 1360 px.
+
+**Testene:** alle 18 grønne. `test_spotside_mobil_browser.py` 107 s, `test_spotside_pc_browser.py` 93 s (vaktpost 240 s), `test_skalering_browser.py` 36 s, `test_svgtekst_browser.py` 13 s, `test_kart_browser.py` 101 s. `test_tokens.py` er strengere: lavere tak, bare trinnene og de navngitte unntakene kan brukes (med låste verdier), bare trinnene i skriftskalaen, og `grid-gap`, `scroll-margin`, `style.cssText` og `setAttribute("style")` leses.
+
+**Påstander som er endret med vilje:** tidevannsraden har SVG-pil, ikke tegnet «↑» (`test_svgtekst_browser.py`). Minikartet skal ikke finnes på PC (`test_svgtekst_browser.py` og `spotside_felles.py`, før: skal ha kystlinje). Forklaringen til skiva leses fra `#spForkl` på PC. `.enh` heter `.enhet` i testen. Ny påstand: kolonnene ved dommen slutter høyst 64 px fra hverandre.
+
+**Gjenstår:** svar på de tre valgene. `minikart.js` og CSS-en for minikartet står ubrukt til valg 1 er endelig. `--fs-secondary` slettes når `lansering/tilbakemeldinger` er inne (den må bytte til `--t-liten`). Ikke prøvd i Safari. Kortet i Utforsk på PC er ikke fotografert.
+
 ## Unstad: ny vindkurve og krapp sjø ved stranda, 07.12.2026
 
 Gren `fiks/unstad-vind` fra `origin/main` `d75f92c`. Gjort av stedfortrederen (Claude i claude.ai) etter Theodors «Kjør.» 07.12 kl. 14.27, uten Claude Code. Svarene: `privat/kontor/svar.md` 03.12 kl. 13.30, 05.12 kl. 14.15 (Theodor: «Ja og ja. Strengere på direkte pålands»), 06.12 kl. 12.30 og 07.12 kl. 14.30. Theodor ser tabellen før PR-en flettes.

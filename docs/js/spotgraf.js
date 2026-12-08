@@ -116,7 +116,7 @@
     // ordet i toppteksten kommer bare fra en lys, kjent time - aldri fra en mørk (fysikk-kontrollør 15.10.2026)
     const lysKjent = H.usable(bh) && H.known(bh);
     const topTxt = lysKjent && H.stars(bh) >= 1
-      ? `Best kl. ${fmtHour.format(new Date(bh.t))}: <b class="r-${Math.min(5,H.stars(bh))}">${esc(ratingWord(bh))}</b>${H.heightText(bh) ? `, ${esc(H.heightText(bh))} m` : ""}`
+      ? `Best kl. ${fmtHour.format(new Date(bh.t))}: <b class="r-${Math.min(5,H.stars(bh))}">${esc(ratingWord(bh))}</b>${H.heightText(bh) ? `, ${esc(H.heightText(bh))}&nbsp;m` : ""}`
       : `Ingen surfbare timer${lysKjent ? ` · ${esc(ratingWord(bh).toLowerCase())}` : d.idxs.every(i=> !H.usable(s.hours[i])) ? " · mørkt" : ""}`;
     const n = cols.length; const H_PX = 120;
     const kol = cols.map(c=>{

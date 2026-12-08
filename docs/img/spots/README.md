@@ -16,8 +16,10 @@ redigeres for hånd. `kilder.json` sier hvor hvert bilde kommer fra, og `docs/js
 
 - Trykk er dagversjonen (lyst tema), Lodd er mørketidsversjonen (mørkt tema).
 - `-skive` er det kvadratiske utsnittet under retningsskiva på spotsiden.
-- Krediteringen må stå under bildet der det vises. Den fulle teksten står på spotsiden,
-  kortformen under skiva.
-- Ny spot: `python3 tools/spotbilder.py <spot-id> --varianter header,skive`. Hemmelige spots
+- `-web` (1440 x 360, 5,7 x 1,4 km) er toppbildet på nettsiden (fra 1024 px). `-kart` (720 x 480,
+  2,1 x 1,4 km, spoten i midten, nord opp) er flyfotoet i «Spotten» på nettsiden, med vinduet,
+  fralandssektoren, toppen og målestokken tegnet oppå (07.12.2026).
+- Krediteringen står én gang, rett under toppbildet (kortformen), og i sin helhet under Kilder.
+- Ny spot: `python3 tools/spotbilder.py <spot-id> --varianter header,skive,web,kart`. Hemmelige spots
   lages aldri.
 - Andre kilder er ikke lov her: verken EOxCloudless (CC BY-NC-SA) eller Norge i bilder.
