@@ -575,7 +575,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 # manglende vindstyrke eller surfehøyde er aldri 0, og fra 0,8 m er det bølger: «Blåst ut» som før
                 assert sf["pa_styrke"] == [sf["ut"], sf["ut_fork"], 0.1, sf["setn"]] and sf["pa_mangler"] == [sf["ut"], sf["ut_fork"], 0.6, sf["setn"]] and sf["pa_stor"] == [sf["ut"], sf["ut_fork"], 0.8, sf["setn"]], sf
                 assert sf["side_ett"][0] == sf["daarlig"] and sf["side_ett"][2] == 0.5 and sf["side_ett"][3] is None, sf
-                # Spots med egen vindkurve (Unstad 14 m/s, Breivikeidet 8) har grensa si med i timen (wind_calm_ms, fysikk-kontrolløren og
+                # Spots med egen vindgrense (Breivikeidet 8; Unstad hadde 14 m/s til 07.12.2026, 14 står igjen som tenkt grense) har grensa si med i timen (wind_calm_ms, fysikk-kontrolløren og
                 # feiljegeren 23.11.2026): ordet skylder på vinden først fra spotens grense, målt på middelvinden uansett kast, og fralands fra
                 # den høyeste av grensa og 12 m/s. Unstad 22.11 kl. 11Z (8,2 m/s skrått pålands, kast 14) heter «Flatt», ikke «Blåst ut».
                 egne_svake = ("egen_skra", "egen_under", "egen_bre", "egen_fra", "egen_fra14", "egen_retn")
