@@ -569,7 +569,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         egen_fra_paa: alt({surf_height: 0.1, wind_speed: 12, wind_calm_ms: 8}), egen_fra14: alt({surf_height: 0.1, wind_speed: 13.9, gust: 20, wind_calm_ms: 14}),
                         egen_retn: alt({surf_height: 0.1, wind_type: null, wind_speed: 9, wind_calm_ms: 14}), egen_retn_paa: alt({surf_height: 0.1, wind_type: null, wind_speed: 14, wind_calm_ms: 14}),
                         egen_stor: alt({surf_height: 0.8, wind_type: 'onshore', wind_speed: 5, wind_calm_ms: 14}),
-                        ett: alt({surf_height: 0.5, stars: 1}), flat: alt({surf_height: 0.1, low_reason: 'flat'}), stormsjo: alt({surf_height: 0.1, low_reason: 'stormsjo'}),
+                        ett: alt({surf_height: 0.5, stars: 1}), flat: alt({surf_height: 0.1, low_reason: 'flat'}), stormsjo: alt({surf_height: 0.1, low_reason: 'stormsjo'}), krapp: alt({surf_height: 0.1, low_reason: 'stormsjo', krapp_sjo: true}),
                         flatt: STR.starWords[0], smatt: STR.wordSmall, smatt_fork: STR.wordExplain[STR.wordSmall], daarlig: STR.starWords[1], ut: STR.lowReason.blown_out, ut_fork: STR.wordExplain[STR.lowReason.blown_out],
                         mye: STR.wordTooMuchWind, mye_fork: STR.wordExplain[STR.wordTooMuchWind], setn: STR.notice.blown_out + '.', setn_storm: STR.notice.stormsjo + '.'}; }""")
                 assert (sf["flatt"], sf["smatt"], sf["daarlig"], sf["ut"], sf["mye"]) == ("Flatt", "Smått", "Dårlig", "Blåst ut", "For mye vind"), sf
@@ -655,6 +655,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 assert sf["flat"][0] == sf["flatt"] and sf["flat"][2] is None and sf["stormsjo"][0] == "Stormsjø" and sf["stormsjo"][2] == 0.6, sf
                 # regelen gjelder bare `blown_out`: stormsjø i svak fralandsvind beholder setningen sin på forsiden
                 assert sf["stormsjo"][3] == sf["setn_storm"] == "Mest vindsjø, lite ekte svell.", sf
+                # krapp sjø ved stranda (krapp_sjo, Unstad, rating.coast_chop()) sier det, ikke «Mest vindsjø» (svar.md 07.12.2026 kl. 15.20 punkt 1)
+                assert sf["krapp"][0] == "Stormsjø" and sf["krapp"][3] == "Krapp sjø ved stranda.", sf
 
                 def media(scheme, contrast="no-preference"):
                     cdp.send("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark" if scheme == "mork" else "light"}, {"name": "prefers-contrast", "value": contrast}]})

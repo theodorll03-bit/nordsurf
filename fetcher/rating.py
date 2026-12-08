@@ -1951,8 +1951,9 @@ def blown_out_wind_strong(wind_speed, gust, wt, calm_ms=None):
     Mangler kastet, er det middelvinden alene (som effective_wind()). Mangler vindstyrken: None, aldri 0.
     En spot med egen vindkurve (calm_ms = wind_calm_ms(spot); fysikk-kontrolløren og feiljegeren 23.11.2026,
     S29 a): der får vinden skylda først fra spotens egen grense, målt på MIDDELVINDEN uansett kast (som
-    kurven leses), og fralands fra den høyeste av grensa og 12 m/s. Breivikeidet: 8 m/s, og 12 fralands (Unstad
-    hadde 14 m/s til 07.12.2026; nå har den ingen egen grense og følger de vanlige). Ellers sa linja «og sterk vind» mens vindlinja under sa «ingen effekt».
+    kurven leses), og fralands fra den høyeste av grensa og 12 m/s. Breivikeidet: 8 m/s, og 12 fralands. Unstad
+    hadde 14 m/s i alle timer til 07.12.2026, og fra 08.12.2026 14 m/s bare i fralandstimer (offshore_calm_ms,
+    wind_calm_ms()); andre timer på Unstad følger de vanlige grensene. Ellers sa linja «og sterk vind» mens vindlinja under sa «ingen effekt».
     Samme grenser som ordet på skjermen (calmWindWord() i docs/js/app.js) og som dagens time ved likt
     poeng og lik høyde (publish.best_hour()). Bare tekst og visning: is_blown_out() og poengene er
     uendret (den grensa er middelvinden uten kast mot blown_out_wind_ms(spot): 8 m/s, eller spotens egen)."""
