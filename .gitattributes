@@ -1,0 +1,2 @@
+# S52 a (27.11.2026): inndata-bildene er gzip - aldri linjeskift-omgjøring eller tekstdiff
+data/backtest/inputs/*.json.gz binary

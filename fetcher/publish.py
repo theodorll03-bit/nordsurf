@@ -43,6 +43,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import longrange
+
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "docs" / "data" / "forecast.json"
 OUT = ROOT / "docs" / "data"
@@ -77,6 +79,7 @@ NAA_FIELDS = ("t", "stars", "faded", "light", "daylight", "surf_height", "surf_h
               "directness", "bw_confirms",
               "long_sea",       # S40: timen er regnet med lang sjø (etiketten «Lang sjø ute» og «usikkert» i appen)
               "uncertain",      # S40 (V1): bare når timen er usikker - «usikkert» skal følge med ut av spotsiden
+              "krapp_sjo",      # 07.12.2026 (Unstad, rating.coast_chop()): bare når krapp sjø ved stranda kappet timen, så appen kan si det
               "wind_calm_ms")   # spotens egen vindgrense for ordet (calmWindWord i app.js); Utforsk (16.10): svellkilen bruker samme regel som spotsiden (app.js vinduStatus)
 BW_WHEN = ("blown_out", "stormsjo")   # regel (c), app.js heightMForDisplay
 SUMMARY_DAYS = 8   # 8 døgn: når dagens lys er over, starter appens 7 ruter på i morgen (nattjobben 15.10, PR #12 punkt c)
@@ -153,7 +156,7 @@ def wind_blamed(h):
     vind»)? Samme regel som appen: low_reason «blown_out» og IKKE svak vind uten poengtap (calmWindWord() i
     docs/js/app.js). Svak er effektiv vind med kast under 12 m/s fralands og under 8 m/s ellers
     (rating.blown_out_wind_strong). En spot med egen vindkurve har grensa si med i timen (wind_calm_ms):
-    der er svak middelvind under grensa, uansett kast (Unstad 14 m/s, Breivikeidet 8, og 12 fralands). Mangler surfehøyden eller vindstyrken, får vinden skylda som før
+    der er svak middelvind under grensa, uansett kast (Breivikeidet 8, og 12 fralands; Unstad hadde 14 m/s til 07.12.2026). Mangler surfehøyden eller vindstyrken, får vinden skylda som før
     (manglende data er aldri 0), og fra 0,8 m surfehøyde også. Bare til å velge dagens time i best_hour()."""
     import rating
     if not h or h.get("low_reason") != "blown_out":
@@ -433,6 +436,8 @@ def split(forecast, exclude=DETAIL_EXCLUDE, now=None, regions_cfg=None, days=SUM
         regions_cfg, cfg_spots = load_spots_cfg()
     top = {k: v for k, v in forecast.items() if k != "spots"}
     overview = dict(top, format="oversikt-2", run=run, summary_days=days, regions=[], spots=[])
+    # Høydespennet langt fram og linja fra dag 8 (svar.md 27.11.2026 kl. 08.40): bare visning, se longrange.hoydespenn()
+    overview["langt_fram"] = longrange.langt_fram()
     details = {}
     for s in spots:
         hours = [vis_lang_sjo(h) for h in s.get("hours", [])]   # S40: timer med lang sjø vises med den sjøen ratingen brukte

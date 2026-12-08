@@ -289,3 +289,29 @@ Fase 4, PR 1 (26.11.2026, rydding som ikke synes). Ingenting på skjermen er end
 - **Enheten** («m», «m/s», «s») er `.enhet`. **Etikettstilen** står i to regler (med og uten 87,5 % bredde). Like brede tall (`tabular-nums`) står på tall, tabeller og felt, ikke på all tekst.
 - **Testen** `fetcher/test_tokens.py` (kalles fra `test_docs_cache.py`) blir rød ved en ny rå verdi i padding, margin eller gap, en skriftstørrelse uten `--t-*`, en vekt utenfor 400, 500, 600 og 800, og en `var()` som aldri får verdi. Unntakslista kan bare krympe.
 - **Bevis:** `tools/pikselsjekk.py` tar bilder av skjermene i ti oppsett med fast klokke og sammenlikner piksler og beregnede stiler. Lokalt verktøy, ikke i CI.
+
+Langt fram (27.11.2026, svar.md 27.11.2026 kl. 08.40; runde 2 etter fysikk-kontrolløren samme dag; runde 4 etter S54, svar.md 28.11.2026 kl. 12.55).
+
+- **Tallet står som modellen sier.** Høyden («1,5–1,9 m»), kroppsmålet, poengene, ordet og fargen er de samme uansett hvor langt fram dagen er. Ingenting blir mindre, grått eller byttet ut.
+- **Usikkerhetsspennet er et rolig tillegg fra dag 4:** «kan bli flatt til 3,1 m» (kurve A, S54 a: nedre grense er flatt fra dag 4, øvre grense vokser utover). Koden kan også vise «kan bli 1,2–2,5 m» hvis en kurve med nedre grense over 0,3 m velges senere. Aldri et tall under 0, aldri «0,2–2,4 m». Tillegget står i muted, vanlig vekt, og er aldri større enn tallet. Dag 1–3 har ikke noe tillegg. Tallene kommer fra henteren (`langt_fram` i oversikten). Kurven er foreløpig.
+- **Dagen telles i hele kalenderdager i norsk tid** (runde 3): dag 1 er datoen varselet er laget, så alle timer og alle spots har samme dag på samme dato. Ukerutene og «Neste 7 dager» bruker de samme datoene.
+- **Der tillegget står:** etter kroppsmålet i KL.-blokka («Kan bli flatt til 3,1 m»): på samme linje som kroppsmålet på mobil når det er plass, ellers på linja under, og alltid på egen linje på PC. Spennet med enheten brytes aldri midt i. På mobil ved stor tekst (KL.-blokka smalere enn 17,5rem: fra ca. 142 % på 430 px, 128 % på 390 px og 103 % på 320 px) er tillegget utelatt, så blokka ikke går under fanelinja. Det står også sist i dagkolonnene i «Neste 7 dager» på PC (etter vinden, så radene står på linje med dag 1–3), i skjermleserteksten til dagkolonnen, og i push-varselet etter modellens høyde.
+- **Der det er utelatt:** setningen under dommen (KL.-blokka rett under har det), Utforsk (kortet og listene med en dag 4–8 valgt: raden har ikke plass til en linje til) og timestripa. Hjem, Søk og tabellen på PC-forsiden viser bare i dag og i morgen og har aldri noe tillegg.
+- **Dag 8 og utover:** én linje under setningen i dommen, «Langt fram, kan endre seg», i `.sub` (muted). Én gang per dag, også på dager med «Flatt» eller «Treffer ikke» (S54 d), men ikke på dager uten vurdering (bare mørke timer, mangler data). På mobil ved stor tekst (samme grense, 17,5rem) står linja under KL.-blokka i stedet, så den ikke skyver blokka under fanelinja.
+- **«Dag 4–7 er usikre»** står over «Neste 7 dager» på PC, og på mobil rett over dagrekka (S54 e), i samme etikettstil. Når treffsikkerheten er målt ærlig, kan linja si «Treffer ca. 3 av 10 ganger så langt fram».
+- **Timer med «SJØ» og «Lang sjø ute»** har ikke noe tillegg. De finnes bare de første dagene.
+
+## 10. Meldinger over innholdet: ny utgave, gammelt varsel og toast (27.11.2026)
+
+- **«Ny utgave. Trykk for å oppdatere»** (S51 a, svar.md 27.11.2026 kl. 10.25) er én linje fast øverst i hele skjermens bredde: blekk med papirfarget tekst (`--selected` og `--on-selected`, snur i mørketid), brødskrift 15 px i vekt 600, midtstilt, minst 44 px høy. Den er en knapp og vokser med teksten (to linjer ved 200 % tekst på 320 px).
+- Linja vises bare når en ny utgave av appen er hentet i bakgrunnen mens den gamle står på skjermen. Den lukkes ikke og blinker ikke, og appen lastes aldri på nytt av seg selv. Trykk laster den nye utgaven. Er loggarket åpent eller et tekstfelt endret, spør appen først.
+- Linja holder av sin egen plass (`--ny-h`): innholdet, søkefeltet, dagvelgeren, toppen på nettsiden, kartet i Utforsk og arkene flytter seg like mye ned, så ingenting ligger under den og ingenting havner under fanelinja.
+- **Banneret for gammelt varsel** («Varselet er N timer gammelt.») står som før øverst i innholdet på Hjem, Utforsk og spotsiden: papirflate med 4 px strek til venstre i varselfargen. Når begge gjelder, står linja øverst og banneret rett under, i innholdet.
+- **Toasten** står nederst, over fanelinja, og er uendret. De to møtes ikke.
+- **Runde 2 (27.11.2026, etter feiljegeren). Der punktene over spriker med dette, gjelder dette.**
+  - Linja kommer ikke mens en finger eller museknapp er nede. Er siden rullet når den kommer, rulles siden like mye som linja er høy, så lesestedet står stille. Står siden på toppen, flyttes innholdet ned.
+  - Trykk uten nett laster ikke: toasten sier «Du er uten nett. Prøv igjen når du er på nett.», og det som står på skjermen, står.
+  - Spørsmålet før lasting kommer bare når noe faktisk er valgt eller skrevet: et loggark som bare er åpnet, spør ikke. Tekst i søkefeltet spør.
+  - Med trygg sone øverst (`env(safe-area-inset-top)`) tar linja sonen selv (44 px pluss sonen). Resten flyttes bare 44 px (`--ny-plass`), og dagvelgeren står rett under linja når siden er rullet.
+  - Loggarket åpner alltid fra toppen, med «Avbryt», «Spot» og «Når» synlige, med og uten linja. «Lagre økt» nås ved å rulle i arket.
+
