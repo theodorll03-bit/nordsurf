@@ -228,9 +228,10 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 
 /* ---------- Hjem ---------- */
 /* B 4.0 Hjem på mobil (SPEC §6A): topplinje 44 pt, overskrift av to setninger, favorittrader uten streker */
-.hjem-linje{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:0 var(--s3);min-height:44px}
-.hjem-linje .wm{justify-self:start}
-.hjem-linje .etikett{grid-column:1 / -1;margin:var(--s1) 0 0}
+/* flex med bryting: ved 200 % tekst går «FRA TROMSØ» ned på egen linje i stedet for å legge seg oppå ordmerket (gjennomgangen 08.12.2026) */
+.hjem-linje{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0 var(--s3);min-height:44px}
+.hjem-linje .etikett{flex-basis:100%;margin:var(--s1) 0 0}
+.hjem-linje .hjem-fra{margin-left:auto}
 /* «FRA TROMSØ ▾»: startstedet for kjøretidene, og veien til Innstillinger (der området velges) */
 .hjem-fra{display:inline-flex;align-items:center;justify-content:flex-end;gap:var(--s1);min-width:44px;min-height:44px;text-decoration:none;line-height:var(--lh-etikett);font-weight:800;color:var(--ink)}
 .hjem-fra svg{width:12px;height:12px;flex:none}
@@ -271,6 +272,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .favtekst{display:block;min-width:0}
 .favtekst > span{display:block}
 .favlinje .t-navn.lang{font-stretch:75%}
+.favlinje .t-navn{overflow-wrap:anywhere}   /* et langt navn ved 200 % tekst brytes heller enn å skyve siden sidelengs (gjennomgangen 08.12.2026) */
 .favlinje .etikett{margin-top:var(--s1);overflow:hidden}
 .favlinje .etikett .meta{display:block;margin-left:-1.2em;text-wrap:balance}   /* to jevne linjer i stedet for ett ledd alene på linje to */
 /* skilletegnet står i luften til venstre for leddet: først på en linje ligger det utenfor .etikett og klippes bort */
@@ -288,13 +290,16 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 /* ukestripa som lenker (feiljegeren 07.12.2026): utenfor lenka til spoten, over hele radens bredde, hver rute minst 44 x 44 px */
 .favrad{display:grid;grid-template-columns:minmax(0,1fr);row-gap:var(--s1)}
 .favrad > .favlinje{min-height:var(--trykkflate)}   /* regionraden uten stripa inni er ellers 42 px høy */
-.uke.ukelenker{--uw:1.5rem;grid-template-columns:repeat(3,minmax(var(--trykkflate),1fr)) var(--dag4) repeat(4,minmax(var(--trykkflate),1fr));gap:0}
+.uke.ukelenker{--uw:min(1.5rem, calc(var(--trykkflate) - var(--s1)));grid-template-columns:repeat(3,minmax(var(--trykkflate),1fr)) var(--dag4) repeat(4,minmax(var(--trykkflate),1fr));gap:0}
 .uke.ukelenker > :nth-child(7n+4){margin-left:0;grid-column:5}
 @media (max-width: 359px){ .uke.ukelenker{margin-inline:calc(-1 * var(--s3))} }   /* 320: stripa bruker sidemargen (16 px), så sju ruter + gapet får 44 px hver */
 .dagrute{display:grid;justify-items:center;align-content:center;row-gap:var(--ruteluft);min-height:var(--trykkflate);color:var(--ink);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .dagrute b{font-size:var(--t-etikett);font-family:var(--mono);font-stretch:87.5%;font-weight:500;text-transform:uppercase;letter-spacing:var(--sperr)}
 .dagrute b.idag{font-weight:800}
 .dagrute b{white-space:nowrap}   /* «TO 3»: ukedag og dato på én linje under ruta */
+/* ved stor tekst (150-200 %) er «MA 14» bredere enn ruta (44 px): da går datoen ned på linja under i stedet for å skyve siden sidelengs.
+   Ved vanlig tekst er etiketten høyst 35 px og står på én linje som før (gjennomgangen 08.12.2026) */
+.uke.ukelenker .dagrute b{white-space:normal;width:auto;max-width:100%;height:auto;text-align:center}
 .favlinje .uke b{height:auto;display:grid;line-height:1.1}
 .favlinje .uke b .dato{display:block}   /* redigering (24 px ruter): datoen på linja under ukedagen */
 .dagrute:active{background:var(--trykk)}
