@@ -3864,6 +3864,17 @@ h524 = {"height_offshore": 4.3, "swell_offshore": 4.0, "swell_model": "gfs", "di
         "turn": 3.0, "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None}
 a524, b524 = rate(dict(h524), dict(SE51, transfer=0.6)), rate(dict(h524), dict(SE51_FRI, transfer=0.6))
 assert (b524["surf_height"], b524["stars"], a524["surf_height"], a524["stars"]) == (2.16, 2, 1.34, 2), (b524["surf_height"], b524["stars"], a524["surf_height"], a524["stars"])
+# 52.5 (feiljegeren 09.12.2026): mangler perioden ute, kræsjet rate() når taket var brukt og rå eksponering var 0
+# (hb_fri var None). Nå: ingen feil, og samme svar som uten taket der surfehøyden mangler (None, aldri 0).
+for sp525 in (SE51, spots["bovaer"]):
+    fri525 = {k: v for k, v in sp525.items() if k != "reserve_share_cap"}
+    for d525 in (262.0, 328.0, 200.0, 254.0):
+        h525 = {"height_offshore": 3.0, "swell_offshore": 3.0, "swell_model": "gfs", "dir_offshore": d525, "period": None,
+                "turn": None, "wind_speed": 3.0, "wind_dir": 100.0, "gust": None, "tide": None}
+        a525, b525 = rate(dict(h525), sp525), rate(dict(h525), fri525)
+        assert a525["stars"] <= b525["stars"] and a525["height"] <= b525["height"] + 1e-9, (sp525["id"], d525, a525["stars"], b525["stars"])
+        if a525["height"] >= 0.35:
+            assert a525["surf_height"] is None, (sp525["id"], d525, a525["surf_height"])
 print(f"52: et tak løfter aldri - Seines 18.12 kl. 06Z står på {r52['stars']} poeng ({r52['surf_height']} m), {n52} syntetiske timer "
       f"({n52_null} med rå eksponering 0 og taket brukt) aldri høyere surfehøyde med taket; aldri flere poeng ({n52_stor} kappede timer med høyden uten taket over ideal_height) - OK")
 

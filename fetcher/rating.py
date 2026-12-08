@@ -2472,9 +2472,10 @@ def rate(hour, spot, _long_sea=True):
             if h_fri is None or h_fri < FLAT_HS_THRESHOLD:
                 hb_fri = 0.0
             else:
-                hb_fri = breaking_height(h_fri, period)
-                if (raw_exposure_zero(dir_off, spot) and exposure_override_cap(dir_off, spot) is None
-                        and not gap_soft):
+                hb_fri = breaking_height(h_fri, period)   # None når perioden mangler (aldri 0)
+                # feiljegeren 09.12.2026: uten periode er hb_fri None, og «None *= …» stoppet hele rate() (TypeError)
+                if (hb_fri is not None and raw_exposure_zero(dir_off, spot)
+                        and exposure_override_cap(dir_off, spot) is None and not gap_soft):
                     hb_fri *= diffraction_damping(dir_hit, period)
             if hb_raw is not None and hb_fri is not None and hb_fri < hb_raw:
                 hb_damping = hb_fri / hb_raw
