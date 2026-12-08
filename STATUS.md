@@ -1,5 +1,16 @@
 # Nordsurf: status
 
+## Unstad: fralandsvind tar ingenting under 14 m/s, 08.12.2026
+
+Gren `fiks/unstad-fralands` fra `origin/main` `491db38` (PR 65 flettet 08.12 kl. 08:26Z). Gjort av stedfortrederen. Theodor 08.12.2026 kl. 10.09, med skjermbilde av Unstad 9.12 kl. 09 («0 Ikke surfbart, For mye vind», 10 m/s fralands fra S med kast 18): «Men fralandsvind er ikke noe problem på unstad... det er pålandsvinden som ødelegger og blåser ut.....»
+
+- **Hva:** `wind_local.offshore_calm_ms` 14 for Unstad. Fralandsvind (hele sektoren 70-232°, Theodor 08.12 kl. 10.20: «Hele sektoren», også sørvest) tar ingenting under 14 m/s middelvind, uansett kast. Fra 14 m/s gjelder kurven fra 23.11 lest på middelvinden (1 ved 18, 2 ved 22). Før (PR 65) var det den vanlige fralandskurven med kast (1 ved 14 effektiv). De siste 10 gradene inn mot kantene av sektoren (70-80° og 222-232°) glir straffen mot vinden rett utenfor (`offshore_edge_deg`, `rating._offshore_edge_blend()`). Det femte poenget holdes tilbake av den vanlige fralandskurven med kast, som før. Timer med fralandsvind har `wind_calm_ms` 14, så ordet i appen og «sterk vind» i regnestykket ikke skylder på fralandsvinden under det. Pålands, skrått pålands og side er som i PR 65. docs/ er ikke rørt.
+- **Før og etter, alle spots, lyse timer 24.11-10.12 (2441 timer, siste kjøring per time, også `.json.gz`):** bare Unstad, 7 av 96 timer, alle opp 1. 28.11 kl. 13Z 3 til 4. 5.12 kl. 08-13Z 0 til 1 («Stormsjø», krapp sjø; var 0 med vind fra PR 65). 4.12 (vind 231-242°) står på 0 takket være kantglidningen. 9.12 kl. 08-10Z er 0 før og etter, men ordet går fra «For mye vind» til «Flatt» (svell ute 1,0 m 8 s fra 347°, utenfor vinduet, og mest vindsjø).
+- **Faste observasjoner:** 26.09, 27.09, 28.09, 05.10 og 21.11 holder. 3.12, 6.12 og 7.12 som etter PR 65. 5.12 er 1 (kravet er høyst 1). CLAUDE.md er oppdatert.
+- **Kjent svakhet (fra kontrolløren, Theodor valgte hele sektoren):** en dag som 5.12 (SV 11-12 m/s, kast 20) får 3 poeng i reserven (dag 3 og utover, uten BarentsWatch), mot 2 før. I BarentsWatch-sonen holder krapp sjø dagen på 1.
+- **Tester:** test 38 utvidet: 38.4b (9.12 kl. 09Z fra varselet 8.12 kl. 02Z), kantene av sektoren (høyst 0,35 poeng per grad nær 70° og 232°), skjøten ved 14 m/s, det femte poenget og teksten i kantsonen. Alle 13 vanlige testfiler grønne.
+- **Fysikk-kontrolløren:** runde 1 MÅ RETTES (sprang på 2,8 poeng per grad ved sektorkantene, skjøten ved 14 m/s med kast, det femte poenget åpnet ved sterk fralandsvind) og ett spørsmål til Theodor (sørvest), alt rettet eller besvart. Runde 2: fysikken i orden, én tekstfeil i kantsonen («teller først fra 14» der vinden tok 2,8), rettet. Til orientering: grensa mellom skrått pålands og side ved 14,8° (fra PR 65) gir opptil 1,0 poeng per grad ved 19 m/s uten kast. Egen runde.
+
 ## Unstad: ny vindkurve og krapp sjø ved stranda, 07.12.2026
 
 Gren `fiks/unstad-vind` fra `origin/main` `d75f92c`. Gjort av stedfortrederen (Claude i claude.ai) etter Theodors «Kjør.» 07.12 kl. 14.27, uten Claude Code. Svarene: `privat/kontor/svar.md` 03.12 kl. 13.30, 05.12 kl. 14.15 (Theodor: «Ja og ja. Strengere på direkte pålands»), 06.12 kl. 12.30 og 07.12 kl. 14.30. Theodor ser tabellen før PR-en flettes.
