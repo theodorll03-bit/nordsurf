@@ -1461,15 +1461,21 @@ def _wind_raw_dir(eff, kind, spot, wind_dir, speed=None):
     if kind == "offshore" and _offshore_calm(spot) is not None and speed is not None and speed < _offshore_calm(spot):
         return 0.0
     raw = _wind_raw(eff, kind, spot)
-    blend = lw.get("blend_deg") if lw else None
-    if not blend or wind_dir is None or kind not in ("onshore", "sideonshore") or spot.get("facing") is None:
+    if not lw or wind_dir is None or spot.get("facing") is None:
         return raw
-    lo, hi = float(blend[0]), float(blend[1])
     a = angle_diff(wind_dir, spot["facing"])
-    if a <= lo or a >= hi:
-        return raw
-    f = (hi - a) / (hi - lo)   # 1 ved lo (pålands), 0 ved hi (skrått pålands)
-    return f * _wind_raw(eff, "onshore", spot) + (1 - f) * _wind_raw(eff, "sideonshore", spot)
+    # 08.12.2026 (svar.md 08.12 kl. 19.55 punkt 2, fysikk-kontrolløren 08.12): samme glidning ved 80° fra facing,
+    # mellom skrått pålands og side ("side_blend_deg", bare Unstad). Sprangen der var opptil 1,0 poeng per grad.
+    for key, near, far in (("blend_deg", "onshore", "sideonshore"), ("side_blend_deg", "sideonshore", "side")):
+        blend = lw.get(key)
+        if not blend or kind not in (near, far):
+            continue
+        lo, hi = float(blend[0]), float(blend[1])
+        if a <= lo or a >= hi:
+            continue
+        f = (hi - a) / (hi - lo)   # 1 ved lo (den nærmeste typen), 0 ved hi
+        return f * _wind_raw(eff, near, spot) + (1 - f) * _wind_raw(eff, far, spot)
+    return raw
 
 
 def _offshore_calm(spot):

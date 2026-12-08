@@ -1,5 +1,17 @@
 # Nordsurf: status
 
+## Unstad: glidning ved 80° fra facing, og resten fra PR 65 (krapp sjø-setningen, 14 m/s-kommentarene), 08.12.2026
+
+Gren `fiks/bovaer-seines-tak`, med `origin/main` (PR 69 Unstad fralands, PR 68 og 70) flettet inn i `073e6a8`. Svarene: `privat/kontor/svar.md` 08.12.2026 kl. 19.55 punkt 1 og 2, og 07.12.2026 kl. 15.20 punkt 1-3. Ingen PR ennå.
+
+- **Etter flettingen:** Bøvær 0,18 og Seines 0,22 (test 50-52), «et tak løfter aldri» (f303c45, test 52) og `fjord_chop()` med periode 0 (6fbabcd) virker fortsatt. STATUS.md hadde konflikt (to nye avsnitt øverst, begge beholdt). docs/sw.js kom fra main uten konflikt.
+- **Krapp sjø (07.12 punkt 1):** i en time med `krapp_sjo` sier setningen under «Stormsjø» nå «Krapp sjø ved stranda.» (`STR.notice.krappSjo`, `lowReasonNotice()` i docs/js/app.js), ikke «Mest vindsjø, lite ekte svell.». Andre «Stormsjø»-timer som før. `wordExplain` har ingen egen tekst for «Stormsjø», så `lowReasonNotice()` er det eneste stedet. Låst i `spotside_felles.py` (nettlesertestene for spotsiden).
+- **14 m/s-kommentarene (07.12 punkt 2):** kommentarene ved `windStrong()`, `calmWindWord()` og `windMsText()` i docs/js/app.js, og docstringen til `rating.blown_out_wind_strong()`, sier nå det som gjelder etter PR 69: 14 m/s middelvind bare i fralandstimer (`offshore_calm_ms`), ellers de vanlige grensene. Bare kommentarer.
+- **`fjord_chop()` (07.12 punkt 3):** var alt gjort i 6fbabcd.
+- **Glidning ved 80° (19.55 punkt 2):** nytt felt `wind_local.side_blend_deg: [75, 85]` på Unstad. Mellom 75 og 85 grader fra facing glir straffen lineært fra skrått pålands til side, samme grep som `blend_deg` (`rating._wind_raw_dir()`). Bare nordsiden (ca. 10-20°, NNØ) berøres: 80° på sørsiden (214,8°) ligger inne i fralandssektoren. Navnet på vindtypen er det samme. Største sprang per grad, 5-25 m/s, med og uten kast og svelldemping: før 0,5 poeng (ved 14,8°, 17 m/s med kast 27), etter 0,33 (ved kanten av fralandssektoren, 230°, fra PR 69). Test 38 krever nå høyst 0,35 per grad overalt, og låser endepunktene og midtpunktet.
+- **Før og etter, varselet 08.12.2026 kl. 20Z (artifact «varsel»), 14 dager, alle 27 spots (5 400 timer):** dagens kode gjenskaper de publiserte poengene i alle 200 Unstad-timer (avvikene ellers er bare Bøvær og Seines, taket på denne grenen). **Endret: 0 timer**, verken poeng, `low_reason` eller vindlinja. Ingen Unstad-time i varselet har vind mellom 70 og 90 grader fra facing utenom fralandssektoren (ikke-fralands timer ligger på 8-60° og 129-135° fra facing).
+- **Faste observasjoner:** alle holder (test_rating.py grønn, test 38.4 uendret).
+
 ## Seines får tak 0,22 i reserven (S58 b), Bøvær-taket følger kilden (S57 a), og et tak løfter aldri surfehøyden, 08.12.2026
 
 Gren `fiks/bovaer-seines-tak`, med `origin/main` (491db38, PR 65 Unstad-vind) flettet inn i egen commit. Svarene: `privat/kontor/svar.md` 08.12.2026 kl. 09.30 (stedfortrederen, gjelder som Theodors). Pushet, ingen PR ennå (den kommer etter spotsiden og kartet, S59 og S60).

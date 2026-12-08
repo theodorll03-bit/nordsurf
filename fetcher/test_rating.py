@@ -2387,14 +2387,14 @@ assert wind_penalty_parts(14.0, 210.0, U38, 22.0)["pen"] == 0.0 and wind_penalty
 assert wind_penalty_parts(18.0, 210.0, U38)["pen"] == 1.0 and wind_penalty_parts(16.0, 210.0, U38, 30.0)["eff"] == 16.0
 # fysikk-kontrolløren 08.12.2026: ved kantene av fralandssektoren (70° og 232°) glir straffen over 10 grader mot vinden rett
 # utenfor, så én grad vindretning nær kantene (60-90° og 215-245°) aldri flytter mer enn 0,35 poeng (8-20 m/s med kast
-# 1,6 × middelvind, med og uten kraftig svell). Rundt 45° fra facing gjør blend_deg det samme. Det største gjenværende
-# spranget (høyst 0,5, ved 17 m/s) er grensa mellom skrått pålands og side ved 80° fra facing (14,8°), fra 07.12. Langt inne i sektoren er
-# fralands fritt under 14 m/s.
+# 1,6 × middelvind, med og uten kraftig svell). Rundt 45° fra facing gjør blend_deg det samme, og rundt 80° fra facing (14,8°)
+# side_blend_deg (svar.md 08.12.2026 kl. 19.55 punkt 2: før var grensa mellom skrått pålands og side der et sprang på høyst 0,5
+# poeng, ved 17 m/s med kast). Ingen grad flytter mer enn 0,35 poeng noe sted. Langt inne i sektoren er fralands fritt under 14 m/s.
 for _v38 in range(8, 21):
     for _e38 in (None, 12000.0):
         _p38 = [wind_penalty_parts(float(_v38), float(d % 360), U38, _v38 * 1.6, _e38)["pen"] for d in range(0, 361)]
         _hopp38 = max(abs(a - b) for a, b in zip(_p38, _p38[1:]))
-        assert _hopp38 <= 0.5, (_v38, _e38, _hopp38)
+        assert _hopp38 <= 0.35, (_v38, _e38, _hopp38)
         assert max(abs(_p38[d] - _p38[d + 1]) for d in list(range(60, 90)) + list(range(215, 245))) <= 0.35, (_v38, _e38)
 assert wind_penalty_parts(12.0, 232.0, U38, 20.0)["pen"] == wind_penalty_parts(12.0, 233.0, U38, 20.0)["pen"]
 assert wind_penalty_parts(12.0, 222.0, U38, 20.0)["pen"] == 0.0 and wind_penalty_parts(12.0, 80.0, U38, 20.0)["pen"] == 0.0
@@ -2421,6 +2421,21 @@ for _side38 in (1, -1):
     assert all(x >= y - 1e-9 for x, y in zip(_p38, _p38[1:])), _p38
 assert wind_penalty_parts(10.0, (_f38 + 44) % 360, U38)["kind"] == "onshore" and wind_penalty_parts(10.0, (_f38 + 46) % 360, U38)["kind"] == "sideonshore"
 assert wind_penalty_parts(None, 295.0, U38)["pen"] == wind_penalty_parts(None, 295.0, U38_uten)["pen"] == 1    # ukjent styrke som før
+# glidningen mellom 75 og 85 grader fra facing (side_blend_deg, svar.md 08.12.2026 kl. 19.55 punkt 2): rent skrått pålands til og
+# med 75, rent side fra og med 85, midt mellom ved 80, og aldri mer enn 0,35 poeng per grad (17 m/s med kast 27, der spranget var
+# 0,5). Bare nordsiden (ca. 10-20°): 80° på sørsiden (214,8°) er inne i fralandssektoren og urørt. Navnet på vindtypen er som før.
+assert U38["wind_local"]["side_blend_deg"] == [75, 85]
+_p38 = [wind_penalty_parts(17.0, (_f38 + a) % 360, U38, 27.2)["pen"] for a in range(70, 91)]
+_eff38 = rating._wind_eff(17.0, 27.2, U38)
+assert abs(_p38[5] - _wind_raw(_eff38, "sideonshore", U38)) < 1e-9 and abs(_p38[15] - _wind_raw(_eff38, "side", U38)) < 1e-9, _p38
+assert abs(_p38[10] - (_wind_raw(_eff38, "sideonshore", U38) + _wind_raw(_eff38, "side", U38)) / 2) < 1e-9, _p38
+assert all(abs(x - y) <= 0.35 for x, y in zip(_p38, _p38[1:])) and all(x >= y - 1e-9 for x, y in zip(_p38, _p38[1:])), _p38
+assert wind_penalty_parts(17.0, (_f38 + 79) % 360, U38)["kind"] == "sideonshore" and wind_penalty_parts(17.0, (_f38 + 81) % 360, U38)["kind"] == "side"
+assert wind_penalty_parts(17.0, (_f38 - 80) % 360, U38)["kind"] == "offshore"
+# bare Unstad har feltet: en spot uten side_blend_deg har spranget ved 80° som før
+assert all("side_blend_deg" not in (sp.get("wind_local") or {}) for k, sp in spots.items() if k != "unstad")
+_u38_uten_side = {**U38, "wind_local": {k: v for k, v in U38["wind_local"].items() if k != "side_blend_deg"}}
+assert wind_penalty_parts(17.0, (_f38 + 79.9) % 360, _u38_uten_side, 27.2)["pen"] - wind_penalty_parts(17.0, (_f38 + 80.1) % 360, _u38_uten_side, 27.2)["pen"] > 0.45
 # 38.3: krapp sjø ved stranda (coast_chop()). Grensene, manglende data, og aldri for fjord-spots eller spots uten feltet.
 _k38 = {"bw_height": 1.0, "bw_period": 7.9}
 assert coast_chop(_k38, U38) and not coast_chop(dict(_k38, bw_height=0.99), U38) and not coast_chop(dict(_k38, bw_period=8.0), U38)
