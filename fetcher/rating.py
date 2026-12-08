@@ -1465,7 +1465,7 @@ def _wind_raw_dir(eff, kind, spot, wind_dir, speed=None):
         return raw
     a = angle_diff(wind_dir, spot["facing"])
     # 08.12.2026 (svar.md 08.12 kl. 19.55 punkt 2, fysikk-kontrolløren 08.12): samme glidning ved 80° fra facing,
-    # mellom skrått pålands og side ("side_blend_deg", bare Unstad). Sprangen der var opptil 1,0 poeng per grad.
+    # mellom skrått pålands og side ("side_blend_deg", bare Unstad). Spranget der var opptil 0,5 poeng i straffen (17 m/s med kast 27; feiljegeren 09.12.2026, ikke 1,0).
     for key, near, far in (("blend_deg", "onshore", "sideonshore"), ("side_blend_deg", "sideonshore", "side")):
         blend = lw.get(key)
         if not blend or kind not in (near, far):
