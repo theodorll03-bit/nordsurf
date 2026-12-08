@@ -2,6 +2,8 @@
 
 ## PC-spotsiden og «Neste 7 dager», 07.12.2026
 
+**Flettet med main 08.12.2026** (PR 64 ny utgave, PR 65 Unstad-vind, PR 66 langt fram), før PR mot main (S59, svar.md 08.12.2026 kl. 09.30: ja). Begge siders funksjon er beholdt: grenens trinn og tokener i `ui.css` sammen med mains nye regler (`.sp-usikre`, `.lf-boks`, `.svell-sub.kan-bli`, `min-width:0` på søkefeltet); i `spot.js` både grenens `--n` med +1 for spenn og mains «Kan bli …» i KL.-blokka; i `ui.js` både `S.dIso` og mains liste til `Spot.render`; i `spotside_felles.py` både `_nb`/`vask` og `split_gammelt`. `sw.js` er mains fil (med `flyttData`, grenen hadde bare endret hashen) med ny hash. To rettelser for at `test_tokens.py` skal være grønn: «Ny utgave»-linja brukte `--t-gml-15`, som er borte på grenen, og har nå `--t-liten` (15 px ble 14, som andre setninger mellom trinnene); `--ny-h` (linjas høyde, målt i app.js) godtas som `--nav-h`. PC 1440 på dag 4 og 5 (Unstad): «Dag 4–7 er usikre» står til høyre over «Neste 7 dager», «kan bli flatt til …» står sist i kolonnene fra dag 4 og på egen linje under kroppsmålet i KL.-blokka, ingen vannrett rulling.
+
 Gren `design/spotside-pc-0712`: lokale commits, ikke pushet, ingen PR. Oppdrag: Theodors liste i `privat/kontor/svar.md` 07.12.2026. `fetcher/rating.py`, `spots.json` og `data/` er like main. Ingen tall eller stjerner er endret.
 
 - **1. Tomrommet i venstre kolonne:** oppsettet fra fase 4 del 2 (valg 1 a, ett kompass, forklaringen under dommen) er beholdt. Det gir minst tomrom. Målt på dagens live-varsel kl. 15.30 (dom, time og skive slutter på, i px):
