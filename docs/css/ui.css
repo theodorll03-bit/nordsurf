@@ -272,7 +272,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .favtekst{display:block;min-width:0}
 .favtekst > span{display:block}
 .favlinje .t-navn.lang{font-stretch:75%}
-.favlinje .t-navn{overflow-wrap:anywhere}   /* et langt navn ved 200 % tekst brytes heller enn å skyve siden sidelengs (gjennomgangen 08.12.2026) */
+.favlinje .t-navn{overflow-wrap:anywhere;-webkit-hyphens:auto;hyphens:auto}   /* et langt navn ved 200 % tekst brytes heller enn å skyve siden sidelengs (gjennomgangen 08.12.2026); med bindestrek der ordet deles («ERS-FJORD-STRANDA», ikke «ERSFJOR/DSTRAND/A» - feiljegeren 08.12.2026) */
 .favlinje .etikett{margin-top:var(--s1);overflow:hidden}
 .favlinje .etikett .meta{display:block;margin-left:-1.2em;text-wrap:balance}   /* to jevne linjer i stedet for ett ledd alene på linje to */
 /* skilletegnet står i luften til venstre for leddet: først på en linje ligger det utenfor .etikett og klippes bort */
