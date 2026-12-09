@@ -1,5 +1,52 @@
 # Nordsurf: status
 
+## Unstad F0: punktets tegn i stedet for GFS-delingen, 09.12.2026
+
+Gren `fiks/unstad-f0`, bygget oppå `fiks/kastgulv` (ikke flettet ennå). Svaret: `privat/kontor/svar.md` 09.12.2026 kl. 14.30 (Theodors ja kl. 14.25: «Ja.» Han fletter selv). Grunnlag: `privat/kontor/observasjoner/unstad-lag-2026-12-09/` (BRIEF, RAPPORT_F_bygger, RAPPORT_F_kontroll og `design_F.diff`). Ikke pushet, ingen PR ennå.
+
+**Hva:** `design_F.diff` lagt inn uendret (gikk rent inn også oppå kastgulvet), med bryterne `POINT_FACTOR_SPOTS = {"unstad"}`, `POINT_FACTOR_SEA_CAP = True`, `POINT_SIGNS_RULES = True` og `POINT_SIGNS_ENERGY = False` (energidelen er underkjent av kontrolløren). Bare for Unstad:
+- Høyden ved punktet kan bare løftes: max(main, bw × punktets faktor × retning). Faktoren er den gamle periodekurven forlenget til 1,0 ved ca. 10,7 s. Løftet har tak fra sjøen ute (transfer × GFS svell og vindsjø, hver ganget med eksponeringen for sin retning, én modell).
+- Timen er usikker (høyst 3) når faktoren erstatter en GFS-andel under 0,5. Mangler toppperioden ved punktet (eller er den 0 eller lavere), brukes GFS-andelen som før, og timen er usikker.
+- «Kildene uenige» mister benet med GFS-andel under 0,5. «Blåst ut» og «Stormsjø» følger krapp sjø ved punktet.
+- Uendret: energiregelen, LONG_SEA_*, læringen og alle andre spots.
+
+**Krav 7 (tilleggsoppgaven):** skyggepunktets rå BarentsWatch-tall lagres per time i `forecast.json` (`bw_period_shadow`, `bw_dir_shadow` ved siden av `bw_height_shadow`) og i `data/backtest/inputs/` (`INPUT_KEYS`), så flytting av punktet (ROADMAP N) kan måles senere. Periode og retning er utelatt fra detaljfilene (`DETAIL_EXCLUDE`, appen leser dem ikke). Ingen endring i ratingen. Test 9e i test_pipeline.
+
+**Før og etter, krav 4** (alle 21 varsler i `data/backtest/inputs/`, alle spots, 38 016 timer: 1 512 Unstad og 36 504 på 26 andre spots). Begge kjøringene har kastgulvet, så bare F0 måles. Kontrollkjøringen er på `b4e0196` (lagets grunnlag, uten kastgulvet):
+
+| | endret | opp / ned | ±2 eller mer | andre spots |
+|---|---|---|---|---|
+| Laget (b4e0196, F0) | 59 | 58 / 1 | 1 | 0 |
+| Min kontroll (b4e0196, F0) | 59 | 58 / 1 | 1 | 0 |
+| **Med kastgulvet (denne grenen)** | **58** | **57 / 1** | **1** | **0** |
+
+Kontrollen stemmer time for time med lagets tall. Den ene forskjellen med kastgulvet er 9.12 kl. 11Z i varselet 8.12 kl. 02Z. Den går 0 → 1 uten kastgulvet, men står på 0 med det: kast 21 m/s skrått pålands teller nå som minst 13,7 m/s, og timen er «Blåst ut» før F0 får løfte den. Dagen ble 1★, så kastgulvet tar her bort et løft F0 ville gitt i riktig retning.
+
+Antall per spot: Unstad 58, alle andre 0. Overgangene: 1→2 23, 3→4 20, 2→3 7, 0→1 6, 0→2 1, 3→2 1.
+
+**Timer som flyttes 2 eller mer:**
+
+| varsel | time (UTC) | før | etter | grunn |
+|---|---|---|---|---|
+| 12.10 kl. 03Z | 14.10 kl. 08Z | 0 «Stormsjø» | 2 (usikker) | BW 0,88 m med 10,7 s, svell 1,0 m fra 320°, totalt 3,9 m, fralands 10,4 m/s med kast 18, dagslys. Samme type som 05.10 (4-5★). Main kalte timen «Stormsjø» av GFS-andelen 0,26. |
+
+Den ene timen ned: 28.11 kl. 15Z i varselet 26.11 kl. 12Z (3 → 2). I dagens varsel (9.12 kl. 02Z) flyttes ingen time 2 eller mer. Der endres 10.12 kl. 06-07Z (3 → 4), 11Z (2 → 3), 12Z (1 → 2) og 13Z («Flatt» → 1).
+
+**Ordene:** 14 Unstad-timer går fra «Blåst ut» til «Stormsjø» (krapp sjø ved punktet), og 20 får ingen grunn ved 0 eller 1 (ordet kommer da fra `zeroCause()` som ellers). Blant dem er 3.12 kl. 09Z i test 38: kastgulvet ga «blown_out», F0 gir «stormsjo» med 0 poeng som før (krapp sjø 1,35 m med 5,9 s; energien tar potensialet til 0 før vinden).
+
+**Observasjonene** (test 55 og test_display_only): 05.10 kl. 07-10Z 1, 2, 2, 2 → 3, 3, 3, 3. 28.09 med ekte tall og 14 m/s fralands: 0 → 3 i alle 16 varianter (punktet 0,84-0,89 m, toppperiode 8,5-12 s, andel 0,20-0,37, transfer 0,62). Med 18 m/s gir de 2 (før 0). Laget fikk 2-3 ved 14 m/s med sine antakelser. 27.09 surfehøyde 1,48/1,34/1,49 → 1,70/1,55/1,59 m (poengene uendret, 3 3 4). Test 17 (28.09) 3 3 3 3 → 4 3 3 3. 26.09, 21.11 (3, 2, 3) og 3.-7.12 er uendret. 9.12 står fortsatt på 0 (energiregelen), mål 1.
+
+**Tester:** alle 19 grønne. Låste setninger som er skrevet om (alle med begrunnelse i fila):
+- test_rating 8.2: den syntetiske timen har fått toppperiode ved punktet (15 s). Uten den er timen usikker nå.
+- test_rating 38 (de låste «før»-tallene med den gamle vindkurven): regnes med F0 av, siden de er tilstanden før både vindkurven og F0.
+- test_rating 38 (3.12 ordene, fra kastgulvet): kl. 09Z er «stormsjo» med F0 og «blown_out» med F0 av (begge låst).
+- test_rating 44.1: likheten med og uten S29-feltene gjelder med F0 av, fordi vindsjø-feltene nå går inn i taket. Ny 44.1b: med F0 på endrer feltene taket, men timene står på 0.
+- test_rating 53.2 (to setninger): 10.12 kl. 11-12Z gir [2, 2] (før [2, 1]). Uten startverdien gir F0 [2, 0] (før [0, 0]). Begge gamle tall er låst med F0 av.
+- test_display_only: den faste tabellen for 27.09 og 28.09 er oppdatert. Alt går opp, og tallene er de samme som i lagets tabell.
+- Ny test 55: 05.10 minst 3, 28.09 med ekte tall og 14 m/s minst 2, 3.-7.12 uendret og høyst 1, bryteren av gir samme svar uansett delbrytere (251 timer × 8) og ingen `point_*`-felt, én syntetisk time per spot utenom Unstad (31 spots) gir likt svar med og uten bryteren, og manglende toppperiode (None, 0, −1) gir usikker time. I tillegg målt utenfor testene: med bryteren av er alle 38 016 `rate()`-svar like kastgulv-grenen uten F0-koden.
+
+**Gjenstår:** fysikk-kontrolløren og feiljegeren (Theodor kjører dem), push og PR mot main etter at kastgulvet er flettet. Energidelen (G) er ikke med. 22.11 (4,3 s ved punktet) og brytesona (10.12 kl. 14-15Z) krever at punktet flyttes (ROADMAP N).
+
 ## Kastgulvet: effektiv vind aldri under 0,65 × kastene, 09.12.2026
 
 **Hva:** `rating.effective_wind()` og `effectiveWind()` i docs/js/app.js gir nå den største av den gamle formelen (middelvind + 0,3 × (kast − middelvind), høyst +2 m/s) og 0,65 × kastene (`GUST_FLOOR_FACTOR`). Grunnen er svar.md 09.12.2026 kl. 11.45 (Theodor: «Ja, lag det»). Appen viste Farstadsanden torsdag 10.12 som «3 Bra, best kl. 14–15», selv om varselet hadde 9–17 m/s pålands med kast 19–27. Kl. 14Z falt middelvinden til 4 m/s i én modelltime mens kastene sto på 18, og timen telte som 6 m/s. Alt som leser effektiv vind følger med: vindkurvene, det femte poenget, `blown_out_wind_strong()`, `publish.wind_blamed()`, `windStrong()` og vakthunden. «Hvorfor» sier «kast 18 (teller som 11,7, kastene er sterke)» når gulvet bestemmer. Breivikeidet leser middelvinden, og Unstads fralandsvind under 14 m/s midt i sektoren er uendret.
