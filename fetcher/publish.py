@@ -67,6 +67,8 @@ DETAIL_EXCLUDE = (
     "long_sea_seen",
     # 09.12.2026 (krav 7): skyggepunktets toppperiode og retning - bare i forecast.json og data/backtest/inputs/
     "bw_period_shadow", "bw_dir_shadow",
+    # 09.12.2026 (F0): appen leser point_signs, point_factor og point_factor_override, ikke disse to
+    "point_factor_missing", "point_sea_cap",
 )
 
 # ---------- oversikt-2 (Tillegg 2, Theodor 15.10.2026): forsiden laster ikke timer ----------

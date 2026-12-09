@@ -32,7 +32,7 @@ Antall per spot: Unstad 58, alle andre 0. Overgangene: 1→2 23, 3→4 20, 2→3
 
 Den ene timen ned: 28.11 kl. 15Z i varselet 26.11 kl. 12Z (3 → 2). I dagens varsel (9.12 kl. 02Z) flyttes ingen time 2 eller mer. Der endres 10.12 kl. 06-07Z (3 → 4), 11Z (2 → 3), 12Z (1 → 2) og 13Z («Flatt» → 1).
 
-**Ordene:** 14 Unstad-timer går fra «Blåst ut» til «Stormsjø» (krapp sjø ved punktet), og 20 får ingen grunn ved 0 eller 1 (ordet kommer da fra `zeroCause()` som ellers). Blant dem er 3.12 kl. 09Z i test 38: kastgulvet ga «blown_out», F0 gir «stormsjo» med 0 poeng som før (krapp sjø 1,35 m med 5,9 s; energien tar potensialet til 0 før vinden).
+**Ordene:** 37 Unstad-timer får nytt ord. 14 går fra «Blåst ut» til «Stormsjø» (krapp sjø ved punktet), og 20 av resten får ingen grunn ved 0 eller 1 (ordet kommer da fra `zeroCause()` som ellers). Blant dem er 3.12 kl. 09Z i test 38: kastgulvet ga «blown_out», F0 gir «stormsjo» med 0 poeng som før (krapp sjø 1,35 m med 5,9 s; energien tar potensialet til 0 før vinden).
 
 **Observasjonene** (test 55 og test_display_only): 05.10 kl. 07-10Z 1, 2, 2, 2 → 3, 3, 3, 3. 28.09 med ekte tall og 14 m/s fralands: 0 → 3 i alle 16 varianter (punktet 0,84-0,89 m, toppperiode 8,5-12 s, andel 0,20-0,37, transfer 0,62). Med 18 m/s gir de 2 (før 0). Laget fikk 2-3 ved 14 m/s med sine antakelser. 27.09 surfehøyde 1,48/1,34/1,49 → 1,70/1,55/1,59 m (poengene uendret, 3 3 4). Test 17 (28.09) 3 3 3 3 → 4 3 3 3. 26.09, 21.11 (3, 2, 3) og 3.-7.12 er uendret. 9.12 står fortsatt på 0 (energiregelen), mål 1.
 
@@ -45,7 +45,23 @@ Den ene timen ned: 28.11 kl. 15Z i varselet 26.11 kl. 12Z (3 → 2). I dagens va
 - test_display_only: den faste tabellen for 27.09 og 28.09 er oppdatert. Alt går opp, og tallene er de samme som i lagets tabell.
 - Ny test 55: 05.10 minst 3, 28.09 med ekte tall og 14 m/s minst 2, 3.-7.12 uendret og høyst 1, bryteren av gir samme svar uansett delbrytere (251 timer × 8) og ingen `point_*`-felt, én syntetisk time per spot utenom Unstad (31 spots) gir likt svar med og uten bryteren, og manglende toppperiode (None, 0, −1) gir usikker time. I tillegg målt utenfor testene: med bryteren av er alle 38 016 `rate()`-svar like kastgulv-grenen uten F0-koden.
 
-**Gjenstår:** fysikk-kontrolløren og feiljegeren (Theodor kjører dem), push og PR mot main etter at kastgulvet er flettet. Energidelen (G) er ikke med. 22.11 (4,3 s ved punktet) og brytesona (10.12 kl. 14-15Z) krever at punktet flyttes (ROADMAP N).
+**Rettelser etter feiljegeren (09.12.2026, egen commit):** fysikk-kontrolløren godkjente F0. Stjernene i de 21 varslene er de samme før og etter rettelsene (58 endret, 57 opp og 1 ned, én med +2), og ingen ord endres.
+1. «Hvorfor» i en «ute»-time (nesten alt ute er svell) sier «Nesten alt ute er svell: hele høyden ved punktet brukt i stedet for svellandelen», ikke «Faktor fra punktet: 100 % (toppperiode 5,9 s)». Kommentaren er rettet: main brukte min(andel, 1,0), altså andelen.
+2. Toppperiode 0 eller lavere: løftet til bw × andel × retning har nå samme tak fra sjøen ute som løftet ellers. 0 er aldri en måling, så main sin periodefaktor 0,3 brukes ikke. 1 time i arkivet har manglende toppperiode, og den får samme stjerner som før.
+3. Krapp sjø under flat-sperra: med punktets tegn gjør krapp sjø ikke lenger timen «blown_out» i `is_blown_out()`. Den heter «stormsjo» (classify_low_rating()), og `calmWindWord` i app.js (som bare gjelder «blown_out») viser derfor ikke «Flatt». Sterk pålandsvind gjør timen blåst ut som før. Det endrer 0 timer i de 21 varslene. Test 55.7 er syntetisk.
+4. Appen: `surfAdjustmentLine()` i app.js sier «faktor fra punktet N %, toppperiode T s» (eller «nesten alt ute er svell») når punktets faktor har løftet høyden. explain.js sier ikke «mest vindsjø» om «kildene uenige» og «Stormsjø» når timen har det nye feltet `point_signs` (bare Unstad), men «krapp sjø ved punktet». `point_factor_missing` og `point_sea_cap` er lagt i `DETAIL_EXCLUDE`. Appen leser `point_signs`, `point_factor` og `point_factor_override`. docs/sw.js er oppdatert.
+5. Test 55:
+   - 55.3 sammenligner også `low_reason`, med 3.12 kl. 09Z som eneste navngitte unntak.
+   - 55.4 kjører alle 1 547 arkivtimer. Bryteren av gir likt svar for alle 8 delbryter-kombinasjoner. Med Unstad på prøves delbryterne én og én: taket av løfter 145 timer og senker ingen, reglene av endrer «kildene uenige»/ordet i 51 timer, og energidelen på endrer 222 timer (ingen virkning uten reglene).
+   - 55.5 bruker Unstads spot med alle feltene og bare en annen id, for hver av de 31 andre id-ene. Kontroll: med id «unstad» er svarene ulike.
+
+**Til Theodor i PR-en (ingen kodeendring):**
+- Mangler toppperioden ved punktet, er timen usikker (høyst 3). Det kan senke en 4 til 3. Det er bestilt i svaret 14.30 («timen er usikker»), men strider mot «bare løfte». I de 21 varslene har 1 Unstad-time manglende toppperiode, og **0 timer** senkes av det.
+- `bw_confirms` regnes på nytt med punktets faktor etter retningsfaktoren. I arkivet er den ulik main i 34 timer, alle med retningsfaktor 1,0. Stjernene er ulike i én av dem (10.12 kl. 13Z, «Flatt» → 1), og der er det løftet i høyden som virker. Feiljegeren talte 15 timer med en annen avgrensning.
+- 53.2 isolerer ikke lenger at løftet kommer fra startverdien. Med F0 løfter punktets faktor 10.12 kl. 11Z over sperra også uten startverdien. Sammenligningen er låst med F0 av.
+- Timen som går ned (28.11 kl. 15Z i varselet 26.11, 3 → 2): surfehøyden løftes fra 3,34 til 3,54 m, og timen mister et poeng fordi den går over øvre `ideal_height` (3,5 m). Ingen observasjon.
+
+**Gjenstår:** feiljegeren på nytt hvis Theodor vil, push og PR mot main etter at kastgulvet er flettet. Energidelen (G) er ikke med. 22.11 (4,3 s ved punktet) og brytesona (10.12 kl. 14-15Z) krever at punktet flyttes (ROADMAP N).
 
 ## Kastgulvet: effektiv vind aldri under 0,65 × kastene, 09.12.2026
 

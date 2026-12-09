@@ -176,8 +176,13 @@
         ["Dager frem", h.day!=null ? String(h.day) : "mangler"],
         ["Sikkerhet", sikkerhetProsent(h, "mangler")],
       ],
-      how: () => ["\"Kildene er uenige\": BarentsWatch viser høyde ved punktet, men svellet ute treffer ikke vinduet eller er mest vindsjø: da er timen usikker og rates forsiktig.",
-                  "\"Blåst ut\": vinden tar poengene. \"For mye vind\": det samme i sterk fralandsvind. \"Stormsjø\": mye av totalhøyden er vindsjø, ikke svell. \"Treffer ikke\": svellet ute kommer fra en retning uten fri linje til stranda.",
+      // 09.12.2026 (F0): der punktets tegn gjelder (point_signs, Unstad), leses ikke GFS sin deling i svell og vindsjø
+      how: (h) => [h && h.point_signs
+                    ? "\"Kildene er uenige\": BarentsWatch viser høyde ved punktet, men svellet ute treffer ikke vinduet, eller punktet viser krapp sjø (kort toppperiode): da er timen usikker og rates forsiktig."
+                    : "\"Kildene er uenige\": BarentsWatch viser høyde ved punktet, men svellet ute treffer ikke vinduet eller er mest vindsjø: da er timen usikker og rates forsiktig.",
+                  "\"Blåst ut\": vinden tar poengene. \"For mye vind\": det samme i sterk fralandsvind. "
+                    + (h && h.point_signs ? "\"Stormsjø\": krapp sjø ved punktet (høy sjø med kort toppperiode), ikke svell. " : "\"Stormsjø\": mye av totalhøyden er vindsjø, ikke svell. ")
+                    + "\"Treffer ikke\": svellet ute kommer fra en retning uten fri linje til stranda.",
                   "Langt frem i tid (dag 8-16) er alt et anslag fra den globale modellen: derfor \"usikkert så langt frem\"."],
     },
     shelter: {

@@ -4103,45 +4103,76 @@ for bw55, tp55, andel55 in _it55.product((0.84, 0.89), (8.5, 9.0, 10.0, 12.0), (
     assert a55["stars"] >= 2, (bw55, tp55, andel55, a55["stars"])
     assert _f0_av(lambda: rate(dict(h55), U38p))["stars"] <= 1, (bw55, tp55, andel55)
     n55 += 1
-# 55.3 3.-7.12 (test 38) er uendret av F0, og ingen time der når 2 eller mer
+# 55.3 3.-7.12 (test 38) er uendret av F0 i stjerner og ord (low_reason), og ingen time der når 2 eller mer. Eneste unntak
+# i ordet: 3.12 kl. 09Z heter «stormsjo» med F0 og «blown_out» uten (se 38 over: punktets faktor tar timen over flat-
+# sperra, og krapp sjø ved punktet står igjen). Stjernene er like i alle timer.
+_lr55_unntak = {"12-03T09": ("blown_out", "stormsjo")}
 for k55 in [k for k in H38 if k[:5] in ("12-03", "12-05", "12-06", "12-07")]:
-    on55 = rate(dict(H38[k55]), U38p)["stars"]
-    assert on55 == _f0_av(lambda: rate(dict(H38[k55]), U38p))["stars"] and on55 <= 1, (k55, on55)
-# 55.4 bryteren av gir eksakt main: med POINT_FACTOR_SPOTS tom er svaret det samme uansett delbryterne, og ingen point_*-felt
-# finnes. (Målt i tillegg 09.12.2026 mot kastgulv-grenen uten F0-koden: 0 av 38 016 rate()-svar ulike i de 21 varslene.)
+    on55 = rate(dict(H38[k55]), U38p)
+    av55 = _f0_av(lambda: rate(dict(H38[k55]), U38p))
+    assert on55["stars"] == av55["stars"] and on55["stars"] <= 1, (k55, on55["stars"], av55["stars"])
+    if k55 in _lr55_unntak:
+        assert (av55["low_reason"], on55["low_reason"]) == _lr55_unntak[k55], (k55, av55["low_reason"], on55["low_reason"])
+    else:
+        assert on55["low_reason"] == av55["low_reason"], (k55, av55["low_reason"], on55["low_reason"])
+# 55.4 bryterne: (a) med POINT_FACTOR_SPOTS tom er svaret det samme uansett delbryterne, og ingen point_*-felt finnes
+# (målt i tillegg 09.12.2026 mot kastgulv-grenen uten F0-koden: 0 av 38 016 rate()-svar ulike i de 21 varslene).
+# (b) med Unstad i POINT_FACTOR_SPOTS prøves delbryterne én og én: hver av dem gjør noe, og bare det den skal.
 import backtest_inputs as _bi55
 _snap55 = _bi55.snapshot_files(Path(__file__).parent.parent / "data" / "backtest" / "inputs")
-H55_arkiv = [h for _st, _ps in _snap55[-3:] for h in _bi55.read_snapshot(_ps[0])["spots"].get("unstad", {}).values()]
+H55_arkiv = [h for _st, _ps in _snap55 for h in _bi55.read_snapshot(_ps[0])["spots"].get("unstad", {}).values()]
 H55_arkiv += [dict(h) for h in H38.values()] + [dict(h) for h in H44.values()] + [dict(h) for h in H53]
-assert len(H55_arkiv) > 200
+assert len(H55_arkiv) > 1500
 _sub55 = ("POINT_FACTOR_SEA_CAP", "POINT_SIGNS_RULES", "POINT_SIGNS_ENERGY")
 _old55 = {n: getattr(_r55, n) for n in _sub55}
 _old_spots55 = _r55.POINT_FACTOR_SPOTS
-_r55.POINT_FACTOR_SPOTS = frozenset()
-try:
-    base55 = [rate(dict(h), U38p) for h in H55_arkiv]
-    assert not any(k.startswith("point_") for r in base55 for k in r), "ingen point_*-felt med bryteren av"
-    for combo55 in _it55.product((False, True), repeat=3):
-        for n, v in zip(_sub55, combo55):
+
+
+def _med55(**brytere):
+    """rate() for alle arkivtimene med de gitte bryterne, satt tilbake etterpå."""
+    try:
+        for n, v in brytere.items():
             setattr(_r55, n, v)
-        assert [rate(dict(h), U38p) for h in H55_arkiv] == base55, combo55
-finally:
-    _r55.POINT_FACTOR_SPOTS = _old_spots55
-    for n, v in _old55.items():
-        setattr(_r55, n, v)
-# 55.5 én syntetisk time per spot utenom Unstad: likt svar med og uten bryteren (lav GFS-andel, kort periode ved punktet,
-# krapp sjø-aktige tall og sterk vind, så alle F0-grenene ville slått til om spoten var med)
+        return [rate(dict(h), U38p) for h in H55_arkiv]
+    finally:
+        _r55.POINT_FACTOR_SPOTS = _old_spots55
+        for n, v in _old55.items():
+            setattr(_r55, n, v)
+
+
+base55 = _med55(POINT_FACTOR_SPOTS=frozenset())
+assert not any(k.startswith("point_") for r in base55 for k in r), "ingen point_*-felt med bryteren av"
+for combo55 in _it55.product((False, True), repeat=3):
+    assert _med55(POINT_FACTOR_SPOTS=frozenset(), **dict(zip(_sub55, combo55))) == base55, combo55
+f0_55 = _med55()   # F0 slik den står
+assert sum(a["stars"] != b["stars"] for a, b in zip(f0_55, base55)) > 0
+# taket av: høyden blir aldri lavere (taket kan bare holde løftet nede), og minst én time blir høyere
+utak55 = _med55(POINT_FACTOR_SEA_CAP=False)
+assert all((u["height"] or 0) >= (f["height"] or 0) - 1e-9 for u, f in zip(utak55, f0_55))
+n55_tak = sum((u["height"] or 0) > (f["height"] or 0) + 1e-9 for u, f in zip(utak55, f0_55))
+assert n55_tak > 0
+# reglene av (bare høyden, E2): «kildene uenige»/ordene leser GFS-andelen igjen i minst én time, og høyden er den samme
+uregel55 = _med55(POINT_SIGNS_RULES=False)
+n55_regel = sum((u["sources_disagree"], u["low_reason"]) != (f["sources_disagree"], f["low_reason"]) for u, f in zip(uregel55, f0_55))
+assert n55_regel > 0
+assert all("point_signs" not in u for u in uregel55) and all(f.get("point_signs") for f in f0_55)
+# energidelen på (underkjent, ikke i bruk): endrer energiregelen i minst én time, og bare der reglene også er på
+energi55 = _med55(POINT_SIGNS_ENERGY=True)
+n55_energi = sum(e != f for e, f in zip(energi55, f0_55))
+assert n55_energi > 0
+assert _med55(POINT_SIGNS_ENERGY=True, POINT_SIGNS_RULES=False) == uregel55
+# 55.5 en spot med ALLE Unstad-feltene (krapp_sjo, vindkurven, eksponering, transfer, startverdien) og bare en annen id gir
+# likt svar med og uten bryteren - for hver av de andre spotenes id-er. Kontroll på at testen kan feile: med id «unstad»
+# er svarene ulike i minst én av de samme timene.
+H55_ulik = [h for h, a, b in zip(H55_arkiv, f0_55, base55) if a != b][:40]
+assert len(H55_ulik) >= 20
+assert any(rate(dict(h), U38p) != _f0_av(lambda: rate(dict(h), U38p)) for h in H55_ulik)
 n55_spot = 0
-for sid55, sp55 in spots.items():
+for sid55 in spots:
     if sid55 == "unstad":
         continue
-    f55 = float(sp55.get("facing", 300.0))
-    for h55 in ({"bw_height": 1.1, "bw_dir": f55, "bw_period": 7.5, "swell_offshore": 0.8, "height_offshore": 3.2, "dir_offshore": f55,
-                 "period": 10.0, "wind_speed": 9.0, "wind_dir": f55, "gust": 18.0, "tide": None, "total_model": "gfs", "swell_model": "gfs",
-                 "total_height_offshore": 3.2, "total_dir_offshore": f55, "total_period_offshore": 10.0,
-                 "wind_wave_height_offshore": 3.0, "wind_wave_dir_offshore": f55, "wind_wave_period_offshore": 9.0},
-                {"bw_height": 0.8, "bw_dir": f55, "bw_period": 11.0, "swell_offshore": 0.6, "height_offshore": 2.4, "dir_offshore": f55,
-                 "period": 11.0, "wind_speed": 3.0, "wind_dir": (f55 + 180) % 360, "gust": 5.0, "tide": None}):
+    sp55 = dict(U38p, id=sid55)
+    for h55 in H55_ulik:
         assert rate(dict(h55), sp55) == _f0_av(lambda: rate(dict(h55), sp55)), sid55
     n55_spot += 1
 assert n55_spot == len(spots) - 1
@@ -4151,7 +4182,19 @@ for bp55 in (None, 0.0, -1.0):
             "period": 12.0, "wind_speed": 3.0, "wind_dir": 115.0, "tide": None}
     a556 = rate(dict(h556), U38p)
     assert a556.get("point_factor_missing") is True and a556["uncertain"] and a556["stars"] <= 3, (bp55, a556["stars"])
+# 55.7 (feiljegeren 09.12.2026) krapp sjø ved punktet under flat-sperra: med punktets tegn er timen «stormsjo», ikke «blown_out»
+# (is_blown_out() lar ikke krapp sjø gjøre timen blåst ut; ordet kommer fra krapp sjø i classify_low_rating()). Sterk
+# pålandsvind gjør den fortsatt blåst ut. Uten F0 ga lav GFS-andel «blown_out» som før.
+h557 = {"bw_height": 1.1, "bw_dir": 295.0, "bw_period": 6.0, "swell_offshore": 0.6, "height_offshore": 3.0, "dir_offshore": 290,
+        "period": 10.0, "wind_speed": 4.0, "wind_dir": 120.0, "gust": 6.0, "tide": None}
+d557 = {"swell_share": 0.2, "swell_share_known": True}
+assert coast_chop(h557, U38p)
+assert not _r55.is_blown_out(h557, U38p, "barentswatch", d557, True, chop=True)
+assert _f0_av(lambda: _r55.is_blown_out(h557, U38p, "barentswatch", d557, True, chop=True))
+assert _r55.is_blown_out(dict(h557, wind_speed=12.0, wind_dir=295.0), U38p, "barentswatch", d557, True, chop=True)
+assert _r55.classify_low_rating(h557, U38p, "barentswatch", d557, True, 0.0, 1.0, 0, 0, 0, 0, False, chop=True) == "stormsjo"
 print(f"55: F0 (Unstad) - 05.10 kl. 07-10Z gir {r55_05} (før 1, 2, 2, 2), 28.09 med ekte tall og 14 m/s minst 2 i {n55} varianter, "
-      f"3.-7.12 uendret, bryteren av lik main i {len(H55_arkiv)} timer × 8 delbrytere, {n55_spot} andre spots urørt - OK")
+      f"3.-7.12 uendret, bryteren av lik main i {len(H55_arkiv)} timer × 8 delbrytere, delbryterne én og én (taket {n55_tak}, "
+      f"reglene {n55_regel}, energien {n55_energi} timer), {n55_spot} andre id-er med Unstads felter urørt - OK")
 
 print("Alle tester ok")

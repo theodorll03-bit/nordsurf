@@ -620,9 +620,11 @@ BW_CONFIRM_DIFF_DEG = 30  # se barentswatch_height() sin docstring (bw_confirms)
 # bw_confirms punktets tegn. Fortsatt GFS-andelen: krapp sjø-unntaket (coast_chop() og bw_swell_dominates()),
 # energiregelen og forklaringen («Svellandel»).
 # - Lang sjø-timer (bw_period_factor_for() med grunnlaget «lang_sjo»): som main.
-# - Grunnlaget «ute» (GFS-andelen minst 0,9, bw_swell_dominates()): faktoren 1,0 som main. GFS-andelen er altså ikke helt
-#   ute av høyden.
-# - Toppperioden ved punktet mangler eller er 0 eller lavere: GFS-andelen som før, og timen er usikker (rate()).
+# - Grunnlaget «ute» (nesten alt ute er svell, bw_swell_dominates()): faktoren er 1,0. Main brukte min(andel, 1,0), altså
+#   andelen; F0 løfter da til bw × retning (med taket). GFS-andelen avgjør fortsatt om timen er «ute».
+# - Toppperioden ved punktet mangler eller er 0 eller lavere: GFS-andelen uten periodeleddet (0 er aldri en måling, så
+#   periodefaktoren 0,3 som main ville gitt brukes ikke), med samme tak fra sjøen ute som løftet ellers, og timen er
+#   usikker (rate()).
 # - Erstatter faktoren en GFS-andel under 0,5 med en høyere verdi, er timen usikker (høyst 3, D1), som i lang sjø-regelen.
 # - Læringen (calibrate, exposure_learn) leser punktets rå høyde, ikke høyden herfra (læringshoppet fra prototype E er
 #   fjernet). Den hopper fortsatt over timer med «kildene uenige», så F0 kan i prinsippet endre hvilke Unstad-timer som
@@ -763,17 +765,19 @@ def barentswatch_height(hour, spot):
     if point_factor_applies(spot) and pf_basis not in ("lang_sjo", "lang_sjo_kort_topp"):
         bw_p = hour.get("bw_period")
         if bw_p is None or bw_p <= 0:
-            # mangler (eller 0, som aldri er en måling): GFS-andelen som før, uten periodeleddet, og timen er usikker
+            # mangler (eller 0, som aldri er en måling): GFS-andelen som før, uten periodeleddet, og timen er usikker.
+            # Feiljegeren 09.12.2026: løftet fra 0-perioden har samme tak som løftet ellers (ellers ingen grense oppover).
             p_missing = True
-            h_e = max(h, bw * share * dirfac)
+            h_e = bw * share * dirfac
         else:
             p_factor = 1.0 if pf_basis == "ute" else point_period_factor(bw_p)
             h_e = bw * p_factor * dirfac
-            if h_e <= h:
-                h_e = h   # kontrolløren (E2): bare løfte, max(main, E)
-            elif POINT_FACTOR_SEA_CAP:
-                p_cap = point_sea_cap(hour, spot)
-                h_e = h if p_cap is None else max(h, min(h_e, p_cap))   # ikke noe tak: ikke løft
+        if h_e <= h:
+            h_e = h   # kontrolløren (E2): bare løfte, max(main, E)
+        elif POINT_FACTOR_SEA_CAP:
+            p_cap = point_sea_cap(hour, spot)
+            h_e = h if p_cap is None else max(h, min(h_e, p_cap))   # ikke noe tak: ikke løft
+        if not p_missing:
             if point_signs_apply(spot):
                 # F: bekreftelsen ved punktet ser på punktets faktor, ikke GFS-andelen (samme sperre som før)
                 h_sans_f = max(h_sans_dir, bw * p_factor)
@@ -1875,9 +1879,13 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
     if source == "barentswatch" and bw_detail is not None:
         share_pct = round(bw_detail["swell_share"] * 100)
         items.append(f"Svellandel: {share_pct} % ({'lang sjø regnet som svell' if long_sea_used else _share_word(bw_detail['swell_share'])})")
-        if bw_detail.get("point_factor_override") and bw_detail.get("point_factor") is not None:
+        if (bw_detail.get("point_factor_override") and bw_detail.get("point_factor") is not None
+                and bw_detail.get("bw_period_basis") == "ute"):
+            # feiljegeren 09.12.2026: i en «ute»-time er faktoren 1,0 fordi nesten alt ute er svell, ikke av toppperioden
+            items.append("Nesten alt ute er svell: hele høyden ved punktet brukt i stedet for svellandelen")
+        elif bw_detail.get("point_factor_override") and bw_detail.get("point_factor") is not None:
             items.append(f"Faktor fra punktet: {round(bw_detail['point_factor'] * 100)} % (toppperiode {hour['bw_period']:.1f} s), "
-                         "brukt i høyden i stedet for svellandelen (forsøk)".replace(".", ",", 1))
+                         "brukt i høyden i stedet for svellandelen".replace(".", ",", 1))
         elif bw_detail.get("point_factor_missing"):
             items.append("Toppperioden ved punktet mangler: svellandelen brukt, usikkert")
         if hour.get("bw_period") is not None and bw_detail.get("bw_period_basis") == "ute":
@@ -2141,7 +2149,10 @@ def is_blown_out(hour, spot, source, bw_detail, low_hs, chop=False):
         return False
     share_low = bw_detail["swell_share"] < BLOWN_OUT_SHARE_MAX
     if point_signs_apply(spot):
-        share_low = bool(chop)   # F: krapp sjø ved punktet, ikke GFS-andelen
+        # F: ikke GFS-andelen. Krapp sjø ved punktet gjør heller ikke timen «blåst ut» her: den heter «Stormsjø»
+        # (classify_low_rating(), chop). Bare sterk pålandsvind (under) gjør en time under flat-sperra blåst ut.
+        # Feiljegeren 09.12.2026: før ga share_low = chop «blown_out» for krapp sjø under flat-sperra.
+        share_low = False
     wt = wind_type(hour.get("wind_dir"), spot)
     speed = hour.get("wind_speed")
     # 23.11.2026 (S27, se local_wind()): en spot med egen vindkurve er ikke blåst ut AV VINDEN under grensa
@@ -2974,7 +2985,10 @@ def rate(hour, spot, _long_sea=True):
         # "ute") - appen viser riktig ledd uten å regne selv.
         "bw_period_factor": round(bw_detail["bw_period_factor"], 3) if bw_detail else None,
         "bw_period_basis": bw_detail.get("bw_period_basis") if bw_detail else None,
-        # Prototype E: feltene finnes bare når forsøket er slått på for spoten
+        # F0: punktets tegn gjelder for spoten (appen sier da ikke «mest vindsjø» om kildene uenige og «Stormsjø»).
+        # Feltet finnes bare da.
+        **({"point_signs": True} if point_signs_apply(spot) else {}),
+        # F0: feltene finnes bare når forsøket er slått på for spoten
         **({"point_factor": None if bw_detail["point_factor"] is None else round(bw_detail["point_factor"], 3),
             "point_factor_override": bw_detail["point_factor_override"],
             "point_factor_missing": bw_detail["point_factor_missing"],
