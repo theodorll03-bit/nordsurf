@@ -42,8 +42,31 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT_DIR = ROOT / "data" / "wind_obs"
 FORECAST = ROOT / "docs" / "data" / "forecast.json"
 FROST = "https://frost.met.no/observations/v0.jsonld"
-# spot-id -> (Frost-kilde, navn). Bare Eggum er verifisert som første steg.
-STATIONS = {"unstad": ("SN85470", "Eggum")}
+# spot-id -> (Frost-kilde, navn, oppløsning). Den første per spot er spotens
+# HOVEDSTASJON (skrives i obs_<dag>.json, som testlaben leser). Rettet
+# 10.12.2026: SN85470 er IKKE Eggum, men KONGSMARKA (68,24N 14,48E, 29 moh) -
+# en stasjon uten ett eneste vindelement i availableTimeSeries (45 serier, 0
+# vind), derfor 412 hver gang. Frost har ingen Eggum-stasjon. Valgt fra
+# frost_probe.md (sources geometry nearest + availableTimeSeries):
+# "PT1H" = timeserier i Frost (vind, retning, max(kast PT1H)); "PT10M" =
+# vegstasjon med bare 10-minutters serier - aggregeres selv: middel og
+# retning = 10-min-verdien kl. hh:00, kast = største 10-min-kast i timen
+# (hh-1:00, hh:00], samme mål som max(wind_speed_of_gust PT1H).
+STATIONS = {
+    "unstad": [("SN85560", "Leknes lufthavn", "PT1H"), ("SN85480", "E10 Gimsøystraumen bru", "PT10M"),
+               ("SN86740", "Bø i Vesterålen III", "PT1H")],
+    "farstadsanden": [("SN62860", "Fv64 Atlanterhavsvegen", "PT10M"), ("SN62270", "Molde lufthavn", "PT1H"),
+                      ("SN62480", "Ona II", "PT1H")],
+    "grotfjord": [("SN90270", "Klokkarelvosen", "PT10M"), ("SN90490", "Tromsø - Langnes", "PT1H"),
+                  ("SN88690", "Hekkingen fyr", "PT1H")],
+    "tromvik": [("SN90295", "Sessøya", "PT10M"), ("SN90270", "Klokkarelvosen", "PT10M")],
+    "ersfjordstranda": [("SN88650", "Senja - Botnhamn", "PT1H"), ("SN88690", "Hekkingen fyr", "PT1H")],
+    "breivikeidet": [("SN91010", "Fv91 Breivikeidet", "PT10M")],
+    "russelv": [("SN91670", "Uløya - Holten", "PT10M"), ("SN90760", "Fakken", "PT1H")],
+    "lenangsoyra": [("SN90730", "Grøtsundet - Solheim", "PT10M"), ("SN91670", "Uløya - Holten", "PT10M"),
+                    ("SN90760", "Fakken", "PT1H")],
+}
+ELEMENTS_10M = {"wind_speed": "speed", "wind_from_direction": "dir", "max(wind_speed_of_gust PT10M)": "gust"}
 ELEMENTS = {"wind_speed": "speed", "wind_from_direction": "dir", "max(wind_speed_of_gust PT1H)": "gust"}
 PROBE_SPOTS = ["unstad", "farstadsanden", "grotfjord", "tromvik", "ersfjordstranda", "breivikeidet", "russelv", "lenangsoyra"]
 UA = {"User-Agent": f"nordsurf-wind-obs ({os.environ.get('UA_CONTACT', 'ukjent-kontakt')})"}
@@ -75,6 +98,65 @@ def frost_hours(client_id, source, day, end_day=None, elements=None):
             if key and ob.get("value") is not None and row[key] is None:
                 row[key] = float(ob["value"])
     return out
+
+
+def frost_hours_10m(client_id, source, day, end_day=None):
+    """Som frost_hours, men fra 10-minutters serier (vegstasjoner): middel og
+    retning kl. hh:00, kast = maks av 10-min-kastene i (hh-1:00, hh:00].
+    En time uten hh:00-verdi får speed/dir None; kast None uten 10-min-kast."""
+    start = dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc)
+    last = end_day or day
+    end = dt.datetime(last.year, last.month, last.day, tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
+    # 50 min før døgnstart, så kl. 00 får en hel time med 10-min-kast
+    ref = f"{start - dt.timedelta(minutes=50):%Y-%m-%dT%H:%M:%SZ}/{end:%Y-%m-%dT%H:%M:%SZ}"
+    r = requests.get(FROST, params={"sources": source, "referencetime": ref, "elements": ",".join(ELEMENTS_10M), "timeresolutions": "PT10M"},
+                     auth=(client_id, ""), headers=UA, timeout=120)
+    if r.status_code == 412:
+        print(f"  {source} {ref}: 412 ({_frost_reason(r)})")
+        return {}
+    if r.status_code != 200:
+        raise RuntimeError(f"Frost {r.status_code}: {_frost_reason(r)}")
+    out = {}
+    for item in r.json().get("data", []):
+        t0 = dt.datetime.fromisoformat(item.get("referenceTime", "").replace("Z", "+00:00"))
+        on_hour = t0.minute == 0 and t0.second == 0
+        hour = t0.replace(minute=0, second=0, microsecond=0) + (dt.timedelta(0) if on_hour else dt.timedelta(hours=1))
+        t = f"{hour:%Y-%m-%dT%H:00Z}"
+        row = out.setdefault(t, {"speed": None, "dir": None, "gust": None})
+        for ob in item.get("observations", []):
+            key = ELEMENTS_10M.get(ob.get("elementId"))
+            v = ob.get("value")
+            if key is None or v is None:
+                continue
+            if key == "gust":
+                row["gust"] = float(v) if row["gust"] is None else max(row["gust"], float(v))
+            elif on_hour and row[key] is None:
+                row[key] = float(v)
+    return {t: row for t, row in out.items() if t >= f"{start:%Y-%m-%dT%H:00Z}" and t < f"{end:%Y-%m-%dT%H:00Z}"}
+
+
+def fetch_range(client_id, source, res, first, last, chunk_days=20):
+    """Henter [first, last] i biter på chunk_days døgn (Frost-grensen)."""
+    out, day = {}, first
+    while day <= last:
+        end = min(last, day + dt.timedelta(days=chunk_days - 1))
+        try:
+            out.update(frost_hours_10m(client_id, source, day, end) if res == "PT10M" else frost_hours(client_id, source, day, end))
+        except Exception as e:
+            print(f"  {source} {day}-{end}: {e}")
+        day = end + dt.timedelta(days=1)
+    return out
+
+
+def write_station(source, name, res, hours):
+    """Alle timer for én stasjon: data/wind_obs/stasjon_<SN>.json (merge)."""
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    path = OUT_DIR / f"stasjon_{source}.json"
+    data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {"station": source, "name": name, "resolution": res, "hours": {}}
+    data["hours"].update(hours)
+    data["hours"] = dict(sorted(data["hours"].items()))
+    path.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return path.name
 
 
 def _frost_reason(r):
@@ -253,20 +335,29 @@ def main(argv=None):
     fc_hours = {s["id"]: s["hours"] for s in forecast["spots"]}
     lines = [f"# Vindmålinger (Frost) mot met.no-varselet - {dt.datetime.now(dt.timezone.utc):%Y-%m-%d %H:%M} UTC", "",
              "Skyggemodus: målingene brukes ikke i ratingen. Varselet er det som ligger i forecast.json nå.", ""]
-    for spot_id, (source, name) in STATIONS.items():
-        obs = {}
-        for day in sorted(set(days)):
-            try:
-                obs.update(frost_hours(client_id, source, day))
-            except Exception as e:
-                print(f"  {name} {day}: {e}")
-        if not obs:
-            print(f"  {name}: ingen målinger")
-            lines += [f"## {spot_id} - {name} ({source})", "", "ingen målinger hentet", ""]
-            continue
-        print(f"  {name}: {len(obs)} timer, skrev {write_obs(spot_id, f'{name} {source}', obs)}")
-        rows, summary = compare(spot_id, obs, fc_hours.get(spot_id, []))
-        lines += [f"## {spot_id} - {name} ({source})", "", summary, "", "| Time (UTC) | Målt | Varslet (met.no) | Retning varsel − målt | Styrke varsel − målt |", "|---|---|---|---|---|"] + rows + [""]
+    # sammenhengende blokk (de siste n_days) i ett kall per stasjon, enkeltdøgn hver for seg
+    blocks = [(today - dt.timedelta(days=n_days - 1), today)] if n_days > 0 else []
+    blocks += [(d, d) for d in sorted(set(days)) if not blocks or not (blocks[0][0] <= d <= blocks[0][1])]
+    cache = {}
+    for spot_id, stations in STATIONS.items():
+        for k, (source, name, res) in enumerate(stations):
+            if source not in cache:
+                obs = {}
+                for a, b in blocks:
+                    obs.update(fetch_range(client_id, source, res, a, b))
+                cache[source] = obs
+                if obs:
+                    print(f"  {name} ({source}, {res}): {len(obs)} timer, skrev {write_station(source, name, res, obs)}")
+            obs = cache[source]
+            if k > 0:
+                continue
+            if not obs:
+                print(f"  {name}: ingen målinger")
+                lines += [f"## {spot_id} - {name} ({source})", "", "ingen målinger hentet", ""]
+                continue
+            print(f"  {spot_id}: hovedstasjon {name}, skrev {len(write_obs(spot_id, f'{name} {source}', obs))} dag-filer")
+            rows, summary = compare(spot_id, obs, fc_hours.get(spot_id, []))
+            lines += [f"## {spot_id} - {name} ({source})", "", summary, "", "| Time (UTC) | Målt | Varslet (met.no) | Retning varsel − målt | Styrke varsel − målt |", "|---|---|---|---|---|"] + rows + [""]
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     (OUT_DIR / "compare_latest.md").write_text("\n".join(lines), encoding="utf-8")
     print("\n".join(lines))
