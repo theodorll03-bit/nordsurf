@@ -526,7 +526,9 @@ def long_sea(hour, spot):
         return None
     if LONG_SEA_BW_CONFIRM is not None:
         confirm_p = hour.get("bw_period_real_max_3h") if LONG_SEA_BW_CONFIRM == "vindu" else bw_p
-        if confirm_p is None or confirm_p < LONG_SEA_BW_PERIOD_MIN_S:
+        if confirm_p is None:
+            return None
+        if confirm_p < LONG_SEA_BW_PERIOD_MIN_S and not point_h1_chop_guard(hour, spot):
             return None
     combined = min(math.sqrt(sw_h ** 2 + ww_h ** 2), total)   # M3: aldri mer enn GFS sin egen totalhøyde
     main_is_long_sea = ww_h >= sw_h or sw_t is None or sw_d is None
@@ -644,6 +646,45 @@ POINT_SIGNS_RULES = True
 # Energidelen av F for seg (UNNTAK fra «aldri totalhøyden», krever Theodors ja). False = energiregelen som på main.
 # F0: AV. Kontrolløren underkjente den (regnet med sjø fra retninger som ikke når Unstad, RAPPORT_F_kontroll).
 POINT_SIGNS_ENERGY = False
+# H1 (22.11; Theodors ja 09.12.2026, svar.md kl. 14.45, punkt 2: «Ja, med 0,6 m»): i regelen for lang sjø faller A′-kravet
+# (toppperiode ≥ 7 s i en ekte modelltime innen ±3 t ved punktet) bort når BW ved punktet er kjent og under
+# LONG_SEA_SHORT_PEAK_MAX_BW_M. Fra den høyden står A′ som før. Mangler perioden i vinduet: regelen slår ikke til, som før.
+# M4 (halve energien ved kort topp) gjelder som før, så 22.11 kl. 12Z blir 2 poeng og ca. 1,0 m.
+POINT_H1_LONG_SEA = True
+# FORELØPIG (Theodor 09.12.2026): ingen observasjon mellom 0,53 m (22.11, god) og 1,0 m (krapp sjø-høyden). Laget foreslo
+# først krapp sjø-høyden (1,0 m), men kontrolløren (RAPPORT_H_kontroll) målte at den slapp gjennom tre mørke krapp sjø-løft
+# (3.12 kl. 20Z to ganger, 8.12 kl. 06Z, 0,94-0,98 m med 4,2-6,4 s). 0,6 m stopper dem og holder 22.11 kl. 12Z på 2.
+# Samme tall som fjord-reglenes FJORD_CHOP_MIN_HEIGHT_M, men en egen konstant: å endre den krever Theodors ja.
+LONG_SEA_SHORT_PEAK_MAX_BW_M = 0.6
+# H2 (05.10 og 03.10, AV etter svaret 14.45): når punktet bekrefter rent, langt svell, gjelder ikke D1 (usikker, høyst 3).
+# «Bekrefter» = BW under krapp sjø-høyden, toppperiode minst POINT_CLEAN_PERIOD_S i en ekte modelltime innen ±3 t
+# (bw_period_real_max_3h) og retning innen BW_CONFIRM_DIFF_DEG (30°) av facing. Løfter 2.12 kl. 09-10Z til 4 mot
+# støtteobservasjonen «3 var riktig» (RAPPORT_H_bygger). POINT_CLEAN_PERIOD_S er et nytt tall og krever eget ja.
+POINT_H2_CLEAN_SWELL = False
+POINT_CLEAN_PERIOD_S = 10.0
+# H2p (forslag, eget ja, AV): periodepoengene leser punktets toppperiode i bekreftede timer, max(GFS-periode,
+# BW-toppperiode). Leser kurven med en TOPPperiode der den ellers får en middelperiode (ca. 1,25 × høyere). Anbefales ikke.
+POINT_H2_PERIOD = False
+
+
+def point_h1_chop_guard(hour, spot):
+    """H1: sann når A′-kravet i regelen for lang sjø faller bort (BW ved punktet kjent og under
+    LONG_SEA_SHORT_PEAK_MAX_BW_M). Mangler BW-høyden: False (A′ gjelder)."""
+    if not (POINT_H1_LONG_SEA and point_factor_applies(spot)):
+        return False
+    bw = hour.get("bw_height")
+    return bw is not None and bw < LONG_SEA_SHORT_PEAK_MAX_BW_M
+
+
+def point_clean_swell(hour, spot):
+    """H2: punktet bekrefter rent, langt svell. Mangler noe: False."""
+    if not (POINT_H2_CLEAN_SWELL and point_factor_applies(spot)):
+        return False
+    rule = (spot or {}).get("krapp_sjo")
+    bw, p3, d, facing = hour.get("bw_height"), hour.get("bw_period_real_max_3h"), hour.get("bw_dir"), spot.get("facing")
+    if not rule or bw is None or p3 is None or d is None or facing is None:
+        return False
+    return bw < float(rule["min_height_m"]) and p3 >= POINT_CLEAN_PERIOD_S and angle_diff(d, facing) <= BW_CONFIRM_DIFF_DEG
 
 
 def point_signs_apply(spot):
@@ -2657,6 +2698,8 @@ def rate(hour, spot, _long_sea=True):
     if reserve_cap_used and hb_fri is not None:
         hs = min(hs, height_score(hb_fri * surf_factor, spot))
     ps = period_score(period)
+    if POINT_H2_PERIOD and point_clean_swell(hour, spot) and (hour.get("bw_period") or 0) > 0:
+        ps = max(ps, period_score(hour["bw_period"]))   # H2p (forslag, av): punktets toppperiode i bekreftede timer
     ds = direction_score(hour.get("dir_offshore"), spot, source)
     score = hs * ps * ds
     potential = min(4, int(5 * score + 1e-9))  # rund ned; 5 gis bare av porten (five_star_swell_gate, under)
@@ -2754,7 +2797,8 @@ def rate(hour, spot, _long_sea=True):
             uncertain = True
         pfac = bw_detail.get("point_factor")
         if (pfac is not None and bw_detail.get("point_factor_override") and bw_detail["swell_share_known"]
-                and bw_detail["swell_share"] < 0.5 and pfac > bw_detail["swell_share"]):
+                and bw_detail["swell_share"] < 0.5 and pfac > bw_detail["swell_share"]
+                and not point_clean_swell(hour, spot)):   # H2 (av): ikke når punktet bekrefter rent, langt svell
             uncertain = True
     if sources_disagree:
         uncertain = True

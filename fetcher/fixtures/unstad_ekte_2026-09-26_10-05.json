@@ -1,0 +1,1072 @@
+{
+ "_kilde": "Ekte varseltimer for Unstad fra git-historikken til docs/data/forecast.json (siste kjøring med generated <= timen, ledetid 0-6 t), hentet av Unstad-laget 09.12.2026 (privat/kontor/observasjoner/unstad-lag-2026-12-09/ekte_sept.json og ekte_okt.json, RAPPORT_tider.md og RAPPORT_okt.md). Omregnet: bw_dir +180 for kjøringer før 27.09 kl. 12Z (mot -> fra), sekundærsvell 0/0 -> mangler (gammel feil), bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer. Mangler (aldri 0): total_* og wind_wave_* (fantes ikke), vindkilde, tide.cm og skyggepunktet (fantes ikke før 15.10).",
+ "timer": {
+  "2026-09-26T12:00Z": {
+   "commit": "5b06fb5",
+   "inndata": {
+    "bw_dir": 296.0,
+    "bw_height": 0.94,
+    "bw_height_max": 1.7859999999999998,
+    "bw_interpolated": false,
+    "bw_period": 10.496,
+    "bw_period_real_max_3h": 10.496,
+    "daylight": true,
+    "dir_offshore": 254,
+    "gust": 9.8,
+    "height_offshore": 3.9,
+    "height_spot_model": 3.8,
+    "light": "dag",
+    "period": 15.55,
+    "swell_model": "gfs",
+    "swell_offshore": 3.72,
+    "tide": {
+     "level": 0.93,
+     "rising": false,
+     "state": "høy"
+    },
+    "turn": 42.39999999999998,
+    "wind_dir": 217.0,
+    "wind_speed": 5.5
+   },
+   "kjoring_generert": "2026-09-26T12:00:00+00:00",
+   "omregnet": [
+    "bw_dir 116.0 + 180 (kjøring før 27.09 12Z)",
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-26T13:00Z": {
+   "commit": "5b06fb5",
+   "inndata": {
+    "bw_dir": 296.0,
+    "bw_height": 0.9333333333333333,
+    "bw_height_max": 1.7733333333333332,
+    "bw_interpolated": true,
+    "bw_period": 10.496,
+    "bw_period_real_max_3h": 10.496,
+    "daylight": true,
+    "dir_offshore": 254,
+    "gust": 9.5,
+    "height_offshore": 3.8,
+    "height_spot_model": 3.7,
+    "light": "dag",
+    "period": 15.35,
+    "swell_model": "gfs",
+    "swell_offshore": 3.64,
+    "tide": {
+     "level": 0.75,
+     "rising": false,
+     "state": "høy"
+    },
+    "turn": 42.19999999999999,
+    "wind_dir": 220.0,
+    "wind_speed": 5.6
+   },
+   "kjoring_generert": "2026-09-26T12:00:00+00:00",
+   "omregnet": [
+    "bw_dir 116.0 + 180 (kjøring før 27.09 12Z)",
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-27T04:00Z": {
+   "commit": "e9a8f7f",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.8366666666666667,
+    "bw_height_max": 1.5896666666666666,
+    "bw_interpolated": true,
+    "bw_period": 9.8,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 255,
+    "gust": 13.9,
+    "height_offshore": 3.5,
+    "height_spot_model": 3.2,
+    "light": "skumring",
+    "period": 9.45,
+    "secondary_swell_dir": 196,
+    "secondary_swell_height": 0.16,
+    "secondary_swell_period": 6.2,
+    "swell_model": "standard",
+    "swell_offshore": 2.56,
+    "tide": {
+     "level": 0.11,
+     "rising": false,
+     "state": "lav"
+    },
+    "turn": 34.5,
+    "wind_dir": 227.0,
+    "wind_speed": 7.8
+   },
+   "kjoring_generert": "2026-09-27T03:00:00+00:00",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-27T05:00Z": {
+   "commit": "e9a8f7f",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.7533333333333334,
+    "bw_height_max": 1.4313333333333333,
+    "bw_interpolated": true,
+    "bw_period": 9.8,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 255,
+    "gust": 12.9,
+    "height_offshore": 3.5,
+    "height_spot_model": 3.2,
+    "light": "dag",
+    "period": 9.2,
+    "secondary_swell_dir": 193,
+    "secondary_swell_height": 0.12,
+    "secondary_swell_period": 6.1,
+    "swell_model": "standard",
+    "swell_offshore": 2.54,
+    "tide": {
+     "level": 0.01,
+     "rising": false,
+     "state": "lav"
+    },
+    "turn": 35.39999999999998,
+    "wind_dir": 211.0,
+    "wind_speed": 6.5
+   },
+   "kjoring_generert": "2026-09-27T03:00:00+00:00",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-27T06:00Z": {
+   "commit": "ef68727",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.85,
+    "bw_height_max": 1.615,
+    "bw_interpolated": false,
+    "bw_period": 9.8,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 255,
+    "gust": 11.4,
+    "height_offshore": 3.4,
+    "height_spot_model": 3.0,
+    "light": "dag",
+    "period": 9.05,
+    "secondary_swell_dir": 189,
+    "secondary_swell_height": 0.06,
+    "secondary_swell_period": 6.2,
+    "swell_model": "standard",
+    "swell_offshore": 2.5,
+    "tide": {
+     "level": 0.02,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 36.30000000000001,
+    "wind_dir": 198.0,
+    "wind_speed": 5.7
+   },
+   "kjoring_generert": "2026-09-27T06:00:00+00:00",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-27T07:00Z": {
+   "commit": "ef68727",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.7866666666666666,
+    "bw_height_max": 1.4946666666666666,
+    "bw_interpolated": true,
+    "bw_period": 9.8,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 256,
+    "gust": 11.3,
+    "height_offshore": 3.4,
+    "height_spot_model": 3.0,
+    "light": "dag",
+    "period": 8.95,
+    "secondary_swell_dir": 187,
+    "secondary_swell_height": 0.04,
+    "secondary_swell_period": 6.7,
+    "swell_model": "standard",
+    "swell_offshore": 2.42,
+    "tide": {
+     "level": 0.16,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 35.39999999999998,
+    "wind_dir": 197.0,
+    "wind_speed": 6.8
+   },
+   "kjoring_generert": "2026-09-27T06:00:00+00:00",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-27T08:00Z": {
+   "commit": "ef68727",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.7233333333333334,
+    "bw_height_max": 1.3743333333333334,
+    "bw_interpolated": true,
+    "bw_period": 9.8,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 256,
+    "gust": 12.1,
+    "height_offshore": 3.3,
+    "height_spot_model": 2.9,
+    "light": "dag",
+    "period": 8.95,
+    "secondary_swell_dir": 186,
+    "secondary_swell_height": 0.04,
+    "secondary_swell_period": 7.35,
+    "swell_model": "standard",
+    "swell_offshore": 2.34,
+    "tide": {
+     "level": 0.39,
+     "rising": true,
+     "state": "middels"
+    },
+    "turn": 34.69999999999999,
+    "wind_dir": 197.0,
+    "wind_speed": 7.2
+   },
+   "kjoring_generert": "2026-09-27T06:00:00+00:00",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-27T09:00Z": {
+   "commit": "3158f49",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.66,
+    "bw_height_max": 1.254,
+    "bw_interpolated": false,
+    "bw_period": 9.8,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 257,
+    "gust": 14.9,
+    "height_offshore": 3.3,
+    "height_spot_model": 2.9,
+    "light": "dag",
+    "period": 8.9,
+    "secondary_swell_dir": 184,
+    "secondary_swell_height": 0.02,
+    "secondary_swell_period": 7.6,
+    "swell_model": "standard",
+    "swell_offshore": 2.26,
+    "tide": {
+     "level": 0.64,
+     "rising": true,
+     "state": "middels"
+    },
+    "turn": 32.69999999999999,
+    "wind_dir": 196.0,
+    "wind_speed": 8.9
+   },
+   "kjoring_generert": "2026-09-27T09:00:00+00:00",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T04:00Z": {
+   "commit": "c8beb3c",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.6866666666666666,
+    "bw_height_max": 1.3046666666666666,
+    "bw_interpolated": true,
+    "bw_period": 9.504,
+    "bw_period_real_max_3h": 9.504,
+    "daylight": true,
+    "dir_offshore": 248,
+    "gust": 13.0,
+    "height_offshore": 3.6,
+    "height_spot_model": 3.3,
+    "light": "skumring",
+    "period": 11.0,
+    "swell_model": "gfs",
+    "swell_offshore": 2.78,
+    "tide": {
+     "level": 0.21,
+     "rising": false,
+     "state": "lav"
+    },
+    "turn": 41.0,
+    "wind_dir": 155.0,
+    "wind_speed": 7.2
+   },
+   "kjoring_generert": "2026-09-28T03:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T05:00Z": {
+   "commit": "c8beb3c",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.7133333333333334,
+    "bw_height_max": 1.3553333333333333,
+    "bw_interpolated": true,
+    "bw_period": 9.504,
+    "bw_period_real_max_3h": 9.504,
+    "daylight": true,
+    "dir_offshore": 247,
+    "gust": 12.3,
+    "height_offshore": 3.5,
+    "height_spot_model": 3.2,
+    "light": "dag",
+    "period": 11.0,
+    "swell_model": "gfs",
+    "swell_offshore": 2.72,
+    "tide": {
+     "level": 0.05,
+     "rising": false,
+     "state": "lav"
+    },
+    "turn": 42.0,
+    "wind_dir": 152.0,
+    "wind_speed": 6.6
+   },
+   "kjoring_generert": "2026-09-28T03:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T06:00Z": {
+   "commit": "1bd3a56",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.74,
+    "bw_height_max": 1.406,
+    "bw_interpolated": false,
+    "bw_period": 9.504,
+    "bw_period_real_max_3h": 9.504,
+    "daylight": true,
+    "dir_offshore": 247,
+    "gust": 12.6,
+    "height_offshore": 3.4,
+    "height_spot_model": 3.2,
+    "light": "dag",
+    "period": 10.95,
+    "swell_model": "gfs",
+    "swell_offshore": 2.66,
+    "tide": {
+     "level": 0.0,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 41.89999999999998,
+    "wind_dir": 162.0,
+    "wind_speed": 7.4
+   },
+   "kjoring_generert": "2026-09-28T06:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T07:00Z": {
+   "commit": "1bd3a56",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.71,
+    "bw_height_max": 1.349,
+    "bw_interpolated": true,
+    "bw_period": 9.504,
+    "bw_period_real_max_3h": 9.504,
+    "daylight": true,
+    "dir_offshore": 247,
+    "gust": 15.9,
+    "height_offshore": 3.4,
+    "height_spot_model": 3.1,
+    "light": "dag",
+    "period": 10.95,
+    "swell_model": "gfs",
+    "swell_offshore": 2.58,
+    "tide": {
+     "level": 0.07,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 41.10000000000002,
+    "wind_dir": 169.0,
+    "wind_speed": 9.3
+   },
+   "kjoring_generert": "2026-09-28T06:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T08:00Z": {
+   "commit": "1bd3a56",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.68,
+    "bw_height_max": 1.2919999999999998,
+    "bw_interpolated": true,
+    "bw_period": 9.504,
+    "bw_period_real_max_3h": 9.504,
+    "daylight": true,
+    "dir_offshore": 244,
+    "gust": 18.5,
+    "height_offshore": 3.3,
+    "height_spot_model": 3.0,
+    "light": "dag",
+    "period": 10.95,
+    "swell_model": "gfs",
+    "swell_offshore": 2.58,
+    "tide": {
+     "level": 0.25,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 42.89999999999998,
+    "wind_dir": 171.0,
+    "wind_speed": 10.8
+   },
+   "kjoring_generert": "2026-09-28T06:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T09:00Z": {
+   "commit": "fe912ce",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.65,
+    "bw_height_max": 1.2349999999999999,
+    "bw_interpolated": false,
+    "bw_period": 9.504,
+    "bw_period_real_max_3h": 9.696,
+    "daylight": true,
+    "dir_offshore": 243,
+    "gust": 22.2,
+    "height_offshore": 3.5,
+    "height_spot_model": 2.9,
+    "light": "dag",
+    "period": 10.95,
+    "swell_model": "gfs",
+    "swell_offshore": 2.54,
+    "tide": {
+     "level": 0.5,
+     "rising": true,
+     "state": "middels"
+    },
+    "turn": 41.0,
+    "wind_dir": 167.0,
+    "wind_speed": 13.0
+   },
+   "kjoring_generert": "2026-09-28T09:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T10:00Z": {
+   "commit": "fe912ce",
+   "inndata": {
+    "bw_dir": 294.6666666666667,
+    "bw_height": 0.7333333333333334,
+    "bw_height_max": 1.3933333333333333,
+    "bw_interpolated": true,
+    "bw_period": 9.568,
+    "bw_period_real_max_3h": 9.696,
+    "daylight": true,
+    "dir_offshore": 261,
+    "gust": 30.1,
+    "height_offshore": 4.3,
+    "height_spot_model": 3.2,
+    "light": "dag",
+    "period": 8.4,
+    "secondary_swell_dir": 153,
+    "secondary_swell_height": 0.14,
+    "secondary_swell_period": 4.25,
+    "swell_model": "standard",
+    "swell_offshore": 1.6,
+    "tide": {
+     "level": 0.75,
+     "rising": true,
+     "state": "høy"
+    },
+    "turn": 14.199999999999989,
+    "wind_dir": 194.0,
+    "wind_speed": 17.6
+   },
+   "kjoring_generert": "2026-09-28T09:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T11:00Z": {
+   "commit": "fe912ce",
+   "inndata": {
+    "bw_dir": 295.3333333333333,
+    "bw_height": 0.8166666666666667,
+    "bw_height_max": 1.5516666666666665,
+    "bw_interpolated": true,
+    "bw_period": 9.632,
+    "bw_period_real_max_3h": 9.696,
+    "daylight": true,
+    "dir_offshore": 271,
+    "gust": 30.5,
+    "height_offshore": 5.4,
+    "height_spot_model": 4.0,
+    "light": "dag",
+    "period": 8.5,
+    "secondary_swell_dir": 212,
+    "secondary_swell_height": 0.24,
+    "secondary_swell_period": 5.65,
+    "swell_model": "standard",
+    "swell_offshore": 1.28,
+    "tide": {
+     "level": 0.93,
+     "rising": true,
+     "state": "høy"
+    },
+    "turn": 0.8000000000000114,
+    "wind_dir": 211.0,
+    "wind_speed": 14.9
+   },
+   "kjoring_generert": "2026-09-28T09:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T12:00Z": {
+   "commit": "4dbeda4",
+   "inndata": {
+    "bw_dir": 296.0,
+    "bw_height": 0.83,
+    "bw_height_max": 1.577,
+    "bw_interpolated": false,
+    "bw_period": 9.696,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 270,
+    "gust": 24.1,
+    "height_offshore": 5.8,
+    "height_spot_model": 4.3,
+    "light": "dag",
+    "period": 9.3,
+    "secondary_swell_dir": 128,
+    "secondary_swell_height": 0.16,
+    "secondary_swell_period": 3.75,
+    "swell_model": "standard",
+    "swell_offshore": 1.08,
+    "tide": {
+     "level": 1.0,
+     "rising": true,
+     "state": "høy"
+    },
+    "turn": 3.1000000000000227,
+    "wind_dir": 210.0,
+    "wind_speed": 14.3
+   },
+   "kjoring_generert": "2026-09-28T12:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T13:00Z": {
+   "commit": "4dbeda4",
+   "inndata": {
+    "bw_dir": 296.3333333333333,
+    "bw_height": 0.8433333333333333,
+    "bw_height_max": 1.6023333333333334,
+    "bw_interpolated": true,
+    "bw_period": 9.930666666666667,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 268,
+    "gust": 24.1,
+    "height_offshore": 6.4,
+    "height_spot_model": 5.0,
+    "light": "dag",
+    "period": 9.45,
+    "secondary_swell_dir": 152,
+    "secondary_swell_height": 0.16,
+    "secondary_swell_period": 5.7,
+    "swell_model": "standard",
+    "swell_offshore": 1.56,
+    "tide": {
+     "level": 0.94,
+     "rising": false,
+     "state": "høy"
+    },
+    "turn": 10.0,
+    "wind_dir": 216.0,
+    "wind_speed": 13.7
+   },
+   "kjoring_generert": "2026-09-28T12:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-09-28T14:00Z": {
+   "commit": "4dbeda4",
+   "inndata": {
+    "bw_dir": 296.6666666666667,
+    "bw_height": 0.8566666666666667,
+    "bw_height_max": 1.6276666666666666,
+    "bw_interpolated": true,
+    "bw_period": 10.165333333333333,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 266,
+    "gust": 22.8,
+    "height_offshore": 6.6,
+    "height_spot_model": 5.3,
+    "light": "dag",
+    "period": 9.55,
+    "secondary_swell_dir": 176,
+    "secondary_swell_height": 0.14,
+    "secondary_swell_period": 8.35,
+    "swell_model": "standard",
+    "swell_offshore": 2.06,
+    "tide": {
+     "level": 0.77,
+     "rising": false,
+     "state": "høy"
+    },
+    "turn": 15.699999999999989,
+    "wind_dir": 218.0,
+    "wind_speed": 12.8
+   },
+   "kjoring_generert": "2026-09-28T12:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T08:00Z": {
+   "commit": "d58d7cb",
+   "inndata": {
+    "bw_dir": 293.6666666666667,
+    "bw_height": 0.5966666666666667,
+    "bw_height_max": 1.1336666666666666,
+    "bw_interpolated": true,
+    "bw_period": 10.4,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 248,
+    "gust": 10.9,
+    "height_offshore": 2.1,
+    "height_spot_model": 1.3,
+    "light": "dag",
+    "period": 12.0,
+    "secondary_swell_dir": 240,
+    "secondary_swell_height": 1.04,
+    "secondary_swell_period": 6.75,
+    "swell_model": "gfs",
+    "swell_offshore": 1.32,
+    "tide": {
+     "level": 0.15,
+     "rising": false,
+     "state": "lav"
+    },
+    "turn": 15.100000000000023,
+    "wind_dir": 153.0,
+    "wind_speed": 5.4
+   },
+   "kjoring_generert": "2026-10-03T06:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T09:00Z": {
+   "commit": "1b04732",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.57,
+    "bw_height_max": 1.083,
+    "bw_interpolated": false,
+    "bw_period": 10.4,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 247,
+    "gust": 11.4,
+    "height_offshore": 2.1,
+    "height_spot_model": 1.4,
+    "light": "dag",
+    "period": 12.05,
+    "secondary_swell_dir": 237,
+    "secondary_swell_height": 1.02,
+    "secondary_swell_period": 6.7,
+    "swell_model": "gfs",
+    "swell_offshore": 1.58,
+    "tide": {
+     "level": 0.02,
+     "rising": false,
+     "state": "lav"
+    },
+    "turn": 16.69999999999999,
+    "wind_dir": 154.0,
+    "wind_speed": 6.6
+   },
+   "kjoring_generert": "2026-10-03T09:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T10:00Z": {
+   "commit": "1b04732",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.57,
+    "bw_height_max": 1.083,
+    "bw_interpolated": true,
+    "bw_period": 10.200000000000001,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 248,
+    "gust": 14.2,
+    "height_offshore": 2.2,
+    "height_spot_model": 1.5,
+    "light": "dag",
+    "period": 12.1,
+    "swell_model": "gfs",
+    "swell_offshore": 1.68,
+    "tide": {
+     "level": 0.01,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 16.19999999999999,
+    "wind_dir": 150.0,
+    "wind_speed": 8.1
+   },
+   "kjoring_generert": "2026-10-03T09:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T11:00Z": {
+   "commit": "1b04732",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.57,
+    "bw_height_max": 1.083,
+    "bw_interpolated": true,
+    "bw_period": 10.0,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 249,
+    "gust": 13.9,
+    "height_offshore": 2.2,
+    "height_spot_model": 1.6,
+    "light": "dag",
+    "period": 12.0,
+    "swell_model": "gfs",
+    "swell_offshore": 1.72,
+    "tide": {
+     "level": 0.12,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 15.699999999999989,
+    "wind_dir": 141.0,
+    "wind_speed": 7.9
+   },
+   "kjoring_generert": "2026-10-03T09:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T12:00Z": {
+   "commit": "1b04732",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.57,
+    "bw_height_max": 1.083,
+    "bw_interpolated": false,
+    "bw_period": 9.8,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 250,
+    "gust": 13.7,
+    "height_offshore": 2.3,
+    "height_spot_model": 1.6,
+    "light": "dag",
+    "period": 11.9,
+    "swell_model": "gfs",
+    "swell_offshore": 1.74,
+    "tide": {
+     "level": 0.33,
+     "rising": true,
+     "state": "lav"
+    },
+    "turn": 15.199999999999989,
+    "wind_dir": 141.0,
+    "wind_speed": 7.0
+   },
+   "kjoring_generert": "2026-10-03T09:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T13:00Z": {
+   "commit": "1b04732",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.5599999999999999,
+    "bw_height_max": 1.064,
+    "bw_interpolated": true,
+    "bw_period": 9.568,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 250,
+    "gust": 12.6,
+    "height_offshore": 2.3,
+    "height_spot_model": 1.7,
+    "light": "dag",
+    "period": 11.8,
+    "swell_model": "gfs",
+    "swell_offshore": 1.74,
+    "tide": {
+     "level": 0.58,
+     "rising": true,
+     "state": "middels"
+    },
+    "turn": 15.399999999999977,
+    "wind_dir": 143.0,
+    "wind_speed": 7.1
+   },
+   "kjoring_generert": "2026-10-03T09:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T14:00Z": {
+   "commit": "1b04732",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.55,
+    "bw_height_max": 1.045,
+    "bw_interpolated": true,
+    "bw_period": 9.336,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 248,
+    "gust": 12.5,
+    "height_offshore": 2.3,
+    "height_spot_model": 1.6,
+    "light": "dag",
+    "period": 11.65,
+    "swell_model": "gfs",
+    "swell_offshore": 1.8,
+    "tide": {
+     "level": 0.8,
+     "rising": true,
+     "state": "høy"
+    },
+    "turn": 17.30000000000001,
+    "wind_dir": 153.0,
+    "wind_speed": 6.6
+   },
+   "kjoring_generert": "2026-10-03T09:00:00+00:00",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-03T15:00Z": {
+   "commit": "1b04732",
+   "inndata": {
+    "bw_dir": 294.0,
+    "bw_height": 0.54,
+    "bw_height_max": 1.026,
+    "bw_interpolated": false,
+    "bw_period": 9.104,
+    "bw_period_real_max_3h": 9.8,
+    "daylight": true,
+    "dir_offshore": 245,
+    "gust": 14.8,
+    "height_offshore": 2.3,
+    "height_spot_model": 1.6,
+    "light": "dag",
+    "period": 11.4,
+    "secondary_swell_dir": 339,
+    "secondary_swell_height": 0.1,
+    "secondary_swell_period": 9.6,
+    "swell_model": "gfs",
+    "swell_offshore": 1.86,
+    "tide": {
+     "level": 0.96,
+     "rising": true,
+     "state": "høy"
+    },
+    "turn": 18.5,
+    "wind_dir": 186.0,
+    "wind_speed": 8.8
+   },
+   "kjoring_generert": "2026-10-03T09:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-05T07:00Z": {
+   "commit": "39ac4ef",
+   "inndata": {
+    "bw_dir": 294.3333333333333,
+    "bw_height": 0.8766666666666667,
+    "bw_height_max": 1.6656666666666666,
+    "bw_interpolated": true,
+    "bw_period": 10.336,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 268,
+    "gust": 17.7,
+    "height_offshore": 3.9,
+    "height_spot_model": 2.7,
+    "light": "dag",
+    "period": 8.5,
+    "secondary_swell_dir": 218,
+    "secondary_swell_height": 0.32,
+    "secondary_swell_period": 9.05,
+    "swell_model": "standard",
+    "swell_offshore": 1.78,
+    "tide": {
+     "level": 0.98,
+     "rising": false,
+     "state": "høy"
+    },
+    "turn": 3.0,
+    "wind_dir": 204.0,
+    "wind_speed": 8.9
+   },
+   "kjoring_generert": "2026-10-05T06:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-05T08:00Z": {
+   "commit": "39ac4ef",
+   "inndata": {
+    "bw_dir": 294.6666666666667,
+    "bw_height": 0.7533333333333334,
+    "bw_height_max": 1.4313333333333333,
+    "bw_interpolated": true,
+    "bw_period": 10.368,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 261,
+    "gust": 15.9,
+    "height_offshore": 3.9,
+    "height_spot_model": 2.7,
+    "light": "dag",
+    "period": 8.75,
+    "secondary_swell_dir": 183,
+    "secondary_swell_height": 0.2,
+    "secondary_swell_period": 7.95,
+    "swell_model": "standard",
+    "swell_offshore": 2.08,
+    "tide": {
+     "level": 0.86,
+     "rising": false,
+     "state": "høy"
+    },
+    "turn": 4.5,
+    "wind_dir": 206.0,
+    "wind_speed": 9.5
+   },
+   "kjoring_generert": "2026-10-05T06:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-05T09:00Z": {
+   "commit": "acd6cec",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.63,
+    "bw_height_max": 1.1969999999999998,
+    "bw_interpolated": false,
+    "bw_period": 10.4,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 255,
+    "gust": 15.3,
+    "height_offshore": 4.0,
+    "height_spot_model": 2.7,
+    "light": "dag",
+    "period": 9.0,
+    "secondary_swell_dir": 147,
+    "secondary_swell_height": 0.06,
+    "secondary_swell_period": 7.05,
+    "swell_model": "standard",
+    "swell_offshore": 2.4,
+    "tide": {
+     "level": 0.64,
+     "rising": false,
+     "state": "middels"
+    },
+    "turn": 10.800000000000011,
+    "wind_dir": 203.0,
+    "wind_speed": 8.9
+   },
+   "kjoring_generert": "2026-10-05T09:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  },
+  "2026-10-05T10:00Z": {
+   "commit": "acd6cec",
+   "inndata": {
+    "bw_dir": 295.0,
+    "bw_height": 0.7033333333333334,
+    "bw_height_max": 1.3363333333333332,
+    "bw_interpolated": true,
+    "bw_period": 10.4,
+    "bw_period_real_max_3h": 10.4,
+    "daylight": true,
+    "dir_offshore": 254,
+    "gust": 15.8,
+    "height_offshore": 4.1,
+    "height_spot_model": 2.8,
+    "light": "dag",
+    "period": 9.15,
+    "secondary_swell_dir": 147,
+    "secondary_swell_height": 0.06,
+    "secondary_swell_period": 6.55,
+    "swell_model": "standard",
+    "swell_offshore": 2.58,
+    "tide": {
+     "level": 0.39,
+     "rising": false,
+     "state": "middels"
+    },
+    "turn": 11.899999999999977,
+    "wind_dir": 198.0,
+    "wind_speed": 9.3
+   },
+   "kjoring_generert": "2026-10-05T09:00:00+00:00",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ]
+  }
+ }
+}

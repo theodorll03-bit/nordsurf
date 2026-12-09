@@ -1140,6 +1140,8 @@ assert U16["exposure_distance_km"] is not None and U16["exposure_width_km"] is n
 
 # 16.1: Unstad 26.09.2026 kl. 14:45 (fast observasjon i CLAUDE.md) - minst
 # 3 stjerner, og surfehøyden skal være ca. 2,4 m (det faktisk observerte).
+# 09.12.2026 (svar.md kl. 14.45): storyen ble lagt ut 12:47Z (RAPPORT_tider). Timen under er rekonstruksjonen; de ekte
+# varseltimene kl. 12-13Z står i 17b.
 # 06.10.2026, Theodors rettelse (andre runde, se STATUS.md): svell_offshore/
 # height_offshore var 1,0/1,0 her siden denne testen opprinnelig ble skrevet
 # (surf_factor_prior-saken, 30.09.2026) - bare bw_height/bw_dir/surf_factor
@@ -1159,8 +1161,9 @@ assert abs(r_2609["surf_height"] - 2.4) < 0.1
 assert any(line.startswith("Surf-faktor 1,45 (startverdi fra 2 observasjoner)") for line in r_2609["breakdown"])
 assert r_2609["energy_swell_kj"] is not None and r_2609["energy_swell_kj"] >= 2000  # full energifaktor
 
-# 16.2: Unstad 27.09.2026 kl. 06-08 (fast observasjon i CLAUDE.md) - minst
-# 2 stjerner. Ekte historiske inndata (rekonstruert fra git-historikken til
+# 16.2: Unstad 27.09.2026 kl. 06-08 NORSK tid (04-06Z) - minst 2 stjerner. 09.12.2026 (svar.md kl. 14.45): storyen
+# «Update! Offshore and big» ble lagt ut 06:54-07:53Z, så den faste observasjonen gjelder de ekte timene kl. 06-08Z
+# (17b). «Decent morning, brysthøyt til hodehøyt» hører trolig til 28.09 morgen (støtte, 17b). Timene under står som før. Ekte historiske inndata (rekonstruert fra git-historikken til
 # docs/data/forecast.json FØR retningskonvensjon-fiksen samme dag, bw_dir
 # rettet med +180 - se STATUS.md for fremgangsmåten). Kl. 09-10 (ikke en del
 # av den faste observasjonen) faller til 1 stjerne i samme rekonstruksjon -
@@ -1183,7 +1186,10 @@ for h in h_2709:
     show(f"16.2: Unstad 27.09 kl. {h['t']}", r)
     assert r["stars"] >= 2, f"{h['t']} ga bare {r['stars']} stjerner"
 
-# ---------- 30.09.2026, Theodors rettelse: bw_confirms (Unstad 28.09) ----------
+# ---------- 30.09.2026, Theodors rettelse: bw_confirms (Unstad «28.09», egentlig 03.10) ----------
+# 09.12.2026 (svar.md kl. 14.15 og 14.45): storyen «Safe to say it's firing» ble lagt ut 03.10 kl. 10:08-11:07Z (EXIF),
+# ikke 28.09. Timene under ble laget 03.10 fra varselet for 03.10 - tallene er det, bare datoen var feil. De ekte
+# varseltimene 03.10 kl. 09-12Z står i 17b.
 # "Safe to say it's firing" - lange, rene linjer, offshore-sprøyt, 4-5
 # stjerner. Svellet ute var 3-5 grader UTENFOR vinduet (eksponering 62-66 %,
 # rett under 0,667), men BarentsWatch ved SPOTEN selv bekreftet treff (1
@@ -1207,10 +1213,42 @@ h_2809 = [
 ]
 for h in h_2809:
     r = rate(h, U16)
-    show(f"17: Unstad 28.09 kl. {h['t']}", r)
+    show(f"17: Unstad 03.10 (varselet, før merket 28.09) kl. {h['t']}", r)
     assert r["stars"] >= 3, f"{h['t']} ga bare {r['stars']} stjerner"
     assert r["bw_confirms"] is True
     assert r["sources_disagree"] is False
+
+# ---------- 17b (09.12.2026, svar.md kl. 14.45 punkt 2): de faste Unstad-observasjonene med EKTE varseltimer ----------
+# Fra git-historikken til docs/data/forecast.json (fetcher/fixtures/unstad_ekte_2026-09-26_10-05.json, se _kilde der).
+# Storytidene: RAPPORT_tider.md. Mangler i timene (vindsjø-del, totalhøyde, skyggepunkt) er None, aldri 0.
+_ekte17 = json.loads((Path(__file__).parent / "fixtures" / "unstad_ekte_2026-09-26_10-05.json").read_text(encoding="utf-8"))["timer"]
+_U17 = dict(U16, transfer=0.62)   # som i produksjonen (transfer fra BarentsWatch-parene)
+def _ekte17r(dag, timer):
+    return [rate(dict(_ekte17[f"2026-{dag}T{t:02d}:00Z"]["inndata"]), _U17) for t in timer]
+# 26.09 kl. 12-13Z (story 12:47Z, Theodor 4★): minst 3 og ca. 2,4 m
+r17_26 = _ekte17r("09-26", (12, 13))
+assert all(r["stars"] >= 3 and abs(r["surf_height"] - 2.4) < 0.15 for r in r17_26), [(r["stars"], r["surf_height"]) for r in r17_26]
+# 27.09 kl. 06-08Z («Update! Offshore and big», 06:54-07:53Z): minst 2
+r17_27 = _ekte17r("09-27", (6, 7, 8))
+assert all(r["stars"] >= 2 for r in r17_27), [r["stars"] for r in r17_27]
+# 28.09 kl. 05-08Z (STØTTE, ikke fast: «Decent morning» delt 28.09 15:26-16:25Z, datoen trolig, men usikker): minst 2
+r17_28 = _ekte17r("09-28", (5, 6, 7, 8))
+assert all(r["stars"] >= 2 for r in r17_28), [r["stars"] for r in r17_28]
+# 03.10 kl. 09-12Z («Safe to say it's firing», 10:08-11:07Z, 4-5★): minst 3. Pakken gir 4, 4, 3, 3 (main 3, 3, 3, 3).
+r17_03 = _ekte17r("10-03", (9, 10, 11, 12))
+assert all(r["stars"] >= 3 for r in r17_03), [r["stars"] for r in r17_03]
+assert [r["stars"] for r in r17_03] == [4, 4, 3, 3], [r["stars"] for r in r17_03]
+assert all(r["bw_confirms"] and not r["sources_disagree"] for r in r17_03)
+# 05.10 kl. 07-10Z (Theodor: «veldig bra, i hvert fall 4 på størrelse»): minst 3. Kjent bom på størrelsen: 1,4-1,8 m mot
+# ca. 2,4 m (brytesona, ROADMAP N), og periodepoengene (8,5-9,2 s ute) holder igjen. Main ga 1, 2, 2, 2.
+r17_05 = _ekte17r("10-05", (7, 8, 9, 10))
+assert all(r["stars"] >= 3 for r in r17_05), [r["stars"] for r in r17_05]
+# tidevannet (svar.md 14.45 punkt 2): de gode øktene 27.09, 28.09 og 03.10 var på lavvann, bare 26.09 og 05.10 på høyvann
+assert all(_ekte17[f"2026-09-27T{t:02d}:00Z"]["inndata"]["tide"]["state"] == "lav" for t in (5, 6, 7))
+assert all(_ekte17[f"2026-10-03T{t:02d}:00Z"]["inndata"]["tide"]["state"] == "lav" for t in (9, 10, 11, 12))
+assert all(_ekte17[f"2026-09-26T{t:02d}:00Z"]["inndata"]["tide"]["state"] == "høy" for t in (12, 13))
+print(f"17b: Unstad med ekte timer - 26.09 {[r['stars'] for r in r17_26]}, 27.09 {[r['stars'] for r in r17_27]}, "
+      f"28.09 (støtte) {[r['stars'] for r in r17_28]}, 03.10 {[r['stars'] for r in r17_03]}, 05.10 {[r['stars'] for r in r17_05]} - OK")
 
 # ---------- 05.10.2026, Theodors rettelse: fire-delt grunn for 0/1 stjerne
 # (classify_low_rating) ----------
@@ -1512,9 +1550,11 @@ U21 = spots["unstad"]
 assert U21["offshore_wind"] == [70, 232]
 _unstad_obs_wind = [
     ("26.09 kl. 14:45", 213), ("26.09 kl. 14:45 (øvre)", 220),
-    ("27.09 morgen", 193), ("27.09 morgen (øvre)", 227),
+    # 09.12.2026 (svar.md kl. 14.45): 27.09-morgenen (ekte timer kl. 05-09Z) hadde 196-211°, og «28.09 145-150°» var 03.10,
+    # der vinden var 141-154° (ekte timer kl. 08-14Z).
+    ("27.09 morgen", 196), ("27.09 morgen (øvre)", 211),
     ("27.09 ettermiddag", 188), ("27.09 ettermiddag (øvre)", 191),
-    ("28.09 (allerede riktig)", 145), ("28.09 (øvre)", 150),
+    ("03.10 (allerede riktig)", 141), ("03.10 (øvre)", 154),
     ("05.10", 199), ("05.10 (øvre)", 206),
 ]
 for label, d in _unstad_obs_wind:
@@ -3258,14 +3298,17 @@ for _t, _h in H44.items():
 assert [rate(dict(H44[t]), U44)["stars"] for t in (11, 12, 13)] == [3, 2, 3]
 
 
-def _med_regel44(h, spot, spots=frozenset({"unstad"}), variant="vindu"):
-    """rate() med regelen slått på bare inni kallet. variant: "vindu" (A'), "time" (A) eller None (B)."""
-    old = (_rating44.LONG_SEA_AS_SWELL, _rating44.LONG_SEA_SPOTS, _rating44.LONG_SEA_BW_CONFIRM)
+def _med_regel44(h, spot, spots=frozenset({"unstad"}), variant="vindu", h1=None):
+    """rate() med regelen slått på bare inni kallet. variant: "vindu" (A'), "time" (A) eller None (B).
+    h1: None = POINT_H1_LONG_SEA slik den står, False = slått av inni kallet (S40-variantene slik de ble låst)."""
+    old = (_rating44.LONG_SEA_AS_SWELL, _rating44.LONG_SEA_SPOTS, _rating44.LONG_SEA_BW_CONFIRM, _rating44.POINT_H1_LONG_SEA)
     _rating44.LONG_SEA_AS_SWELL, _rating44.LONG_SEA_SPOTS, _rating44.LONG_SEA_BW_CONFIRM = True, spots, variant
+    if h1 is not None:
+        _rating44.POINT_H1_LONG_SEA = h1
     try:
         return rate(dict(h), spot)
     finally:
-        _rating44.LONG_SEA_AS_SWELL, _rating44.LONG_SEA_SPOTS, _rating44.LONG_SEA_BW_CONFIRM = old
+        _rating44.LONG_SEA_AS_SWELL, _rating44.LONG_SEA_SPOTS, _rating44.LONG_SEA_BW_CONFIRM, _rating44.POINT_H1_LONG_SEA = old
 
 
 # 44.2 PÅ (A', grunnvalget): målet for 21.11 (minst 2 poeng i minst én lys time, helst 3). Surfehøyden blir
@@ -3291,20 +3334,32 @@ assert "BarentsWatch-periode 9 s: lang, perioden kutter ikke" in r44[12]["breakd
 assert not any("–" in l or " - " in l for l in r44[11]["breakdown"] if "sjø" in l.lower()), "ingen tankestreker i de nye linjene"
 assert not any("Lang sjø" in l or "lang sjø" in l for l in _av44(H44[11], U44)["breakdown"])   # av: ingen slike linjer
 assert r44[11]["energy_swell_kj"] > 2000 and r44[11]["swell_share"] == 1.0 and r44[11]["bw_confirms"]
-# 22.11 kl. 12Z i varselet fra 21.11 (4,3 s i de ekte modelltimene kl. 09, 12 og 15Z): A' og A rører den ikke,
-# B (ingen periodegrense ved punktet, svaret på S40: nei) løfter den. Etter M4 (44.7) til 2 poeng og 1,01 m, før 3 og 1,34 m
-assert r44[36]["stars"] == 0 and "long_sea" not in r44[36]
+# 22.11 kl. 12Z i varselet fra 21.11 (4,3 s i de ekte modelltimene kl. 09, 12 og 15Z, 0,53 m ved punktet).
+# H1 (svar.md 09.12.2026 kl. 14.45, Theodors ja «med 0,6 m»): under LONG_SEA_SHORT_PEAK_MAX_BW_M (0,6 m, foreløpig) ved
+# punktet faller A′-kravet bort, altså variant B under 0,6 m. 22.11 kl. 12Z blir 2 poeng og 1,01 m (M4: halve energien
+# ved kort topp), observert surfbart (minst 1). Før H1 (S40, låst under med H1 av): A' og A rørte den ikke, og B (svaret
+# på S40: nei) løftet den.
+assert _rating44.POINT_H1_LONG_SEA and _rating44.LONG_SEA_SHORT_PEAK_MAX_BW_M == 0.6
+assert r44[36]["stars"] == 2 and r44[36]["surf_height"] == 1.01 and r44[36]["long_sea"]["short_peak"] is True, (r44[36]["stars"], r44[36]["surf_height"])
+assert _med_regel44(H44[36], U44, h1=False)["stars"] == 0 and "long_sea" not in _med_regel44(H44[36], U44, h1=False)
 rB44 = {t: _med_regel44(h, U44, variant=None) for t, h in H44.items()}
 assert [rB44[t]["stars"] for t in (11, 12, 13, 36)] == [3, 2, 3, 2] and rB44[36]["surf_height"] == 1.01
-rA44 = {t: _med_regel44(h, U44, variant="time") for t, h in H44.items()}
+rA44 = {t: _med_regel44(h, U44, variant="time", h1=False) for t, h in H44.items()}
 assert [rA44[t]["stars"] for t in (11, 12, 13, 36)] == [3, 2, 3, 0] and "long_sea" not in rA44[36]
+assert _med_regel44(H44[36], U44, variant="time")["stars"] == 2   # H1 gjelder også for variant A
+# H1-grensa: fra 0,6 m ved punktet står A′ som før (22.11-timen med 0,6 m ved punktet slår ikke til), og mangler høyden
+# ved punktet, gjelder A′ (ingen løft i det stille).
+assert "long_sea" not in _med_regel44(dict(H44[36], bw_height=0.6), U44) and "long_sea" in _med_regel44(dict(H44[36], bw_height=0.59), U44)
+assert not _rating44.point_h1_chop_guard(dict(H44[36], bw_height=None), U44)
+assert not _rating44.point_h1_chop_guard(H44[36], dict(U44, id="kvalvika")), "H1 gjelder bare Unstad"
 # forskjellen på A og A': en time med 4,3 s ved punktet, men 8,4 s i en ekte modelltime to timer senere
 # (22.11 kl. 13Z i varselet fra 22.11 kl. 01Z: 5,7 s interpolert, 8,4 s kl. 15Z) - og omvendt en interpolert 7,7 s
 # uten noen ekte modelltime over 7 s i vinduet
 _h44v = dict(H44[36], bw_period=5.7, bw_dir=320.0, bw_height=0.5, bw_interpolated=True, bw_period_real_max_3h=8.4)
-assert _med_regel44(_h44v, U44)["stars"] == 2 and "long_sea" not in _med_regel44(_h44v, U44, variant="time")
+# H1: begge timene er under 0,6 m ved punktet, så forskjellen på A og A′ låses med H1 av (S40)
+assert _med_regel44(_h44v, U44, h1=False)["stars"] == 2 and "long_sea" not in _med_regel44(_h44v, U44, variant="time", h1=False)
 _h44i = dict(H44[11], bw_period_real_max_3h=6.9)
-assert "long_sea" not in _med_regel44(_h44i, U44) and "long_sea" in _med_regel44(_h44i, U44, variant="time")
+assert "long_sea" not in _med_regel44(_h44i, U44, h1=False) and "long_sea" in _med_regel44(_h44i, U44, variant="time", h1=False)
 assert "long_sea" not in _med_regel44(dict(H44[11], bw_period_real_max_3h=None), U44), "mangler perioden i vinduet: regelen gjør ingenting"
 # 44.3 hvert vilkår for seg: uten det slår regelen ikke til, og timen er som på main
 for _navn, _endring in (
@@ -3320,7 +3375,8 @@ for _navn, _endring in (
         ("vindsjø-høyden mangler", {"wind_wave_height_offshore": None}),
         ("vindsjø-retningen mangler", {"wind_wave_dir_offshore": None}),
         ("vindsjø-perioden mangler", {"wind_wave_period_offshore": None}),
-        ("ingen ekte modelltime med minst 7 s ved punktet innen ±3 timer", {"bw_period_real_max_3h": 6.9}),
+        # H1: A′ gjelder bare fra 0,6 m ved punktet (H44[11] har 0,43 m), så vilkåret prøves med 0,7 m
+        ("ingen ekte modelltime med minst 7 s ved punktet innen ±3 timer (fra 0,6 m, H1)", {"bw_period_real_max_3h": 6.9, "bw_height": 0.7}),
         ("svellet i timen er glattet av despike_swell() (M3, 44.6)", {"swell_despiked": {"swell_height": 2.4, "dir": 355, "period": 9.8}}),
         ("totalhøyden ute mangler (M3)", {"total_height_offshore": None}),
         ("totalhøyden ute er ikke GFS sin egen (M3)", {"total_model": "standard"}),
@@ -4091,18 +4147,8 @@ assert _bpr55.OBSERVATIONS["unstad"][3][0].startswith("05.10") and len(H55_05) =
 r55_05 = [rate(dict(h), U38p)["stars"] for h in H55_05]
 assert all(x >= 3 for x in r55_05), r55_05
 assert _f0_av(lambda: [rate(dict(h), U38p)["stars"] for h in H55_05]) == [1, 2, 2, 2]
-# 55.2 Unstad 28.09.2026 kl. 13Z med ekte tall (RAPPORT_data/RAPPORT_C_kontroll): punktet 0,84-0,89 m fra 294°, svell
-# 1,54 m fra 271° med 9,15 s, svellandel 0,20-0,37, fralands 14 m/s (kast + 6), høyvann. Toppperioden ved punktet er ukjent
-# (prøvd 8,5-12 s). Minst 2 i alle; før høyst 1.
-n55 = 0
-for bw55, tp55, andel55 in _it55.product((0.84, 0.89), (8.5, 9.0, 10.0, 12.0), (0.20, 0.37)):
-    h55 = {"bw_height": bw55, "bw_dir": 294.0, "bw_period": tp55, "swell_offshore": 1.54, "dir_offshore": 271, "period": 9.15,
-           "height_offshore": round(1.54 / andel55, 2), "wind_speed": 14.0, "wind_dir": 147.0, "gust": 20.0,
-           "tide": {"level": 0.95, "state": "høy"}}
-    a55 = rate(dict(h55), U38p)
-    assert a55["stars"] >= 2, (bw55, tp55, andel55, a55["stars"])
-    assert _f0_av(lambda: rate(dict(h55), U38p))["stars"] <= 1, (bw55, tp55, andel55)
-    n55 += 1
+# 55.2 (utgått 09.12.2026): «28.09 med ekte tall» bygde på den feile datoen. «Firing» var 03.10 (17b), og den ekte 28.09
+# har ingen observasjon.
 # 55.3 3.-7.12 (test 38) er uendret av F0 i stjerner og ord (low_reason), og ingen time der når 2 eller mer. Eneste unntak
 # i ordet: 3.12 kl. 09Z heter «stormsjo» med F0 og «blown_out» uten (se 38 over: punktets faktor tar timen over flat-
 # sperra, og krapp sjø ved punktet står igjen). Stjernene er like i alle timer.
@@ -4144,7 +4190,15 @@ base55 = _med55(POINT_FACTOR_SPOTS=frozenset())
 assert not any(k.startswith("point_") for r in base55 for k in r), "ingen point_*-felt med bryteren av"
 for combo55 in _it55.product((False, True), repeat=3):
     assert _med55(POINT_FACTOR_SPOTS=frozenset(), **dict(zip(_sub55, combo55))) == base55, combo55
-f0_55 = _med55()   # F0 slik den står
+# H1/H2/H2p (svar.md 14.45) er også stengt av POINT_FACTOR_SPOTS: alle på, Unstad ute av mengden, gir main
+_oldh55 = (_r55.POINT_H1_LONG_SEA, _r55.POINT_H2_CLEAN_SWELL, _r55.POINT_H2_PERIOD)
+try:
+    _r55.POINT_H1_LONG_SEA = _r55.POINT_H2_CLEAN_SWELL = _r55.POINT_H2_PERIOD = True
+    assert _med55(POINT_FACTOR_SPOTS=frozenset()) == base55
+finally:
+    _r55.POINT_H1_LONG_SEA, _r55.POINT_H2_CLEAN_SWELL, _r55.POINT_H2_PERIOD = _oldh55
+assert _r55.POINT_H1_LONG_SEA and not _r55.POINT_H2_CLEAN_SWELL and not _r55.POINT_H2_PERIOD
+f0_55 = _med55()   # pakken slik den står (F0 + H1)
 assert sum(a["stars"] != b["stars"] for a, b in zip(f0_55, base55)) > 0
 # taket av: høyden blir aldri lavere (taket kan bare holde løftet nede), og minst én time blir høyere
 utak55 = _med55(POINT_FACTOR_SEA_CAP=False)
@@ -4207,7 +4261,7 @@ assert _fak558 and all(re.fullmatch(r"Faktor fra punktet: \d+ % \(toppperiode \d
 assert not any("Faktor fra punktet: 100 %" in x for r, x in _bd558 if r.get("bw_period_basis") == "ute")
 assert all(r.get("point_signs") is (True if r["height_source"] == "barentswatch" else None) for r in f0_55)
 assert any(r["height_source"] != "barentswatch" for r in f0_55)
-print(f"55: F0 (Unstad) - 05.10 kl. 07-10Z gir {r55_05} (før 1, 2, 2, 2), 28.09 med ekte tall og 14 m/s minst 2 i {n55} varianter, "
+print(f"55: F0 (Unstad) - 05.10 kl. 07-10Z gir {r55_05} (før 1, 2, 2, 2), "
       f"3.-7.12 uendret, bryteren av lik main i {len(H55_arkiv)} timer × 8 delbrytere, delbryterne én og én (taket {n55_tak}, "
       f"reglene {n55_regel}, energien {n55_energi} timer), {n55_spot} andre id-er med Unstads felter urørt - OK")
 
