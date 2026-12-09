@@ -1,0 +1,119 @@
+{
+ "_om": "Varseltimene for fasiten i lenangsoyra.json: inndataene (samme felt som data/backtest/inputs) fra siste lagrede kjøring med generert tid <= timen, så fetcher/treffrapport.py kan rate dem med dagens kode uten nett. null = ingen lagret kjøring dekker timen (mangler, aldri 0). app_den_gang = det appen viste fra den kjøringen, der det er lagret. bruk: observasjon og/eller regel (regeltimene er alle lyse timer med høyst 24 t ledetid). Kilder ved lik kjøretid: varsel-artifact/publisert varsel, git-historikk, testens timer, inndata-arkivet. Git-kjøringer før 27.09 kl. 12Z: bw_dir + 180, og sekundærsvell 0/0 satt til None (se omregnet). Bygget 10.12.2026 (R1, svar.md 09.12 kl. 21.40).",
+ "timer": {
+  "2026-09-26T10:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 07567ce",
+   "omregnet": [
+    "bw_dir 49.666666666666664 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "bw_height_max",
+    "wind_source",
+    "total_model",
+    "bw_period_real_max_3h",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-26T10:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": null,
+    "height": 0.13
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "bw_height": 0.13333333333333333,
+    "bw_dir": 229.66666666666666,
+    "bw_period": 2.8,
+    "bw_interpolated": true,
+    "swell_offshore": 1.54,
+    "height_offshore": 2.5,
+    "dir_offshore": 275,
+    "period": 12.3,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.16,
+    "secondary_swell_dir": 342,
+    "secondary_swell_period": 5.2,
+    "height_spot_model": 0.2,
+    "turn": 87.39999999999998,
+    "wind_speed": 3.1,
+    "wind_dir": 206.0,
+    "gust": 4.3,
+    "tide": {
+     "level": 0.84,
+     "state": "høy",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 2.6
+   }
+  },
+  "2026-09-26T12:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 6b21b61",
+   "omregnet": [
+    "bw_dir 55.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "bw_period_real_max_3h",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-26T12:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": null,
+    "height": 0.26
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "bw_height": 0.26,
+    "bw_dir": 235.0,
+    "bw_period": 2.6,
+    "bw_height_max": 0.494,
+    "bw_interpolated": false,
+    "swell_offshore": 1.66,
+    "height_offshore": 2.9,
+    "dir_offshore": 275,
+    "period": 12.3,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.12,
+    "secondary_swell_dir": 345,
+    "secondary_swell_period": 5.05,
+    "height_spot_model": 0.2,
+    "turn": 83.60000000000002,
+    "wind_speed": 3.2,
+    "wind_dir": 199.0,
+    "gust": 4.4,
+    "tide": {
+     "level": 0.99,
+     "state": "høy",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 2.6
+   }
+  }
+ }
+}

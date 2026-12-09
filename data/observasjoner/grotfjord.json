@@ -1,0 +1,76 @@
+{
+  "_om": "Fasiten for Grøtfjord som data (R1 i svar.md 09.12.2026 kl. 21.40, samme format som unstad.json). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Størrelser står bare der de er sagt (svar.md 09.12 kl. 21.30: ikke spør, bruk bare de som er sagt). stjerner: {min, max}, max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. «Helt flatt» er 0 m og 0 stjerner; «ikke surfbart» og «bomtur» er 0-1 stjerner (appens ord: 0 Flatt, 1 Dårlig). Grunnlag: CLAUDE.md «Faste observasjoner». Leses av fetcher/treffrapport.py.",
+  "spot": "grotfjord",
+  "observasjoner": [
+    {
+      "id": "2026-09-24",
+      "dato": "2026-09-24",
+      "timer": [
+        "2026-09-24T09:00Z",
+        "2026-09-24T12:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon)",
+      "sagt": "Helt flatt. met.no 1,9 m, BarentsWatch 0,3 m, Windy 1,7 m fra ca. 267 grader (kl. 09).",
+      "storrelse_sagt": "helt flatt",
+      "hoyde_m": {
+        "min": 0.0,
+        "max": 0.0,
+        "ca": false
+      },
+      "stjerner": {
+        "min": 0,
+        "max": 0
+      },
+      "usikkerhet": "Klokkeslettet er ikke sagt. Timene er de som testene (test_rating.py, backtest.fixed_cases) og kildesammenligningen i STATUS.md bruker. Kl. 09Z er tiden for Windy-skjermbildet. Den første lagrede kjøringen er 24.09 kl. 11Z, så kl. 09Z finnes bare som testens rekonstruksjon.",
+      "fasit": true,
+      "fast_observasjon": true
+    },
+    {
+      "id": "2026-09-25",
+      "dato": "2026-09-25",
+      "timer": [
+        "2026-09-25T10:00Z",
+        "2026-09-25T12:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon)",
+      "sagt": "Helt flatt, svell ute fra ca. 313 grader (3 grader utenfor vinduet).",
+      "storrelse_sagt": "helt flatt",
+      "hoyde_m": {
+        "min": 0.0,
+        "max": 0.0,
+        "ca": false
+      },
+      "stjerner": {
+        "min": 0,
+        "max": 0
+      },
+      "usikkerhet": "Klokkeslettet er ikke sagt. Timene er de som testene (test_rating.py, backtest.fixed_cases) og kildesammenligningen i STATUS.md bruker.",
+      "fasit": true,
+      "fast_observasjon": true
+    },
+    {
+      "id": "2026-09-26",
+      "dato": "2026-09-26",
+      "timer": [
+        "2026-09-26T10:00Z",
+        "2026-09-26T12:00Z",
+        "2026-09-26T15:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon)",
+      "sagt": "Helt flatt.",
+      "storrelse_sagt": "helt flatt",
+      "hoyde_m": {
+        "min": 0.0,
+        "max": 0.0,
+        "ca": false
+      },
+      "stjerner": {
+        "min": 0,
+        "max": 0
+      },
+      "usikkerhet": "Klokkeslettet er ikke sagt. Timene er de som testene (test_rating.py, backtest.fixed_cases) og kildesammenligningen i STATUS.md bruker.",
+      "fasit": true,
+      "fast_observasjon": true
+    }
+  ]
+}
