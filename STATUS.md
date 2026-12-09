@@ -12,7 +12,8 @@ Gren `design/fase5`, ikke pushet (venter på at Theodor ser bildene). Svarene: `
 - **Feiljegeren** fant fire feil, alle rettet: fokusringen, musa over og trykk var blekk på blekk i toppen (nå papir), «Varselet er gammelt»-linja ble dekket av bildet, og en sed-erstatning hadde flyttet utsnittet på satellittbildene (tilbake til 50 % 50 %). Fokustesten i `spotside_felles.py` venter nå papirring i toppen, og dempet farge leses fra tabellhodet. Fysikk-kontrolløren: godkjent (ingen tall, ord eller rating endret).
 - **Bilder før/etter og mobilskisser:** `privat/design-b4/revisjon-2026-11-21/fase-5/for-etter/`.
 - **foto3 og foto5** (svar.md 09.12.2026 kl. 11.55: «Ja, som de andre»): utgaver i «Lett» laget av `lag_web.py`, med nytt tak på 2426 px i bredden. PC 442/479 og 235/351 kB, mobil 34/56 og 52/70 kB, deling 136 og 179 kB (webp/jpg). De er ikke i appen og ikke i `docs/`. Kontaktark med foto1–5 som kandidater: `privat/design-b4/revisjon-2026-11-21/fase-5/for-etter/kontaktark-foto1-5-lett.png`.
-- **Gjenstår:** Theodors ja på bildene, mobilplasseringen (skisse A/B/C eller bare PC) og «Flatt i dag».
+- **S67 c, S68 d, S69 og S70 (svar.md 09.12.2026 kl. 14.25):** overskriften over bildet på PC nevner aldri et spotnavn (`overskrift(..., utenSpot)`): «Bra på X i dag.» blir «Bra i dag.», og «X er best, lørdag.» blir «Best lørdag.». Mobil er uendret. Testene sjekker alle de syntetiske tilfellene uten spotnavn, og den ekte forsiden i alle regionfaner og begge dager. Bildet står bare på PC (renderForside tegnes bare fra 1024 px). Ingen foto1 i «Flatt i dag». Tomrommet under bildet er 40 px (var 96). Nye bilder: `for-etter/r2_hjem-pc-{1280,1440}-{dag,morketid}.png`.
+- **Gjenstår:** stedfortrederen ser på r2-bildene før PR.
 
 ## Gjennomgangen av appen 08.12 og S61–S64, 09.12.2026
 

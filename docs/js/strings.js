@@ -148,6 +148,7 @@
       // dårlig dag (under 2 poeng) med en bedre dag senere: overskriften gir råd (designrevisjonen fase 3 punkt 5,
       // ordlyden fra planen: «Lite å hente i morgen. Tromvik er best, onsdag.»)
       lite: (dag) => `Lite å hente ${dag}.`, bestSpot: (spot, dag) => `${spot} er best, ${dag}.`,
+      bestDag: (dag) => `Best ${dag}.`,   // samme råd uten spotnavn, over bildet på PC (S67 c, svar.md 09.12.2026 kl. 14.25)
       morkt: (dag) => `Mørkt ${dag}.`,
       manglerDag: (dag) => `Mangler data ${dag}.`,
       best: (a, b) => `Best kl. ${a}–${b}.`,

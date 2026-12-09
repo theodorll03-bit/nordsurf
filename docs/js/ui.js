@@ -314,8 +314,12 @@
   // under 2, og en spot med status «forelopig» har alltid «(foreløpig)» bak navnet i overskriften. En spot med forbud
   // den timen løftes aldri fram slik. Merket følger merkelappen «Foreløpig» i raden (erForelopig: status eller
   // andel_forelopig), så overskriften og raden sier det samme (feiljegeren 26.11.2026, runde 4 d).
-  function overskrift(spots, days, egne){
+  // utenSpot (S67 c, svar.md 09.12.2026 kl. 14.25): overskriften over Theodors bilde på PC nevner aldri et spotnavn - spoten står
+  // øverst i lista rett under. Samme tall og samme valg av dag, bare uten navnet: «Bra på X i dag.» blir «Bra i dag.», og
+  // «X er best, lørdag.» blir «Best lørdag.». Uten bilde (mobil) nevnes spoten som før.
+  function overskrift(spots, days, egne, utenSpot){
     const H = STR.hjem;
+    const ordSpot = (ord, s, dag)=> utenSpot ? H.ord(ord, dag) : H.ordSpot(ord, navn(s), dag);
     const navn = (s)=> erForelopig(s) ? STR.spotForelopig(s.name) : s.name;
     if(!days.length || !spots.length) return [];
     const rader = (d)=> spots.map(s=> ({s, b: dayBest(s, d.key)}));
@@ -340,9 +344,9 @@
     // i morgen.» og så hvor og når: «Tromvik er best, onsdag.» Mangler tallet, eller er lyset over, på en av spotene, sies
     // setningene under som før («Ingen surf resten av dagen.»; feiljegeren, funn 5). Dager uten noe tall (mørkt, forbud) også.
     if(neste && st0 < 2 && r0.some(r=> r.b.st!=null) && !noen(r0, "miss") && !noen(r0, "over"))
-      return [H.lite(dag0), H.bestSpot(navn(neste.t.s), dagOrd(neste.d) + usikkertTillegg(neste.t.b.h))];
+      return [H.lite(dag0), utenSpot ? H.bestDag(dagOrd(neste.d) + usikkertTillegg(neste.t.b.h)) : H.bestSpot(navn(neste.t.s), dagOrd(neste.d) + usikkertTillegg(neste.t.b.h))];
     let s1;
-    if(t0 && st0 >= 1) s1 = H.ordSpot(ordAv(t0.b.h), navn(t0.s), dag0 + usikkertTillegg(t0.b.h));
+    if(t0 && st0 >= 1) s1 = ordSpot(ordAv(t0.b.h), t0.s, dag0 + usikkertTillegg(t0.b.h));
     else if(noen(r0, "miss")) s1 = alle(r0, "miss") ? `${STR.bestNoLight}.` : H.manglerDag(dag0);
     else if(alle(r0, "over")) s1 = `${H.over}.`;
     else if(alle(r0, "forbud")) s1 = H.ord(H.forbud, dag0);
@@ -356,7 +360,7 @@
     const apent = !!t0 && st0 >= 1 && new Date(t0.b.slutt).getTime() + 36e5 > Date.now();   // dagens vindu er ikke over
     let s2 = null;
     if(apent && (!neste || neste.t.b.st <= st0)) s2 = H.best(...vinduKl(t0.b.start, t0.b.slutt));
-    else if(neste) s2 = H.ordSpot(ordAv(neste.t.b.h), navn(neste.t.s), dagOrd(neste.d) + usikkertTillegg(neste.t.b.h));
+    else if(neste) s2 = ordSpot(ordAv(neste.t.b.h), neste.t.s, dagOrd(neste.d) + usikkertTillegg(neste.t.b.h));
     else if(st0 < 1 && !surfSenere && rest.length && rest.every(x=> !noen(x.rs, "miss"))){
       // Dager uten lyse timer (mørketid) har ingen vurdering, så «Ingen surf» er ikke kjent for dem: er alle dagene
       // mørke, sier setningen det, og er bare noen det, sies ingenting (feiljegeren 25.11.2026, funn 12). Ellers som før.
@@ -366,8 +370,8 @@
     }
     return [s1, s2].filter((l, i, a)=> l && a.indexOf(l)===i);
   }
-  function overskriftHtml(spots, days, egne){
-    const linjer = overskrift(spots, days, egne);
+  function overskriftHtml(spots, days, egne, utenSpot){
+    const linjer = overskrift(spots, days, egne, utenSpot);
     return linjer.length ? `<h1 class="t-overskrift hjem-overskrift">${linjer.map(l=>`<span>${esc(l)}</span>`).join("")}</h1>` : "";
   }
   function kjoreText(id){
@@ -618,7 +622,7 @@
     root.innerHTML = `${typeof staleBanner==="function" ? staleBanner() : ""}<div id="forside">
       <div class="fs-topp">${toppFoto}
       <p class="etikett fs-dato">${esc(dato)}</p>
-      ${dag ? overskriftHtml(spots, days.slice(valg), false) : ""}
+      ${dag ? overskriftHtml(spots, days.slice(valg), false, true) : ""}
       <div class="fs-filter">
         <div class="fs-seg" role="group" aria-label="${esc(STR.web.dag)}">${days.slice(0, 2).map((d, i)=> `<button type="button" data-fsdag="${i}" aria-pressed="${i===valg}">${esc(dagNavn(d))}</button>`).join("")}</div>
         <div class="fs-faner" role="group" aria-label="${esc(STR.web.region)}"><button type="button" data-fsreg="" aria-pressed="${!reg}">${esc(STR.web.alle)} <span>${DATA.spots.length}</span></button>${regs.map(r=> `<button type="button" data-fsreg="${esc(r)}" aria-pressed="${r===reg}">${esc(r)} <span>${DATA.spots.filter(s=> regionOf(s)===r).length}</span></button>`).join("")}</div>

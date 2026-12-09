@@ -784,7 +784,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     const forbud = {restriksjoner: [{type: 'surfeforbud', gjelder: 'sjø'}]}, ny = {status: 'forelopig'}, PF = STR.spotForelopig('P');
                     const smatt = {h: {stars: 0, surf_height: 0.5, low_reason: 'flat'}}, ikkeNa = {h: {stars: 0, surf_height: 1.0, low_reason: null, period: 12}};
                     const forbi = {h: {stars: 3, surf_height: 1.2, low_reason: null}, slutt: '2020-01-01T11:00:00Z'};   // vinduet er over
-                    const t = (spots, egne, ventet, d) => ({fikk: ov(spots, d || dager, egne), ventet});
+                    const t = (spots, egne, ventet, d) => ({fikk: ov(spots, d || dager, egne), ventet, uten: ov(spots, d || dager, egne, true)});
                     return {
                         'mangler data er ikke ingen surf': t([spot('A', [0]), spot('B', ['miss'])], true, [H.manglerDag(dag(0))]),
                         'mangler data senere i uka': t([spot('A', [0]), spot('B', [0, 0, 'miss', 0])], true, [H.ord(W[0], dag(0))]),
@@ -1834,6 +1834,10 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         for navn, c in syn.items():
                             assert c["fikk"] == c["ventet"], f"overskriften, tilfellet «{navn}»: fikk {c['fikk']}, ventet {c['ventet']}"
                             assert not any(re.search(r"\bnå\b|neste 1 dagene", x) for x in c["fikk"]), f"overskriften, tilfellet «{navn}»: {c['fikk']}"
+                            # S67 c (svar.md 09.12.2026 kl. 14.25): over bildet på PC samme setninger uten spotnavn
+                            uten_ = [re.sub(rf"^(.+) på .+ {DAG_RE}(, usikkert)?\.$", lambda m: f"{m.group(1)} {m.group(2)}{m.group(3) or ''}.", re.sub(r"^.+ er best, (.+)\.$", r"Best \1.", x)) for x in c["fikk"]]
+                            assert c["uten"] == uten_, f"overskriften uten spotnavn, tilfellet «{navn}»: fikk {c['uten']}, ventet {uten_}"
+                            assert not any(re.search(r"\b(A|B|P)\b", x) for x in c["uten"]), f"spotnavn i overskriften over bildet, «{navn}»: {c['uten']}"
                         assert page.evaluate("STR.spotForelopig('Breivikeidet')") == "Breivikeidet (foreløpig)"
                         # runde 4 i: status «hemmelig» tas bort ett sted, der spotlista leses inn (utenHemmelige i app.js), så overskrift,
                         # lister, kart og hovedbilde er like. Publiseringen er det egentlige vernet (test_publish.py)
@@ -2539,6 +2543,13 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     # punkt 6: ordmerket i toppen er ca. 28 px høyt med 44 px trykkflate. Punkt 7: tilstandene på nettsiden
                     wm = page.evaluate("(() => { const a = document.querySelector('.topbar .wm'), s = a.querySelector('svg'); return [s.getBoundingClientRect().height, a.getBoundingClientRect().height, a.getAttribute('href')]; })()")
                     assert 27 <= wm[0] <= 29 and wm[1] >= 44 and wm[2] == "#hjem", f"ordmerket på nettsiden: ca. 28 px høyt, 44 px trykkflate: {wm}"
+                    # S67 c: overskriften over bildet nevner aldri et spotnavn, i alle regionfanene og begge dagene
+                    for dag_ in (0, 1):
+                        for reg_ in [""] + page.evaluate("Front.helpers.regions()"):
+                            fs_ = page.evaluate("""([d, r]) => { Front.state.fsDag = d; Front.state.fsRegion = r; Front.refresh();
+                                const o = document.querySelector('#forside .fs-topp .hjem-overskrift'); return {o: o ? o.textContent : '', navn: DATA.spots.map(x => x.name)}; }""", [dag_, reg_])
+                            assert fs_["o"] and not any(n_ in fs_["o"] for n_ in fs_["navn"]), f"spotnavn i overskriften over bildet ({dag_}, «{reg_}»): {fs_['o']}"
+                    page.evaluate("() => { Front.state.fsDag = 0; Front.state.fsRegion = null; Front.refresh(); }")
                     ring([".topbar .wm", ".topnav a", "#temaKnapp", "#forside .fs-seg button", "#forside .fs-faner button", "#forside .knapp1", ".bunn a[href='#innstillinger']"], "forsiden")
                     # mørketid nås med tastaturet: mellomrom på knappen bytter tema
                     page.focus("#temaKnapp"); page.keyboard.press("Space"); page.wait_for_timeout(100)

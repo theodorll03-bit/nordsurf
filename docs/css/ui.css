@@ -596,6 +596,7 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
   .fs-topp .fs-dato{color:var(--muted)}
   .fs-fotokreditt{position:absolute;right:var(--s3);bottom:var(--s2);margin:0;font-family:var(--mono);font-size:var(--t-kreditt);line-height:1.45;color:var(--ink)}
   .tom-foto picture{height:260px}
+  #forside .fs-topp + .sek{margin-top:var(--s5)}   /* 40 px fra bildet til «Beste i dag», ikke 96 (S70). Med dagens beste står hovedbildet imellom (margin s5 som før) */
   /* Under 1440 px (skissens bredde) står stoppene i gradienten fast målt fra tekstkanten (40 % og 70 % av 1440 er marg + 504
      og marg + 936 px), så teksten har like mørk grunn som i skissen. Med prosent sto datolinja over lys sjø fra 1024 til 1279
      px (3,2:1 mot den lyseste pikselen). Fra 1440 px er gradienten nøyaktig som i svaret. */
