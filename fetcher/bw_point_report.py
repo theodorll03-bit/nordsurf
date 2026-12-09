@@ -161,7 +161,7 @@ OBSERVATIONS = {
             {"bw_height": 0.67, "bw_dir": 295.0, "bw_period": 9.8, "swell_offshore": 2.72,
              "height_offshore": 3.4, "dir_offshore": 251, "period": 12.55, "wind_speed": 5.4, "wind_dir": 193.0, "gust": 10.8},
         ]),
-        ("28.09 kl. 12-15 - 'Safe to say it's firing', kjeden 1,2 m bekreftet av Theodor", 1.2, [
+        ("03.10 kl. 12-15 norsk tid (tidligere feil datert 28.09) - 'Safe to say it's firing', kjeden 1,2 m bekreftet av Theodor", 1.2, [
             {"bw_height": 0.60, "bw_dir": 294.0, "bw_period": 11.5, "swell_offshore": 1.40, "height_offshore": 2.00,
              "dir_offshore": 249, "period": 12.0, "wind_speed": 7.5, "wind_dir": 145.0, "gust": 10.5},
             {"bw_height": 0.58, "bw_dir": 293.5, "bw_period": 11.8, "swell_offshore": 1.35, "height_offshore": 1.95,

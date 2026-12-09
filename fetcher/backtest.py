@@ -194,13 +194,13 @@ def fixed_cases():
                  ("07", {"bw_height": 0.7533333333333334, "bw_dir": 295.0, "bw_period": 9.8, "swell_offshore": 2.54, "height_offshore": 3.5, "dir_offshore": 255, "period": 9.2, "wind_speed": 6.5, "wind_dir": 211.0, "gust": 12.9}),
                  ("08", {"bw_height": 0.67, "bw_dir": 295.0, "bw_period": 9.8, "swell_offshore": 2.72, "height_offshore": 3.4, "dir_offshore": 251, "period": 12.55, "wind_speed": 5.4, "wind_dir": 193.0, "gust": 10.8})):
         cases.append(dict(id=f"unstad_2709_{t}", spot="unstad", t=f"2026-09-27T{t}:00Z", source="fast observasjon", hour=h,
-                          expect={"stars_min": 2, "size_m": 1.55, "stars_obs": 3}, label=f"Unstad 27.09 kl. {t} - brysthøyt til hodehøyt, ca. 3 stjerner"))
+                          expect={"stars_min": 2, "size_m": 1.55, "stars_obs": 3}, label=f"Unstad 27.09 kl. {t} norsk tid - 'Update! Offshore and big' (story 06:54-07:53Z)"))
     for t, h in (("12", {"bw_height": 0.60, "bw_dir": 294.0, "bw_period": 11.5, "swell_offshore": 1.40, "height_offshore": 2.00, "dir_offshore": 249, "period": 12.0, "wind_speed": 7.5, "wind_dir": 145.0, "gust": 10.5}),
                  ("13", {"bw_height": 0.58, "bw_dir": 293.5, "bw_period": 11.8, "swell_offshore": 1.35, "height_offshore": 1.95, "dir_offshore": 248, "period": 12.1, "wind_speed": 7.8, "wind_dir": 148.0, "gust": 11.0}),
                  ("14", {"bw_height": 0.57, "bw_dir": 295.0, "bw_period": 12.0, "swell_offshore": 1.32, "height_offshore": 1.90, "dir_offshore": 250, "period": 12.0, "wind_speed": 8.0, "wind_dir": 150.0, "gust": 11.5}),
                  ("15", {"bw_height": 0.55, "bw_dir": 294.0, "bw_period": 11.6, "swell_offshore": 1.28, "height_offshore": 1.85, "dir_offshore": 249, "period": 11.8, "wind_speed": 7.6, "wind_dir": 147.0, "gust": 10.8})):
         cases.append(dict(id=f"unstad_2809_{t}", spot="unstad", t=f"2026-09-28T{t}:00Z", source="fast observasjon", hour=h,
-                          expect={"stars_min": 3, "stars_obs": [4, 5]}, label=f"Unstad 28.09 kl. {t} - 'firing', 4-5 stjerner"))
+                          expect={"stars_min": 3, "stars_obs": [4, 5]}, label=f"Unstad 03.10 (varselet; id og t fra den gamle, feile datoen 28.09) kl. {t} - 'firing', 4-5 stjerner"))
     cases.append(dict(id="farstadsanden_338", spot="farstadsanden", t="2026-10-06T12:00Z", source="fast observasjon",
                       hour={"bw_height": 1.0, "bw_dir": 310, "bw_period": 10.0, "dir_offshore": 338, "swell_offshore": 1.5,
                             "height_offshore": 2.0, "period": 11.0, "wind_speed": 5.0, "wind_dir": 130.0},

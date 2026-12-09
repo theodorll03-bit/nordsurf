@@ -1,24 +1,53 @@
 # Nordsurf: status
 
-## Unstad F0: punktets tegn i stedet for GFS-delingen, 09.12.2026
+## Unstad-pakken (F0 + H1 + rettede datoer + skyggepunktets råtall), 09.12.2026
 
-Gren `fiks/unstad-f0`, bygget oppå `fiks/kastgulv` (ikke flettet ennå). Svaret: `privat/kontor/svar.md` 09.12.2026 kl. 14.30 (Theodors ja kl. 14.25: «Ja.» Han fletter selv). Grunnlag: `privat/kontor/observasjoner/unstad-lag-2026-12-09/` (BRIEF, RAPPORT_F_bygger, RAPPORT_F_kontroll og `design_F.diff`). Ikke pushet, ingen PR ennå.
+Gren `fiks/unstad-pakke`, bygget oppå `fiks/kastgulv` (ikke flettet ennå). Svaret: `privat/kontor/svar.md` 09.12.2026 kl. 14.45 (Theodors tre ja ca. kl. 14.40: pakken, 22.11 «med 0,6 m», og skyggepunktets råtall). Det erstatter F0-bestillingen kl. 14.30. Datoen for «firing» er rettet i svaret kl. 14.15. Grunnlag: `privat/kontor/observasjoner/unstad-lag-2026-12-09/` (`design_H.diff`, RAPPORT_H_bygger/H_kontroll, RAPPORT_tider, RAPPORT_okt, `ekte_sept.json`, `ekte_okt.json`). Grenen bygger videre på F0-commitene fra `fiks/unstad-f0` (lokal, ikke pushet) med rettelsene fra de to feiljeger-rundene. H-delen er lagt inn som forskjellen mellom `design_F.diff` og `design_H.diff`.
 
-**Hva:** `design_F.diff` lagt inn uendret (gikk rent inn også oppå kastgulvet), med bryterne `POINT_FACTOR_SPOTS = {"unstad"}`, `POINT_FACTOR_SEA_CAP = True`, `POINT_SIGNS_RULES = True` og `POINT_SIGNS_ENERGY = False` (energidelen er underkjent av kontrolløren). Bare for Unstad:
+**Bryterne (svaret punkt 1):** `POINT_FACTOR_SPOTS = {"unstad"}`, `POINT_FACTOR_SEA_CAP = True`, `POINT_SIGNS_RULES = True`, `POINT_SIGNS_ENERGY = False`, `POINT_H1_LONG_SEA = True`, `POINT_H2_CLEAN_SWELL = False` og `POINT_H2_PERIOD = False`. H1 bruker grensa `LONG_SEA_SHORT_PEAK_MAX_BW_M = 0.6`, merket foreløpig, og ikke krapp sjø-høyden 1,0 m som i `design_H.diff`. `design_H.diff` fjerner energidelen fra koden. Her står den igjen bak `POINT_SIGNS_ENERGY = False`, som er det samme, og test 55.4 prøver den.
+
+**Hva det gjør, bare for Unstad:**
 - Høyden ved punktet kan bare løftes: max(main, bw × punktets faktor × retning). Faktoren er den gamle periodekurven forlenget til 1,0 ved ca. 10,7 s. Løftet har tak fra sjøen ute (transfer × GFS svell og vindsjø, hver ganget med eksponeringen for sin retning, én modell).
-- Timen er usikker (høyst 3) når faktoren erstatter en GFS-andel under 0,5. Mangler toppperioden ved punktet (eller er den 0 eller lavere), brukes GFS-andelen som før, og timen er usikker.
+- Timen er usikker (høyst 3) når faktoren erstatter en GFS-andel under 0,5. Mangler toppperioden ved punktet (eller er den 0 eller lavere), brukes GFS-andelen med samme tak, og timen er usikker.
 - «Kildene uenige» mister benet med GFS-andel under 0,5. «Blåst ut» og «Stormsjø» følger krapp sjø ved punktet.
-- Uendret: energiregelen, LONG_SEA_*, læringen og alle andre spots.
+- **H1:** i regelen for lang sjø faller A′-kravet (toppperiode ≥ 7 s ved punktet) bort når punktet viser under 0,6 m. 22.11 kl. 12Z gir 2 og 1,01 m (før 0).
+- Uendret: energiregelen, LONG_SEA_*-tallene, læringen og alle andre spots.
 
-**Krav 7 (tilleggsoppgaven):** skyggepunktets rå BarentsWatch-tall lagres per time i `forecast.json` (`bw_period_shadow`, `bw_dir_shadow` ved siden av `bw_height_shadow`) og i `data/backtest/inputs/` (`INPUT_KEYS`), så flytting av punktet (ROADMAP N) kan måles senere. Periode og retning er utelatt fra detaljfilene (`DETAIL_EXCLUDE`, appen leser dem ikke). Ingen endring i ratingen. Test 9e i test_pipeline.
+**De faste observasjonene før og etter** (før = kastgulvet uten pakken; ekte varseltimer fra `fetcher/fixtures/unstad_ekte_2026-09-26_10-05.json`):
 
-**Før og etter, krav 4** (alle 21 varsler i `data/backtest/inputs/`, alle spots, 38 016 timer: 1 512 Unstad og 36 504 på 26 andre spots). Begge kjøringene har kastgulvet, så bare F0 måles. Kontrollkjøringen er på `b4e0196` (lagets grunnlag, uten kastgulvet):
+| observasjon | timer (UTC) | krav | før | etter |
+|---|---|---|---|---|
+| 26.09 (story 12:47Z), høyvann | 12-13 | ≥3, ca. 2,4 m | 4 4 (2,45/2,43 m) | 4 4 (2,49/2,47 m) |
+| 27.09 «Offshore and big» (06:54-07:53Z), lavvann | 06-08 | ≥2 | 3 3 3 | 3 3 3 |
+| 28.09 morgen «Decent morning» (støtte), lavvann | 05-08 | ≥2 | 3 3 3 3 | 3 3 3 3 |
+| **03.10** «firing» (10:08-11:07Z, før «28.09»), lavvann | 09-12 | ≥3 | 3 3 3 3 | **4 4 3 3** |
+| 05.10, høyvann til middels | 07-10 | ≥3 | 1u 2 2 2 | 3u 3 3 3 |
+| 21.11 | 11-13 | test 44.2 | 3 2 3 | 3 2 3 |
+| **22.11** | 12 | ≥1 | 0 | **2** (1,01 m) |
+| 3.-7.12 (test 38) | 08-13 | ≤1 | uendret | uendret |
+| 9.12 (varselet 9.12 kl. 02Z) | 10-12 | mål 1, kjent bom | 0 0 0 | 0 0 0 |
+| Test 16.1 / 16.2 / 17 (rekonstruert) | | | 4 / 3 3 4 / 3 3 3 3 | 4 / 3 3 4 / 4 3 3 3 |
+
+**Kjente svakheter (svaret punkt 4):**
+- **9.12:** står på 0 (observert 1★). Energiregelen holder timene nede (svellet alene ute er lite), og sjøen kom fra SV og N, så retningen trekker også. Energidelen (G) er ikke med.
+- **10.12 sent på dagen er «Flatt»** (kl. 14-16Z: 0, «flat», 0,0 m i varselet 9.12 kl. 02Z). Punktet dreier inn i ly, og ingen faktor løfter brytesona. Ses mot en eventuell story 10.12.
+- **Størrelsen på store dager:** 05.10 gir 1,4-1,8 m mot ca. 2,4 m observert, og 03.10 kl. 11Z («firing») gir 3 og 1,41 m. Det er brytesona (punktet 250 m ute, 3,9 m dypt) og ROADMAP N. Det tas når skyggepunktets data og 1-2 gode observerte dager finnes. Periodekurven (8 s gir 0,65) holder også 05.10 nede. Det er en stjernegrense og krever Theodor.
+- **Grunnlaget for tidevannsregelen:** den myke regelen for Unstad (høyvann −0,35) ble begrunnet med at «to av de faste observasjonene var gode økter på høyvann». Med de rettede datoene var 27.09, 28.09 og 03.10 på lavvann, og bare 26.09 og 05.10 var på høyvann. Regelen er ikke endret, og det krever Theodor.
+- **H1-grensa 0,6 m er foreløpig:** det finnes ingen observasjon mellom 0,53 og 1,0 m.
+
+**Skyggepunktets råtall (svaret punkt 3):** gjort i samme commit-rekke som F0 (se under, «Krav 7»). `bw_height_shadow`, `bw_period_shadow` og `bw_dir_shadow` står i `INPUT_KEYS` for alle spots med `barentswatch_point_shadow`.
+
+**Før og etter, krav 4** (alle 21 varsler i `data/backtest/inputs/`, alle spots, 38 016 timer: 1 512 Unstad og 36 504 på 26 andre spots). Begge kjøringene har kastgulvet, så bare pakken måles. Kontrollkjøringen er på `b4e0196` (lagets grunnlag, uten kastgulvet):
 
 | | endret | opp / ned | ±2 eller mer | andre spots |
 |---|---|---|---|---|
 | Laget (b4e0196, F0) | 59 | 58 / 1 | 1 | 0 |
+| Laget (b4e0196, H med 0,6 m, RAPPORT_H_kontroll) | ca. 60 | nesten alle opp | 1 | 0 |
 | Min kontroll (b4e0196, F0) | 59 | 58 / 1 | 1 | 0 |
-| **Med kastgulvet (denne grenen)** | **58** | **57 / 1** | **1** | **0** |
+| Min kontroll (b4e0196, `design_H.diff` med 0,6 m og H2 av) | 59 | 58 / 1 | 1 | 0 |
+| **Med kastgulvet (denne grenen, pakken)** | **58** | **57 / 1** | **1** | **0** |
+
+H1 med 0,6 m endrer ingen stjerner i de 21 varslene utover F0: 22.11 kl. 12Z ligger ikke i dem (varselet 23.11 begynner 23.11), og de tre krapp sjø-løftene fra 1,0 m-varianten er borte. Med pakken på er 297 `rate()`-svar likevel ulike F0-kjøringa, for den kjøringa ble gjort før de to feiljeger-rundene (tekst og `point_signs`).
 
 Kontrollen stemmer time for time med lagets tall. Den ene forskjellen med kastgulvet er 9.12 kl. 11Z i varselet 8.12 kl. 02Z. Den går 0 → 1 uten kastgulvet, men står på 0 med det: kast 21 m/s skrått pålands teller nå som minst 13,7 m/s, og timen er «Blåst ut» før F0 får løfte den. Dagen ble 1★, så kastgulvet tar her bort et løft F0 ville gitt i riktig retning.
 
@@ -34,7 +63,17 @@ Den ene timen ned: 28.11 kl. 15Z i varselet 26.11 kl. 12Z (3 → 2). I dagens va
 
 **Ordene:** 37 Unstad-timer får nytt ord. 14 går fra «Blåst ut» til «Stormsjø» (krapp sjø ved punktet), og 20 av resten får ingen grunn ved 0 eller 1 (ordet kommer da fra `zeroCause()` som ellers). Blant dem er 3.12 kl. 09Z i test 38: kastgulvet ga «blown_out», F0 gir «stormsjo» med 0 poeng som før (krapp sjø 1,35 m med 5,9 s; energien tar potensialet til 0 før vinden).
 
-**Observasjonene** (test 55 og test_display_only): 05.10 kl. 07-10Z 1, 2, 2, 2 → 3, 3, 3, 3. 28.09 med ekte tall og 14 m/s fralands: 0 → 3 i alle 16 varianter (punktet 0,84-0,89 m, toppperiode 8,5-12 s, andel 0,20-0,37, transfer 0,62). Med 18 m/s gir de 2 (før 0). Laget fikk 2-3 ved 14 m/s med sine antakelser. 27.09 surfehøyde 1,48/1,34/1,49 → 1,70/1,55/1,59 m (poengene uendret, 3 3 4). Test 17 (28.09) 3 3 3 3 → 4 3 3 3. 26.09, 21.11 (3, 2, 3) og 3.-7.12 er uendret. 9.12 står fortsatt på 0 (energiregelen), mål 1.
+**Observasjonene i F0-runden** (test 55 og test_display_only): 05.10 kl. 07-10Z 1, 2, 2, 2 → 3, 3, 3, 3. 27.09 surfehøyde 1,48/1,34/1,49 → 1,70/1,55/1,59 m (poengene uendret, 3 3 4). Test 17 (varselet for 03.10, før merket 28.09) 3 3 3 3 → 4 3 3 3. «28.09 med ekte tall og 14 m/s» (gammel 55.2) er tatt ut: den bygde på den feile datoen, og den ekte 28.09 har ingen observasjon. Med pakken gir de ekte 28.09-timene kl. 10-14Z 1 1 2 3 3 (main 0 0 0 0 1), alle usikre, på en dag med 13-18 m/s og kast 23-31 fra SSV. Det er en kjent svakhet uten observasjon.
+
+**Tester i pakken (svaret punkt 5, mekaniske setninger fra RAPPORT_H_kontroll):**
+- Test 44, 22.11 kl. 12Z: låst på 2 og 1,01 m med lang sjø og kort topp. Med H1 av er den 0 som S40 låste.
+- Test 44, variantene A og A′ (S40, «variant B er nei»): låst med H1 av (`_med_regel44(..., h1=False)`). Nytt: H1 gjelder også variant A. Grensa er låst (0,59 m slår til, 0,6 m ikke), manglende høyde gir A′, og regelen gjelder bare Unstad.
+- 44.3, vilkåret «ingen ekte modelltime med minst 7 s»: prøves nå med 0,7 m ved punktet, for under 0,6 m gjelder ikke A′.
+- 16.1, 16.2 og 17: kommentarene og navnet har rettede datoer (17 er «03.10, før merket 28.09»). Timene er uendret.
+- Ny 17b: de ekte timene 26.09, 27.09, 28.09 (støtte), 03.10 og 05.10 med kravene fra svaret, og tidevannet for hver dag.
+- 21.2: 27.09 morgen 196-211° og 03.10 141-154°.
+- 55.4 dekker også H1/H2/H2p: med Unstad ute av `POINT_FACTOR_SPOTS` gir alle på main.
+- Etikettene i backtest.py og bw_point_report.py har den rettede datoen. Id-ene (`unstad_2809_*`) og `t` er beholdt, så historikken i testlaben henger sammen.
 
 **Tester:** alle 19 grønne. Låste setninger som er skrevet om (alle med begrunnelse i fila):
 - test_rating 8.2: den syntetiske timen har fått toppperiode ved punktet (15 s). Uten den er timen usikker nå.
@@ -61,7 +100,7 @@ Den ene timen ned: 28.11 kl. 15Z i varselet 26.11 kl. 12Z (3 → 2). I dagens va
 - 53.2 isolerer ikke lenger at løftet kommer fra startverdien. Med F0 løfter punktets faktor 10.12 kl. 11Z over sperra også uten startverdien. Sammenligningen er låst med F0 av.
 - Timen som går ned (28.11 kl. 15Z i varselet 26.11, 3 → 2): surfehøyden løftes fra 3,34 til 3,54 m, og timen mister et poeng fordi den går over øvre `ideal_height` (3,5 m). Ingen observasjon.
 
-**Gjenstår:** feiljegeren på nytt hvis Theodor vil, push og PR mot main etter at kastgulvet er flettet. Energidelen (G) er ikke med. 22.11 (4,3 s ved punktet) og brytesona (10.12 kl. 14-15Z) krever at punktet flyttes (ROADMAP N).
+**Gjenstår:** fysikk-kontrolløren og feiljegeren på pakken, og PR mot main etter at kastgulvet er flettet. Grenen `fiks/unstad-pakke` er pushet, men ingen PR er åpnet. Energidelen (G) er ikke med. Brytesona (10.12 kl. 14-15Z, størrelsen 05.10) krever at punktet flyttes (ROADMAP N).
 
 ## Kastgulvet: effektiv vind aldri under 0,65 × kastene, 09.12.2026
 
