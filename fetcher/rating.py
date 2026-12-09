@@ -2593,6 +2593,16 @@ def rate(hour, spot, _long_sea=True):
              or bw_detail["swell_share"] < 0.5
              or (bw_detail["spot_direction_factor"] < 0.5 and not bw_detail["spot_direction_offshore"]))
     )
+    # S66 b′ (fysikk-kontrolløren 09.12.2026): sann bare når bekreftelsen fra startverdien (bw_confirms_prior) er det
+    # eneste som holder timen ute av «kildene uenige». Da hopper læringen over timen. Timer som aldri var uenige
+    # (punktet under 0,5 m, eller svellet ute godt eksponert), læres som før - ellers ville nettopp de lave forholdene
+    # bw / svell ute falle bort, og transferen ville drive oppover.
+    prior_flipped_disagree = (
+        not sources_disagree and source == "barentswatch" and bw_detail is not None
+        and bool(bw_detail.get("bw_confirms_prior"))
+        and (hour.get("bw_height") or 0) >= 0.5
+        and dir_hit < SPOT_DIRECTION_OVERRIDE_EXPOSURE and not gap_swell_in_window(hour, spot)
+    )
     # 07.12.2026 (Unstad, se coast_chop()): krapp sjø ved stranda mens høyden er regnet fra svellet ute. Kildene er
     # uenige på samme måte: svellet ute er langt, kystmodellen ved stranda ser vindsjø. Høyst 1 poeng, og timen
     # læres ikke av (calibrate, exposure_learn hopper over timer med sources_disagree).
@@ -2862,8 +2872,9 @@ def rate(hour, spot, _long_sea=True):
         # FLAT_HS_THRESHOLD) - se barentswatch_height(). Overstyrer både
         # retningsfaktoren og sources_disagree sitt eksponeringsledd.
         "bw_confirms": bool(bw_detail and bw_detail.get("bw_confirms")),
-        # S66 b′: sann når bekreftelsen bare kom av startverdien (se barentswatch_height()). Læringen hopper over timen.
-        "bw_confirms_prior": bool(bw_detail and bw_detail.get("bw_confirms_prior")),
+        # S66 b′: sann når bekreftelsen fra startverdien alene holdt timen ute av «kildene uenige» (prior_flipped_disagree
+        # over, ikke bare bw_confirms_prior i barentswatch_height()). Læringen hopper over timen.
+        "bw_confirms_prior": prior_flipped_disagree and not sources_disagree,
         # Trolig flatt: enten er signifikant høyde reelt lav (surf_height er
         # da tvunget til 0, uansett hva formelen ellers ville gitt), eller
         # reserven (metno_korrigert) har stor dreining/retning langt utenfor

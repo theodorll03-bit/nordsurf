@@ -3926,8 +3926,20 @@ for d534 in (250.0, 340.0):
     assert _cal53.bw_pairs_for_run([t534], "r53", dict(U53, transfer=0.59)) == [], d534
     st534 = {}
     assert _el53.exposure_pairs_for_run([t534], "r53", dict(U53, transfer=0.59), st534) == [] and st534.get("startverdi") == 1, (d534, st534)
-# Timer som er bekreftet uten startverdien, merkes ikke (H53: Hs × svellandel er under 0,35 begge timene, så de ER merket)
-assert all(r["bw_confirms_prior"] for r in r53) and not any(r["bw_confirms_prior"] for r in r53_uten)
+# 53.5 (fysikk-kontrolløren 09.12.2026) motsatt tilfelle: timer som aldri var «kildene uenige» (punktet under 0,5 m, eller
+# svellet ute godt i vinduet) merkes ikke og læres som før. Ellers ville de lave forholdene bw / svell ute falle bort.
+assert not any(r["bw_confirms_prior"] for r in r53) and not any(r["bw_confirms_prior"] for r in r53_uten)
+for d535 in (290.0, 280.0, 250.0):
+    for bw535 in (0.25, 0.33):
+        h535 = {"height_offshore": 1.5, "swell_offshore": 1.4, "swell_model": "gfs", "dir_offshore": d535, "period": 11.0,
+                "bw_height": bw535, "bw_dir": 295.0, "bw_period": 11.0, "bw_interpolated": False, "turn": 3.0,
+                "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None, "t": "2026-12-10T11:00Z"}
+        for sp535 in (dict(U53, transfer=0.59), dict(U53, transfer=0.59, surf_factor_source="standard")):
+            r535 = rate(dict(h535), sp535)
+            t535 = {**h535, **r535}
+            assert not r535["bw_confirms_prior"], (d535, bw535)
+            assert len(_cal53.bw_pairs_for_run([t535], "r53", sp535)) == 1, (d535, bw535, sp535["surf_factor_source"])
+            assert len(_el53.exposure_pairs_for_run([t535], "r53", sp535)) == 1, (d535, bw535, sp535["surf_factor_source"])
 print(f"53: S66 b′ - Unstad 10.12 kl. 11-12Z gir {r53[0]['stars']} og {r53[1]['stars']} (før 0 og 0, «Flatt»), faktoren 1,0 for alle andre, "
       f"{n53} syntetiske timer aldri lavere - OK")
 
