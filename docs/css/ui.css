@@ -265,6 +265,19 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .hk-navn{font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);font-weight:800;fill:var(--ink);stroke:var(--bg);stroke-width:3px;stroke-linejoin:round;paint-order:stroke}
 .hjemkart-kilde{margin:0 var(--s3);text-align:right;color:var(--muted);font-size:var(--t-kreditt);line-height:44px}   /* én linje på 44 px: lisenslenka får hele høyden som trykkflate */
 .hjemkart-kilde a{color:inherit;text-decoration:underline;text-underline-offset:2px;display:inline-block;white-space:nowrap}
+/* S61 b (Theodor 09.12.2026): forklaringen under kartet for ruter som ikke fikk navnet sitt på kartet (smal skjerm, stor
+   tekst) - en kopi av ruta, samme farge og tall, og navnet bak. Skjult når alle navnene står på kartet. */
+.hjemkart-tegn{list-style:none;margin:var(--s2) var(--s3) 0;padding:0;display:flex;flex-direction:column;gap:var(--s1)}
+.hjemkart-tegn[hidden]{display:none}
+.hjemkart-tegn li{display:flex;align-items:center;gap:var(--s2);min-width:0}
+.hk-tegn-rute{flex:none;box-sizing:border-box;width:1.375rem;height:1.375rem;display:grid;place-items:center;font-family:var(--mono);font-stretch:75%;font-size:var(--t-liten);font-weight:800;line-height:1;background:var(--bg);color:var(--ink)}
+.hk-tegn-rute.r-0{border:1.5px solid var(--ink);color:var(--muted);font-weight:500}
+.hk-tegn-rute.r-1,.hk-tegn-rute.r-2{background:var(--lav);color:var(--paa-lav)}
+.hk-tegn-rute.r-3{background:var(--god);color:var(--paa-god)}
+.hk-tegn-rute.r-4,.hk-tegn-rute.r-5{background:var(--signal);color:var(--on-signal)}
+.hk-tegn-rute.mork,.hk-tegn-rute.forbud{background:var(--sunken);border:1px solid var(--outline)}
+.hk-tegn-rute.miss,.hk-tegn-rute.over{border:1px dashed var(--outline)}
+.hk-tegn-navn{min-width:0;font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);line-height:var(--lh-etikett);font-weight:800;color:var(--ink);overflow-wrap:anywhere}
 .sekknapp{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-end;min-width:44px;min-height:44px;margin:calc(-1 * var(--s3)) 0;cursor:pointer;line-height:var(--lh-etikett);font-weight:500;color:var(--muted)}
 .sekknapp[aria-pressed="true"]{color:var(--ink);font-weight:800}
 .favliste{display:grid;gap:var(--s4)}
@@ -1034,12 +1047,30 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .tstripe.med-ideal:not(.bred) .tflate{margin-right:2.75rem}
 /* stor tekst på mobil: margen ville klemt timene, så tallet står over stripa til høyre med en bit av streken foran */
 #spStripe{container-type:inline-size}
+/* S61 b (Theodor 09.12.2026): ved stor tekst får hver time minst 1,5rem, så tallene ikke går i hverandre, og stripa ruller
+   sidelengs i .trull med synlig kant (rullefelt og uttoning på siden der det er mer). Tallet ved streken står over boksen. */
+.ideal-tegn{display:none}
 @container (max-width: 15rem){
   .tstripe.med-ideal:not(.bred){margin-top:2rem}
   .tstripe.med-ideal:not(.bred) .tflate{margin-right:0}
-  .tstripe:not(.bred) .ideal span{left:auto;right:0;top:calc(var(--y) - var(--srf-bunn) - 16px - 1.5rem);transform:none}
-  .tstripe:not(.bred) .ideal span::before{content:"";display:inline-block;width:1.25rem;margin-right:var(--s1);border-top:1px dashed var(--muted);vertical-align:middle}
+  .tstripe:not(.bred){touch-action:pan-x pan-y;cursor:default}
+  .tstripe:not(.bred) .ideal span{display:none}
+  .tstripe:not(.bred) .ideal-tegn{display:block;position:absolute;right:0;top:-1.5rem;margin:0;white-space:nowrap;font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);line-height:1;color:var(--muted)}
+  .tstripe:not(.bred) .ideal-tegn::before{content:"";display:inline-block;width:1.25rem;margin-right:var(--s1);border-top:1px dashed var(--muted);vertical-align:middle}
+  .trull{display:flex;overflow-x:auto;padding:var(--s2) 0;scrollbar-width:thin;scrollbar-color:var(--muted) transparent;overscroll-behavior-x:contain}
+  .trull > .tflate{flex:none;width:max(100%, calc(var(--n) * 1.5rem))}
 }
+/* uttoningen ved kanten av en rulleboks (timestripa ved stor tekst, dagrekka på mobil): festet til kanten mens innholdet
+   ruller under. Negativ marg like stor som bredden (og luften mellom dagene), så rutene står der de sto. */
+.trull::before,.trull::after,.sp-inn > .dagvelger::before,.sp-inn > .dagvelger::after{content:"";position:sticky;flex:none;z-index:5;width:var(--s5);pointer-events:none;opacity:0;transition:opacity .15s linear}
+.trull::before,.sp-inn > .dagvelger::before{left:0;margin-right:calc(-1 * var(--s5));background:linear-gradient(to right,var(--bg) 15%,transparent)}
+.trull::after,.sp-inn > .dagvelger::after{right:0;margin-left:calc(-1 * var(--s5));background:linear-gradient(to left,var(--bg) 15%,transparent)}
+/* dagrekka har 16 px indre marg, og den klebrige kanten stopper ved margen: skyv den ut til skjermkanten */
+.sp-inn > .dagvelger::before{left:calc(-1 * var(--s3));margin-right:calc(-1 * var(--s5) - var(--ruteluft))}
+.sp-inn > .dagvelger::after{right:calc(-1 * var(--s3));margin-left:calc(-1 * var(--s5) - var(--ruteluft))}
+.trull[data-mer="v"]::before,.trull[data-mer="vh"]::before,.sp-inn > .dagvelger[data-mer="v"]::before,.sp-inn > .dagvelger[data-mer="vh"]::before,
+.trull[data-mer="h"]::after,.trull[data-mer="vh"]::after,.sp-inn > .dagvelger[data-mer="h"]::after,.sp-inn > .dagvelger[data-mer="vh"]::after{opacity:1}
+@media (prefers-reduced-motion: reduce){ .trull::before,.trull::after,.sp-inn > .dagvelger::before,.sp-inn > .dagvelger::after{transition:none} }
 .tstripe .ideal span{position:absolute;left:100%;top:0;padding-left:var(--s1);transform:translateY(-50%);white-space:nowrap;font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);line-height:1;color:var(--muted)}
 .tstripe .segs.miss{background:repeating-linear-gradient(45deg,var(--hatch) 0 1.5px,transparent 1.5px 5px)}
 .tstripe .vnd{display:flex;flex-direction:column;align-items:center;gap:var(--s1);height:30px;margin-top:var(--s2)}

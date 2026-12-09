@@ -1687,6 +1687,11 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                                 kant_ = page.evaluate("""() => { const svg = document.querySelector('#viewHjem .hjemkart-svg'), s = svg.getBoundingClientRect();
                                     return [...svg.querySelectorAll('.hk-navn')].map(t => { const r = t.getBoundingClientRect(); return [t.textContent, Math.round(r.left - s.left), Math.round(s.right - r.right), s.width]; }); }""")
                                 assert kant_ and all(v_ >= 6 and h_ >= 6 for _, v_, h_, _w in kant_), f"navnelapper nærmere kanten enn 8 px (glorien regnet med) på {bw_} px: {kant_}"
+                                # S61 b (Theodor 09.12.2026): en rute uten navn på kartet har navnet i forklaringen under, med samme tall
+                                leg_ = page.evaluate("""() => { const b = document.querySelector('#viewHjem .hjemkart-blokk'), ul = b.querySelector('.hjemkart-tegn');
+                                    const uten = [...b.querySelectorAll('.hk-mk')].filter(g => !g.querySelector('.hk-navn')).map(g => (g.querySelector('.hk-tall') || {}).textContent || '').sort();
+                                    return {uten, tegn: [...ul.querySelectorAll('li')].map(li => li.querySelector('.hk-tegn-rute').textContent).sort(), navn: [...ul.querySelectorAll('.hk-tegn-navn')].every(e => e.textContent.trim().length > 1), skjult: ul.hidden}; }""")
+                                assert leg_["uten"] == leg_["tegn"] and leg_["navn"] and leg_["skjult"] == (not leg_["uten"]), f"forklaringen under kartet på {bw_} px: {leg_}"
                             page.set_viewport_size({"width": 390, "height": 844}); page.evaluate("Front.refresh()"); page.wait_for_timeout(300)
                             print(f"designfase 4 ({scheme}): kartet på Hjem ({hk_['h']:.0f} av {hk_['vh']} px, land/hav {kon_:.2f}:1, {len(hk_['mk'])} merker med dagens tall) glir ved bytte av region "
                                   f"({gl_['mellom']} kamerastillinger, lengste bilde {gl_['maksBilde']:.0f} ms ved 4 x CPU-struping), ukestripa starter i dag med «–» og dato under ukedagen - OK")

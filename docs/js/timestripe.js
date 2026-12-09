@@ -134,8 +134,10 @@
     const sjoNote = harSjo ? `<p class="tnote etikett"><i aria-hidden="true"></i>${esc(STR.spot.sjoForklar)}</p>` : "";
     const etiketter = bred && R ? `<div class="tetik" aria-hidden="true"><span>${esc(R.kl)}</span><span>${esc(R.vurdering)}</span><span class="te-surf">${esc(surfOrd)} <small class="enhet">m</small></span>
       <span>${esc(STR.spot.svellFra)}</span><span>${esc(STR.spot.vind)} <small class="enhet">m/s</small></span><span>${esc(STR.spot.tidevann)}<small class="u">${esc(R.tideSub)}</small></span></div>` : "";
-    return `<div class="tstripe${bred ? " bred" : ""}${ideal!=null ? " med-ideal" : ""}" id="tstripe" data-day="${d.key}" data-n="${n}">
-      ${etiketter}<div class="tflate">${inni}</div>${sjoNote}
+    // mobil: flata står i en rulleboks (.trull) som bare ruller ved stor tekst (S61 b, ui.css), med tallet ved streken over boksen
+    const flate = bred ? `<div class="tflate">${inni}</div>` : `<div class="trull"><div class="tflate">${inni}</div></div>${ideal!=null ? `<p class="ideal-tegn" aria-hidden="true">${esc(nf1.format(ideal))}&nbsp;m</p>` : ""}`;
+    return `<div class="tstripe${bred ? " bred" : ""}${ideal!=null ? " med-ideal" : ""}" id="tstripe" data-day="${d.key}" data-n="${n}" style="--n:${n}">
+      ${etiketter}${flate}${sjoNote}
       <label class="sr" for="tstripeVelg">${esc(STR.spot.velgTime)}</label>
       <input class="sr" type="range" id="tstripeVelg" min="${valgbare[0]}" max="${valgbare[valgbare.length-1]}" step="1" value="${kSel}" aria-valuetext="${esc(ariaTime(s, cols[kSel], H, best, ev))}">
     </div>`;
@@ -196,9 +198,25 @@
     m.style.display = ""; m.setAttribute("cx", g.x(c.ms).toFixed(1)); m.setAttribute("cy", g.y(lv.cm).toFixed(1));
   }
 
+  /* S61 b (Theodor 09.12.2026): rulleboksene på spotsiden (timestripa og dagrekka ved stor tekst) viser at det er mer å se:
+     en kant som toner ut på siden der det er mer (data-mer «v», «h» eller «vh», ui.css). */
+  function rullekant(el){
+    if(!el || el.__rullekant) return; el.__rullekant = true;
+    const opp = ()=>{ const maks = el.scrollWidth - el.clientWidth, x = el.scrollLeft; el.dataset.mer = maks > 1 ? (x > 1 ? "v" : "") + (x < maks - 1 ? "h" : "") : ""; };
+    el.addEventListener("scroll", opp, {passive: true});
+    if(window.ResizeObserver){ const ro = new ResizeObserver(opp); ro.observe(el); if(el.firstElementChild) ro.observe(el.firstElementChild); }
+    opp();
+  }
+  // ruller kolonne k inn i rulleboksen (midt i) når den står utenfor; gjør ingenting når stripa ikke ruller
+  function synlig(k, alltid){
+    const boks = cur && $("#tstripe .trull", cur.root); if(!boks || boks.scrollWidth <= boks.clientWidth + 1) return;
+    const w = boks.scrollWidth / cur.cols.length, a = k * w, b = a + w;
+    if(alltid || a < boks.scrollLeft || b > boks.scrollLeft + boks.clientWidth) boks.scrollLeft = Math.max(0, a + w / 2 - boks.clientWidth / 2);
+  }
+
   function velg(k){
     // flytter ringen, sirkelen på kurven og glidebryteren til kolonne k - uten å tegne stripa på nytt
-    if(!cur) return; const n = cur.cols.length; cur.k = k;
+    if(!cur) return; const n = cur.cols.length; cur.k = k; synlig(k);
     const ring = $("#tstripe .ring", cur.root); if(ring) ring.style.left = (k / n * 100).toFixed(3) + "%";
     // tapte poeng vises bare for valgt time (fase 3 punkt 4)
     cur.root.querySelectorAll("#tstripe .tk.valgt").forEach(e=> e.classList.remove("valgt"));
@@ -215,6 +233,7 @@
     cur = {root, s, d, cols, H, best, onPick, k: Math.max(0, cols.findIndex(c=> c.i === sel)), ned: false, geo: null, bred};
     const meg = cur;
     tegnTide();
+    synlig(cur.k, true);
     const pick = (clientX)=>{
       const r = flate.getBoundingClientRect(); const n = cols.length;
       let k = Math.max(0, Math.min(n - 1, Math.floor((clientX - r.left) / (r.width / n))));
@@ -222,11 +241,17 @@
       if(cols[k].i < 0 || k === meg.k) return;
       velg(k); onPick(cols[k].i);
     };
-    flate.addEventListener("pointerdown", (e)=>{ if(e.pointerType==="mouse" && e.button!==0) return; if(e.target.closest("input")) return; meg.ned = true; pick(e.clientX); });
+    // stor tekst på mobil (S61 b): stripa ruller sidelengs, så fingeren ruller - et trykk (uten å dra) velger timen
+    const trull = $(".trull", el), ruller = ()=> !!trull && trull.scrollWidth > trull.clientWidth + 1;
+    rullekant(trull);
+    flate.addEventListener("pointerdown", (e)=>{ if(e.pointerType==="mouse" && e.button!==0) return; if(e.target.closest("input")) return;
+      if(ruller() && e.pointerType!=="mouse"){ meg.trykk = e.clientX; return; }
+      meg.ned = true; pick(e.clientX); });
     // nettsiden: musa over en time velger den (SPEC §6C punkt 5); ellers bare mens fingeren eller knappen er nede
     flate.addEventListener("pointermove", (e)=>{ if(meg.ned || (bred && e.pointerType==="mouse")) pick(e.clientX); });
-    const opp = ()=>{ meg.ned = false; };
-    flate.addEventListener("pointerup", opp); flate.addEventListener("pointercancel", opp); flate.addEventListener("pointerleave", opp);
+    const opp = ()=>{ meg.ned = false; meg.trykk = null; };
+    flate.addEventListener("pointerup", (e)=>{ if(meg.trykk!=null && Math.abs(e.clientX - meg.trykk) < 10) pick(e.clientX); opp(); });
+    flate.addEventListener("pointercancel", opp); flate.addEventListener("pointerleave", opp);
     const inp = $("#tstripeVelg", root);
     if(inp) inp.addEventListener("input", ()=>{ const k = +inp.value; if(cols[k] && cols[k].i >= 0 && k !== meg.k){ velg(k); onPick(cols[k].i); } });
     if(!mount.lytter){
@@ -235,5 +260,5 @@
     }
   }
 
-  window.Timestripe = { html, mount, velg, kolonner };
+  window.Timestripe = { html, mount, velg, kolonner, rullekant };
 })();

@@ -455,6 +455,7 @@
     });
     const valgt = $('.dagknapp[aria-pressed="true"]', root), dv = $(".dagvelger", root);
     if(valgt && dv) dv.scrollLeft = Math.max(0, valgt.offsetLeft - dv.offsetLeft - 16);
+    if(dv) Timestripe.rullekant(dv);   // kanten tones ut der det er flere dager å rulle til (S61 b)
     Timestripe.mount(root, s, d, idx, best, H, (i)=>{
       // timevalg i samme dag: bytt bare det som hører til timen, og hold stripa i ro under fingeren
       const stripe = $("#spStripe", root), y0 = stripe.getBoundingClientRect().top;
