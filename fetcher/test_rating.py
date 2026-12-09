@@ -822,7 +822,7 @@ assert blown_line(wind_speed=7.9, wind_dir=301) == SVAK               # rett und
 assert blown_line(wind_speed=8.0, wind_dir=301) == STERK              # på grensa
 assert blown_line(wind_speed=7.9, wind_dir=301, gust=6) == SVAK       # kast under middelvinden teller ikke
 # S26 b: kastene teller med for pålandsvind også (før: 8 m/s middelvind uten kast)
-assert blown_line(wind_speed=7.9, wind_dir=301, gust=20) == STERK     # teller som 9,9
+assert blown_line(wind_speed=7.9, wind_dir=301, gust=20) == STERK     # teller som 13,0 (kastgulvet 0,65 × 20, 09.12)
 assert blown_line(wind_speed=7.9, wind_dir=301, gust=12) == STERK     # Horseid-typen 22.11: 7,9 m/s med kast 12 teller som 9,1
 assert blown_line(wind_speed=7.0, wind_dir=301, gust=10.3) == SVAK    # teller som 7,99: rett under
 assert blown_line(wind_speed=6.5, wind_dir=301, gust=11.5) == STERK   # teller som nøyaktig 8,0 (6,5 + 0,3 * 5): på grensa
@@ -3984,6 +3984,16 @@ for v54, g54 in ((4.0, 18.0), (7.0, 16.0), (9.0, 22.0)):
 U54 = spots["unstad"]
 for v54, g54 in ((4.0, 18.0), (8.0, 22.0), (13.0, 26.0)):
     assert _r54.wind_penalty(v54, 120.0, U54, g54, 1000.0) == 0, (v54, g54)
+# 54.3b (fysikk-kontrolløren 09.12.2026) de siste 10 gradene inn mot kantene av sektoren (70-80° og 222-232°) glir
+# straffen mot vinden rett utenfor (_offshore_edge_blend()), og den leses med gulvet. Midt i sektoren: ingenting.
+# Låst slik det er bestemt (STATUS.md 09.12): 4 m/s med kast 18 ved 228° tar 0,81 (før 0), ved 75° 0,55 (før 0).
+for d54 in (100.0, 150.0, 200.0, 215.0):
+    assert _r54.wind_penalty(4.0, d54, U54, 18.0, 1000.0) == 0, d54
+assert abs(_r54.wind_penalty(4.0, 228.0, U54, 18.0, 1000.0) - 0.81) < 0.02, _r54.wind_penalty(4.0, 228.0, U54, 18.0, 1000.0)
+assert abs(_r54.wind_penalty(4.0, 75.0, U54, 18.0, 1000.0) - 0.55) < 0.02, _r54.wind_penalty(4.0, 75.0, U54, 18.0, 1000.0)
+# 54.3c (fysikk-kontrolløren) det femte poenget krever effektiv vind under 3 m/s utenom fralands: med gulvet betyr det også
+# kast under ca. 4,6 m/s (3 / 0,65). 1 m/s med kast 4,5 er fortsatt under, 1 m/s med kast 5 ikke (før: kast opp til 7,7).
+assert _r54.effective_wind(1.0, 4.5) < _r54.FIVE_STAR_CALM_MS <= _r54.effective_wind(1.0, 5.0)
 # 54.4 samme tall i appen (effectiveWind i docs/js/app.js)
 _app54 = (Path(__file__).parent.parent / "docs" / "js" / "app.js").read_text()
 assert f"GUST_FLOOR_FACTOR = {_r54.GUST_FLOOR_FACTOR}" in _app54 and "GUST_FLOOR_FACTOR * g" in _app54

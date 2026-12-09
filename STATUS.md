@@ -1,5 +1,30 @@
 # Nordsurf: status
 
+## Kastgulvet: effektiv vind aldri under 0,65 × kastene, 09.12.2026
+
+**Hva:** `rating.effective_wind()` og `effectiveWind()` i docs/js/app.js gir nå den største av den gamle formelen (middelvind + 0,3 × (kast − middelvind), høyst +2 m/s) og 0,65 × kastene (`GUST_FLOOR_FACTOR`). Grunnen er svar.md 09.12.2026 kl. 11.45 (Theodor: «Ja, lag det»). Appen viste Farstadsanden torsdag 10.12 som «3 Bra, best kl. 14–15», selv om varselet hadde 9–17 m/s pålands med kast 19–27. Kl. 14Z falt middelvinden til 4 m/s i én modelltime mens kastene sto på 18, og timen telte som 6 m/s. Alt som leser effektiv vind følger med: vindkurvene, det femte poenget, `blown_out_wind_strong()`, `publish.wind_blamed()`, `windStrong()` og vakthunden. «Hvorfor» sier «kast 18 (teller som 11,7, kastene er sterke)» når gulvet bestemmer. Breivikeidet leser middelvinden, og Unstads fralandsvind under 14 m/s midt i sektoren er uendret.
+
+**Tallet:** svaret ga 0,55–0,65. I Farstadsanden-timen (varselet 08Z med vinden Theodor så) gir 0,55 og 0,60 fortsatt 2 poeng, og først 0,65 gir 1 («blown_out»). Derfor er tallet 0,65.
+
+**Før og etter** (varselet 9.12 kl. 08Z, 14 dager, alle spots, 5454 timer): 4 timer endret, alle −1 og i mørket. Ingen time flytter 2 eller mer.
+
+| Spot | Time (UTC) | Vind | Før | Etter |
+|---|---|---|---|---|
+| Unstad | 9.12 14 | 7,8 m/s, kast 15,4, 240° skrått pålands | 3 | 2 |
+| Haukland | 10.12 01 | 6,2 m/s, kast 14,2, 120° side | 4 | 3 |
+| Høyvika | 9.12 15 | 6,8 m/s, kast 15,5, 192° skrått pålands | 1 | 0 |
+| Vikten | 9.12 18 | 4,9 m/s, kast 13,5, 252° pålands | 1 | 0 |
+
+**Tester:** test 54 er ny: Farstadsanden-timen (3 → 1) og ingen endring når kastene er høyst dobbel middelvind og under (middelvind + 2) / 0,65. Den sjekker også Breivikeidet, Unstad fralands, kantene og det femte poenget, og at appen har samme tall. To låste tall er endret. 6.3b er syntetisk (4 m/s pålands med kast 12) og går fra 3 til 2. I 38.4 går Unstad 3.12 kl. 09Z fra 1 til 0, med «blown_out» i stedet for «stormsjo», mot målet for dagen («blåst ut og ødelagt», mål 0). De faste observasjonene holder, og Unstad 21.11 (44.2) holder.
+
+**Fysikk-kontrolløren:** ingen sprang og ingen dobbelttelling. Appen og henteren regner likt. Den mener det er riktig at `is_blown_out()` fortsatt bruker middelvinden mot 8 m/s: den virker bare under flat-sperra, og ordet «Blåst ut» kommer ellers fra poengene vinden har tatt. To ting er skrevet ned og ikke endret:
+1. **Unstad, kantene av fralandssektoren** (70–80° og 222–232°): der glir straffen mot vinden rett utenfor, og den leses nå med gulvet. 4 m/s med kast 18 ved 228° tar 0,81 (før 0), og ved 75° 0,55 (før 0). Midt i sektoren tar fralandsvind under 14 m/s fortsatt ingenting. Glidningen følger naboen så spranget ved kanten ikke kommer tilbake, og den ga noe straff også før (8 m/s med kast 20 ved 228°: 0,30, nå 1,20). Låst i 54.3b.
+2. **Det femte poenget** krever effektiv vind under 3 m/s utenom fralands. Nå betyr det også kast under ca. 4,6 m/s (før kunne kastene være opptil ca. 7,7 ved 1 m/s). Fysisk riktig, for kast på 6 m/s er ikke blankt. Ingen time gikk fra 5 til 4 i avspillingen. Låst i 54.3c.
+
+**Feiljegeren:** ingen feil. Formelen finnes bare i `effective_wind()` og `effectiveWind()`, og `breakdownDeler()` deler den nye linja riktig. To kommentarer med gamle tall er rettet.
+
+**Gjenstår:** surfehøyden 3,5–4,4 m på Farstadsanden («over dobbel hodehøyde») trekker ikke ned under `max_height` 4,5 m. Det er notert i svaret og ikke bestilt.
+
 ## Gjennomgangen av appen 08.12 og S61–S64, 09.12.2026
 
 Gren `design/gjennomgang-0812`. Svarene: `privat/kontor/svar.md` 08.12.2026 kl. 19.55 punkt 3 (full gjennomgang) og 09.12.2026 kl. 08.45 (S61 b, S62–S65 ja). Bare visning og ordlyd: ingen tall, rating eller data endret.
