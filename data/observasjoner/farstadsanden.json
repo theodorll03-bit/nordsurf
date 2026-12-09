@@ -1,0 +1,130 @@
+{
+  "_om": "Fasiten for Farstadsanden som data (R1 i svar.md 09.12.2026 kl. 21.40, samme format som unstad.json). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Størrelser står bare der de er sagt (svar.md 09.12 kl. 21.30: ikke spør, bruk bare de som er sagt). stjerner: {min, max}, max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. «Helt flatt» er 0 m og 0 stjerner; «ikke surfbart» og «bomtur» er 0-1 stjerner (appens ord: 0 Flatt, 1 Dårlig). Grunnlag: CLAUDE.md «Faste observasjoner» og Magnus sine regler (local_rules i spots.json, CLAUDE.md «Lokalkunnskap»). Leses av fetcher/treffrapport.py.",
+  "spot": "farstadsanden",
+  "observasjoner": [
+    {
+      "id": "2026-10-15",
+      "dato": "2026-10-15",
+      "tidsvindu_utc": {
+        "fra": "2026-10-15T15:20Z",
+        "til": "2026-10-15T15:50Z",
+        "hva": "bildene"
+      },
+      "timer": [
+        "2026-10-15T15:00Z"
+      ],
+      "kilde": "Martin (venn av Theodor, to bilder, «Holy portugal på farstad») og Theodor",
+      "sagt": "Store, rene bølger med tydelige linjer som lukker seg i tuber, 6-8 surfere, sjøsprøyt blåst bakover. Hodehøyt til godt over hodet, ansikt ca. 2-3 m. 4-5 stjerner (Theodor).",
+      "storrelse_sagt": "ansikt ca. 2-3 m",
+      "hoyde_m": {
+        "min": 2.0,
+        "max": 3.0,
+        "ca": true
+      },
+      "stjerner": {
+        "min": 4,
+        "max": 5
+      },
+      "usikkerhet": "Bildene er tatt ca. kl. 17:20-17:50 norsk tid (15:20-15:50Z). Høyden er anslått fra bildene. Timen er fra kjøringen 15.10 kl. 15Z med BarentsWatch fra det nye punktet (test 27); git-historikken slutter 14.10.",
+      "fasit": true,
+      "fast_observasjon": true
+    }
+  ],
+  "_regler": "Fasit-regler (ikke enkelttimer): hver regel prøves på alle lyse varseltimer for spoten i farstadsanden_timer.json (siste lagrede kjøring før timen, høyst 24 t ledetid). Timer der betingelsen slår til, telles mot regelens stjerner. Felt: svellretning_ute (dir_offshore), tidevann (tide.state), energi_svell_kj (rating.energy_kj på svellet ute), vindtype (rating.wind_type), yr_hoyde_m (height_spot_model, met.no ved spoten).",
+  "regler": [
+    {
+      "id": "nordneset",
+      "kilde": "Theodor på kartet 06.10.2026 (fast observasjon i CLAUDE.md)",
+      "sagt": "Svell fra ca. 330 til 358 grader kommer over Nordneset, under 1 km fra stranda, og treffer ikke.",
+      "betingelse": {
+        "alle": [
+          {
+            "felt": "svellretning_ute",
+            "op": "i",
+            "verdi": [
+              330,
+              358
+            ]
+          }
+        ]
+      },
+      "stjerner": {
+        "min": 0,
+        "max": 1
+      },
+      "low_reason": "treffer_ikke",
+      "usikkerhet": "Regelen sier at svellet ikke treffer; annet svell eller vindsjø samme time kan i prinsippet gi noe. Testen (338 grader) er syntetisk.",
+      "fasit": true
+    },
+    {
+      "id": "magnus-bomtur",
+      "kilde": "Magnus, lokal surfer (Molde), 06.10.2026 (local_rules i spots.json, weight 0,7)",
+      "sagt": "«Bra når det er lavvann, minst 3000 kJ energi (surf-forecast sitt tall), offshorevind og minst 3 m på yr. Noe annet har alltid vært bomtur.»",
+      "betingelse": {
+        "minst_en": [
+          {
+            "felt": "tidevann",
+            "op": "==",
+            "verdi": "høy"
+          },
+          {
+            "felt": "energi_svell_kj",
+            "op": "<",
+            "verdi": 3000
+          },
+          {
+            "felt": "vindtype",
+            "op": "!=",
+            "verdi": "offshore"
+          },
+          {
+            "felt": "yr_hoyde_m",
+            "op": "<",
+            "verdi": 3.0
+          }
+        ]
+      },
+      "stjerner": {
+        "min": 0,
+        "max": 1
+      },
+      "usikkerhet": "«Bomtur» er lest som 0-1 stjerner. Et vilkår teller som brutt bare når verdien er kjent (mangler er aldri brutt). Middels vann er ikke regnet som brudd (spots.json godtar lav og middels). «yr» er met.no ved spoten (height_spot_model). Energien er svellenergien ute med rating.energy_period(), slik appen regner den. Én persons erfaring (weight 0,7).",
+      "fasit": true
+    },
+    {
+      "id": "magnus-bra",
+      "kilde": "Magnus, lokal surfer (Molde), 06.10.2026",
+      "sagt": "«Bra når det er lavvann, minst 3000 kJ energi, offshorevind og minst 3 m på yr.»",
+      "betingelse": {
+        "alle": [
+          {
+            "felt": "tidevann",
+            "op": "==",
+            "verdi": "lav"
+          },
+          {
+            "felt": "energi_svell_kj",
+            "op": ">=",
+            "verdi": 3000
+          },
+          {
+            "felt": "vindtype",
+            "op": "==",
+            "verdi": "offshore"
+          },
+          {
+            "felt": "yr_hoyde_m",
+            "op": ">=",
+            "verdi": 3.0
+          }
+        ]
+      },
+      "stjerner": {
+        "min": 3,
+        "max": null
+      },
+      "usikkerhet": "«Bra» er lest som minst 3 stjerner (appens ord for 3). Alle fire vilkår må være kjente og oppfylt.",
+      "fasit": true
+    }
+  ]
+}

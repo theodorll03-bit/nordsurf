@@ -1,0 +1,25 @@
+{
+  "_om": "Fasiten for Lenangsøyra som data (R1 i svar.md 09.12.2026 kl. 21.40, samme format som unstad.json). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Størrelser står bare der de er sagt (svar.md 09.12 kl. 21.30: ikke spør, bruk bare de som er sagt). stjerner: {min, max}, max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. «Helt flatt» er 0 m og 0 stjerner; «ikke surfbart» og «bomtur» er 0-1 stjerner (appens ord: 0 Flatt, 1 Dårlig). Grunnlag: CLAUDE.md «Faste observasjoner». Leses av fetcher/treffrapport.py.",
+  "spot": "lenangsoyra",
+  "observasjoner": [
+    {
+      "id": "2026-09-26",
+      "dato": "2026-09-26",
+      "timer": [
+        "2026-09-26T10:00Z",
+        "2026-09-26T12:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon)",
+      "sagt": "Ikke surfbart. Mest vindsjø, bølgene i Ullsfjorden kom fra vest.",
+      "storrelse_sagt": null,
+      "hoyde_m": null,
+      "stjerner": {
+        "min": 0,
+        "max": 1
+      },
+      "usikkerhet": "Klokkeslettet er ikke sagt. Timene er de som testene (test_rating.py, backtest.fixed_cases) og kildesammenligningen i STATUS.md bruker. Ingen størrelse sagt.",
+      "fasit": true,
+      "fast_observasjon": true
+    }
+  ]
+}
