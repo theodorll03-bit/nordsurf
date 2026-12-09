@@ -96,6 +96,10 @@ def bw_pairs_for_run(hours, run_id, spot):
         # K2 (25.11.2026): også når regelen traff, men vanlig regning vant (long_sea_seen) - samme misforhold i timen.
         if h.get("long_sea") or h.get("long_sea_seen"):
             continue
+        # S66 b′ (feiljegeren 09.12.2026): bekreftelsen kom bare av startverdien for surf-faktoren. Uten den ville timen
+        # vært «kildene uenige» og ikke tatt med. To kalibreringer som ikke skal blandes (CLAUDE.md).
+        if h.get("bw_confirms_prior"):
+            continue
         if (h.get("spot_direction_factor") or 0) < 0.7:
             continue
         bw, swell, dn = h.get("bw_height"), h.get("swell_offshore"), h.get("directness")

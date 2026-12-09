@@ -3909,6 +3909,25 @@ for d53 in range(220, 360, 3):
                 b53 = rate(dict(h53), dict(U53, transfer=0.59, surf_factor_source="standard"))
                 assert a53["stars"] >= b53["stars"], (d53, bw53, per53, ws53, a53["stars"], b53["stars"])
                 n53 += 1
+# 53.4 (feiljegeren 09.12.2026) bw_confirms-delen: punktet 0,6 m fra 300° med 7 s, svellet ute 1,4 av 1,6 m med 11 s utenfor
+# vinduet. Uten startverdien er Hs × svellandel under 0,35 m og timen «kildene uenige»; med den bekrefter punktet. Timen
+# merkes bw_confirms_prior, og læringen (transfer og eksponering) tar den ikke med.
+import calibrate as _cal53, exposure_learn as _el53
+for d534 in (250.0, 340.0):
+    h534 = {"height_offshore": 1.6, "swell_offshore": 1.4, "swell_model": "gfs", "dir_offshore": d534, "period": 11.0,
+            "bw_height": 0.6, "bw_dir": 300.0, "bw_period": 7.0, "bw_interpolated": False, "turn": 3.0,
+            "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None, "t": "2026-12-10T11:00Z"}
+    a534 = rate(dict(h534), dict(U53, transfer=0.59))
+    b534 = rate(dict(h534), dict(U53, transfer=0.59, surf_factor_source="standard"))
+    assert (a534["bw_confirms"], a534["bw_confirms_prior"], a534["sources_disagree"]) == (True, True, False), (d534, a534["bw_confirms"], a534["sources_disagree"])
+    assert (b534["bw_confirms"], b534["bw_confirms_prior"], b534["sources_disagree"]) == (False, False, True), (d534, b534["bw_confirms"], b534["sources_disagree"])
+    assert a534["stars"] > b534["stars"], (d534, a534["stars"], b534["stars"])
+    t534 = {**h534, **a534}
+    assert _cal53.bw_pairs_for_run([t534], "r53", dict(U53, transfer=0.59)) == [], d534
+    st534 = {}
+    assert _el53.exposure_pairs_for_run([t534], "r53", dict(U53, transfer=0.59), st534) == [] and st534.get("startverdi") == 1, (d534, st534)
+# Timer som er bekreftet uten startverdien, merkes ikke (H53: Hs × svellandel er under 0,35 begge timene, så de ER merket)
+assert all(r["bw_confirms_prior"] for r in r53) and not any(r["bw_confirms_prior"] for r in r53_uten)
 print(f"53: S66 b′ - Unstad 10.12 kl. 11-12Z gir {r53[0]['stars']} og {r53[1]['stars']} (før 0 og 0, «Flatt»), faktoren 1,0 for alle andre, "
       f"{n53} syntetiske timer aldri lavere - OK")
 

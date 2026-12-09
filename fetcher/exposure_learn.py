@@ -89,6 +89,9 @@ def exposure_pairs_for_run(hours, run_id, spot, stats=None):
         # K2 (25.11.2026): også når regelen traff, men vanlig regning vant (long_sea_seen).
         if h.get("long_sea") or h.get("long_sea_seen"):
             rej("lang_sjo"); continue
+        # S66 b′ (feiljegeren 09.12.2026): bekreftelsen kom bare av startverdien for surf-faktoren (se calibrate.py).
+        if h.get("bw_confirms_prior"):
+            rej("startverdi"); continue
         swell = h.get("swell_offshore")
         share = h.get("swell_share")
         dir_off = h.get("dir_offshore")

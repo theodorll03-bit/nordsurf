@@ -715,6 +715,9 @@ def barentswatch_height(hour, spot):
         # ("rett inn mot stranda") er allerede riktig uten særtilfelle.
         "spot_direction_overridden": exposure_overridden,
         "bw_confirms": bw_confirms,
+        # S66 b′ (feiljegeren 09.12.2026): bekreftelsen kom BARE av startverdien for surf-faktoren (flat_hs_factor()).
+        # Læringen (transfer og eksponering) hopper over slike timer, så surf-faktoren ikke lekker inn i transferen.
+        "bw_confirms_prior": bool(bw_confirms and h_sans_dir < FLAT_HS_THRESHOLD),
     }
     return h, detail
 
@@ -1862,7 +1865,8 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
             # S66 b′: med startverdien er grensa ved punktet lavere (Unstad 0,22 m). Teksten sier grensa som faktisk gjaldt.
             k = flat_hs_factor(spot)
             if k > 1.0:
-                items.append(f"Surfehøyde: flatt (Hs ved punktet under {FLAT_HS_THRESHOLD / k:.2f} m, "
+                sted = "ved punktet" if source == "barentswatch" else "ved spoten"   # feiljegeren 09.12: reserven har ikke punktet
+                items.append(f"Surfehøyde: flatt (Hs {sted} under {FLAT_HS_THRESHOLD / k:.2f} m, "
                              f"{FLAT_HS_THRESHOLD:.2f} m etter startverdien ×{k:.2f})".replace(".", ","))
             else:
                 items.append(f"Surfehøyde: flatt (signifikant høyde under {FLAT_HS_THRESHOLD:.2f} m)".replace(".", ","))
@@ -2858,6 +2862,8 @@ def rate(hour, spot, _long_sea=True):
         # FLAT_HS_THRESHOLD) - se barentswatch_height(). Overstyrer både
         # retningsfaktoren og sources_disagree sitt eksponeringsledd.
         "bw_confirms": bool(bw_detail and bw_detail.get("bw_confirms")),
+        # S66 b′: sann når bekreftelsen bare kom av startverdien (se barentswatch_height()). Læringen hopper over timen.
+        "bw_confirms_prior": bool(bw_detail and bw_detail.get("bw_confirms_prior")),
         # Trolig flatt: enten er signifikant høyde reelt lav (surf_height er
         # da tvunget til 0, uansett hva formelen ellers ville gitt), eller
         # reserven (metno_korrigert) har stor dreining/retning langt utenfor
