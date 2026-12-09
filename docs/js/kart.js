@@ -186,6 +186,33 @@
     thumbProj = { x: (lon)=> (lon - w0) / (e0 - w0) * coast.vw, y: (lat)=> (mN - merc(lat)) / (mN - mS) * coast.vh, bbox: coast.bbox };
   }
   function schedule(){ if(!rafId) rafId = requestAnimationFrame(()=>{ rafId = 0; draw(); }); }
+  /* Under dra og zoom (Theodor 09.12.2026: «de hakker»): før ble alle merkene bygd på nytt med innerHTML i neste
+     requestAnimationFrame, altså ett bilde etter kartet og med ny tegning av hver lapp. Nå flyttes merkene og klyngene
+     som står (bare transform, samme elementer) i samme bilde som kartet. draw() tegner et halvt utsnitt ekstra rundt
+     kanten (MARG), skjult i ro (.utenfor), så spots glir inn i stedet for å dukke opp når kartet stopper. Klyngene og
+     lappene regnes på nytt når kartet stopper, når zoomen har endret seg et halvt nivå (ZOOM_STEG), og når utsnittet har
+     flyttet seg nesten en hel marg. */
+  const MARG = 0.6, ZOOM_STEG = 0.5;   // 0,6: rask zoom ut og panorering samtidig (0,4 bredde + 1,41x) holder seg innenfor margen (feiljegeren)
+  let tegnet = null;   // kameraet ved siste draw(): {zoom, anker (lnglat), ax, ay}
+  function flytt(){
+    if(!markersEl || !map) return;
+    for(const el of markersEl.children){
+      if(!el._ll) continue;
+      const p = map.project(el._ll);
+      el.style.transform = `translate3d(${(p.x-22).toFixed(1)}px,${(p.y-22).toFixed(1)}px,0)`;
+    }
+    if(!tegnet) return;
+    const a = map.project(tegnet.anker);
+    if(Math.abs(map.getZoom() - tegnet.zoom) >= ZOOM_STEG || Math.abs(a.x - tegnet.ax) > area.w * MARG * 0.8 || Math.abs(a.y - tegnet.ay) > area.h * MARG * 0.8) schedule();
+  }
+  // klipper merkelaget til utsnittet (med 8 px luft, avstanden til brikkene), så merker i margen ikke tegnes oppå
+  // brikkene mens de glir inn - i ro står det ingen merker der (som før)
+  function klipp(){
+    if(!markersEl) return;
+    const W = root.clientWidth || area.w, Hh = root.clientHeight || area.h;
+    const t = area.y - 8, l = area.x - 8, b = Hh - (area.y + area.h) - 8, r = W - (area.x + area.w) - 8;
+    markersEl.style.clipPath = `inset(${t.toFixed(0)}px ${r.toFixed(0)}px ${b.toFixed(0)}px ${l.toFixed(0)}px)`;
+  }
 
   /* ---------- kartlaget (grensesnittet S3 byttet ut) ---------- */
   const Lag = {
@@ -214,9 +241,12 @@
       window.__kartOppsettMs = performance.now() - tGl;   // WebGL-kontekst og shadere (testene skiller dette ut)
       map.touchZoomRotate.disableRotation();
       map.keyboard.disableRotation();
-      map.on("move", ()=>{ schedule(); plasserKile(); });
+      // Theodor 09.12.2026: «Spotsene glir ikke noe pent når man flytter på kartet. De hakker.» move kommer fra MapLibres
+      // egen tegning, så merkene flyttes her, i samme bilde som kartet (flytt). Klyngene og lappene regnes på nytt når
+      // kartet stopper - synkront, så merker som gled inn ikke blinker et bilde før de tegnes som synlige.
+      map.on("move", ()=>{ flytt(); plasserKile(); });
       map.on("movestart", ()=> setStill(true));
-      map.on("moveend", ()=>{ setStill(false); merk(); onMoveEnd(); });
+      map.on("moveend", ()=>{ draw(); setStill(false); merk(); onMoveEnd(); });
       map.on("resize", schedule);
       map.on("load", ()=>{ applyColors(); reserve = null; vurderReserve(); schedule(); });
       const mq = matchMedia("(prefers-color-scheme: dark)");
@@ -356,26 +386,33 @@
   const screenOf = (id)=>{ const p = spots.find(x=>x.id===id); return p && !p.offMap ? Lag.toScreen(p.lat, p.lon) : null; };
   function clusters(){
     // greedy klynging som før (merker innenfor CLUSTER_PX slås sammen), men med et rutenett av
-    // CLUSTER_PX-celler så hver ny prikk bare sjekker klyngene i nabocellene (500 spots: O(n))
-    const inside = [];
+    // CLUSTER_PX-celler så hver ny prikk bare sjekker klyngene i nabocellene (500 spots: O(n)).
+    // Merkene i utsnittet klynges først og alene, som før; merkene i margen (MARG, skjult i ro) etterpå og bare med
+    // hverandre, så en spot rett utenfor kanten aldri drar en synlig spot inn i en skjult klynge.
+    const inside = [], margin = [];
     const x0 = area.x + 10, x1 = area.x + area.w - 10, y0 = area.y + 10, y1 = area.y + area.h - 10;
+    const mw = area.w * MARG, mh = area.h * MARG;
     for(const p of spots){
       if(p.offMap) continue;
       const sc = Lag.toScreen(p.lat, p.lon);
-      if(sc.x < x0 || sc.x > x1 || sc.y < y0 || sc.y > y1) continue;
-      inside.push({p, x: sc.x, y: sc.y, v: valueOf(p)});
+      const inne = !(sc.x < x0 || sc.x > x1 || sc.y < y0 || sc.y > y1);
+      if(!inne && (sc.x < x0 - mw || sc.x > x1 + mw || sc.y < y0 - mh || sc.y > y1 + mh)) continue;
+      (inne ? inside : margin).push({p, x: sc.x, y: sc.y, v: valueOf(p)});
     }
-    const groups = [], grid = new Map();
+    const groups = [];
     const key = (cx, cy)=> cx * 100003 + cy;
-    for(const m of inside){
-      const cx = Math.floor(m.x / CLUSTER_PX), cy = Math.floor(m.y / CLUSTER_PX);
-      let g = null;
-      for(let dx = -1; dx <= 1 && !g; dx++) for(let dy = -1; dy <= 1 && !g; dy++){
-        const list = grid.get(key(cx + dx, cy + dy));
-        if(list) g = list.find(g=> Math.hypot(g.x - m.x, g.y - m.y) < CLUSTER_PX) || null;
+    for(const [list, utenfor] of [[inside, false], [margin, true]]){
+      const grid = new Map();
+      for(const m of list){
+        const cx = Math.floor(m.x / CLUSTER_PX), cy = Math.floor(m.y / CLUSTER_PX);
+        let g = null;
+        for(let dx = -1; dx <= 1 && !g; dx++) for(let dy = -1; dy <= 1 && !g; dy++){
+          const l = grid.get(key(cx + dx, cy + dy));
+          if(l) g = l.find(g=> Math.hypot(g.x - m.x, g.y - m.y) < CLUSTER_PX) || null;
+        }
+        if(g){ g.members.push(m); g.sx += m.x; g.sy += m.y; g.x = g.sx / g.members.length; g.y = g.sy / g.members.length; }
+        else { g = {x: m.x, y: m.y, sx: m.x, sy: m.y, members: [m], utenfor}; groups.push(g); const k = key(cx, cy); if(!grid.has(k)) grid.set(k, []); grid.get(k).push(g); }
       }
-      if(g){ g.members.push(m); g.sx += m.x; g.sy += m.y; g.x = g.sx / g.members.length; g.y = g.sy / g.members.length; }
-      else { g = {x: m.x, y: m.y, sx: m.x, sy: m.y, members: [m]}; groups.push(g); const k = key(cx, cy); if(!grid.has(k)) grid.set(k, []); grid.get(k).push(g); }
     }
     return groups;
   }
@@ -391,20 +428,26 @@
     }
     return out;
   }
+  const sider = new Map();   // id -> siden lappen sto på sist: prøves først, så lappene ikke bytter side når kartet stopper
   function draw(){
     if(!markersEl) return;
+    if(rafId){ cancelAnimationFrame(rafId); rafId = 0; }   // moveend tegner synkront: en ventende tegning er da gammel
     const t0 = performance.now();
+    klipp();
     kildePlass();   // før overlays(): lappene skal holde seg unna merket der det faktisk står
     const groups = clusters();
-    const html = [];
+    const html = [], lls = [];   // lls: hvor hvert element står på kartet (lnglat), i samme rekkefølge - flytt() leser dem
     const placed = [];   // lapper plassert, til kollisjonssjekk
     // hindre for lappene: merkene (skiva 26 px) og klyngeringer (30 px, med antallet 36 x 35), og det som ligger over kartet - kildemerket,
     // tids- og regionbrikkene og andre knapper (Theodor 16.10: kildemerket kolliderte med Farstadsanden-lappen på PC)
-    const dots = groups.map(g=> g.members.length > 1 ? {x: g.x - 15, y: g.y - 15, w: 36, h: 35} : {x: g.x - 13, y: g.y - 13, w: 26, h: 26});   // klyngen: ringen og indeksen nede til høyre (S62)
+    // Merker i margen (skjult i ro) stenger ikke for synlige lapper - de ble ikke tegnet før heller. Klyngeringer i margen gjør
+    // det, fordi de er store og står oppå lappen når de glir inn (feiljegeren 09.12.2026). Lappene i margen holder seg unna alt.
+    const dots = groups.map(g=> ({utenfor: g.utenfor && g.members.length === 1, ...(g.members.length > 1 ? {x: g.x - 15, y: g.y - 15, w: 36, h: 35} : {x: g.x - 13, y: g.y - 13, w: 26, h: 26})}));   // klyngen: ringen og indeksen nede til høyre (S62)
     dots.push(...overlays());
-    const hit = (r)=> placed.some(q=> r.x < q.x+q.w && r.x+r.w > q.x && r.y < q.y+q.h && r.y+r.h > q.y) || dots.some(q=> r.x < q.x+q.w && r.x+r.w > q.x && r.y < q.y+q.h && r.y+r.h > q.y);
-    // valgt først (beholder lappen), så høyest tall
-    const order = groups.map((g, i)=>({g, i})).sort((a, b)=> (b.g.members.some(m=>m.p.id===selected) ? 1 : 0) - (a.g.members.some(m=>m.p.id===selected) ? 1 : 0) || Math.max(...b.g.members.map(m=>m.v.srt!=null ? m.v.srt : m.v.st||0)) - Math.max(...a.g.members.map(m=>m.v.srt!=null ? m.v.srt : m.v.st||0)));   // srt: modellens tall i en mørk time (utforsk.js)
+    const over = (r, q)=> r.x < q.x+q.w && r.x+r.w > q.x && r.y < q.y+q.h && r.y+r.h > q.y;
+    const hit = (r, inne)=> placed.some(q=> over(r, q)) || dots.some(q=> !(inne && q.utenfor) && over(r, q));
+    // synlige før margen (MARG), så valgt (beholder lappen), så høyest tall
+    const order = groups.map((g, i)=>({g, i})).sort((a, b)=> (a.g.utenfor ? 1 : 0) - (b.g.utenfor ? 1 : 0) || (b.g.members.some(m=>m.p.id===selected) ? 1 : 0) - (a.g.members.some(m=>m.p.id===selected) ? 1 : 0) || Math.max(...b.g.members.map(m=>m.v.srt!=null ? m.v.srt : m.v.st||0)) - Math.max(...a.g.members.map(m=>m.v.srt!=null ? m.v.srt : m.v.st||0)));   // srt: modellens tall i en mørk time (utforsk.js)
     for(const {g} of order){
       if(g.members.length > 1){
         // ved likhet foretrekkes et medlem som ikke er forbudt (aria-teksten «beste …»); fargen er uansett beste st
@@ -414,7 +457,9 @@
         // liten indeks nede til høyre. Har ingen i klyngen tall (mørkt, mangler, forbud), er ringen tom - aldri en 0 som
         // ser ut som et poeng.
         const medTall = g.members.filter(m=> !m.v.rute), tall = medTall.length ? String(Math.min(5, Math.max(...medTall.map(m=> m.v.st || 0)))) : "";
-        html.push(`<button type="button" class="klynge r-${Math.min(5, best.v.st||0)}${tall ? "" : " uten-tall"}" style="transform:translate3d(${(g.x-22).toFixed(1)}px,${(g.y-22).toFixed(1)}px,0)" data-ids="${esc(ids)}" data-n="${g.members.length}" aria-label="${esc(`${g.members.length} spots, beste ${best.v.word || "–"}. Zoom inn`)}"><span class="ring"><b>${tall}</b></span><span class="ant" aria-hidden="true">${g.members.length}</span></button>`);
+        // klyngens midtpunkt er snittet av merkene på skjermen: uten rotasjon er det samme punkt på kartet ved all panorering og zoom
+        lls.push(map ? map.unproject([g.x, g.y]) : null);
+        html.push(`<button type="button" class="klynge r-${Math.min(5, best.v.st||0)}${tall ? "" : " uten-tall"}${g.utenfor ? " utenfor" : ""}" style="transform:translate3d(${(g.x-22).toFixed(1)}px,${(g.y-22).toFixed(1)}px,0)" data-ids="${esc(ids)}" data-n="${g.members.length}"${g.utenfor ? ' tabindex="-1" aria-hidden="true"' : ""} aria-label="${esc(`${g.members.length} spots, beste ${best.v.word || "–"}. Zoom inn`)}"><span class="ring"><b>${tall}</b></span><span class="ant" aria-hidden="true">${g.members.length}</span></button>`);
         continue;
       }
       const m = g.members[0], sel = m.p.id===selected;
@@ -423,22 +468,29 @@
       const txt = `${m.p.name} ${tall || (m.v.miss ? "–" : (m.v.word || ""))}`.replace(/\s+/g, " ").trim();
       const w = 10 + txt.length * ADV;
       const cands = [["right", m.x + GAP, m.y - PH/2], ["left", m.x - GAP - w, m.y - PH/2], ["over", m.x - w/2, m.y - GAP - PH - 2], ["under", m.x - w/2, m.y + GAP + 2]];
+      const forr = sider.get(m.p.id), fi = forr ? cands.findIndex(c=> c[0]===forr) : -1;
+      if(fi > 0) cands.unshift(cands.splice(fi, 1)[0]);
       let pos = null;
       for(const [side, x, y] of cands){
         const r = {x, y, w, h: PH};
-        if(x < area.x + 4 || x + w > area.x + area.w - 4 || y < area.y + 2 || y + PH > area.y + area.h - 2) continue;
-        if(hit(r)) continue;
+        // i margen (skjult i ro) kan lappen stå hvor som helst utenfor andre lapper og merker - den glir inn med merket
+        if(!g.utenfor && (x < area.x + 4 || x + w > area.x + area.w - 4 || y < area.y + 2 || y + PH > area.y + area.h - 2)) continue;
+        if(hit(r, !g.utenfor)) continue;
         pos = {side, r}; break;
       }
-      if(!pos && sel) pos = {side: "right", r: {x: Math.max(area.x + 4, Math.min(area.x + area.w - 4 - w, m.x + GAP)), y: m.y - PH/2, w, h: PH}};
+      if(pos) sider.set(m.p.id, pos.side);
+      if(!pos && sel && !g.utenfor) pos = {side: "right", r: {x: Math.max(area.x + 4, Math.min(area.x + area.w - 4 - w, m.x + GAP)), y: m.y - PH/2, w, h: PH}};
       if(pos) placed.push(pos.r);
-      html.push(`<button type="button" class="mk r-${Math.min(5, m.v.st||0)}${m.v.miss ? " miss" : ""}${sel ? " sel" : ""}${pos ? "" : " bare"}" style="transform:translate3d(${(m.x-22).toFixed(1)}px,${(m.y-22).toFixed(1)}px,0)" data-id="${esc(m.p.id)}" aria-label="${esc(m.v.aria || m.p.name)}" aria-pressed="${sel}">
+      lls.push([m.p.lon, m.p.lat]);
+      html.push(`<button type="button" class="mk r-${Math.min(5, m.v.st||0)}${m.v.miss ? " miss" : ""}${sel ? " sel" : ""}${pos ? "" : " bare"}${g.utenfor ? " utenfor" : ""}" style="transform:translate3d(${(m.x-22).toFixed(1)}px,${(m.y-22).toFixed(1)}px,0)" data-id="${esc(m.p.id)}"${g.utenfor ? ' tabindex="-1" aria-hidden="true"' : ""} aria-label="${esc(m.v.aria || m.p.name)}" aria-pressed="${sel}">
         <span class="mk-dot">${ringSvg(m.p.gap)}</span>${pos ? `<span class="mk-pill" style="left:${(pos.r.x - (m.x-22)).toFixed(1)}px;top:${(pos.r.y - (m.y-22)).toFixed(1)}px"><span class="nm">${esc(m.p.name)}</span>${tall ? `<span class="mk-tall">${tall}</span>` : ""}<span class="ord">${esc(m.v.miss ? "–" : (m.v.word || ""))}</span></span>` : ""}</button>`);
     }
     markersEl.innerHTML = html.join("");
+    [...markersEl.children].forEach((el, i)=>{ el._ll = lls[i]; });
+    if(map){ const ax = area.x + area.w / 2, ay = area.y + area.h / 2; tegnet = {zoom: map.getZoom(), anker: map.unproject([ax, ay]), ax, ay}; }
     markersEl.querySelectorAll(".mk").forEach(b=> b.onclick = ()=> onPick(b.dataset.id));
     markersEl.querySelectorAll(".klynge").forEach(b=> b.onclick = ()=> onCluster(b.dataset.ids.split(",")));
-    markersEl.dataset.clusters = String(groups.filter(g=>g.members.length > 1).length);
+    markersEl.dataset.clusters = String(groups.filter(g=>g.members.length > 1 && !g.utenfor).length);   // de synlige
     markersEl.dataset.ms = (performance.now() - t0).toFixed(1);   // testene måler klyngetiden her
   }
   function extentOf(ids){
