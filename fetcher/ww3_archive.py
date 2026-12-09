@@ -23,6 +23,7 @@ timer feil - testlaben ignorerer dem, og neste kjøring overskriver dem.
 Retningene er allerede "fra" (sea_surface_wave_from_direction, se
 ww3_explore.py) - ingen omregning."""
 import datetime as dt
+import gzip
 import json
 import os
 import re
@@ -57,7 +58,7 @@ def list_catalog(url):
     return files, refs
 
 
-FIELD_FILE = re.compile(r"^ww3_(\d{8})T(\d{2})Z\.nc$")
+FIELD_FILE = re.compile(r"^ww3_(?:4km_)?(\d{8})T(\d{2})Z\.nc$")   # latest: ww3_<t>.nc, arkivet: ww3_4km_<t>.nc
 
 
 def issue_time(name):
@@ -137,29 +138,51 @@ def latest_file():
     return f"{THREDDS}/dodsC/{path}", t0
 
 
-# Urimelige verdier (fyllverdier som 9,97e36, NaN) skal bli None - aldri et
+# Urimelige verdier (fyllverdier som -999 og 9,97e36, NaN) skal bli None - aldri et
 # tall som ser ut som en måling (grunnregelen). Grenser per variabeltype.
-LIMITS = {"h": (0.0, 30.0), "t": (1.0, 40.0), "d": (0.0, 360.0)}   # periode under 1 s = "0 s"-mønsteret, aldri gyldig
+# Høyde og vindstyrke må være OVER 0: en bokstavelig 0,0 er "kilden dekker ikke
+# punktet", ikke flatt hav (CLAUDE.md, grunnregelen, 09.12.2026).
+LIMITS = {"h": (0.0, 30.0), "t": (1.0, 40.0), "d": (0.0, 360.0), "w": (0.0, 60.0)}   # periode under 1 s = "0 s"-mønsteret, aldri gyldig
+STRICT_POSITIVE = ("h", "w")
+
+
+def var_kind(var):
+    if var in ("dir", "dp", "dd") or var.startswith("pdir"):
+        return "d"
+    if var in ("tp", "t01", "t02", "t0m1") or var.startswith(("ptp", "pt01c", "pt02c")):
+        return "t"
+    if var == "ff":
+        return "w"
+    return "h"
 
 
 def sane(var, value):
     if value is None or value != value:
         return None
-    kind = "d" if "dir" in var else ("t" if var in ("tp", "ptp0", "ptp1") else "h")
+    kind = var_kind(var)
     lo, hi = LIMITS[kind]
+    if kind in STRICT_POSITIVE and value <= lo:
+        return None
     return value if lo <= value <= hi else None
 
 
 def drop_empty_partitions(row):
     """En partisjon med periode None (eller 0, gjort til None i sane()) er
-    FRAVÆRENDE, ikke et svell på 0 m: da blir høyde og retning også None
-    (kontrollørens oppfølging 07.10.2026 - samme grunnregel som Unstad
-    'svell 0,0 m, periode 0 s')."""
+    FRAVÆRENDE, ikke et svell på 0 m: da blir høyde, retning og middelperiode
+    også None (kontrollørens oppfølging 07.10.2026 - samme grunnregel som
+    Unstad 'svell 0,0 m, periode 0 s'). Det samme når høyden mangler.
+    Vindretning uten vindstyrke er heller ingen måling."""
     for p in ("0", "1"):
-        if row.get("ptp" + p) is None:
-            row["phs" + p] = row["pdir" + p] = row["ptp" + p] = None
-    if row.get("tp") is None:
-        row["hs"] = row["dir"] = None
+        if row.get("ptp" + p) is None or ("phs" + p in row and row.get("phs" + p) is None):
+            for k in ("phs", "pdir", "ptp", "pt01c"):
+                if k + p in row:
+                    row[k + p] = None
+    if row.get("tp") is None or ("hs" in row and row.get("hs") is None):
+        for k in ("hs", "dir", "dp", "tp", "t01"):
+            if k in row:
+                row[k] = None
+    if "ff" in row and row.get("ff") is None:
+        row["dd"] = None
     return row
 
 
@@ -195,17 +218,39 @@ def index_of(axis, target):
     return None
 
 
-def fetch_point_hours(base_url, i, j, idx_from, idx_to):
-    """Rader (dict per time) for tidsindeksene idx_from..idx_to (inkl.)."""
+# Alt som lagres ved hver kjøring (oppgave 3, Theodors ja 09.12.2026): total
+# (hs, middelretning dir, topperetning dp, topperiode tp, middelperiode t01),
+# begge partisjonene i fila (0 = vindsjø, 1 = svell - rutenettfila har bare
+# disse to) med høyde/retning/topperiode/middelperiode, og modellvinden.
+RUN_VARS = ["hs", "dir", "dp", "tp", "t01",
+            "phs0", "pdir0", "ptp0", "pt01c0",
+            "phs1", "pdir1", "ptp1", "pt01c1",
+            "ff", "dd"]
+ROUND = {"h": 2, "t": 1, "d": 0, "w": 1}
+
+
+def rounded(var, value):
+    if value is None:
+        return None
+    r = round(value, ROUND[var_kind(var)])
+    return int(r) if ROUND[var_kind(var)] == 0 else r
+
+
+def fetch_point_hours(base_url, i, j, idx_from, idx_to, variables=None, compact=False):
+    """Rader (dict per time) for tidsindeksene idx_from..idx_to (inkl.).
+    `variables` (standard wx.VARS, som før) velger feltene; `compact` runder
+    til lagringspresisjon (høyde 2 desimaler, periode og vind 1, retning hel)."""
+    variables = variables or wx.VARS
     wx.BASE = base_url
-    expr = ",".join(f"{v}.{v}[{idx_from}:1:{idx_to}][{i}][{j}]" for v in wx.VARS)
+    expr = ",".join(f"{v}.{v}[{idx_from}:1:{idx_to}][{i}][{j}]" for v in variables)
     text = wx.fetch_ascii(expr)
     cols = {}
-    for v in wx.VARS:
+    for v in variables:
         rows = wx.parse_grid_block(text, v)
         cols[v] = [sane(v, r[0]) if r else None for r in rows]
     n = min(len(c) for c in cols.values())
-    return [drop_empty_partitions({v: (None if cols[v][k] is None else round(cols[v][k], 2)) for v in wx.VARS}) for k in range(n)]
+    rnd = (lambda v, x: rounded(v, x)) if compact else (lambda v, x: round(x, 2))
+    return [drop_empty_partitions({v: (None if cols[v][k] is None else rnd(v, cols[v][k])) for v in variables}) for k in range(n)]
 
 
 def load_points():
@@ -251,6 +296,157 @@ def write_archive(issued, file_url, spots_data):
         existing["spots"].setdefault(sid, {}).update(hours)
     path.write_text(json.dumps(existing, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return path
+
+
+# ---------------------------------------------------------------------------
+# Lagring ved hver «Hent varsel» (oppgave 3, Theodors ja 09.12.2026)
+# ---------------------------------------------------------------------------
+# Én fil per WW3-utstedelse (ikke per varselkjøring): data/ww3/runs/<utstedt>.json.gz.
+# Varselet kjører hver tredje time, WW3 kommer 2-4 ganger i døgnet - en kjøring
+# som finner utstedelsen allerede lagret, leser den fra disk og henter bare spots
+# som mangler. Kompakt: én liste per time i RUN_VARS-rekkefølge, gzip.
+RUNS_DIR = ROOT / "data" / "ww3" / "runs"
+STORE_HOURS = 66
+
+
+def run_path(issued, runs_dir=None):
+    return Path(runs_dir or RUNS_DIR) / f"{issued:%Y-%m-%dT%H}.json.gz"
+
+
+def load_run(issued, runs_dir=None):
+    """{spot_id: {"<t UTC>": {felt: verdi}}} for en lagret utstedelse, eller {}."""
+    path = run_path(issued, runs_dir)
+    if not path.exists():
+        return {}
+    try:
+        d = json.loads(gzip.decompress(path.read_bytes()).decode("utf-8"))
+    except Exception as e:
+        print(f"  WW3-lager {path.name} kunne ikke leses: {e}")
+        return {}
+    fields, out = d["fields"], {}
+    for sid, sp in d.get("spots", {}).items():
+        t0 = dt.datetime.strptime(sp["start"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=dt.timezone.utc)
+        out[sid] = {hour_key(t0 + dt.timedelta(hours=k)): dict(zip(fields, row)) for k, row in enumerate(sp["rows"])}
+    return out
+
+
+def write_run(issued, file_url, spot_hours, points, runs_dir=None):
+    """Skriver/oppdaterer lageret for én utstedelse. spot_hours = {spot_id:
+    {"<t UTC>": rad}} med påfølgende hele timer. Manglende verdier er null
+    (None), aldri 0. Returnerer stien."""
+    path = run_path(issued, runs_dir)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    spots = {}
+    for sid, hours in sorted(spot_hours.items()):
+        if not hours:
+            continue
+        keys = sorted(hours)
+        p = points.get(sid, {})
+        spots[sid] = {"start": keys[0], "point": [p.get("lat"), p.get("lon")], "dist_km": p.get("dist_km"),
+                      "rows": [[hours[k].get(v) for v in RUN_VARS] for k in keys]}
+    doc = {"issued": issued.isoformat(), "file": file_url, "fields": RUN_VARS, "time_axis_verified": True,
+           "note": "Retninger er fra-retninger. 0 = vindsjø, 1 = svell. null = mangler (aldri 0).", "spots": spots}
+    raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    path.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+    return path
+
+
+def store_latest(spots, deadline, url=None, t0=None, axis=None, points=None, runs_dir=None, fetch=None, clock=time.monotonic):
+    """Henter (eller leser fra lageret) WW3 for siste utstedelse for alle
+    `spots` (dicts med "id"), STORE_HOURS timer fra utstedelsen, og lagrer.
+    Returnerer (url, t0, {spot_id: {t: rad}}, notater). Spots som ikke rekkes
+    før `deadline` (monotonic) får et notat, ikke tall. Kaster aldri for en
+    enkelt spot - kalleren pakker hele kallet i try/except."""
+    if url is None:
+        url, t0 = latest_file()
+    if axis is None:
+        axis = time_axis(url)
+    k0 = index_of(axis, t0)
+    if k0 is None:
+        raise RuntimeError("utstedelsestiden finnes ikke i tidsaksen")
+    pts = load_points() if points is None else points
+    fetch = fetch or fetch_point_hours
+    have = load_run(t0, runs_dir)
+    k1 = min(k0 + STORE_HOURS - 1, len(axis) - 1)
+    out, notes, new = {}, [], 0
+    for s in spots:
+        sid = s["id"]
+        if sid in have and len(have[sid]) >= k1 - k0 + 1:
+            out[sid] = have[sid]
+            continue
+        if clock() > deadline:
+            notes.append((sid, "tidsgrense nådd"))
+            continue
+        p = pts.get(sid)
+        if not p:
+            notes.append((sid, "ingen WW3-punkt i data/ww3/points.json"))
+            continue
+        try:
+            rows = fetch(url, p["i"], p["j"], k0, k1, variables=RUN_VARS, compact=True)
+            out[sid] = {hour_key(axis[k0 + k]): rows[k] for k in range(len(rows))}
+            new += 1
+        except Exception as e:
+            notes.append((sid, f"feil: {str(e)[:100]}"))
+    if new:
+        merged = {**have, **out}
+        write_run(t0, url, merged, pts, runs_dir)
+    return url, t0, out, notes
+
+
+# ---------------------------------------------------------------------------
+# Fasitdatoer fra thredds-arkivet (oppgave 3): hele døgnet, time for time
+# ---------------------------------------------------------------------------
+ARCHIVE_FILES = f"{THREDDS}/dodsC/ww3_4km_archive_files"
+
+
+def archive_url(issued):
+    return f"{ARCHIVE_FILES}/{issued:%Y/%m/%d}/ww3_4km_{issued:%Y%m%dT%H}Z.nc"
+
+
+def backfill_day(day, spot_ids, pts):
+    """WW3 for hele døgnet `day` (date, UTC) time for time for spot_ids, fra
+    arkivfila utstedt kl. 00Z samme dag (ellers 18Z eller 12Z dagen før, som
+    også dekker 00-23). Skriver til data/ww3/archive/<utstedt>.json (samme format som
+    testlaben leser, med alle RUN_VARS). Returnerer (utstedt, antall timer
+    per spot) eller (None, grunn)."""
+    start = dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc)
+    wx.TIMEOUT_S = max(wx.TIMEOUT_S, 240)   # bare i arkivhentingen - varselkjøringen beholder 60 s
+    tried = []
+    for issued in (start, start - dt.timedelta(hours=6), start - dt.timedelta(hours=12)):
+        url = archive_url(issued)
+        try:
+            axis = time_axis(url)
+        except Exception as e:
+            tried.append(f"{issued:%Y-%m-%dT%H}Z: {str(e)[:60]}")
+            continue
+        ka, kb = index_of(axis, start), index_of(axis, start + dt.timedelta(hours=23))
+        if ka is None or kb is None:
+            tried.append(f"{issued:%Y-%m-%dT%H}Z: dekker ikke hele døgnet")
+            continue
+        data, counts = {}, {}
+        for sid in spot_ids:
+            p = pts.get(sid)
+            if not p:
+                counts[sid] = "intet punkt"
+                continue
+            for attempt in range(3):
+                try:
+                    rows = fetch_point_hours(url, p["i"], p["j"], ka, kb, variables=RUN_VARS, compact=True)
+                    break
+                except Exception as e:
+                    rows = None
+                    err = str(e)[:60]
+                    if attempt < 2:
+                        time.sleep(5)
+            if rows is None:
+                counts[sid] = f"feil: {err}"
+                continue
+            data[sid] = {hour_key(axis[ka + k]): {**rows[k], "point": [p["lat"], p["lon"]], "dist_km": p["dist_km"]} for k in range(len(rows))}
+            counts[sid] = len(rows)
+        if data:
+            write_archive(issued, url, data)
+        return issued, counts
+    return None, "; ".join(tried)
 
 
 def main():
