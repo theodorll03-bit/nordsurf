@@ -1115,8 +1115,10 @@ def ww3_systems(hour):
     out = []
     for p in WW3_PARTITIONS:
         h, tp, d = w.get("phs" + p), w.get("ptp" + p), w.get("pdir" + p)
+        if h is None and tp is None and d is None:
+            continue   # partisjonen er ekte fraværende i kilden
         if h is None or tp is None or d is None or h <= 0 or tp <= 0:
-            continue
+            return []   # kontrolløren 10.12: et halvt system er et datahull - da gjelder ikke modellen (aldri «bare vindsjø»)
         out.append({"part": p, "h": h, "tp": tp, "t": WW3_TP_TO_T * tp, "dir": d})
     return out
 
@@ -2579,6 +2581,7 @@ def rate(hour, spot, _long_sea=True):
     if ww3 is not None:
         hb, surf_factor, low_hs = ww3["hb"], ww3["k"], False
         hb_damping = 1.0
+        reserve_cap_used = False   # kontrolløren 10.12: taket i reserven er GFS-regning, skal ikke blandes med WW3-høyden
         surf_height = ww3["surf_height"]
     surf_height_sets = None if surf_height is None else surf_height * SURF_SETS_FACTOR
 
@@ -2589,7 +2592,8 @@ def rate(hour, spot, _long_sea=True):
     if reserve_cap_used and hb_fri is not None:
         hs = min(hs, height_score(hb_fri * surf_factor, spot))
     ps = period_score(period)
-    ds = direction_score(hour.get("dir_offshore"), spot, source)
+    # kontrolløren 10.12: WW3-høyden har allerede eksponeringen per system i seg - ingen retningsstraff en gang til
+    ds = 1.0 if ww3 is not None else direction_score(hour.get("dir_offshore"), spot, source)
     score = hs * ps * ds
     potential = min(4, int(5 * score + 1e-9))  # rund ned; 5 gis bare av porten (five_star_swell_gate, under)
 
@@ -3002,6 +3006,7 @@ def rate(hour, spot, _long_sea=True):
     # læringen leser den. Samme praksis som surf_height_shadow og total_model. Det sier bare at regelen traff uten
     # å gi flere poeng, ingenting om spoten som ikke alt står i timen.
     if ww3 is not None:   # prototype: bare når bryteren er på og timen har WW3-tall
+        result["height_model"] = "ww3"   # kontrolløren 10.12: surf_factor-læringen skal hoppe over disse timene
         result["ww3_height"] = {"k": ww3["k"], "hb": round(ww3["hb"], 2), "swell_share": ww3["swell_share"] and round(ww3["swell_share"], 2),
                                 "systems": [{x: (round(s[x], 2) if isinstance(s[x], float) else s[x]) for x in ("part", "h", "tp", "dir", "exposure", "hb")}
                                             for s in ww3["systems"]]}

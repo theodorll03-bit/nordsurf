@@ -46,7 +46,8 @@ W = {"phs0": 0.6, "ptp0": 4.6, "pdir0": 236.0, "phs1": 3.45, "ptp1": 15.7, "pdir
 
 # 2. Systemene: manglende felt er fraværende, aldri 0 m
 ok(len(rating.ww3_systems({"ww3": W})) == 2, "to partisjoner")
-ok(len(rating.ww3_systems({"ww3": dict(W, ptp0=None)})) == 1, "partisjon uten periode er fraværende")
+ok(len(rating.ww3_systems({"ww3": dict(W, phs0=None, ptp0=None, pdir0=None)})) == 1, "partisjon uten alle felt er fraværende")
+ok(rating.ww3_systems({"ww3": dict(W, ptp1=None)}) == [], "halvt svellsystem er et datahull: modellen gjelder ikke (aldri «bare vindsjø»)")
 ok(rating.ww3_systems({"ww3": {}}) == [] and rating.ww3_systems({}) == [], "ingen WW3-tall: ingen systemer")
 with on():
     ok(rating.ww3_height({}, U) is None, "uten WW3-tall gjelder modellen ikke (main-regningen står)")
