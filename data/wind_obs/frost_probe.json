@@ -1,0 +1,3516 @@
+{
+ "eggum": {
+  "source": [
+   {
+    "@type": "SensorSystem",
+    "id": "SN85470",
+    "name": "KONGSMARKA",
+    "shortName": "Kongsmarka",
+    "country": "Norge",
+    "countryCode": "NO",
+    "geometry": {
+     "@type": "Point",
+     "coordinates": [
+      14.4793,
+      68.2417
+     ],
+     "nearest": false
+    },
+    "masl": 29,
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "county": "NORDLAND",
+    "countyId": 18,
+    "municipality": "VÅGAN",
+    "municipalityId": 1865,
+    "ontologyId": 0,
+    "stationHolders": [
+     "LOFOTKRAFT PRODUKSJON AS"
+    ],
+    "wigosId": "0-578-0-85470"
+   }
+  ],
+  "available": [
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1Y",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P1Y)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P1Y)&timeoffsets=PT6H&timeresolutions=P1Y&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1Y",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P1Y 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P1Y 1961_1990)&timeoffsets=PT6H&timeresolutions=P1Y&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1992-12-31T00:00:00.000Z",
+    "validTo": "2006-07-31T00:00:00.000Z",
+    "timeOffset": "PT0H",
+    "timeResolution": "PT6H",
+    "timeSeriesId": 0,
+    "elementId": "over_time(weather_class1_primary_significance_intensity PT6H)",
+    "unit": "code",
+    "codeTable": "weather_class1_intensity",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1992-12-31T00:00:00.000Z/2006-07-31T00:00:00.000Z&elements=over_time(weather_class1_primary_significance_intensity PT6H)&timeoffsets=PT0H&timeresolutions=PT6H&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "1993-09-30T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "max(snow_coverage_type P1M)",
+    "unit": "code",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/1993-09-30T00:00:00.000Z&elements=max(snow_coverage_type P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2001-10-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P1M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2001-10-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2020-04-01T00:00:00.000Z",
+    "timeOffset": "PT18H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P1M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2020-04-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P1M)&timeoffsets=PT18H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2006-07-03T00:00:00.000Z",
+    "validTo": "2006-07-31T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "over_time(precipitation_class1 P1D)",
+    "unit": "code",
+    "codeTable": "weather_class1_significance",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2006-07-03T00:00:00.000Z/2006-07-31T00:00:00.000Z&elements=over_time(precipitation_class1 P1D)&timeoffsets=PT6H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P6M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P6M 1991_2020)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P6M 1991_2020)&timeoffsets=PT6H&timeresolutions=P6M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1Y",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount P6M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount P6M)&timeoffsets=PT6H&timeresolutions=P1Y&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "1993-09-30T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "min(snow_coverage_type P1M)",
+    "unit": "code",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/1993-09-30T00:00:00.000Z&elements=min(snow_coverage_type P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P3M",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount P3M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount P3M)&timeoffsets=PT6H&timeresolutions=P3M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "1993-09-30T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "min(surface_snow_thickness P1M)",
+    "unit": "cm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/1993-09-30T00:00:00.000Z&elements=min(surface_snow_thickness P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P3M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P3M 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P3M 1961_1990)&timeoffsets=PT6H&timeresolutions=P3M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2024-09-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P30D)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2024-09-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P30D)&timeoffsets=PT6H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2001-10-01T00:00:00.000Z",
+    "timeOffset": "PT0H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "number_of_days_gte(sum(precipitation_amount P1D) P1M 1.0)",
+    "unit": "number of",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2001-10-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=number_of_days_gte(sum(precipitation_amount P1D) P1M 1.0)&timeoffsets=PT0H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1Y",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P1Y 1991_2020)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P1Y 1991_2020)&timeoffsets=PT6H&timeresolutions=P1Y&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P6M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P6M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P6M)&timeoffsets=PT6H&timeresolutions=P6M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2011-12-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "max(sum(precipitation_amount P1D) P1M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2011-12-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=max(sum(precipitation_amount P1D) P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P3M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P3M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P3M)&timeoffsets=PT6H&timeresolutions=P3M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2001-10-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P1M 1991_2020)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2001-10-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P1M 1991_2020)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount P1M)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "2020-03-31T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "surface_snow_thickness",
+    "unit": "cm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/2020-03-31T00:00:00.000Z&elements=surface_snow_thickness&timeoffsets=PT6H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "2020-03-31T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "snow_coverage_type",
+    "unit": "code",
+    "codeTable": "snow_cover_code",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/2020-03-31T00:00:00.000Z&elements=snow_coverage_type&timeoffsets=PT6H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2001-10-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P1M 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2001-10-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P1M 1961_1990)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P6M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P6M 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P6M 1961_1990)&timeoffsets=PT6H&timeresolutions=P6M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2020-03-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "PT12H",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount PT12H)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2020-03-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount PT12H)&timeoffsets=PT6H&timeresolutions=PT12H&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount_anomaly P1M 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount_anomaly P1M 1961_1990)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2006-07-03T00:00:00.000Z",
+    "validTo": "2006-07-31T00:00:00.000Z",
+    "timeOffset": "PT0H",
+    "timeResolution": "PT6H",
+    "timeSeriesId": 0,
+    "elementId": "over_time(weather_class1_primary_significance PT6H)",
+    "unit": "code",
+    "codeTable": "weather_class1_significance",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2006-07-03T00:00:00.000Z/2006-07-31T00:00:00.000Z&elements=over_time(weather_class1_primary_significance PT6H)&timeoffsets=PT0H&timeresolutions=PT6H&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P3M",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount_anomaly P3M 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount_anomaly P3M 1961_1990)&timeoffsets=PT6H&timeresolutions=P3M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P3M",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount_anomaly P3M 1991_2020)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount_anomaly P3M 1991_2020)&timeoffsets=PT6H&timeresolutions=P3M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2020-03-01T00:00:00.000Z",
+    "timeOffset": "PT0H",
+    "timeResolution": "PT1H",
+    "timeSeriesId": 0,
+    "elementId": "accumulated(precipitation_amount)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2020-03-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=accumulated(precipitation_amount)&timeoffsets=PT0H&timeresolutions=PT1H&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1Y",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount_anomaly P1Y 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount_anomaly P1Y 1961_1990)&timeoffsets=PT6H&timeresolutions=P1Y&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1Y",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount P1Y)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount P1Y)&timeoffsets=PT6H&timeresolutions=P1Y&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-01T00:00:00.000Z",
+    "timeOffset": "PT0H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "over_time(sum(time_of_maximum_precipitation_amount P1D) P1M)",
+    "unit": "Date",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=over_time(sum(time_of_maximum_precipitation_amount P1D) P1M)&timeoffsets=PT0H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "1993-09-30T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "mean(snow_coverage_type P1M)",
+    "unit": "code",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/1993-09-30T00:00:00.000Z&elements=mean(snow_coverage_type P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "2011-11-30T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "sum_over_undefined_period(precipitation_amount)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/2011-11-30T00:00:00.000Z&elements=sum_over_undefined_period(precipitation_amount)&timeoffsets=PT6H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2005-01-03T00:00:00.000Z",
+    "validTo": "2005-01-31T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "PT1H",
+    "timeSeriesId": 0,
+    "elementId": "sum_over_undefined_period(precipitation_amount)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2005-01-03T00:00:00.000Z/2005-01-31T00:00:00.000Z&elements=sum_over_undefined_period(precipitation_amount)&timeoffsets=PT6H&timeresolutions=PT1H&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2011-12-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P1D)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2011-12-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P1D)&timeoffsets=PT6H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2020-03-02T00:00:00.000Z",
+    "timeOffset": "PT18H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "sum(precipitation_amount P1D)",
+    "unit": "mm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2020-03-02T00:00:00.000Z/9999-12-31T23:59:59Z&elements=sum(precipitation_amount P1D)&timeoffsets=PT18H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2006-07-03T00:00:00.000Z",
+    "validTo": "2006-07-31T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1D",
+    "timeSeriesId": 0,
+    "elementId": "over_time(precipitation_type P1D)",
+    "unit": "code",
+    "codeTable": "weather_class1_significance",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2006-07-03T00:00:00.000Z/2006-07-31T00:00:00.000Z&elements=over_time(precipitation_type P1D)&timeoffsets=PT6H&timeresolutions=P1D&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "2018-07-01T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1Y",
+    "timeSeriesId": 0,
+    "elementId": "best_estimate_sum(precipitation_amount_anomaly P6M 1961_1990)",
+    "unit": "percent",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=2018-07-01T00:00:00.000Z/9999-12-31T23:59:59Z&elements=best_estimate_sum(precipitation_amount_anomaly P6M 1961_1990)&timeoffsets=PT6H&timeresolutions=P1Y&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "1993-09-30T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "max(surface_snow_thickness P1M)",
+    "unit": "cm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/1993-09-30T00:00:00.000Z&elements=max(surface_snow_thickness P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1978-10-01T00:00:00.000Z",
+    "validTo": "1993-09-30T00:00:00.000Z",
+    "timeOffset": "PT6H",
+    "timeResolution": "P1M",
+    "timeSeriesId": 0,
+    "elementId": "mean(surface_snow_thickness P1M)",
+    "unit": "cm",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1978-10-01T00:00:00.000Z/1993-09-30T00:00:00.000Z&elements=mean(surface_snow_thickness P1M)&timeoffsets=PT6H&timeresolutions=P1M&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1992-12-31T00:00:00.000Z",
+    "validTo": "2004-12-31T00:00:00.000Z",
+    "timeOffset": "PT0H",
+    "timeResolution": "PT6H",
+    "timeSeriesId": 0,
+    "elementId": "over_time(weather_class1_tertiary_significance_intensity PT6H)",
+    "unit": "code",
+    "codeTable": "weather_class1_intensity",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1992-12-31T00:00:00.000Z/2004-12-31T00:00:00.000Z&elements=over_time(weather_class1_tertiary_significance_intensity PT6H)&timeoffsets=PT0H&timeresolutions=PT6H&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   },
+   {
+    "sourceId": "SN85470:0",
+    "validFrom": "1992-12-31T00:00:00.000Z",
+    "validTo": "2004-12-31T00:00:00.000Z",
+    "timeOffset": "PT0H",
+    "timeResolution": "PT6H",
+    "timeSeriesId": 0,
+    "elementId": "over_time(weather_class1_secondary_significance_intensity PT6H)",
+    "unit": "code",
+    "codeTable": "weather_class1_intensity",
+    "performanceCategory": "C",
+    "exposureCategory": "2",
+    "status": "Authoritative",
+    "uri": "https://frost.met.no/observations/v0.jsonld?sources=SN85470:0&referencetime=1992-12-31T00:00:00.000Z/2004-12-31T00:00:00.000Z&elements=over_time(weather_class1_secondary_significance_intensity PT6H)&timeoffsets=PT0H&timeresolutions=PT6H&timeseriesids=0&performancecategories=C&exposurecategories=2"
+   }
+  ]
+ },
+ "spots": {
+  "unstad": [
+   {
+    "id": "SN86090",
+    "name": "VESTVÅGØY - HAGVÅGEN",
+    "km": 8.4,
+    "masl": 2,
+    "lat": 68.256386,
+    "lon": 13.781393,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VESTVÅGØY"
+   },
+   {
+    "id": "SN85560",
+    "name": "LEKNES LUFTHAVN",
+    "km": 12.7,
+    "masl": 26,
+    "lat": 68.1557873,
+    "lon": 13.61214,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "VESTVÅGØY"
+   },
+   {
+    "id": "SN85545",
+    "name": "LEKNES NORD",
+    "km": 13.3,
+    "masl": 15,
+    "lat": 68.15,
+    "lon": 13.6,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VESTVÅGØY"
+   },
+   {
+    "id": "SN85535",
+    "name": "LEKNES - FYGLE",
+    "km": 14.1,
+    "masl": 3,
+    "lat": 68.143858,
+    "lon": 13.632097,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VESTVÅGØY"
+   },
+   {
+    "id": "SN85582",
+    "name": "VESTVÅGØY - GRAVDAL",
+    "km": 17.1,
+    "masl": 5,
+    "lat": 68.115557,
+    "lon": 13.559953,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VESTVÅGØY"
+   },
+   {
+    "id": "SN86290",
+    "name": "GIMSØY - ÅRRSTRANDA",
+    "km": 22.3,
+    "masl": 9,
+    "lat": 68.3052,
+    "lon": 14.113,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN86310",
+    "name": "GIMSØY - OSAN",
+    "km": 25.4,
+    "masl": 5,
+    "lat": 68.327,
+    "lon": 14.1777,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN85480",
+    "name": "E10 GIMSØYSTRAUMEN BRU",
+    "km": 27.6,
+    "masl": 20,
+    "lat": 68.26283,
+    "lon": 14.24983,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN85640",
+    "name": "E10 KÅKERN BRU",
+    "km": 32.4,
+    "masl": 23,
+    "lat": 68.0185,
+    "lon": 13.18033,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "FLAKSTAD"
+   },
+   {
+    "id": "SN85470",
+    "name": "KONGSMARKA",
+    "km": 37.1,
+    "masl": 29,
+    "lat": 68.2417,
+    "lon": 14.4793,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN85645",
+    "name": "E10 AKKARVIKA",
+    "km": 38.4,
+    "masl": 54,
+    "lat": 67.9627,
+    "lon": 13.1543,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "MOSKENES"
+   },
+   {
+    "id": "SN85440",
+    "name": "KVITFOSSEN I VÅGAN",
+    "km": 44.5,
+    "masl": 3,
+    "lat": 68.3267,
+    "lon": 14.6522,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN85450",
+    "name": "SVOLVÆR LUFTHAVN",
+    "km": 44.8,
+    "masl": 9,
+    "lat": 68.2415652,
+    "lon": 14.6654748,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN85448",
+    "name": "SVOLVÆR LH - NORD",
+    "km": 45.0,
+    "masl": 3,
+    "lat": 68.2458,
+    "lon": 14.6712,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN85451",
+    "name": "SVOLVÆR LH - TEISTHAUGAN",
+    "km": 45.1,
+    "masl": 45,
+    "lat": 68.25956,
+    "lon": 14.67639,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN85380",
+    "name": "SKROVA FYR",
+    "km": 45.9,
+    "masl": 14,
+    "lat": 68.1535,
+    "lon": 14.6485,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "NORDLAND",
+    "municipality": "VÅGAN"
+   },
+   {
+    "id": "SN86740",
+    "name": "BØ I VESTERÅLEN III",
+    "km": 51.3,
+    "masl": 8,
+    "lat": 68.6072,
+    "lon": 14.4347,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "NORDLAND",
+    "municipality": "BØ"
+   },
+   {
+    "id": "SN86810",
+    "name": "FV7656 BØ",
+    "km": 67.9,
+    "masl": 8,
+    "lat": 68.781,
+    "lon": 14.48983,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "BØ"
+   },
+   {
+    "id": "SN86598",
+    "name": "STOKMARKNES LH - VEST",
+    "km": 68.1,
+    "masl": 3,
+    "lat": 68.5813,
+    "lon": 15.0147,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "HADSEL"
+   },
+   {
+    "id": "SN86600",
+    "name": "STOKMARKNES LH - SKAGEN",
+    "km": 68.6,
+    "masl": 3,
+    "lat": 68.5801001,
+    "lon": 15.0289351,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "HADSEL"
+   },
+   {
+    "id": "SN83300",
+    "name": "STEIGEN",
+    "km": 74.2,
+    "masl": 31,
+    "lat": 67.9225693,
+    "lon": 15.1105066,
+    "series": [],
+    "county": "NORDLAND",
+    "municipality": "STEIGEN"
+   },
+   {
+    "id": "SN85840",
+    "name": "VÆRØY HELIPORT",
+    "km": 77.3,
+    "masl": 4,
+    "lat": 67.6527,
+    "lon": 12.7228,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "VÆRØY"
+   },
+   {
+    "id": "SN83280",
+    "name": "FV835 ENGELØYBRUA",
+    "km": 78.0,
+    "masl": 20,
+    "lat": 67.90283,
+    "lon": 15.18267,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "STEIGEN"
+   },
+   {
+    "id": "SN20932",
+    "name": "VESTFJORDEN",
+    "km": 78.1,
+    "masl": 0,
+    "lat": 68.2252,
+    "lon": 15.4733,
+    "series": [],
+    "county": "NORSKEHAVET",
+    "municipality": "NORSKEHAVET"
+   },
+   {
+    "id": "SN86520",
+    "name": "SORTLAND - KLEIVA",
+    "km": 81.3,
+    "masl": 14,
+    "lat": 68.6481059,
+    "lon": 15.2832298,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "NORDLAND",
+    "municipality": "SORTLAND"
+   }
+  ],
+  "farstadsanden": [
+   {
+    "id": "SN62700",
+    "name": "HUSTADVATN",
+    "km": 9.7,
+    "masl": 80,
+    "lat": 62.9087,
+    "lon": 7.2436,
+    "series": [],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "HUSTADVIKA"
+   },
+   {
+    "id": "SN62860",
+    "name": "FV64 ATLANTERHAVSVEGEN",
+    "km": 10.1,
+    "masl": 7,
+    "lat": 63.01517,
+    "lon": 7.34,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "HUSTADVIKA"
+   },
+   {
+    "id": "SN62900",
+    "name": "EIDE PÅ NORDMØRE",
+    "km": 16.0,
+    "masl": 49,
+    "lat": 62.8909,
+    "lon": 7.3896,
+    "series": [],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "HUSTADVIKA"
+   },
+   {
+    "id": "SN62260",
+    "name": "FV64 ÅRØDALEN",
+    "km": 25.2,
+    "masl": 114,
+    "lat": 62.76578,
+    "lon": 7.276205,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN62295",
+    "name": "MOLDE - HINDALSRØRA",
+    "km": 25.6,
+    "masl": 258,
+    "lat": 62.756,
+    "lon": 7.2088,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN62270",
+    "name": "MOLDE LUFTHAVN",
+    "km": 27.4,
+    "masl": 3,
+    "lat": 62.7443,
+    "lon": 7.2617,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN62290",
+    "name": "MOLDE - NØISOMHED",
+    "km": 27.4,
+    "masl": 5,
+    "lat": 62.7413,
+    "lon": 7.2275,
+    "series": [],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN62230",
+    "name": "E39 HJELLSET",
+    "km": 27.8,
+    "masl": 102,
+    "lat": 62.7770207,
+    "lon": 7.4546191,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN64190",
+    "name": "FREI - RÅBUKTA",
+    "km": 28.8,
+    "masl": 9,
+    "lat": 63.0297,
+    "lon": 7.7137,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "KRISTIANSUND"
+   },
+   {
+    "id": "SN62200",
+    "name": "E39 FURSETFJELLET",
+    "km": 28.9,
+    "masl": 210,
+    "lat": 62.8275,
+    "lon": 7.60483,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN62950",
+    "name": "E39 GJEMNESSUNDBRUA",
+    "km": 31.8,
+    "masl": 43,
+    "lat": 62.97117,
+    "lon": 7.77933,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "GJEMNES"
+   },
+   {
+    "id": "SN64300",
+    "name": "KRISTIANSUND - KARIHOLA",
+    "km": 31.9,
+    "masl": 5,
+    "lat": 63.1257,
+    "lon": 7.7027,
+    "series": [],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "KRISTIANSUND"
+   },
+   {
+    "id": "SN62480",
+    "name": "ONA II",
+    "km": 34.1,
+    "masl": 20,
+    "lat": 62.8585,
+    "lon": 6.5378,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "ÅLESUND"
+   },
+   {
+    "id": "SN62160",
+    "name": "ISTAD KRAFTSTASJON",
+    "km": 34.3,
+    "masl": 20,
+    "lat": 62.805,
+    "lon": 7.7002,
+    "series": [],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN64242",
+    "name": "RV70 FREI",
+    "km": 34.5,
+    "masl": 40,
+    "lat": 63.08567,
+    "lon": 7.79783,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "KRISTIANSUND"
+   },
+   {
+    "id": "SN61190",
+    "name": "VEØYFJORDEN - SETERNESET",
+    "km": 35.7,
+    "masl": 11,
+    "lat": 62.67312,
+    "lon": 7.31282,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   },
+   {
+    "id": "SN64330",
+    "name": "KRISTIANSUND LUFTHAVN",
+    "km": 36.2,
+    "masl": 62,
+    "lat": 63.1093,
+    "lon": 7.8158,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "KRISTIANSUND"
+   },
+   {
+    "id": "SN64335",
+    "name": "KRISTIANSUND LH - KVERNBERGET 200MOH",
+    "km": 36.4,
+    "masl": 200,
+    "lat": 63.11862,
+    "lon": 7.8106,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "KRISTIANSUND"
+   },
+   {
+    "id": "SN62450",
+    "name": "FINNØYA FERJEKAI",
+    "km": 38.2,
+    "masl": 5,
+    "lat": 62.8042,
+    "lon": 6.50905,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "ÅLESUND"
+   },
+   {
+    "id": "SN62980",
+    "name": "GJEMNES - REINSFJELLET",
+    "km": 39.6,
+    "masl": 990,
+    "lat": 62.93,
+    "lon": 7.925,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "GJEMNES"
+   },
+   {
+    "id": "SN61064",
+    "name": "VESTNES - RÅDHUSET",
+    "km": 40.6,
+    "masl": 30,
+    "lat": 62.6213,
+    "lon": 7.0903,
+    "series": [],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "VESTNES"
+   },
+   {
+    "id": "SN61065",
+    "name": "E136 TRESFJORDBRUA",
+    "km": 41.6,
+    "masl": 20,
+    "lat": 62.6112,
+    "lon": 7.1135,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "VESTNES"
+   },
+   {
+    "id": "SN61060",
+    "name": "REKDAL",
+    "km": 42.2,
+    "masl": 43,
+    "lat": 62.6512,
+    "lon": 6.7552,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "VESTNES"
+   },
+   {
+    "id": "SN61062",
+    "name": "TOMREFJORD",
+    "km": 43.7,
+    "masl": 3,
+    "lat": 62.6062,
+    "lon": 6.9247,
+    "series": [],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "VESTNES"
+   },
+   {
+    "id": "SN61880",
+    "name": "FV62 TJELLEKLEIVA",
+    "km": 44.3,
+    "masl": 179,
+    "lat": 62.77267,
+    "lon": 7.88933,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "MØRE OG ROMSDAL",
+    "municipality": "MOLDE"
+   }
+  ],
+  "grotfjord": [
+   {
+    "id": "SN90270",
+    "name": "KLOKKARELVOSEN",
+    "km": 10.1,
+    "masl": 17,
+    "lat": 69.70997,
+    "lon": 18.36352,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90491",
+    "name": "TROMSØ LH - STORKJØLEN",
+    "km": 10.9,
+    "masl": 790,
+    "lat": 69.7333,
+    "lon": 18.7875,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90295",
+    "name": "SESSØYA",
+    "km": 11.4,
+    "masl": 12,
+    "lat": 69.75,
+    "lon": 18.25,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90560",
+    "name": "KVALØYSLETTA",
+    "km": 15.9,
+    "masl": 63,
+    "lat": 69.6988,
+    "lon": 18.8772,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90490",
+    "name": "TROMSØ - LANGNES",
+    "km": 18.5,
+    "masl": 8,
+    "lat": 69.6767,
+    "lon": 18.9133,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90285",
+    "name": "SØRE ANGSTAURSUNDET",
+    "km": 18.9,
+    "masl": 13,
+    "lat": 69.66217,
+    "lon": 18.17845,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90495",
+    "name": "STAKKEVOLLAN",
+    "km": 19.6,
+    "masl": 80,
+    "lat": 69.6942,
+    "lon": 18.982,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90400",
+    "name": "TROMSØ - HOLT",
+    "km": 20.0,
+    "masl": 20,
+    "lat": 69.6538,
+    "lon": 18.9095,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90612",
+    "name": "RINGVASSØYA - DAMVATNET",
+    "km": 20.0,
+    "masl": 212,
+    "lat": 69.8368,
+    "lon": 19.0298,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90480",
+    "name": "E8 BREIVIKA",
+    "km": 20.2,
+    "masl": 37,
+    "lat": 69.67677,
+    "lon": 18.96923,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90451",
+    "name": "TROMSØ PLU",
+    "km": 20.8,
+    "masl": 100,
+    "lat": 69.6537,
+    "lon": 18.9365,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90450",
+    "name": "TROMSØ",
+    "km": 20.8,
+    "masl": 100,
+    "lat": 69.6537,
+    "lon": 18.9368,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT1M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT1M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90510",
+    "name": "TROMSDALEN",
+    "km": 23.1,
+    "masl": 3,
+    "lat": 69.6508,
+    "lon": 19.0065,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90720",
+    "name": "MÅSVIK",
+    "km": 24.3,
+    "masl": 26,
+    "lat": 69.9903,
+    "lon": 18.6938,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90360",
+    "name": "E8 SANDVIKEIDET",
+    "km": 31.7,
+    "masl": 80,
+    "lat": 69.54633,
+    "lon": 19.00867,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90735",
+    "name": "GLIMBUKTA",
+    "km": 32.2,
+    "masl": 8,
+    "lat": 69.83,
+    "lon": 19.36,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN88690",
+    "name": "HEKKINGEN FYR",
+    "km": 33.6,
+    "masl": 33,
+    "lat": 69.6005,
+    "lon": 17.83117,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN90620",
+    "name": "RINGVASSØYA - STRANDMO",
+    "km": 36.5,
+    "masl": 14,
+    "lat": 69.88,
+    "lon": 19.44,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90730",
+    "name": "GRØTSUNDET - SOLHEIM",
+    "km": 38.2,
+    "masl": 13,
+    "lat": 69.83,
+    "lon": 19.52,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90630",
+    "name": "FV863 GAMNES",
+    "km": 38.5,
+    "masl": 8,
+    "lat": 69.903,
+    "lon": 19.47367,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90110",
+    "name": "MORTENHALSSKOLTEN",
+    "km": 39.7,
+    "masl": 740,
+    "lat": 69.4229,
+    "lon": 18.6208,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "BALSFJORD"
+   },
+   {
+    "id": "SN88650",
+    "name": "SENJA - BOTNHAMN",
+    "km": 40.2,
+    "masl": 20,
+    "lat": 69.501517,
+    "lon": 17.8702,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN90670",
+    "name": "DÅFJORD",
+    "km": 40.7,
+    "masl": 9,
+    "lat": 69.9983,
+    "lon": 19.3884,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91020",
+    "name": "BREIVIKEIDET",
+    "km": 40.8,
+    "masl": 30,
+    "lat": 69.6367,
+    "lon": 19.5103,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90100",
+    "name": "MALANGEN - PÅLFINNMOEN",
+    "km": 40.9,
+    "masl": 124,
+    "lat": 69.414,
+    "lon": 18.6773,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "BALSFJORD"
+   }
+  ],
+  "tromvik": [
+   {
+    "id": "SN90295",
+    "name": "SESSØYA",
+    "km": 7.7,
+    "masl": 12,
+    "lat": 69.75,
+    "lon": 18.25,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90270",
+    "name": "KLOKKARELVOSEN",
+    "km": 8.0,
+    "masl": 17,
+    "lat": 69.70997,
+    "lon": 18.36352,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90491",
+    "name": "TROMSØ LH - STORKJØLEN",
+    "km": 14.4,
+    "masl": 790,
+    "lat": 69.7333,
+    "lon": 18.7875,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90285",
+    "name": "SØRE ANGSTAURSUNDET",
+    "km": 16.2,
+    "masl": 13,
+    "lat": 69.66217,
+    "lon": 18.17845,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90560",
+    "name": "KVALØYSLETTA",
+    "km": 19.2,
+    "masl": 63,
+    "lat": 69.6988,
+    "lon": 18.8772,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90490",
+    "name": "TROMSØ - LANGNES",
+    "km": 21.6,
+    "masl": 8,
+    "lat": 69.6767,
+    "lon": 18.9133,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90400",
+    "name": "TROMSØ - HOLT",
+    "km": 22.9,
+    "masl": 20,
+    "lat": 69.6538,
+    "lon": 18.9095,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90495",
+    "name": "STAKKEVOLLAN",
+    "km": 23.0,
+    "masl": 80,
+    "lat": 69.6942,
+    "lon": 18.982,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90480",
+    "name": "E8 BREIVIKA",
+    "km": 23.5,
+    "masl": 37,
+    "lat": 69.67677,
+    "lon": 18.96923,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90451",
+    "name": "TROMSØ PLU",
+    "km": 23.8,
+    "masl": 100,
+    "lat": 69.6537,
+    "lon": 18.9365,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90450",
+    "name": "TROMSØ",
+    "km": 23.8,
+    "masl": 100,
+    "lat": 69.6537,
+    "lon": 18.9368,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT1M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT1M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90612",
+    "name": "RINGVASSØYA - DAMVATNET",
+    "km": 23.8,
+    "masl": 212,
+    "lat": 69.8368,
+    "lon": 19.0298,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90720",
+    "name": "MÅSVIK",
+    "km": 25.6,
+    "masl": 26,
+    "lat": 69.9903,
+    "lon": 18.6938,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90510",
+    "name": "TROMSDALEN",
+    "km": 26.2,
+    "masl": 3,
+    "lat": 69.6508,
+    "lon": 19.0065,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN88690",
+    "name": "HEKKINGEN FYR",
+    "km": 30.5,
+    "masl": 33,
+    "lat": 69.6005,
+    "lon": 17.83117,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN90360",
+    "name": "E8 SANDVIKEIDET",
+    "km": 34.0,
+    "masl": 80,
+    "lat": 69.54633,
+    "lon": 19.00867,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90735",
+    "name": "GLIMBUKTA",
+    "km": 36.0,
+    "masl": 8,
+    "lat": 69.83,
+    "lon": 19.36,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN88650",
+    "name": "SENJA - BOTNHAMN",
+    "km": 37.7,
+    "masl": 20,
+    "lat": 69.501517,
+    "lon": 17.8702,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88640",
+    "name": "HUSØY",
+    "km": 39.2,
+    "masl": 10,
+    "lat": 69.5457,
+    "lon": 17.6715,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN90110",
+    "name": "MORTENHALSSKOLTEN",
+    "km": 40.1,
+    "masl": 740,
+    "lat": 69.4229,
+    "lon": 18.6208,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "BALSFJORD"
+   },
+   {
+    "id": "SN90620",
+    "name": "RINGVASSØYA - STRANDMO",
+    "km": 40.2,
+    "masl": 14,
+    "lat": 69.88,
+    "lon": 19.44,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90100",
+    "name": "MALANGEN - PÅLFINNMOEN",
+    "km": 41.5,
+    "masl": 124,
+    "lat": 69.414,
+    "lon": 18.6773,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "BALSFJORD"
+   },
+   {
+    "id": "SN90730",
+    "name": "GRØTSUNDET - SOLHEIM",
+    "km": 42.1,
+    "masl": 13,
+    "lat": 69.83,
+    "lon": 19.52,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90630",
+    "name": "FV863 GAMNES",
+    "km": 42.2,
+    "masl": 8,
+    "lat": 69.903,
+    "lon": 19.47367,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN88630",
+    "name": "FJORDGÅRD",
+    "km": 43.2,
+    "masl": 45,
+    "lat": 69.5097,
+    "lon": 17.6275,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   }
+  ],
+  "ersfjordstranda": [
+   {
+    "id": "SN88623",
+    "name": "STEINFJORD",
+    "km": 3.1,
+    "masl": 5,
+    "lat": 69.4625,
+    "lon": 17.35,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88626",
+    "name": "SENJAHOPEN",
+    "km": 3.7,
+    "masl": 5,
+    "lat": 69.5,
+    "lon": 17.4833,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88628",
+    "name": "FV862 SENJAHOPEN",
+    "km": 4.7,
+    "masl": 20,
+    "lat": 69.49883,
+    "lon": 17.511,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88630",
+    "name": "FJORDGÅRD",
+    "km": 9.3,
+    "masl": 45,
+    "lat": 69.5097,
+    "lon": 17.6275,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88640",
+    "name": "HUSØY",
+    "km": 12.6,
+    "masl": 10,
+    "lat": 69.5457,
+    "lon": 17.6715,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88650",
+    "name": "SENJA - BOTNHAMN",
+    "km": 18.4,
+    "masl": 20,
+    "lat": 69.501517,
+    "lon": 17.8702,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88500",
+    "name": "GRYLLEFJORD",
+    "km": 19.2,
+    "masl": 25,
+    "lat": 69.3627,
+    "lon": 17.0513,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88430",
+    "name": "FV7862 KAPERSKARET",
+    "km": 21.2,
+    "masl": 363,
+    "lat": 69.29717,
+    "lon": 17.2905,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88690",
+    "name": "HEKKINGEN FYR",
+    "km": 21.2,
+    "masl": 33,
+    "lat": 69.6005,
+    "lon": 17.83117,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88440",
+    "name": "SIFJORD",
+    "km": 24.1,
+    "masl": 10,
+    "lat": 69.2858,
+    "lon": 17.149,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88450",
+    "name": "SENJA - MEDBY",
+    "km": 26.0,
+    "masl": 4,
+    "lat": 69.280467,
+    "lon": 17.07105,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN88200",
+    "name": "SENJA - LAUKHELLA",
+    "km": 34.0,
+    "masl": 9,
+    "lat": 69.2348,
+    "lon": 17.9013,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN89010",
+    "name": "KISTEFJELL",
+    "km": 35.8,
+    "masl": 982,
+    "lat": 69.2897,
+    "lon": 18.1288,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SENJA"
+   },
+   {
+    "id": "SN90285",
+    "name": "SØRE ANGSTAURSUNDET",
+    "km": 36.2,
+    "masl": 13,
+    "lat": 69.66217,
+    "lon": 18.17845,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90295",
+    "name": "SESSØYA",
+    "km": 44.3,
+    "masl": 12,
+    "lat": 69.75,
+    "lon": 18.25,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90270",
+    "name": "KLOKKARELVOSEN",
+    "km": 45.0,
+    "masl": 17,
+    "lat": 69.70997,
+    "lon": 18.36352,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90110",
+    "name": "MORTENHALSSKOLTEN",
+    "km": 48.1,
+    "masl": 740,
+    "lat": 69.4229,
+    "lon": 18.6208,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "BALSFJORD"
+   },
+   {
+    "id": "SN90100",
+    "name": "MALANGEN - PÅLFINNMOEN",
+    "km": 50.5,
+    "masl": 124,
+    "lat": 69.414,
+    "lon": 18.6773,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "BALSFJORD"
+   },
+   {
+    "id": "SN89120",
+    "name": "MÅLSELV - GRUNNES",
+    "km": 50.9,
+    "masl": 5,
+    "lat": 69.26051,
+    "lon": 18.53293,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "MÅLSELV"
+   },
+   {
+    "id": "SN89213",
+    "name": "FV84 GUMPEN",
+    "km": 50.9,
+    "masl": 172,
+    "lat": 69.0717,
+    "lon": 17.963,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SØRREISA"
+   },
+   {
+    "id": "SN87110",
+    "name": "ANDØYA",
+    "km": 53.4,
+    "masl": 10,
+    "lat": 69.3073,
+    "lon": 16.1312,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "ANDØY"
+   },
+   {
+    "id": "SN89233",
+    "name": "FV86 ANDSVATNET",
+    "km": 56.1,
+    "masl": 170,
+    "lat": 69.09167,
+    "lon": 18.29717,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SØRREISA"
+   },
+   {
+    "id": "SN87117",
+    "name": "FV82 KJØLHÅGEN",
+    "km": 58.3,
+    "masl": 45,
+    "lat": 69.271,
+    "lon": 16.04017,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "NORDLAND",
+    "municipality": "ANDØY"
+   },
+   {
+    "id": "SN89250",
+    "name": "BARDUFOSS - ANDSFJELLET",
+    "km": 59.2,
+    "masl": 650,
+    "lat": 69.1281,
+    "lon": 18.5185,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "MÅLSELV"
+   },
+   {
+    "id": "SN90491",
+    "name": "TROMSØ LH - STORKJØLEN",
+    "km": 60.5,
+    "masl": 790,
+    "lat": 69.7333,
+    "lon": 18.7875,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   }
+  ],
+  "breivikeidet": [
+   {
+    "id": "SN91010",
+    "name": "FV91 BREIVIKEIDET",
+    "km": 3.6,
+    "masl": 20,
+    "lat": 69.656,
+    "lon": 19.56783,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN91020",
+    "name": "BREIVIKEIDET",
+    "km": 6.6,
+    "masl": 30,
+    "lat": 69.6367,
+    "lon": 19.5103,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN91060",
+    "name": "SJURSNES",
+    "km": 7.7,
+    "masl": 25,
+    "lat": 69.6017,
+    "lon": 19.7092,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90980",
+    "name": "OLDERVIK",
+    "km": 9.8,
+    "masl": 17,
+    "lat": 69.7565,
+    "lon": 19.6647,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90730",
+    "name": "GRØTSUNDET - SOLHEIM",
+    "km": 18.7,
+    "masl": 13,
+    "lat": 69.83,
+    "lon": 19.52,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91080",
+    "name": "YTRE HOLMEBUKT",
+    "km": 18.8,
+    "masl": 25,
+    "lat": 69.4998255,
+    "lon": 19.7150006,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN91150",
+    "name": "LYNGEN - URA",
+    "km": 19.1,
+    "masl": 60,
+    "lat": 69.5887,
+    "lon": 20.0930685,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN90740",
+    "name": "GRØTNESDALEN",
+    "km": 20.7,
+    "masl": 11,
+    "lat": 69.8544,
+    "lon": 19.6316,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91130",
+    "name": "LYNGEN - GJERDVASSBU",
+    "km": 20.9,
+    "masl": 710,
+    "lat": 69.5588,
+    "lon": 20.094,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN90735",
+    "name": "GLIMBUKTA",
+    "km": 21.3,
+    "masl": 8,
+    "lat": 69.83,
+    "lon": 19.36,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91120",
+    "name": "LYNGEN - GJERDELVDALEN",
+    "km": 22.7,
+    "masl": 670,
+    "lat": 69.5598,
+    "lon": 20.1518,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN91245",
+    "name": "LYNGSEIDET V",
+    "km": 24.0,
+    "masl": 53,
+    "lat": 69.5735,
+    "lon": 20.212,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN90620",
+    "name": "RINGVASSØYA - STRANDMO",
+    "km": 25.0,
+    "masl": 14,
+    "lat": 69.88,
+    "lon": 19.44,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90510",
+    "name": "TROMSDALEN",
+    "km": 25.2,
+    "masl": 3,
+    "lat": 69.6508,
+    "lon": 19.0065,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN91220",
+    "name": "LYNGEN - ÅRØYA",
+    "km": 25.3,
+    "masl": 12,
+    "lat": 69.66,
+    "lon": 20.31,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN90495",
+    "name": "STAKKEVOLLAN",
+    "km": 26.2,
+    "masl": 80,
+    "lat": 69.6942,
+    "lon": 18.982,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90480",
+    "name": "E8 BREIVIKA",
+    "km": 26.5,
+    "masl": 37,
+    "lat": 69.67677,
+    "lon": 18.96923,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90630",
+    "name": "FV863 GAMNES",
+    "km": 27.0,
+    "masl": 8,
+    "lat": 69.903,
+    "lon": 19.47367,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90450",
+    "name": "TROMSØ",
+    "km": 27.8,
+    "masl": 100,
+    "lat": 69.6537,
+    "lon": 18.9368,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT1M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT1M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90451",
+    "name": "TROMSØ PLU",
+    "km": 27.8,
+    "masl": 100,
+    "lat": 69.6537,
+    "lon": 18.9365,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90360",
+    "name": "E8 SANDVIKEIDET",
+    "km": 28.5,
+    "masl": 80,
+    "lat": 69.54633,
+    "lon": 19.00867,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90490",
+    "name": "TROMSØ - LANGNES",
+    "km": 28.7,
+    "masl": 8,
+    "lat": 69.6767,
+    "lon": 18.9133,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT30M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_from_direction@PT30M",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H",
+     "wind_speed@PT30M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90400",
+    "name": "TROMSØ - HOLT",
+    "km": 28.9,
+    "masl": 20,
+    "lat": 69.6538,
+    "lon": 18.9095,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90305",
+    "name": "E8 LAVANGSDALEN",
+    "km": 30.2,
+    "masl": 69,
+    "lat": 69.43383,
+    "lon": 19.26083,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "BALSFJORD"
+   },
+   {
+    "id": "SN90560",
+    "name": "KVALØYSLETTA",
+    "km": 30.2,
+    "masl": 63,
+    "lat": 69.6988,
+    "lon": 18.8772,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   }
+  ],
+  "russelv": [
+   {
+    "id": "SN91200",
+    "name": "NORD-LENANGEN II",
+    "km": 2.1,
+    "masl": 10,
+    "lat": 69.931,
+    "lon": 20.1968,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN91180",
+    "name": "LENANGSSTRAUMEN",
+    "km": 7.0,
+    "masl": 45,
+    "lat": 69.8915,
+    "lon": 20.1387,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN91670",
+    "name": "ULØYA - HOLTEN",
+    "km": 14.8,
+    "masl": 12,
+    "lat": 69.92,
+    "lon": 20.6,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91729",
+    "name": "ARNØYA - TROLLTINDEN",
+    "km": 16.2,
+    "masl": 850,
+    "lat": 70.075,
+    "lon": 20.431,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN90755",
+    "name": "VANNVÅG II",
+    "km": 16.8,
+    "masl": 11,
+    "lat": 70.079,
+    "lon": 19.9963,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91685",
+    "name": "VORTERØYSKAGEN",
+    "km": 17.5,
+    "masl": 9,
+    "lat": 69.9878,
+    "lon": 20.6642,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN90760",
+    "name": "FAKKEN",
+    "km": 17.8,
+    "masl": 57,
+    "lat": 70.10426,
+    "lon": 20.11451,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91680",
+    "name": "VORTERØYA - KÅVIKA",
+    "km": 18.0,
+    "masl": 13,
+    "lat": 69.96,
+    "lon": 20.69,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91726",
+    "name": "ARNØYA - LANGFJORDEN",
+    "km": 18.1,
+    "masl": 12,
+    "lat": 70.0618,
+    "lon": 20.56,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91728",
+    "name": "FV7940 ARNØYA",
+    "km": 18.5,
+    "masl": 30,
+    "lat": 70.06617,
+    "lon": 20.56467,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91690",
+    "name": "KÅGEN - SKARVESTEINEN",
+    "km": 19.2,
+    "masl": 13,
+    "lat": 69.99,
+    "lon": 20.71,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91727",
+    "name": "ARNØYHAMN",
+    "km": 19.6,
+    "masl": 10,
+    "lat": 70.0537,
+    "lon": 20.6315,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN90635",
+    "name": "HESSFJORDEN - FUTNES",
+    "km": 24.0,
+    "masl": 10,
+    "lat": 69.95,
+    "lon": 19.59,
+    "series": [
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91675",
+    "name": "E6 DJUPVIK",
+    "km": 24.3,
+    "masl": 55,
+    "lat": 69.7537,
+    "lon": 20.506,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "NORDREISA"
+   },
+   {
+    "id": "SN90740",
+    "name": "GRØTNESDALEN",
+    "km": 24.8,
+    "masl": 11,
+    "lat": 69.8544,
+    "lon": 19.6316,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90650",
+    "name": "GRUNNFJORD - STAKKEN",
+    "km": 25.5,
+    "masl": 7,
+    "lat": 70.0083,
+    "lon": 19.573,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91695",
+    "name": "FV866 MAURSUND",
+    "km": 26.5,
+    "masl": 5,
+    "lat": 69.93667,
+    "lon": 20.914,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91715",
+    "name": "FV866 SKATTØRSUND",
+    "km": 26.6,
+    "masl": 25,
+    "lat": 70.00333,
+    "lon": 20.8985,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91730",
+    "name": "SØRKJOSEN LH - STORTINDEN",
+    "km": 28.9,
+    "masl": 310,
+    "lat": 69.8242,
+    "lon": 20.8837,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN90630",
+    "name": "FV863 GAMNES",
+    "km": 28.9,
+    "masl": 8,
+    "lat": 69.903,
+    "lon": 19.47367,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91725",
+    "name": "SKJERVØY",
+    "km": 29.8,
+    "masl": 48,
+    "lat": 70.0332,
+    "lon": 20.9625,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN90730",
+    "name": "GRØTSUNDET - SOLHEIM",
+    "km": 29.8,
+    "masl": 13,
+    "lat": 69.83,
+    "lon": 19.52,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91731",
+    "name": "ÅRVIKSAND",
+    "km": 29.9,
+    "masl": 25,
+    "lat": 70.19564,
+    "lon": 20.53258,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN90980",
+    "name": "OLDERVIK",
+    "km": 30.1,
+    "masl": 17,
+    "lat": 69.7565,
+    "lon": 19.6647,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90620",
+    "name": "RINGVASSØYA - STRANDMO",
+    "km": 30.7,
+    "masl": 14,
+    "lat": 69.88,
+    "lon": 19.44,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   }
+  ],
+  "lenangsoyra": [
+   {
+    "id": "SN91180",
+    "name": "LENANGSSTRAUMEN",
+    "km": 7.5,
+    "masl": 45,
+    "lat": 69.8915,
+    "lon": 20.1387,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN91200",
+    "name": "NORD-LENANGEN II",
+    "km": 12.2,
+    "masl": 10,
+    "lat": 69.931,
+    "lon": 20.1968,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN90740",
+    "name": "GRØTNESDALEN",
+    "km": 13.7,
+    "masl": 11,
+    "lat": 69.8544,
+    "lon": 19.6316,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90980",
+    "name": "OLDERVIK",
+    "km": 16.1,
+    "masl": 17,
+    "lat": 69.7565,
+    "lon": 19.6647,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90730",
+    "name": "GRØTSUNDET - SOLHEIM",
+    "km": 18.1,
+    "masl": 13,
+    "lat": 69.83,
+    "lon": 19.52,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90635",
+    "name": "HESSFJORDEN - FUTNES",
+    "km": 19.1,
+    "masl": 10,
+    "lat": 69.95,
+    "lon": 19.59,
+    "series": [
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90630",
+    "name": "FV863 GAMNES",
+    "km": 20.7,
+    "masl": 8,
+    "lat": 69.903,
+    "lon": 19.47367,
+    "series": [
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90620",
+    "name": "RINGVASSØYA - STRANDMO",
+    "km": 21.4,
+    "masl": 14,
+    "lat": 69.88,
+    "lon": 19.44,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91675",
+    "name": "E6 DJUPVIK",
+    "km": 22.4,
+    "masl": 55,
+    "lat": 69.7537,
+    "lon": 20.506,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "NORDREISA"
+   },
+   {
+    "id": "SN90650",
+    "name": "GRUNNFJORD - STAKKEN",
+    "km": 23.9,
+    "masl": 7,
+    "lat": 70.0083,
+    "lon": 19.573,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91220",
+    "name": "LYNGEN - ÅRØYA",
+    "km": 24.2,
+    "masl": 12,
+    "lat": 69.66,
+    "lon": 20.31,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN90735",
+    "name": "GLIMBUKTA",
+    "km": 24.2,
+    "masl": 8,
+    "lat": 69.83,
+    "lon": 19.36,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91670",
+    "name": "ULØYA - HOLTEN",
+    "km": 24.7,
+    "masl": 12,
+    "lat": 69.92,
+    "lon": 20.6,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN90755",
+    "name": "VANNVÅG II",
+    "km": 25.7,
+    "masl": 11,
+    "lat": 70.079,
+    "lon": 19.9963,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91010",
+    "name": "FV91 BREIVIKEIDET",
+    "km": 26.8,
+    "masl": 20,
+    "lat": 69.656,
+    "lon": 19.56783,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN90670",
+    "name": "DÅFJORD",
+    "km": 28.4,
+    "masl": 9,
+    "lat": 69.9983,
+    "lon": 19.3884,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN90760",
+    "name": "FAKKEN",
+    "km": 28.9,
+    "masl": 57,
+    "lat": 70.10426,
+    "lon": 20.11451,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT10M",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT10M",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "KARLSØY"
+   },
+   {
+    "id": "SN91150",
+    "name": "LYNGEN - URA",
+    "km": 29.0,
+    "masl": 60,
+    "lat": 69.5887,
+    "lon": 20.0930685,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN91060",
+    "name": "SJURSNES",
+    "km": 29.4,
+    "masl": 25,
+    "lat": 69.6017,
+    "lon": 19.7092,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN91680",
+    "name": "VORTERØYA - KÅVIKA",
+    "km": 29.5,
+    "masl": 13,
+    "lat": 69.96,
+    "lon": 20.69,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91020",
+    "name": "BREIVIKEIDET",
+    "km": 29.8,
+    "masl": 30,
+    "lat": 69.6367,
+    "lon": 19.5103,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "TROMSØ"
+   },
+   {
+    "id": "SN91685",
+    "name": "VORTERØYSKAGEN",
+    "km": 30.1,
+    "masl": 9,
+    "lat": 69.9878,
+    "lon": 20.6642,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91729",
+    "name": "ARNØYA - TROLLTINDEN",
+    "km": 30.4,
+    "masl": 850,
+    "lat": 70.075,
+    "lon": 20.431,
+    "series": [
+     "max(wind_speed_of_gust PT1H)@PT1H",
+     "max_wind_speed(wind_from_direction PT1H)@PT1H",
+     "wind_from_direction@PT1H",
+     "wind_speed@PT1H"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   },
+   {
+    "id": "SN91245",
+    "name": "LYNGSEIDET V",
+    "km": 31.6,
+    "masl": 53,
+    "lat": 69.5735,
+    "lon": 20.212,
+    "series": [],
+    "county": "TROMS",
+    "municipality": "LYNGEN"
+   },
+   {
+    "id": "SN91690",
+    "name": "KÅGEN - SKARVESTEINEN",
+    "km": 31.7,
+    "masl": 13,
+    "lat": 69.99,
+    "lon": 20.71,
+    "series": [
+     "max(wind_speed_of_gust PT10M)@PT10M",
+     "wind_from_direction@PT10M",
+     "wind_speed@PT10M"
+    ],
+    "county": "TROMS",
+    "municipality": "SKJERVØY"
+   }
+  ]
+ }
+}
