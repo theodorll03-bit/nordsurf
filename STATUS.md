@@ -25,6 +25,17 @@
 
 **Gjenstår:** surfehøyden 3,5–4,4 m på Farstadsanden («over dobbel hodehøyde») trekker ikke ned under `max_height` 4,5 m. Det er notert i svaret og ikke bestilt.
 
+## Utforsk-kartet: merkene glir med kartet, 09.12.2026
+
+Gren `fiks/kart-glid` fra `origin/main`. Theodor 09.12.2026: «Spotsene glir ikke noe pent når man flytter på kartet. De hakker.» Bare visning: ingen tall, rating eller data endret.
+
+- **Årsak:** på hver `move` ble `draw()` lagt i neste requestAnimationFrame, altså ett bilde etter kartet, og alle merkene ble bygd på nytt med innerHTML hvert bilde (lappene har ni tekstskygger hver). Målt i Chromium (`map.on('render')`, merket mot `map.project`): 9 px etterslep per musesteg ved dra, 20-40 px i median og opptil 100-300 px i trege bilder ved panorering og zoom, og en ny tegning per bilde.
+- **Nå:** `move` flytter merkene og klyngene som står (bare transform, `flytt()`), i samme bilde som kartet. Klynger og lapper regnes på nytt når kartet stopper (synkront i `moveend`), ved et halvt zoomnivå og når utsnittet har flyttet seg nesten en marg. Målt etter: 0,05 px etterslep (avrunding), 1-2 nye tegninger per panorering.
+- **Margen:** spots 0,6 utsnitt utenfor kanten tegnes også, så de glir inn i stedet for å dukke opp når kartet stopper. De klynges for seg (aldri sammen med en synlig spot), er skjult i ro (`.utenfor`, `tabindex=-1`, `aria-hidden`) og synlige bare mens kartet beveger seg. Merkelaget er klippet til utsnittet + 8 px, så de aldri står oppå brikkene. I ro er settet med synlige merker det samme som før, og skjulte enkeltmerker stenger ikke for synlige lapper (klyngeringer i margen gjør det).
+- **Lappene** prøver siden de sto på sist først, så de ikke bytter side når kartet stopper. Kollisjonsreglene er de samme. Siden avhenger dermed av hvordan kartet ble flyttet dit (med vilje).
+- **Feiljegeren:** fem kosmetiske funn, ingen stoppere. Rettet: skjulte merker i margen stengte for synlige lapper; margen økt fra 0,5 til 0,6, så rask zoom ut med panorering ikke viser hull. Står: lappens side følger historikken (over); fokusringen klippes noen px for et merke 10-12 px fra kanten av utsnittet på mobil (klippet er utsnittet + 8 px, avstanden til brikkene); `flytt()` flytter opptil fire ganger så mange elementer som før, lineært og målt OK med 500 spots.
+- **Tester (containeren, treg: 2 kjerner, SwiftShader):** test_kart_browser grønn utenom fps-grensa (8-9 fps her med 4x CPU, miljøet; kravet sjekkes lokalt og i CI), test_skalering_browser, test_spotside_pc_browser og test_spotside_mobil_browser grønne (mobil feilet én gang på Hjem-kartets glidning ved 4x CPU, hjemkart.js er ikke rørt, grønn ved ny kjøring), test_docs_cache grønn etter `update_sw_cache.py`.
+
 ## Gjennomgangen av appen 08.12 og S61–S64, 09.12.2026
 
 Gren `design/gjennomgang-0812`. Svarene: `privat/kontor/svar.md` 08.12.2026 kl. 19.55 punkt 3 (full gjennomgang) og 09.12.2026 kl. 08.45 (S61 b, S62–S65 ja). Bare visning og ordlyd: ingen tall, rating eller data endret.
