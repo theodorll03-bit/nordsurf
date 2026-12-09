@@ -3878,4 +3878,69 @@ for sp525 in (SE51, spots["bovaer"]):
 print(f"52: et tak løfter aldri - Seines 18.12 kl. 06Z står på {r52['stars']} poeng ({r52['surf_height']} m), {n52} syntetiske timer "
       f"({n52_null} med rå eksponering 0 og taket brukt) aldri høyere surfehøyde med taket; aldri flere poeng ({n52_stor} kappede timer med høyden uten taket over ideal_height) - OK")
 
+# ---------- 53. S66 b′ (svar.md 09.12.2026 kl. 08.45, Theodor): startverdien for surf-faktoren virker før flat-sperra ----------
+# Unstad 10.12.2026 kl. 11-12Z i varselet 09.12 kl. 05Z: svell ute 1,8-1,9 m fra 308-309° med 10,6-10,8 s, BarentsWatch-punktet
+# 0,35-0,43 m. Før: «Flatt» (Hs × svellandel under 0,35 m). Nå ser sperra og bw_confirms på Hs × 1,45^1,25 = 1,59.
+from rating import flat_hs_factor
+H53 = json.loads(r'''[{"t": "2026-12-10T11:00Z", "height_offshore": 2.7, "height_spot_model": 2.3, "swell_offshore": 1.94, "swell_model": "gfs", "secondary_swell_height": 1.46, "secondary_swell_dir": 247, "secondary_swell_period": 9.05, "bw_height": 0.43333333333333335, "bw_dir": 310.6666666666667, "bw_period": 10.032, "bw_interpolated": true, "bw_period_real_max_3h": 11.296, "bw_height_max": 0.8233333333333333, "bw_source": null, "bw_dir_raw": 130.66666666666666, "bw_height_near": 0.5, "dir_offshore": 308, "dir_spot": 298.1, "turn": 9.899999999999977, "period": 10.8, "swell_peak_period": null, "swell_despiked": null, "total_model": "gfs", "total_height_offshore": 2.76, "total_dir_offshore": 316, "total_period_offshore": 10.9, "wind_wave_height_offshore": 0.66, "wind_wave_dir_offshore": 37, "wind_wave_period_offshore": 4.35, "water_temp": 7.5, "wind_speed": 4.8, "wind_dir": 71.0, "gust": 8.0, "air_temp": 0.3, "wind_interpolated": false, "wind_source": "metno", "light": "skumring", "daylight": true, "tide": {"level": 0.95, "state": "høy", "rising": true, "cm": 226}, "day": 2}, {"t": "2026-12-10T12:00Z", "height_offshore": 2.6, "height_spot_model": 2.2, "swell_offshore": 1.78, "swell_model": "gfs", "secondary_swell_height": 1.38, "secondary_swell_dir": 247, "secondary_swell_period": 9.75, "bw_height": 0.35, "bw_dir": 311.0, "bw_period": 9.4, "bw_interpolated": false, "bw_period_real_max_3h": 11.296, "bw_height_max": 0.6649999999999999, "bw_source": "norce", "bw_dir_raw": 131.0, "bw_height_near": 0.4, "dir_offshore": 309, "dir_spot": 298.9, "turn": 10.100000000000023, "period": 10.6, "swell_peak_period": null, "swell_despiked": null, "total_model": "gfs", "total_height_offshore": 2.6, "total_dir_offshore": 316, "total_period_offshore": 10.7, "wind_wave_height_offshore": null, "wind_wave_dir_offshore": null, "wind_wave_period_offshore": null, "water_temp": 7.5, "wind_speed": 4.7, "wind_dir": 70.0, "gust": 8.0, "air_temp": 0.4, "wind_interpolated": false, "wind_source": "metno", "light": "skumring", "daylight": true, "tide": {"level": 1.0, "state": "høy", "rising": false, "cm": 233}, "day": 2}]''')
+U53 = dict(spots["unstad"], surf_factor=1.45, surf_factor_source="prior")
+assert abs(flat_hs_factor(U53) - 1.45 ** 1.25) < 1e-9
+# 53.1 faktoren er 1,0 for alle andre spots, for en lært faktor og for en startverdi på 1 eller under
+for s53 in spots.values():
+    if s53["id"] != "unstad":
+        assert flat_hs_factor(s53) == 1.0, s53["id"]
+assert flat_hs_factor(dict(U53, surf_factor_source="logs")) == 1.0
+assert flat_hs_factor(dict(U53, surf_factor=0.9)) == 1.0 and flat_hs_factor(None) == 1.0
+# 53.2 de to timene: 0 → 2 og 0 → 1, og uten startverdien er de fortsatt flate
+r53 = [rate(dict(h), U53) for h in H53]
+r53_uten = [rate(dict(h), dict(U53, surf_factor_source="standard")) for h in H53]
+assert [r["stars"] for r in r53] == [2, 1] and [r["low_reason"] for r in r53] == [None, None], [(r["stars"], r["low_reason"]) for r in r53]
+assert [r["stars"] for r in r53_uten] == [0, 0] and all(r["low_reason"] == "flat" for r in r53_uten)
+# 53.3 b′ senker aldri en time: syntetiske BarentsWatch- og reservetimer rundt hele vinduet
+n53 = 0
+for d53 in range(220, 360, 3):
+    for bw53 in (None, 0.15, 0.25, 0.3, 0.34, 0.5, 0.9):
+        for per53 in (7.0, 10.0, 13.0):
+            for ws53, wd53 in ((2.0, 110.0), (9.0, 295.0)):
+                h53 = {"height_offshore": 1.8, "swell_offshore": 1.5, "swell_model": "gfs", "dir_offshore": float(d53), "period": per53,
+                       "bw_height": bw53, "bw_dir": float(d53) if bw53 is not None else None, "bw_period": per53 if bw53 is not None else None,
+                       "turn": 3.0, "wind_speed": ws53, "wind_dir": wd53, "gust": ws53 + 3, "tide": None}
+                a53 = rate(dict(h53), dict(U53, transfer=0.59))
+                b53 = rate(dict(h53), dict(U53, transfer=0.59, surf_factor_source="standard"))
+                assert a53["stars"] >= b53["stars"], (d53, bw53, per53, ws53, a53["stars"], b53["stars"])
+                n53 += 1
+# 53.4 (feiljegeren 09.12.2026) bw_confirms-delen: punktet 0,6 m fra 300° med 7 s, svellet ute 1,4 av 1,6 m med 11 s utenfor
+# vinduet. Uten startverdien er Hs × svellandel under 0,35 m og timen «kildene uenige»; med den bekrefter punktet. Timen
+# merkes bw_confirms_prior, og læringen (transfer og eksponering) tar den ikke med.
+import calibrate as _cal53, exposure_learn as _el53
+for d534 in (250.0, 340.0):
+    h534 = {"height_offshore": 1.6, "swell_offshore": 1.4, "swell_model": "gfs", "dir_offshore": d534, "period": 11.0,
+            "bw_height": 0.6, "bw_dir": 300.0, "bw_period": 7.0, "bw_interpolated": False, "turn": 3.0,
+            "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None, "t": "2026-12-10T11:00Z"}
+    a534 = rate(dict(h534), dict(U53, transfer=0.59))
+    b534 = rate(dict(h534), dict(U53, transfer=0.59, surf_factor_source="standard"))
+    assert (a534["bw_confirms"], a534["bw_confirms_prior"], a534["sources_disagree"]) == (True, True, False), (d534, a534["bw_confirms"], a534["sources_disagree"])
+    assert (b534["bw_confirms"], b534["bw_confirms_prior"], b534["sources_disagree"]) == (False, False, True), (d534, b534["bw_confirms"], b534["sources_disagree"])
+    assert a534["stars"] > b534["stars"], (d534, a534["stars"], b534["stars"])
+    t534 = {**h534, **a534}
+    assert _cal53.bw_pairs_for_run([t534], "r53", dict(U53, transfer=0.59)) == [], d534
+    st534 = {}
+    assert _el53.exposure_pairs_for_run([t534], "r53", dict(U53, transfer=0.59), st534) == [] and st534.get("startverdi") == 1, (d534, st534)
+# 53.5 (fysikk-kontrolløren 09.12.2026) motsatt tilfelle: timer som aldri var «kildene uenige» (punktet under 0,5 m, eller
+# svellet ute godt i vinduet) merkes ikke og læres som før. Ellers ville de lave forholdene bw / svell ute falle bort.
+assert not any(r["bw_confirms_prior"] for r in r53) and not any(r["bw_confirms_prior"] for r in r53_uten)
+for d535 in (290.0, 280.0, 250.0):
+    for bw535 in (0.25, 0.33):
+        h535 = {"height_offshore": 1.5, "swell_offshore": 1.4, "swell_model": "gfs", "dir_offshore": d535, "period": 11.0,
+                "bw_height": bw535, "bw_dir": 295.0, "bw_period": 11.0, "bw_interpolated": False, "turn": 3.0,
+                "wind_speed": 2.0, "wind_dir": 110.0, "gust": 3.0, "tide": None, "t": "2026-12-10T11:00Z"}
+        for sp535 in (dict(U53, transfer=0.59), dict(U53, transfer=0.59, surf_factor_source="standard")):
+            r535 = rate(dict(h535), sp535)
+            t535 = {**h535, **r535}
+            assert not r535["bw_confirms_prior"], (d535, bw535)
+            assert len(_cal53.bw_pairs_for_run([t535], "r53", sp535)) == 1, (d535, bw535, sp535["surf_factor_source"])
+            assert len(_el53.exposure_pairs_for_run([t535], "r53", sp535)) == 1, (d535, bw535, sp535["surf_factor_source"])
+print(f"53: S66 b′ - Unstad 10.12 kl. 11-12Z gir {r53[0]['stars']} og {r53[1]['stars']} (før 0 og 0, «Flatt»), faktoren 1,0 for alle andre, "
+      f"{n53} syntetiske timer aldri lavere - OK")
+
 print("Alle tester ok")

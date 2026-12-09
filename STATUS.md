@@ -1,5 +1,62 @@
 # Nordsurf: status
 
+## Unstad: startverdien for surf-faktoren virker før flat-sperra (S66 b′), 09.12.2026
+
+Gren `fiks/unstad-prior-for-flat` fra `origin/main`. Svaret: `privat/kontor/svar.md` 09.12.2026 kl. 08.45 (Theodor): «Prioren virker på Hs før flat-sperra, også for `bw_confirms`. Den kan bare løfte, og alle faste observasjoner skal holde.» Grunnlag: `privat/kontor/observasjoner/unstad-flatt-2026-12-10.md` og `unstad-skygge-grunnlag-2026-12-09.md`.
+
+- **Hva:** ny `rating.flat_hs_factor(spot)`: startverdien^1,25 når `surf_factor_source` er «prior» og faktoren er over 1 (Unstad: 1,45^1,25 = 1,59), ellers 1,0. Brukt i `low_hs` i `rate()` og i `bw_confirms` i `barentswatch_height()`. Sperra er da 0,22 m ved Unstad-punktet. Surfehøyden er uendret (1,45 ganges fortsatt bare på Hb). «Hvorfor» sier «Hs ved punktet under 0,22 m (0,35 m etter startverdien ×1,59)». Test 53 (de to timene 10.12, faktoren 1,0 for alle andre spots og for «logs», 1 974 syntetiske timer aldri lavere).
+- **Før og etter, varselet 09.12.2026 kl. 05Z (artifact «varsel»), 14 dager, alle spots (5 454 timer, for-versjonen gjenskaper alle):** bare Unstad endres, 41 timer (32 med nye poeng, 9 bare med ny grunn). **Ingen ned.** +2 i 4 timer: 10.12 kl. 11Z (det rapporterte tilfellet, innenfor 48 timer; unntaket for en rettelse Theodor ba om gjelder) og 15.12 kl. 01Z, 02Z og 21Z (reserve, mørkt, 6 døgn fram). 10.12 kl. 13-16Z står fortsatt på 0: Hs ved punktet er for lav til at startverdien hjelper (S66 a, å flytte punktet, er en egen oppgave senere).
+
+| tid | kilde | bw ved punktet | svell ute | før | etter | lys |
+|---|---|---|---|---|---|---|
+| 09.12 05Z | BarentsWatch | 0,57 | 1,14 m 346° 7,65 s | 0 blown_out | 0  | mørkt |
+| 09.12 06Z | BarentsWatch | 0,55 | 1,04 m 348° 8,45 s | 0 blown_out | 0  | mørkt |
+| 09.12 07Z | BarentsWatch | 0,65 | 1,08 m 348° 7,90 s | 0 blown_out | 0  | mørkt |
+| 09.12 08Z | BarentsWatch | 0,75 | 0,90 m 348° 8,35 s | 0 blown_out | 0 stormsjo | skumring |
+| 09.12 09Z | BarentsWatch | 0,85 | 0,80 m 349° 8,25 s | 0 blown_out | 0 stormsjo | skumring |
+| 09.12 11Z | BarentsWatch | 1,16 | 0,66 m 349° 8,25 s | 0 blown_out | 0 stormsjo | skumring |
+| 09.12 12Z | BarentsWatch | 1,32 | 0,58 m 350° 8,25 s | 0 blown_out | 0 stormsjo | skumring |
+| 09.12 13Z | BarentsWatch | 1,11 | 0,52 m 351° 8,25 s | 0 blown_out | 0 stormsjo | skumring |
+| 09.12 16Z | BarentsWatch | 0,69 | 1,12 m 351° 8,35 s | 0 blown_out | 0 stormsjo | mørkt |
+| 10.12 11Z | BarentsWatch | 0,43 | 1,94 m 308° 10,80 s | 0 flat | 2  | skumring |
+| 10.12 12Z | BarentsWatch | 0,35 | 1,78 m 309° 10,60 s | 0 flat | 1  | skumring |
+| 13.12 08Z | reserve | – | 0,80 m 247° 11,15 s | 0 treffer_ikke | 1 treffer_ikke | skumring |
+| 13.12 09Z | reserve | – | 0,80 m 247° 11,10 s | 0 treffer_ikke | 1 treffer_ikke | skumring |
+| 13.12 10Z | reserve | – | 0,80 m 246° 11,05 s | 0 treffer_ikke | 1 treffer_ikke | skumring |
+| 13.12 13Z | reserve | – | 0,74 m 247° 10,95 s | 0 treffer_ikke | 1 treffer_ikke | skumring |
+| 13.12 16Z | reserve | – | 0,74 m 250° 10,85 s | 0 flat | 0 treffer_ikke | mørkt |
+| 13.12 17Z | reserve | – | 0,72 m 251° 10,80 s | 0 flat | 0  | mørkt |
+| 13.12 18Z | reserve | – | 0,70 m 253° 10,75 s | 0 flat | 1  | mørkt |
+| 13.12 19Z | reserve | – | 0,68 m 253° 10,60 s | 0 flat | 1  | mørkt |
+| 13.12 20Z | reserve | – | 0,66 m 254° 10,50 s | 0 flat | 1  | mørkt |
+| 13.12 21Z | reserve | – | 0,66 m 254° 10,45 s | 0 flat | 1  | mørkt |
+| 13.12 22Z | reserve | – | 0,64 m 255° 10,40 s | 0 flat | 1  | mørkt |
+| 13.12 23Z | reserve | – | 0,64 m 255° 10,35 s | 0 flat | 1  | mørkt |
+| 14.12 00Z | reserve | – | 0,62 m 256° 10,30 s | 0 flat | 1  | mørkt |
+| 14.12 01Z | reserve | – | 0,62 m 255° 10,30 s | 0 flat | 1  | mørkt |
+| 14.12 02Z | reserve | – | 0,60 m 253° 10,30 s | 0 flat | 0  | mørkt |
+| 14.12 03Z | reserve | – | 0,60 m 252° 10,30 s | 0 flat | 0  | mørkt |
+| 14.12 04Z | reserve | – | 0,62 m 248° 10,35 s | 0 flat | 0 treffer_ikke | mørkt |
+| 14.12 11Z | reserve | – | 0,78 m 240° 9,85 s | 0 flat | 0 treffer_ikke | skumring |
+| 14.12 19Z | reserve | – | 0,94 m 241° 10,50 s | 0 treffer_ikke | 1 treffer_ikke | mørkt |
+| 14.12 20Z | reserve | – | 0,82 m 242° 11,80 s | 0 treffer_ikke | 1 treffer_ikke | mørkt |
+| 14.12 21Z | reserve | – | 0,72 m 244° 12,65 s | 0 treffer_ikke | 1 treffer_ikke | mørkt |
+| 14.12 22Z | reserve | – | 0,78 m 244° 12,75 s | 0 treffer_ikke | 1 treffer_ikke | mørkt |
+| 14.12 23Z | reserve | – | 0,86 m 245° 12,40 s | 0 treffer_ikke | 1 treffer_ikke | mørkt |
+| 15.12 00Z | reserve | – | 0,92 m 245° 12,05 s | 0 treffer_ikke | 1 treffer_ikke | mørkt |
+| 15.12 01Z | reserve | – | 1,00 m 244° 12,20 s | 0 treffer_ikke | 2  | mørkt |
+| 15.12 02Z | reserve | – | 1,08 m 243° 12,40 s | 0 treffer_ikke | 2  | mørkt |
+| 15.12 04Z | reserve | – | 0,78 m 242° 7,55 s | 0 flat | 0 treffer_ikke | mørkt |
+| 15.12 13Z | reserve | – | 1,02 m 239° 10,45 s | 0 treffer_ikke | 1 treffer_ikke | skumring |
+| 15.12 21Z | reserve | – | 2,08 m 230° 10,70 s | 0 treffer_ikke | 2  | mørkt |
+| 19.12 18Z | reserve | – | 0,57 m 255° 8,60 s | 0 flat | 0  | mørkt |
+
+- **Fysikk-kontrolløren (09.12):** godkjent. Ingen dobbelttelling: faktoren brukes bare i sperra, `bw_confirms` og teksten. Reservens Hs (svell × transfer 0,59 × eksponering) er på punktets skala fordi transferen er lært mot det samme punktet, så å begrense b′ til BarentsWatch-timer ville gitt ulik grense i de to sonene. De tre reservetimene 15.12 med +2 er ikke diffraksjon (rå eksponering 0,54-0,57 ved 230-244°). 01-02Z (243-244°, 12 s) er rimelig, samme sørvestside som 28.09. **21Z (230°, 2,08 m) har svak støtte:** den hviler på at GSHHS ser fri sikt mot sørvest, der små skjær kan mangle, og ingen observasjon dekker 230°. Kanten fantes før b′ (2,2 m i stedet for 2,08 m ville gitt 2 også før). 09.12 kl. 08-16Z går fra «Blåst ut» til «Stormsjø» med 0 poeng (like riktig). 09.12 kl. 05-07Z får ingen grunn med 0 poeng: `bw_confirms` blir sann på en 7 s-del som trolig er vindsjø (svell ute fra 346-351°, utenfor vinduet), så «Treffer ikke» faller bort. Ingen poeng endres av det i dag; følges med.
+- **Kjente svakheter:** (1) når Unstad får en lært surf-faktor fra logger (`surf_factor_source` «logs»), gir `flat_hs_factor()` 1,0 og sperra hopper tilbake til 0,35 m, selv om punktet demper like mye. (2) `calibrate.learn()` (calibrate.py:54) tar bare med logger der Hs ved punktet var minst 0,35 m, så de små dagene b′ redder, kommer aldri med i læringen. Begge hører til S66 a / ROADMAP N.
+- **Feiljegeren (09.12, `privat/kontor/observasjoner/feiljeger-s66-2026-12-09.md`):** ingen stoppere. Rettet: (1) viktig: når bekreftelsen bare kom av startverdien, slo `bw_confirms` av «kildene uenige», og timen gikk inn i transfer- og eksponeringslæringen (surf-faktoren lekket inn i transferen). Nå merkes timen `bw_confirms_prior` når bekreftelsen fra startverdien alene holdt den ute av «kildene uenige» (punktet minst 0,5 m, svellet ute dårlig eksponert og utenfor det tegnede vinduet; fysikk-kontrolløren snevret inn et første, for bredt flagg som ville kastet de lave forholdene bw / svell ute og latt transferen drive oppover, test 53.5), og `calibrate.bw_pairs_for_run()` og `exposure_learn.exposure_pairs_for_run()` (grunn «startverdi») hopper over dem. (2) viktig: test 53 testet ikke `bw_confirms`-delen; ny 53.4 (syntetisk time, feiler hvis faktoren tas ut av `bw_confirms`). (3) kosmetisk: «Hvorfor» sier «Hs ved spoten» i reserven. Ikke rettet (kosmetisk): den faste forklaringen i `docs/js/explain.js` sier fortsatt «Under 0,35 m … flatt» (en endring i docs/ hører til neste design-PR), og `tools/hopp_rapport.py` har 0,35 hardkodet (bare rapport). Merknad: `surf_height_shadow_noprior` bruker 0,35-sperra, så skyggetall før og etter 09.12 kan ikke sammenlignes direkte.
+- **CLAUDE.md:** linja om flat-sperra under «Konvensjoner» har fått unntaket (Theodors ja 09.12 kl. 08.45).
+- **Tester:** alle 19 + test_tokens grønne før commit.
+
 ## Unstad: glidning ved 80° fra facing, og resten fra PR 65 (krapp sjø-setningen, 14 m/s-kommentarene), 08.12.2026
 
 Gren `fiks/bovaer-seines-tak`, med `origin/main` (PR 69 Unstad fralands, PR 68 og 70) flettet inn i `073e6a8`. Svarene: `privat/kontor/svar.md` 08.12.2026 kl. 19.55 punkt 1 og 2, og 07.12.2026 kl. 15.20 punkt 1-3. Ingen PR ennå.

@@ -670,8 +670,9 @@ def barentswatch_height(hour, spot):
     # selv) treffer en nær, bred hindring - se blocked_by_near_obstacle().
     dir_off = hour.get("dir_offshore")
     blocked_near = blocked_by_near_obstacle(dir_off, spot)
+    # S66 b′: bekreftelsen bruker samme grense som flat-sperra, også med startverdien (flat_hs_factor()).
     bw_confirms = (dir_known and diff <= BW_CONFIRM_DIFF_DEG
-                   and h_sans_dir >= FLAT_HS_THRESHOLD and not blocked_near)
+                   and h_sans_dir * flat_hs_factor(spot) >= FLAT_HS_THRESHOLD and not blocked_near)
     # Krever at dir_offshore FAKTISK er kjent - exposure()/directness() sin
     # egen "ukjent retning"-nøytralverdi (0,7, se directness() sin docstring)
     # ligger OVER 0,667-grensa, og ville ellers overstyrt retningsfaktoren
@@ -714,6 +715,9 @@ def barentswatch_height(hour, spot):
         # ("rett inn mot stranda") er allerede riktig uten særtilfelle.
         "spot_direction_overridden": exposure_overridden,
         "bw_confirms": bw_confirms,
+        # S66 b′ (feiljegeren 09.12.2026): bekreftelsen kom BARE av startverdien for surf-faktoren (flat_hs_factor()).
+        # Læringen (transfer og eksponering) hopper over slike timer, så surf-faktoren ikke lekker inn i transferen.
+        "bw_confirms_prior": bool(bw_confirms and h_sans_dir < FLAT_HS_THRESHOLD),
     }
     return h, detail
 
@@ -1046,6 +1050,24 @@ SURF_SETS_FACTOR = 1.27  # settene (de største bølgene) er ca 1.27x Hb
 FLAT_HS_THRESHOLD = 0.35  # under dette er det uansett flatt, se rate()
 SURF_FACTOR_DEFAULT = 1.0
 SURF_FACTOR_MIN, SURF_FACTOR_MAX = 0.5, 1.6
+
+
+def flat_hs_factor(spot):
+    """S66 b′ (svar.md 09.12.2026 kl. 08.45, Theodor): faktoren flat-sperra og `bw_confirms` ganger Hs ved spoten med.
+
+    En surf-faktor som er en STARTVERDI (`surf_factor_source` «prior», i dag bare Unstad med 1,45) sier at punktet
+    måler for lite (Unstad: BarentsWatch-punktet på 3,9 m dyp demper sterkt). Før ble den bare ganget på Hb, etter
+    flat-sperra, og kunne aldri redde en time der Hs ved punktet var under 0,35 m (Unstad 10.12.2026 kl. 11-16 «Flatt»
+    med 1,3-1,8 m svell ute i vinduet). Nå regnes den om til Hs (Hb ∝ H^0,8, så faktor^1,25: 1,45 → 1,59), og sperra
+    og bekreftelsen ser på Hs × den. Surfehøyden selv er uendret (prioren ganges fortsatt bare på Hb). Kan bare løfte:
+    1,0 for alle spots uten en startverdi over 1, og for lærte faktorer (fra logger). Spørsmålet om å flytte punktet
+    (S66 a, ROADMAP N) er en egen oppgave."""
+    if not spot or spot.get("surf_factor_source") != "prior":
+        return 1.0
+    sf = spot.get("surf_factor")
+    if sf is None or sf <= 1.0:
+        return 1.0
+    return sf ** 1.25
 
 
 def breaking_height(h, period):
@@ -1840,7 +1862,14 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         elif low_hs:
             # F3 (etterkontrollen 25.11.2026): grensa er 0,35 m. _fmt_m() runder til én desimal og viste «under 0,3 m».
             # Bare tekst.
-            items.append(f"Surfehøyde: flatt (signifikant høyde under {FLAT_HS_THRESHOLD:.2f} m)".replace(".", ","))
+            # S66 b′: med startverdien er grensa ved punktet lavere (Unstad 0,22 m). Teksten sier grensa som faktisk gjaldt.
+            k = flat_hs_factor(spot)
+            if k > 1.0:
+                sted = "ved punktet" if source == "barentswatch" else "ved spoten"   # feiljegeren 09.12: reserven har ikke punktet
+                items.append(f"Surfehøyde: flatt (Hs {sted} under {FLAT_HS_THRESHOLD / k:.2f} m, "
+                             f"{FLAT_HS_THRESHOLD:.2f} m etter startverdien ×{k:.2f})".replace(".", ","))
+            else:
+                items.append(f"Surfehøyde: flatt (signifikant høyde under {FLAT_HS_THRESHOLD:.2f} m)".replace(".", ","))
         elif hb is None:
             items.append("Surfehøyde: ingen data (mangler periode)")
         else:
@@ -2392,7 +2421,9 @@ def rate(hour, spot, _long_sea=True):
     # bølger urealistisk store ved lang periode (0,3 m/11 s gir Hb ca 0,6 m)
     # - Grøtfjord 24.09.2026 var et ekte eksempel: 0,3 m fra BarentsWatch,
     # helt flatt observert.
-    low_hs = h is not None and h < FLAT_HS_THRESHOLD
+    # S66 b′ (09.12.2026): med en startverdi for surf-faktoren ser sperra på Hs × flat_hs_factor() (Unstad: 0,22 m ved
+    # punktet). Kan bare løfte.
+    low_hs = h is not None and h * flat_hs_factor(spot) < FLAT_HS_THRESHOLD
     gap_used = gap_floor_applied(hour, spot, h, source)
     share_used = fjord_share_applied(hour, spot, h, source)
     blown_out = is_blown_out(hour, spot, source, bw_detail, low_hs)
@@ -2561,6 +2592,16 @@ def rate(hour, spot, _long_sea=True):
               and not gap_swell_in_window(hour, spot))
              or bw_detail["swell_share"] < 0.5
              or (bw_detail["spot_direction_factor"] < 0.5 and not bw_detail["spot_direction_offshore"]))
+    )
+    # S66 b′ (fysikk-kontrolløren 09.12.2026): sann bare når bekreftelsen fra startverdien (bw_confirms_prior) er det
+    # eneste som holder timen ute av «kildene uenige». Da hopper læringen over timen. Timer som aldri var uenige
+    # (punktet under 0,5 m, eller svellet ute godt eksponert), læres som før - ellers ville nettopp de lave forholdene
+    # bw / svell ute falle bort, og transferen ville drive oppover.
+    prior_flipped_disagree = (
+        not sources_disagree and source == "barentswatch" and bw_detail is not None
+        and bool(bw_detail.get("bw_confirms_prior"))
+        and (hour.get("bw_height") or 0) >= 0.5
+        and dir_hit < SPOT_DIRECTION_OVERRIDE_EXPOSURE and not gap_swell_in_window(hour, spot)
     )
     # 07.12.2026 (Unstad, se coast_chop()): krapp sjø ved stranda mens høyden er regnet fra svellet ute. Kildene er
     # uenige på samme måte: svellet ute er langt, kystmodellen ved stranda ser vindsjø. Høyst 1 poeng, og timen
@@ -2831,6 +2872,9 @@ def rate(hour, spot, _long_sea=True):
         # FLAT_HS_THRESHOLD) - se barentswatch_height(). Overstyrer både
         # retningsfaktoren og sources_disagree sitt eksponeringsledd.
         "bw_confirms": bool(bw_detail and bw_detail.get("bw_confirms")),
+        # S66 b′: sann når bekreftelsen fra startverdien alene holdt timen ute av «kildene uenige» (prior_flipped_disagree
+        # over, ikke bare bw_confirms_prior i barentswatch_height()). Læringen hopper over timen.
+        "bw_confirms_prior": prior_flipped_disagree and not sources_disagree,
         # Trolig flatt: enten er signifikant høyde reelt lav (surf_height er
         # da tvunget til 0, uansett hva formelen ellers ville gitt), eller
         # reserven (metno_korrigert) har stor dreining/retning langt utenfor
