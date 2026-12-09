@@ -63,7 +63,7 @@
     el = document.createElement("div");
     el.className = "hjemkart-blokk";
     el.innerHTML = `<a class="hjemkart" href="#utforsk"><svg class="hjemkart-svg" aria-hidden="true"><rect class="hk-hav" width="100%" height="100%"/>
-      <g class="hk-verden"><path class="hk-land" fill-rule="evenodd"/></g><g class="hk-merker"></g></svg></a><p class="hjemkart-kilde"></p>`;
+      <g class="hk-verden"><path class="hk-land" fill-rule="evenodd"/></g><g class="hk-merker"></g></svg></a><ul class="hjemkart-tegn" hidden></ul><p class="hjemkart-kilde"></p>`;
     svg = el.querySelector("svg"); verden = el.querySelector(".hk-verden"); merkeLag = el.querySelector(".hk-merker");
     el.querySelector(".hk-land").setAttribute("d", geo.d);   // én gang: stien leses aldri på nytt
   }
@@ -98,12 +98,20 @@
       if(v){ const [dx, dy, a] = v; opptatt.push({x: g.sx + dx, y: g.sy + dy, w: bredde, h: LH}); lapp = {dx: a==="start" ? dx : a==="end" ? dx + bredde : dx + bredde / 2, dy: dy + 12 * F, a, deler}; }
       const cls = best.tall!=="" ? `r-${Math.min(5, best.st || 0)}` : (best.rute || "miss");
       // verdenskoordinatene er gruppas første punkt: merket følger kameraet under glidningen
-      return {x: g.m[0].x, y: g.m[0].y, cls, tall: best.tall, lapp, ids: g.m.map(p=> p.id)};
+      return {x: g.m[0].x, y: g.m[0].y, cls, tall: best.tall, lapp, deler, ids: g.m.map(p=> p.id)};
     });
   }
   function merkeSvg(m){
     const lapp = m.lapp ? `<text class="hk-navn" x="${m.lapp.dx.toFixed(1)}" y="${m.lapp.dy.toFixed(1)}" text-anchor="${m.lapp.a}">${lappInnhold(m.lapp.deler)}</text>` : "";
     return `<g class="hk-mk ${m.cls}" data-ids="${esc(m.ids.join(" "))}"><rect class="hk-rute" x="${-RUTE / 2}" y="${-RUTE / 2}" width="${RUTE}" height="${RUTE}"/>${m.tall!=="" ? `<text class="hk-tall" y="0.5">${esc(m.tall)}</text>` : ""}${lapp}</g>`;
+  }
+  /* S61 b (Theodor 09.12.2026): når navnet ikke får plass på kartet (smal skjerm, stor tekst), står det i en forklaring
+     under kartet, bak en kopi av ruta - samme farge og tall - så ruta aldri står uten navn. Lappens tekst er den samme
+     som på kartet; for én spot med tall står tallet bare i ruta, som på kartet. Rekkefølgen er fra vest til øst, som på kartet. */
+  function tegnForklaring(ms){
+    const ul = el.querySelector(".hjemkart-tegn"), uten = ms.filter(m=> !m.lapp).sort((a, b)=> a.x - b.x);
+    ul.hidden = !uten.length;
+    ul.innerHTML = uten.map(m=> `<li><span class="hk-tegn-rute ${m.cls}" aria-hidden="true">${m.tall!=="" ? esc(m.tall) : ""}</span><span class="hk-tegn-navn">${lappInnhold(m.deler).replace(/<(\/?)tspan>/g, "<$1span>")}</span></li>`).join("");
   }
   function plasser(k){
     const s = W / k.b;
@@ -152,7 +160,7 @@
     kl.innerHTML = i < 0 ? esc(k.tekst || "") : `${esc(k.tekst.slice(0, i))}<a href="${esc(k.url)}" target="_blank" rel="noopener license">${esc(k.lisens)}</a>${esc(k.tekst.slice(i + k.lisens.length))}`;
     const nokkel = JSON.stringify([W, H, getComputedStyle(document.documentElement).fontSize, inn.map(p=> [p.id, p.tall, p.ord, p.rute])]);
     const ms = merker(inn, ny);
-    const tegnMerker = ()=>{ merkeLag.innerHTML = ms.map(merkeSvg).join(""); [...merkeLag.children].forEach((g, i)=>{ g.dataset.x = ms[i].x; g.dataset.y = ms[i].y; }); };
+    const tegnMerker = ()=>{ merkeLag.innerHTML = ms.map(merkeSvg).join(""); [...merkeLag.children].forEach((g, i)=>{ g.dataset.x = ms[i].x; g.dataset.y = ms[i].y; }); tegnForklaring(ms); };
     const samme = kamera && gammelW===W && gammelH===H && Math.abs(kamera.x - ny.x) < 0.5 && Math.abs(kamera.y - ny.y) < 0.5 && Math.abs(kamera.b - ny.b) < 0.5;
     if(forst || !kamera || gammelW!==W || gammelH!==H || reduced() || opt.hopp){
       cancelAnimationFrame(anim); anim = 0; kamera = ny; tegnMerker(); plasser(ny); el.dataset.glir = "nei";

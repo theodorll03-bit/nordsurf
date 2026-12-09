@@ -85,9 +85,9 @@ select{-webkit-appearance:none;appearance:none;height:44px;padding-right:var(--s
   background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);
   background-position:calc(100% - 12px) 50%,calc(100% - 6px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 .save{width:100%;margin-top:var(--s4)}
-.photo-row{display:flex;gap:var(--s2);align-items:center;margin-top:var(--s2)}
+.photo-row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center;margin-top:var(--s2)}
+.photo-row .caption{flex:1 1 10rem}   /* ved stor tekst går forklaringen under knappen i stedet for å klippes i kanten (gjennomgangen 08.12.2026) */
 .photo-row .ghost{white-space:nowrap;flex:0 0 auto}
-.breakdown{padding:var(--s1) 0 var(--s2)}
 /* forklaringsark */
 .ex-p{margin:var(--s2) 0 0;font-size:var(--t-liten);line-height:1.5}
 .ex-h{margin:var(--s3) 0 var(--s2);font-size:var(--t-etikett);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-family:var(--body)}
@@ -111,6 +111,6 @@ select{-webkit-appearance:none;appearance:none;height:44px;padding-right:var(--s
   .toast{bottom:32px}
 }
 
-/* ordforklaring øverst i «Hvorfor denne ratingen?» («Smått»/«Grøtete») */
+/* ordforklaring øverst i «Hvorfor denne vurderingen?» på spotsiden («Smått»/«Grøtete») */
 .bd-note{margin:0 0 var(--s2);font-size:var(--t-liten);line-height:1.4;color:var(--muted)}
 .bd-note b{color:var(--ink);font-weight:600}

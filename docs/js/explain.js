@@ -41,7 +41,7 @@
       ],
       how: (h) => [
         "Hb = 0,39 × g^(1/5) × (T × H²)^(2/5) (Komar og Gaughan, 1972), ganget med spotens surf-faktor (lært fra loggene dine, ellers startverdi).",
-        "Sett = 1,27 × Hb. Under 0,35 m signifikant høyde på spoten regnes det som flatt.",
+        "Sett = 1,27 × Hb. Under ca. 0,35 m signifikant høyde på spoten regnes det som flatt. Der punktet kjent måler for lite, er grensa lavere (Unstad: ca. 0,22 m).",
         `H er ${andelsHoyde(h) ? GAP_KILDE : SOURCE_WORD[h.height_source] || "ukjent kilde"}, T er svellets periode ute (Open-Meteo, GFS Wave).`,
       ],
     },

@@ -13,7 +13,6 @@
   const $$ = (s, r)=> [...(r||document).querySelectorAll(s)];
   const fmtDato = new Intl.DateTimeFormat("nb-NO", {weekday:"long", day:"numeric", month:"long", timeZone:TZ});
   const fmtWd = new Intl.DateTimeFormat("nb-NO", {weekday:"long", timeZone:TZ});
-  const fmtWdShort = new Intl.DateTimeFormat("nb-NO", {weekday:"short", timeZone:TZ});
   let H = null;   // hjelpere fra ui.js (nowIdx, usable, mork, known, stars, dkOf, heightText, regionOf, close, isDesktop)
 
   /* ---------- tekster som tolker tall ---------- */
@@ -192,7 +191,7 @@
   // Hele henvisningen står under Kilder nederst (mobil: siste avsnitt, nettsiden: bunnen).
   const kreditHtml = ()=> fotoKreditHtml(false);
   const lengsteOrd = (navn)=> Math.max(...String(navn).split(/[\s-]+/).map(o=> o.length), 1);
-  const ukedagKort = (at)=> fmtWdShort.format(at).replace(/\.$/, "");
+  const ukedagKort = (at)=> ukedag2(at);   // S63: to bokstaver, som ukestripa på Hjem
   const stegAv = (s, idxs)=> idxs.length >= 2 && (Date.parse(s.hours[idxs[1]].t) - Date.parse(s.hours[idxs[0]].t)) >= 2 * 36e5 ? 6 : 1;
   function valgMobil(s, S){
     // dagen og timen siden viser. Åpnet på «nå» (S.idx null): i dag og timen nå så lenge den er lys, ellers
@@ -336,7 +335,10 @@
     const stort = hoyde ? `<div class="t-svell t-surf${hoyde.includes("–") ? " spenn" : ""}" style="--n:${hoyde.length + (hoyde.includes("–") ? 1 : 0)}">${desTall(hoyde)}<small class="enhet">m</small></div>${kroppshoyde(h) ? `<div class="svell-sub">${esc(kroppshoyde(h))}</div>` : ""}${kanBli ? `<div class="svell-sub kan-bli">${kanBli}</div>` : ""}`
       : h && H.known(h) ? `<div class="t-svell t-surf ingen">–</div>${underStrek ? `<div class="svell-sub">${esc(underStrek)}</div>` : ""}`
       : `<div class="svell-sub">${esc(cap(STR.spot.mangler))}</div>`;
-    const surf = `<div class="svell surf${sjo ? " sjo" : ""}"><div class="etikett">${forklar(sjo ? "hs" : "surf_height", `${PIL("", null, IK_SURF)}${esc(sjo ? STR.sjo : STR.spot.surf)}`)}</div>${stort}</div>`;
+    // S64 (Theodor 09.12.2026): en lys, flat time sier «Flatt» bare én gang, i seksjonsstarten («0 Flatt»). SURF-delen med «–»
+    // og ordet under står ikke: flatt er ikke manglende data, og «–» betyr «mangler». En mørk flat time har «–» som før (S45 5).
+    const flatt = !!h && !h._forbud && !(H.forbudInfo && H.forbudInfo(s, t.getTime())) && H.known(h) && !mork && !hoyde && !H.hoydeMangler(h) && karakter(h).ord===STR.starWords[0];
+    const surf = flatt ? "" : `<div class="svell surf${sjo ? " sjo" : ""}"><div class="etikett">${forklar(sjo ? "hs" : "surf_height", `${PIL("", null, IK_SURF)}${esc(sjo ? STR.sjo : STR.spot.surf)}`)}</div>${stort}</div>`;
     const rader = [];
     // svellet ute er en rad på linje med vind og tidevann (fase 3 punkt 1). Pila er korall bare når svellet er i
     // vinduet og timen har 4 eller mer (fase 3 punkt 4), ellers blekk i vinduet og grå utenfor.
@@ -392,7 +394,7 @@
       const {h, t} = timen(), hh = fmtHour.format(t), sikk = h ? sikkerhet(h, s) : "–";
       return `<div class="sek-spot"><h2 class="h2">${esc(STR.spot.retning(hh))}</h2></div>${window.Skive ? Skive.html(s, h, hh, {hoy: fire(h)}) : ""}${hvorforHtml(h)}
         <div class="logg-her"><button type="button" class="primary" id="loggHer">Logg en økt her</button></div>
-        ${sikk!=="–" ? `<p class="kilder sikk">${forklar("confidence", esc(sikk))}</p>` : ""}<p class="kilder">Varsel fra ${esc(relDay(new Date(DATA.generated)))} kl. ${fmtTime.format(new Date(DATA.generated))}. Kilder: BarentsWatch (${forklar("hs", "kystmodell 100&nbsp;m")}), MET Norge, Open-Meteo og Kartverket.${foto ? ` <span class="foto">${esc(STR.spot.bildet)}: ${fotoKreditHtml(true)}</span>` : ""}</p>`;
+        ${sikk!=="–" ? `<p class="kilder sikk">${forklar("confidence", esc(sikk))}</p>` : ""}<p class="kilder">Varsel fra ${esc(relDay(new Date(DATA.generated)))} kl. ${fmtTime.format(new Date(DATA.generated))}. Kilder: BarentsWatch <span class="ubrutt">(${forklar("hs", "kystmodell 100&nbsp;m")}),</span> MET Norge, Open-Meteo og Kartverket.${foto ? ` <span class="foto">${esc(STR.spot.bildet)}: ${fotoKreditHtml(true)}</span>` : ""}</p>`;
     };
     const id = encodeURIComponent(s.id);
     const fra = STR.spot.fra[S.from] || null, K = window.KJORETID, kj = H.kjoreText(s.id);
@@ -455,6 +457,7 @@
     });
     const valgt = $('.dagknapp[aria-pressed="true"]', root), dv = $(".dagvelger", root);
     if(valgt && dv) dv.scrollLeft = Math.max(0, valgt.offsetLeft - dv.offsetLeft - 16);
+    if(dv) Timestripe.rullekant(dv);   // kanten tones ut der det er flere dager å rulle til (S61 b)
     Timestripe.mount(root, s, d, idx, best, H, (i)=>{
       // timevalg i samme dag: bytt bare det som hører til timen, og hold stripa i ro under fingeren
       const stripe = $("#spStripe", root), y0 = stripe.getBoundingClientRect().top;
@@ -479,13 +482,15 @@
     const vindu = n!=null && n >= 1 && H.fsApent(b) ? (x.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(h.t))) : null;   // som i domHtml: et vindu som er over, vises ikke
     const ht = n!=null && h ? H.hoydeMedMerke(h) : null, sjo = !!ht && H.erSjo(h), surf = n!=null ? (ht || "–") : "", grunn = domGrunn(b), ord = domOrd(b) + (n!=null ? H.usikkertTillegg(h) : "");   // «, usikkert» ved lang sjø (S40), som i listene
     const vind = h && h.wind_speed!=null ? windLabel(h) : "";
-    const kanBli = ht && H.kanBli ? H.kanBli(h) : null;   // langt fram: usikkerhetsspennet som tillegg, sist i kolonnen
+    const kanBli = ht && H.kanBli ? H.kanBli(h) : null;
+    // S64 (Theodor 09.12.2026): under en flat dag står ingenting - verken «–» for vindu og surf eller vinden
+    const flatDag = n===0 && !!h && !ht && !grunn && !H.hoydeMangler(h) && karakter(h).ord===STR.starWords[0];   // langt fram: usikkerhetsspennet som tillegg, sist i kolonnen
     const aria = `${cap(fmtDato.format(at))}: ${n!=null ? STR.starsAria(n, 0) + ", " + ord + (grunn ? ", " + grunn.toLowerCase() : "") : domOrd(b).toLowerCase()}${vindu ? `, ${STR.spot.best.toLowerCase()} ${vindu}` : ""}${surf && surf!=="–" ? `, ${sjo ? "" : STR.spot.surf.toLowerCase() + " "}${surf}` : ""}${kanBli ? `, ${kanBli}` : ""}`;
     return `<button type="button" class="dagknapp stor r-${n!=null ? n : 0}${n==null ? " " + b.cls : ""}" data-day="${x.key}" aria-pressed="${x.key===valgt}" aria-label="${esc(aria)}">
         <span class="ud">${esc(ukedagKort(at))} ${x.key.slice(8, 10)}.${x.key.slice(5, 7)}</span>
         <span class="dk-v">${n!=null ? `<span class="vurd dk-tall">${n}</span>` : ""}<span class="dk-ord">${esc(ord)}</span></span>
-        ${grunn ? `<span class="dk-grunn">${esc(grunn)}</span>` : ""}<span class="dk-best">${vindu ? `${esc(STR.spot.best)} ${esc(vindu)}` : "–"}</span>
-        <span class="dk-sub">${esc(surf)}</span><span class="dk-sub">${esc(vind)}</span>${kanBli ? `<span class="dk-sub kan-bli">${H.kanBliHtml(h)}</span>` : ""}</button>`;
+        ${flatDag ? "" : `${grunn ? `<span class="dk-grunn">${esc(grunn)}</span>` : ""}<span class="dk-best">${vindu ? `${esc(STR.spot.best)} ${esc(vindu)}` : "–"}</span>
+        <span class="dk-sub">${esc(surf)}</span><span class="dk-sub">${esc(vind)}</span>${kanBli ? `<span class="dk-sub kan-bli">${H.kanBliHtml(h)}</span>` : ""}`}</button>`;
   }
   function omSpottenHtml(s, h){
     // det spoten selv har i spots.json, og sikkerheten for timen som er valgt. Beskrivelsen (én eller to setninger) står

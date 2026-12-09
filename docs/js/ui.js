@@ -209,7 +209,7 @@
     // står stripa som før (fysikk-kontrolløren 07.12.2026, funn 1)
     if(!days.length || days[0].idag || !base.length || base[0].d===days[0].key || base[0].d!==dayKey(new Date())) return days;
     const at = new Date(base[0].d + "T11:00:00Z");
-    return [{key: base[0].d, kort: fmtDayShort.format(at).replace(/\.$/, "").slice(0, 2).toLowerCase(), dato: at.getUTCDate(), lang: fmtDay.format(at), idag: true}, ...days.slice(0, days.length - 1)];
+    return [{key: base[0].d, kort: ukedag2(at).toLowerCase(), dato: at.getUTCDate(), lang: fmtDay.format(at), idag: true}, ...days.slice(0, days.length - 1)];
   }
   // ukedag og dato under ruta: «to 3» (versaler i CSS) - en ukedag står aldri alene (samme sak, punkt 2)
   const dagMerke = (d)=> `${d.kort} ${d.dato}`;
@@ -218,7 +218,7 @@
     // `spots`: spotene lista viser (mobil-Hjem). Uten: alle spots (lyset kan være over i nord og ikke i sør)
     const base = (DATA.spots[0] && DATA.spots[0].dager) || [], av = spots && spots.length ? spots : DATA.spots;
     const skip = base.length > UKE_DAGER && av.every(s=> dayOver((s.dager || [])[0])) ? 1 : 0;
-    return base.slice(skip, skip + UKE_DAGER).map((d, j)=>{ const k = j + skip; const at = new Date(d.d + "T11:00:00Z"); return {key: d.d, kort: fmtDayShort.format(at).replace(/\.$/, "").slice(0, 2).toLowerCase(), dato: at.getUTCDate(), lang: fmtDay.format(at), idag: k===0}; });
+    return base.slice(skip, skip + UKE_DAGER).map((d, j)=>{ const k = j + skip; const at = new Date(d.d + "T11:00:00Z"); return {key: d.d, kort: ukedag2(at).toLowerCase(), dato: at.getUTCDate(), lang: fmtDay.format(at), idag: k===0}; });
   }
   function dayBest(s, key){
     // dagssammendraget fra publish.best_hour(): «miss» = tallet/lyset mangler, «dark» = mørkt hele dagen, «over» = dagens lys er over
@@ -294,7 +294,7 @@
   }
   function topplinjeHtml(){
     const K = window.KJORETID, now = new Date(), key = dayKey(now);
-    const dato = `${cap(fmtDayShort.format(now).replace(/\.$/, ""))} ${key.slice(8, 10)}.${key.slice(5, 7)}`;
+    const dato = `${cap(ukedag2(now))} ${key.slice(8, 10)}.${key.slice(5, 7)}`;
     const l = K ? lysIDag(K.fra.lat, K.fra.lon) : null;
     const lys = !l ? null : l.start==null ? STR.lightNone : l.hele ? STR.hjem.lysHele : STR.hjem.lys(fmtTime.format(new Date(l.start)), fmtTime.format(new Date(l.end)));
     // ordmerket til venstre, «Fra Tromsø ▾» til høyre (startstedet for kjøretidene, og veien til Innstillinger der området
@@ -405,7 +405,7 @@
     const l = loadLogs().filter(l=> l.spot===s.id && l.t && Date.parse(l.t) <= now && now - Date.parse(l.t) < 7 * 864e5).sort((a, b)=> Date.parse(b.t) - Date.parse(a.t))[0];
     if(!l) return null;
     const t = new Date(l.t);
-    return [`${STR.hjem.obs} ${fmtDayShort.format(t).replace(/\.$/, "")} ${dayKey(t).slice(8, 10).replace(/^0/, "")}.${Number(dayKey(t).slice(5, 7))} ${fmtTime.format(t)}`, l.stars!=null ? STR.starsAria(l.stars, 0) : null, l.size, STR.logWind[l.wind] || l.wind].filter(Boolean).join(" · ");
+    return [`${STR.hjem.obs} ${ukedag2(t)} ${dayKey(t).slice(8, 10).replace(/^0/, "")}.${Number(dayKey(t).slice(5, 7))} ${fmtTime.format(t)}`, l.stars!=null ? STR.starsAria(l.stars, 0) : null, l.size, STR.logWind[l.wind] || l.wind].filter(Boolean).join(" · ");
   }
   // Sortering på mobil-Hjem (designrevisjonen fase 2 punkt 1): dagens tall først, så kortest kjøretid (spots uten
   // kjøretid sist), så navnet. En rad uten tall (mangler, mørkt, forbud, over) står etter alle med tall
@@ -555,7 +555,7 @@
     const ring = n < 4 ? "" : `<svg class="fs-ring" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><path d="M30 12 C70 2 150 2 182 14 C204 24 196 50 150 58 C100 66 30 62 10 46 C-4 34 12 18 46 9"/></svg>`;
     return `<a class="fs-helt r-${n}${foto ? "" : " uten"}" href="#spot=${id}&t=${encodeURIComponent(b.t)}" aria-label="${esc(`${linje}. ${s.name}: ${starsAriaLost(n, h)}, ${fsOrd(b)}. ${vindu ? `${STR.spot.best} ${vindu}. ` : ""}${STR.hjem.apne}`)}">
         ${foto ? `<img class="sp-foto trykk" src="img/spots/${id}-trykk.jpg" alt="" decoding="async"><img class="sp-foto lodd" src="img/spots/${id}-lodd.jpg" alt="" decoding="async">` : ""}
-        <span class="fs-plate"><span class="etikett">${esc(linje)}</span><span class="t-hero fs-navn${lengste(s.name) > 8 ? " lang" : ""}">${esc(s.name)}</span>
+        <span class="fs-plate"><span class="etikett">${esc(linje)}</span><span class="t-hero fs-navn${lengste(s.name) > 8 ? " lang" : ""}" style="--n:${lengste(s.name)}">${esc(s.name)}</span>
           <span class="fs-rad"><span class="vurd fs-tall">${n}</span><b class="fs-ord">${esc(fsOrd(b))}</b>${fakta ? `<span class="fs-fakta">${esc(fakta)}</span>` : ""}${vindu ? `<span class="fs-best${ring ? " medring" : ""}">${esc(STR.spot.best)} ${esc(vindu)}${ring}</span>` : ""}</span></span></a>
       ${foto ? `<p class="kredit linje">${fotoKreditHtml(false)}</p>` : ""}`;
   }
@@ -585,7 +585,7 @@
     };
     const navn = (r)=> perSpot ? `<a class="mx-navn" href="#spot=${encodeURIComponent(r.spots[0].id)}">${esc(r.navn)}</a>`
       : `<button type="button" class="mx-navn" data-fsreg="${esc(r.region)}">${esc(r.navn)}</button>`;
-    const dagTxt = (d)=>{ const at = new Date(d.key + "T11:00:00Z"); return `${fmtDayShort.format(at).replace(/\.$/, "")} ${d.dato}`; };
+    const dagTxt = (d)=>{ const at = new Date(d.key + "T11:00:00Z"); return `${ukedag2(at)} ${d.dato}`; };
     return `<section class="sek"><h2 class="h2">${esc(STR.web.neste7)}</h2><p class="sub">${esc(perSpot ? STR.web.perSpot : STR.web.perRegion)}</p></section>
       <table class="fs-matrise"><thead><tr><th scope="col">${esc(perSpot ? STR.web.kol.spot : STR.web.kol.region)}</th>${days.map(d=> `<th scope="col"${d.idag ? ' class="idag"' : ""}>${esc(dagTxt(d))}</th>`).join("")}</tr></thead>
       <tbody>${rader.map(r=> `<tr><th scope="row">${navn(r)}</th>${days.map(d=> celle(r, d)).join("")}</tr>`).join("")}</tbody></table>`;

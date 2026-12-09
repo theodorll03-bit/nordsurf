@@ -8,7 +8,6 @@
 (function(){
   const $ = (s, r)=> (r||document).querySelector(s);
   const $$ = (s, r)=> [...(r||document).querySelectorAll(s)];
-  const fmtWd = new Intl.DateTimeFormat("nb-NO", {weekday:"short", timeZone:TZ});
   const fmtWdLong = new Intl.DateTimeFormat("nb-NO", {weekday:"long", timeZone:TZ});
   let inited = false, S = null;
   const H = ()=> Front.helpers;
@@ -21,7 +20,7 @@
     const days = H().weekDays(), base = (DATA.spots[0] && DATA.spots[0].dager) || [];
     const tomorrow = base[1] && base[1].d;
     const out = days.length && days[0].idag ? [] : [{key: null, label: "Nå", lang: "nå"}];
-    return out.concat(days.map(d=>({key: d.idag ? null : d.key, label: d.idag ? "Nå" : d.key===tomorrow ? "I morgen" : `${cap(fmtWd.format(new Date(d.key + "T11:00:00Z")).replace(/\.$/, ""))} ${d.dato}.`, lang: d.lang})));
+    return out.concat(days.map(d=>({key: d.idag ? null : d.key, label: d.idag ? "Nå" : d.key===tomorrow ? "I morgen" : `${cap(ukedag2(new Date(d.key + "T11:00:00Z")))} ${d.dato}`, lang: d.lang})));
   }
   // skjermleseren får det samme som raden viser (naHtml): karakteren, høyden og årsaken («Bøvær: Ikke surfbart, 1,4 m, stormsjø, 0 av 5»)
   function ariaAv(s, h, st){

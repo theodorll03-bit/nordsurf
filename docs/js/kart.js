@@ -398,9 +398,9 @@
     const groups = clusters();
     const html = [];
     const placed = [];   // lapper plassert, til kollisjonssjekk
-    // hindre for lappene: merkene (skiva 26 px) og klyngeringer (30 px), og det som ligger over kartet - kildemerket,
+    // hindre for lappene: merkene (skiva 26 px) og klyngeringer (30 px, med antallet 36 x 35), og det som ligger over kartet - kildemerket,
     // tids- og regionbrikkene og andre knapper (Theodor 16.10: kildemerket kolliderte med Farstadsanden-lappen på PC)
-    const dots = groups.map(g=> g.members.length > 1 ? {x: g.x - 15, y: g.y - 15, w: 30, h: 30} : {x: g.x - 13, y: g.y - 13, w: 26, h: 26});
+    const dots = groups.map(g=> g.members.length > 1 ? {x: g.x - 15, y: g.y - 15, w: 36, h: 35} : {x: g.x - 13, y: g.y - 13, w: 26, h: 26});   // klyngen: ringen og indeksen nede til høyre (S62)
     dots.push(...overlays());
     const hit = (r)=> placed.some(q=> r.x < q.x+q.w && r.x+r.w > q.x && r.y < q.y+q.h && r.y+r.h > q.y) || dots.some(q=> r.x < q.x+q.w && r.x+r.w > q.x && r.y < q.y+q.h && r.y+r.h > q.y);
     // valgt først (beholder lappen), så høyest tall
@@ -410,7 +410,11 @@
         // ved likhet foretrekkes et medlem som ikke er forbudt (aria-teksten «beste …»); fargen er uansett beste st
         const best = g.members.reduce((a, b)=> (b.v.st||0) > (a.v.st||0) || ((b.v.st||0) === (a.v.st||0) && a.v.forbud && !b.v.forbud) ? b : a);
         const ids = g.members.map(m=>m.p.id).join(",");
-        html.push(`<button type="button" class="klynge r-${Math.min(5, best.v.st||0)}" style="transform:translate3d(${(g.x-22).toFixed(1)}px,${(g.y-22).toFixed(1)}px,0)" data-ids="${esc(ids)}" aria-label="${esc(`${g.members.length} spots, beste ${best.v.word || "–"}. Zoom inn`)}"><span class="ring"><b>${g.members.length}</b></span></button>`);
+        // S62 (Theodor 09.12.2026): ringen viser det beste tallet i klyngen, som tallene på merkene, og antallet står som
+        // liten indeks nede til høyre. Har ingen i klyngen tall (mørkt, mangler, forbud), er ringen tom - aldri en 0 som
+        // ser ut som et poeng.
+        const medTall = g.members.filter(m=> !m.v.rute), tall = medTall.length ? String(Math.min(5, Math.max(...medTall.map(m=> m.v.st || 0)))) : "";
+        html.push(`<button type="button" class="klynge r-${Math.min(5, best.v.st||0)}${tall ? "" : " uten-tall"}" style="transform:translate3d(${(g.x-22).toFixed(1)}px,${(g.y-22).toFixed(1)}px,0)" data-ids="${esc(ids)}" data-n="${g.members.length}" aria-label="${esc(`${g.members.length} spots, beste ${best.v.word || "–"}. Zoom inn`)}"><span class="ring"><b>${tall}</b></span><span class="ant" aria-hidden="true">${g.members.length}</span></button>`);
         continue;
       }
       const m = g.members[0], sel = m.p.id===selected;

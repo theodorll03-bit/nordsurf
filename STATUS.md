@@ -1,5 +1,20 @@
 # Nordsurf: status
 
+## Gjennomgangen av appen 08.12 og S61–S64, 09.12.2026
+
+Gren `design/gjennomgang-0812`. Svarene: `privat/kontor/svar.md` 08.12.2026 kl. 19.55 punkt 3 (full gjennomgang) og 09.12.2026 kl. 08.45 (S61 b, S62–S65 ja). Bare visning og ordlyd: ingen tall, rating eller data endret.
+
+- **Seks småretter fra gjennomgangen (S65):** navn over 8 tegn går ikke ut av navneplata på PC-Hjem; papirkant rundt valgt brikke på Utforsk; ingen sidelengs rulling på Hjem ved 200 % tekst på 320 px (lange navn deles med bindestrek); «(kystmodell 100 m)» brytes ikke fra parentesen; brødtekstens linjeavstand på sikkerhetslinja; forklaringen ved «Fra bilde» i loggarket går under knappen ved stor tekst. Død kode fjernet (arket «Hvorfor denne ratingen?»). Rapport: `privat/kontor/observasjoner/gjennomgang-app-2026-12-08.md`.
+- **S61 b:** navn som ikke får plass på hjemkartet, står i en forklaring under kartet (rutekopi med samme farge og tall, vest til øst). Ved stor tekst ruller timestripa og dagrekka sidelengs med tonet kant; ved vanlig tekst som før.
+- **S62:** klyngene på Utforsk viser beste tall i klyngen, med antallet som liten indeks. Uten tall er ringen tom.
+- **S63:** ukedager med to bokstaver og dato overalt der de forkortes (felles `ukedag2()` i app.js). Logglista («man. 9. des.») er ikke endret: løpende tekst, ikke en forkortet dagetikett.
+- **S64:** en lys, flat time viser bare «0 FLATT» i KL.-blokka (SURF-delen med «–» er borte); mørk flat time som før. På PC står ingenting under en flat dag i «Neste 7 dager».
+- **Flat-grensa i forklaringen (etter PR 72, S66 b′):** «Under ca. 0,35 m … flatt. Der punktet kjent måler for lite, er grensa lavere (Unstad: ca. 0,22 m).»
+- **Feiljegeren:** natt til 09.12 ingen viktige funn på de seks rettene; etter S61–S64 én viktig (tom klynge ble skjøvet ned av en generell klasse, rettet) og én kosmetisk (indeksen ved 200 % tekst, rettet). Ikke rettet: `spotgraf.js` `tabsHtml` har tre bokstaver, men kalles ikke. Rapport: `privat/kontor/observasjoner/s61-s64-2026-12-09.md`.
+- **Usikkert, til Theodor:** observasjonslinja leses «Obs on 9.12 14:00»; to like tall i forklaringen under hjemkartet skilles bare av rekkefølgen.
+- **Bilder:** `privat/design-b4/gjennomgang-0812/` (`for/`, `etter/`, `feiljeger/`, `s61-s64/`).
+- **Tester:** alle 19 + test_tokens og test_spotbilder grønne etter at main (PR 72) ble flettet inn.
+
 ## Unstad: startverdien for surf-faktoren virker før flat-sperra (S66 b′), 09.12.2026
 
 Gren `fiks/unstad-prior-for-flat` fra `origin/main`. Svaret: `privat/kontor/svar.md` 09.12.2026 kl. 08.45 (Theodor): «Prioren virker på Hs før flat-sperra, også for `bw_confirms`. Den kan bare løfte, og alle faste observasjoner skal holde.» Grunnlag: `privat/kontor/observasjoner/unstad-flatt-2026-12-10.md` og `unstad-skygge-grunnlag-2026-12-09.md`.
