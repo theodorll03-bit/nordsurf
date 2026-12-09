@@ -1086,6 +1086,62 @@ def breaking_height(h, period):
     return 0.39 * SURF_G ** 0.2 * (period * h ** 2) ** 0.4
 
 
+# ---------- WW3-høydemodell for Unstad (PROTOTYPE, svar.md 09.12.2026 kl. 21.30 oppgave 6) ----------
+# Bare på grenen proto/unstad-ww3-hoyde. Bryteren står AV (tom mengde), og den kan bare slås på for spots i
+# WW3_HEIGHT_ALLOWED (Unstad). Da regnes surfehøyden fra met.no sin WAVEWATCH III 4 km i stedet for fra
+# BarentsWatch-punktet × prioren 1,45: hvert system (partisjon 0 = vindsjø, 1 = svell) for seg, med høyde, toppperiode
+# og retning fra WW3, T = 0,8 × Tp, høyden ganget med eksponeringen for systemets egen retning (den glattede kurven,
+# jevn gjennom 240-255° uten kant ved vinduet 253°), Komar og Gaughan per system, satt sammen som
+# Hb = √(Σ Hb_i²) (energien i brytesona legges sammen, som Hs = √(Σ Hs_i²)), og til slutt ÉN kalibrert faktor k.
+# Resten av regningen (periode, vind, energi, tidevann, krapp sjø ved punktet, «kildene uenige») er som før.
+# BarentsWatch-punktet brukes da bare som tegn på krapp sjø og retning. Grunnlag og tabeller:
+# privat/kontor/observasjoner/ww3-hoyde-2026-12-10.md.
+WW3_HEIGHT_SPOTS = frozenset()             # bryter: tom = av. Prototypen kjøres med {"unstad"}
+WW3_HEIGHT_ALLOWED = frozenset({"unstad"})  # låst: andre spots kan ikke slås på
+WW3_HEIGHT_K = 0.70                        # kalibrert: 0,70 ± 0,04 (26.09, 28.09-morgen, 05.10; se rapporten). Erstatter surf_factor i WW3-timer
+WW3_TP_TO_T = 0.8                          # T i Komar og Gaughan = 0,8 × toppperioden (Tm ≈ 0,8 Tp)
+WW3_PARTITIONS = ("0", "1")                # WW3 4 km har to partisjoner: 0 vindsjø, 1 svell
+
+
+def ww3_height_active(spot):
+    sid = (spot or {}).get("id")
+    return sid is not None and sid in WW3_HEIGHT_SPOTS and sid in WW3_HEIGHT_ALLOWED
+
+
+def ww3_systems(hour):
+    """Systemene i timens WW3-tall (hour["ww3"], samme felt som data/ww3/: phs/ptp/pdir per partisjon). Et system
+    uten høyde, periode eller retning er fraværende - aldri et system på 0 m (grunnregelen)."""
+    w = hour.get("ww3") or {}
+    out = []
+    for p in WW3_PARTITIONS:
+        h, tp, d = w.get("phs" + p), w.get("ptp" + p), w.get("pdir" + p)
+        if h is None or tp is None or d is None or h <= 0 or tp <= 0:
+            continue
+        out.append({"part": p, "h": h, "tp": tp, "t": WW3_TP_TO_T * tp, "dir": d})
+    return out
+
+
+def ww3_height(hour, spot):
+    """None når modellen ikke gjelder (bryteren av, annen spot, eller ingen WW3-systemer i timen). Ellers en dict med
+    hb (samlet bryterhøyde), surf_height (k × hb), swell_share (svellpartisjonens andel av energien ute) og
+    systemene med eksponering og Hb hver for seg."""
+    if not ww3_height_active(spot):
+        return None
+    systems = ww3_systems(hour)
+    if not systems:
+        return None
+    for s in systems:
+        e = exposure(s["dir"], spot, s["t"])
+        s["exposure"] = e
+        s["h_spot"] = s["h"] * e
+        s["hb"] = breaking_height(s["h_spot"], s["t"]) or 0.0   # eksponering 0 gir 0 fra geometrien, ikke manglende data
+    hb = math.sqrt(sum(s["hb"] ** 2 for s in systems))
+    e_ute = sum(s["h"] ** 2 for s in systems)
+    swell = sum(s["h"] ** 2 for s in systems if s["part"] != "0")
+    return {"hb": hb, "surf_height": WW3_HEIGHT_K * hb, "k": WW3_HEIGHT_K,
+            "swell_share": swell / e_ute if e_ute > 0 else None, "systems": systems}
+
+
 WATER_RHO = 1025  # kg/m3, sjøvann
 ENERGY_COEF = WATER_RHO * SURF_G ** 2 / (16 * math.pi)  # se energy_kj()
 
@@ -2517,6 +2573,13 @@ def rate(hour, spot, _long_sea=True):
     hb = None if hb_raw is None else hb_raw * hb_damping
     surf_factor = spot.get("surf_factor", SURF_FACTOR_DEFAULT)
     surf_height = 0.0 if low_hs else (None if hb is None else hb * surf_factor)
+    # WW3-høydemodellen (prototype, bryteren av - se ww3_height()). Erstatter høyden fra punktet × prioren. «Blåst ut»
+    # (is_blown_out(), over) står som før: da er sjøen ved stranda ikke surfbar uansett høyde ute, og timen holdes på 0.
+    ww3 = None if blown_out else ww3_height(hour, spot)
+    if ww3 is not None:
+        hb, surf_factor, low_hs = ww3["hb"], ww3["k"], False
+        hb_damping = 1.0
+        surf_height = ww3["surf_height"]
     surf_height_sets = None if surf_height is None else surf_height * SURF_SETS_FACTOR
 
     hs = height_score(surf_height, spot)
@@ -2938,6 +3001,10 @@ def rate(hour, spot, _long_sea=True):
     # timen i docs/data/forecast.json, som publiseres hel (uten hemmelige spots) fordi verktøyene, arkivet og
     # læringen leser den. Samme praksis som surf_height_shadow og total_model. Det sier bare at regelen traff uten
     # å gi flere poeng, ingenting om spoten som ikke alt står i timen.
+    if ww3 is not None:   # prototype: bare når bryteren er på og timen har WW3-tall
+        result["ww3_height"] = {"k": ww3["k"], "hb": round(ww3["hb"], 2), "swell_share": ww3["swell_share"] and round(ww3["swell_share"], 2),
+                                "systems": [{x: (round(s[x], 2) if isinstance(s[x], float) else s[x]) for x in ("part", "h", "tp", "dir", "exposure", "hb")}
+                                            for s in ww3["systems"]]}
     if long_sea_base is not None and result["stars"] <= long_sea_base["stars"]:
         return {**long_sea_base, "long_sea_seen": True}
     return result
