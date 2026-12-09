@@ -611,6 +611,80 @@ BW_CONFIRM_DIFF_DEG = 30  # se barentswatch_height() sin docstring (bw_confirms)
 # filrekkefølge (en alias-konstant her ville feilet ved import).
 
 
+# ---------- F0 (Theodors ja 09.12.2026, svar.md kl. 14.30): punktets periodefaktor i stedet for GFS-svellandelen i høyden ----------
+# Bygget som prototype E/E2/F av Unstad-laget (privat/kontor/observasjoner/unstad-lag-2026-12-09/). F0 = F uten energidelen.
+# For spots i POINT_FACTOR_SPOTS (bare Unstad) regnes høyden ved punktet som bw × punktets faktor × retning, der
+# punktets faktor er den gamle periodekurven forlenget i samme helning (0,15 per s) til 1,0 ved ca. 10,7 s, i stedet for
+# bw × min(GFS-svellandel, periodefaktor) × retning. Grunn: GFS sin deling i svell og vindsjø skiller ikke gode og blåste
+# dager på Unstad. Ingen nye tall. Med POINT_SIGNS_RULES (under) leser også «kildene uenige», «Blåst ut», «Stormsjø» og
+# bw_confirms punktets tegn. Fortsatt GFS-andelen: krapp sjø-unntaket (coast_chop() og bw_swell_dominates()),
+# energiregelen og forklaringen («Svellandel»).
+# - Lang sjø-timer (bw_period_factor_for() med grunnlaget «lang_sjo»): som main.
+# - Grunnlaget «ute» (GFS-andelen minst 0,9, bw_swell_dominates()): faktoren 1,0 som main. GFS-andelen er altså ikke helt
+#   ute av høyden.
+# - Toppperioden ved punktet mangler eller er 0 eller lavere: GFS-andelen som før, og timen er usikker (rate()).
+# - Erstatter faktoren en GFS-andel under 0,5 med en høyere verdi, er timen usikker (høyst 3, D1), som i lang sjø-regelen.
+# - Læringen (calibrate, exposure_learn) leser punktets rå høyde, ikke høyden herfra (læringshoppet fra prototype E er
+#   fjernet). Den hopper fortsatt over timer med «kildene uenige», så F0 kan i prinsippet endre hvilke Unstad-timer som
+#   læres av. Kontrolløren målte det samme som main: 134 transferpar og 159 eksponeringspar (RAPPORT_F_kontroll punkt 4).
+# Tom mengde = av (som på main).
+POINT_FACTOR_SPOTS = frozenset({"unstad"})   # F0: bare Unstad. Flere spots krever Theodors ja.
+# E2 (størrelsestak fra sjøen ute): løftet over main kan ikke gi mer enn reserven ville gitt med all sjø ute,
+# transfer × √((svell × eksponering)² + (vindsjø × eksponering)²), hver del med sin egen retning og periode. Ingen nye tall
+# (transfer er spotens egen, lært fra punktet). Taket tar aldri høyden under main. Alt fra én modell (point_sea_cap()):
+# GFS svell og vindsjø hver for seg, ellers GFS-totalen med sin egen retning og periode, ellers svellet alene. Mangler
+# svellretningen eller alt det andre: ikke noe tak, og da ikke noe løft.
+POINT_FACTOR_SEA_CAP = True
+# Design F (Theodors ja til å bygge og måle 09.12.2026 ca. kl. 13.50, og til F0 i appen kl. 14.25): for spots i POINT_FACTOR_SPOTS
+# leser «kildene uenige», «Blåst ut», «Stormsjø», bekreftelsen ved punktet og energiregelen punktets egne tegn (krapp sjø
+# og perioden ved punktet), ikke GFS sin deling i svell og vindsjø. False = bare høyden (E2 med rettelsene).
+POINT_SIGNS_RULES = True
+# Energidelen av F for seg (UNNTAK fra «aldri totalhøyden», krever Theodors ja). False = energiregelen som på main.
+# F0: AV. Kontrolløren underkjente den (regnet med sjø fra retninger som ikke når Unstad, RAPPORT_F_kontroll).
+POINT_SIGNS_ENERGY = False
+
+
+def point_signs_apply(spot):
+    return POINT_SIGNS_RULES and point_factor_applies(spot)
+
+
+def point_factor_applies(spot):
+    return bool(spot) and spot.get("id") in POINT_FACTOR_SPOTS and not is_fjord(spot)
+
+
+def point_period_factor(period):
+    """Den gamle periodekurven (BW_PERIOD_FACTOR_POINTS) forlenget i samme helning til 1,0 (D2: ingen bråkant ved 8 s).
+    period må være kjent og over 0."""
+    (x0, y0), (x1, y1) = BW_PERIOD_FACTOR_POINTS
+    slope = (y1 - y0) / (x1 - x0)
+    return min(1.0, max(y0, y0 + slope * (period - x0)))
+
+
+def point_sea_cap(hour, spot):
+    """E2 (med kontrollørens rettelser): høyden reserven ville gitt med all sjø ute, én modell. None = ikke løft.
+    - Svell og vindsjø fra GFS (swell_model og total_model «gfs»): transfer × √((svell × eksp)² + (vindsjø × eksp)²),
+      hver del med sin egen retning og periode.
+    - Ellers GFS sin totalhøyde med GFS sin retning og periode for totalen.
+    - Ellers svellet alene (høyde, retning og periode fra samme modell). Strengere når vindsjøen mangler, men aldri blandet.
+    Mangler svellretningen (dir_offshore): None, altså ikke løft."""
+    sw, sd = hour.get("swell_offshore"), hour.get("dir_offshore")
+    if sd is None:
+        return None
+    transfer = spot.get("transfer", DEFAULT_TRANSFER)
+    gfs_total = hour.get("total_model") == "gfs"
+    ww, wd = hour.get("wind_wave_height_offshore"), hour.get("wind_wave_dir_offshore")
+    if gfs_total and hour.get("swell_model") == "gfs" and sw is not None and ww is not None and wd is not None:
+        e_sw = exposure(sd, spot, hour.get("period"))
+        e_ww = exposure(wd, spot, hour.get("wind_wave_period_offshore"))
+        return transfer * math.sqrt((sw * e_sw) ** 2 + (ww * e_ww) ** 2)
+    tot, td = hour.get("total_height_offshore"), hour.get("total_dir_offshore")
+    if gfs_total and tot is not None and td is not None:
+        return transfer * tot * exposure(td, spot, hour.get("total_period_offshore"))
+    if sw is not None:
+        return transfer * sw * exposure(sd, spot, hour.get("period"))
+    return None
+
+
 def barentswatch_height(hour, spot):
     """BarentsWatch gir totalhøyde (svell + vindsjø), ikke bare svell -
     skalert her til et anslag på ekte svell ved spoten:
@@ -684,6 +758,30 @@ def barentswatch_height(hour, spot):
     overridden = exposure_overridden or bw_confirms
     dirfac = 1.0 if overridden else raw_dirfac
     h = bw * min(share, pf) * dirfac
+    # Prototype E (se POINT_FACTOR_SPOTS): punktets faktor i stedet for GFS-andelen i høyden. Lang sjø: som main.
+    p_factor, p_missing, p_override, p_cap = None, False, False, None
+    if point_factor_applies(spot) and pf_basis not in ("lang_sjo", "lang_sjo_kort_topp"):
+        bw_p = hour.get("bw_period")
+        if bw_p is None or bw_p <= 0:
+            # mangler (eller 0, som aldri er en måling): GFS-andelen som før, uten periodeleddet, og timen er usikker
+            p_missing = True
+            h_e = max(h, bw * share * dirfac)
+        else:
+            p_factor = 1.0 if pf_basis == "ute" else point_period_factor(bw_p)
+            h_e = bw * p_factor * dirfac
+            if h_e <= h:
+                h_e = h   # kontrolløren (E2): bare løfte, max(main, E)
+            elif POINT_FACTOR_SEA_CAP:
+                p_cap = point_sea_cap(hour, spot)
+                h_e = h if p_cap is None else max(h, min(h_e, p_cap))   # ikke noe tak: ikke løft
+            if point_signs_apply(spot):
+                # F: bekreftelsen ved punktet ser på punktets faktor, ikke GFS-andelen (samme sperre som før)
+                h_sans_f = max(h_sans_dir, bw * p_factor)
+                bw_confirms = (dir_known and diff <= BW_CONFIRM_DIFF_DEG
+                               and h_sans_f * flat_hs_factor(spot) >= FLAT_HS_THRESHOLD and not blocked_near)
+                h_sans_dir = h_sans_f
+        p_override = abs(h_e - h) > 1e-9
+        h = h_e
     detail = {
         "swell_share": share, "swell_share_known": share_known,
         "bw_period_factor": pf,
@@ -718,6 +816,9 @@ def barentswatch_height(hour, spot):
         # S66 b′ (feiljegeren 09.12.2026): bekreftelsen kom BARE av startverdien for surf-faktoren (flat_hs_factor()).
         # Læringen (transfer og eksponering) hopper over slike timer, så surf-faktoren ikke lekker inn i transferen.
         "bw_confirms_prior": bool(bw_confirms and h_sans_dir < FLAT_HS_THRESHOLD),
+        # Prototype E: punktets faktor (None når den ikke er brukt), om toppperioden manglet, om høyden ble endret, og E2-taket
+        "point_factor": p_factor, "point_factor_missing": p_missing, "point_factor_override": p_override,
+        "point_sea_cap": p_cap,
     }
     return h, detail
 
@@ -1693,7 +1794,7 @@ def _fmt_s_floor(p):
     return f"{math.floor(p * 10 + 1e-9) / 10:.1f}".replace(".", ",")
 
 
-def disagree_reason(hour, dir_hit, bw_detail, fjord=False, chop=False):
+def disagree_reason(hour, dir_hit, bw_detail, fjord=False, chop=False, share_leg=True):
     """Kort norsk forklaring på HVA av 4a-betingelsene som slo inn, til
     varselbanneret på detaljsiden (5c). Bygget her, ikke i appen - appen
     skal bare vise det henteren faktisk regnet ut.
@@ -1705,7 +1806,7 @@ def disagree_reason(hour, dir_hit, bw_detail, fjord=False, chop=False):
         reasons.append(f"det er krapp sjø ved stranda ({_fmt_s_floor(hour['bw_period'])} s toppperiode)")
     if dir_hit is not None and dir_hit < SPOT_DIRECTION_OVERRIDE_EXPOSURE and not fjord:
         reasons.append("svellet ute er dårlig eksponert mot spoten")
-    if bw_detail["swell_share"] < 0.5:
+    if bw_detail["swell_share"] < 0.5 and share_leg:   # F: ikke for Unstad (share_leg False)
         reasons.append("det er mest vindsjø")
     if bw_detail["spot_direction_factor"] < 0.5:
         reasons.append("bølgene ved spoten går ikke inn mot stranda")
@@ -1774,6 +1875,11 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
     if source == "barentswatch" and bw_detail is not None:
         share_pct = round(bw_detail["swell_share"] * 100)
         items.append(f"Svellandel: {share_pct} % ({'lang sjø regnet som svell' if long_sea_used else _share_word(bw_detail['swell_share'])})")
+        if bw_detail.get("point_factor_override") and bw_detail.get("point_factor") is not None:
+            items.append(f"Faktor fra punktet: {round(bw_detail['point_factor'] * 100)} % (toppperiode {hour['bw_period']:.1f} s), "
+                         "brukt i høyden i stedet for svellandelen (forsøk)".replace(".", ",", 1))
+        elif bw_detail.get("point_factor_missing"):
+            items.append("Toppperioden ved punktet mangler: svellandelen brukt, usikkert")
         if hour.get("bw_period") is not None and bw_detail.get("bw_period_basis") == "ute":
             items.append(f"BarentsWatch-periode {hour['bw_period']:.0f} s: ikke brukt. "
                          + f"Nesten alt ute er svell med periode {period:.1f} s".replace(".", ","))
@@ -2017,7 +2123,7 @@ def blown_out_wind_strong(wind_speed, gust, wt, calm_ms=None):
 BLOWN_OUT_MIN_BW_HEIGHT = 0.5
 
 
-def is_blown_out(hour, spot, source, bw_detail, low_hs):
+def is_blown_out(hour, spot, source, bw_detail, low_hs, chop=False):
     """27.09.2026: Grøtfjord tirsdag kl. 14 viste "Trolig flatt"/0,0 m mens
     svellet ute var 0,9 av 5,9 m totalt (mest vindsjø) og vinden 14 m/s
     side-onshore, kast 21 - ikke flatt (lite energi), men BLÅST UT (mye
@@ -2034,6 +2140,8 @@ def is_blown_out(hour, spot, source, bw_detail, low_hs):
     if bw is None or bw < BLOWN_OUT_MIN_BW_HEIGHT:
         return False
     share_low = bw_detail["swell_share"] < BLOWN_OUT_SHARE_MAX
+    if point_signs_apply(spot):
+        share_low = bool(chop)   # F: krapp sjø ved punktet, ikke GFS-andelen
     wt = wind_type(hour.get("wind_dir"), spot)
     speed = hour.get("wind_speed")
     # 23.11.2026 (S27, se local_wind()): en spot med egen vindkurve er ikke blåst ut AV VINDEN under grensa
@@ -2146,7 +2254,8 @@ def classify_low_rating(hour, spot, source, bw_detail, low_hs, surf_height, dir_
     if blown_out or wind_dominant:
         return "blown_out"
     # 07.12.2026 (Unstad, coast_chop()): krapp sjø ved stranda er stormsjø, også når svellandelen ute er høy.
-    if chop or (bw_detail is not None and not little_total and bw_detail["swell_share"] < STORMSJO_SHARE_MAX):
+    if chop or (bw_detail is not None and not little_total and bw_detail["swell_share"] < STORMSJO_SHARE_MAX
+                and not point_signs_apply(spot)):   # F: bare krapp sjø for Unstad
         return "stormsjo"
     if (not fjord and dir_hit is not None and dir_hit < SPOT_DIRECTION_OVERRIDE_EXPOSURE
             and not (bw_detail and bw_detail.get("bw_confirms"))):
@@ -2436,7 +2545,8 @@ def rate(hour, spot, _long_sea=True):
     low_hs = h is not None and h * flat_hs_factor(spot) < FLAT_HS_THRESHOLD
     gap_used = gap_floor_applied(hour, spot, h, source)
     share_used = fjord_share_applied(hour, spot, h, source)
-    blown_out = is_blown_out(hour, spot, source, bw_detail, low_hs)
+    chop_raw = source == "barentswatch" and coast_chop(raw_hour, spot)   # F: punktets tegn, regnet på timen før lang sjø
+    blown_out = is_blown_out(hour, spot, source, bw_detail, low_hs, chop=chop_raw)
     hb_raw = None if (h is None or low_hs) else breaking_height(h, period)
     # 26.09.2026: svell i kanten av eller utenfor svellvinduet har bøyd seg
     # rundt en odde (diffraksjon) - bredere retningsspredning, mindre samlet
@@ -2600,7 +2710,7 @@ def rate(hour, spot, _long_sea=True):
         and (hour.get("bw_height") or 0) >= 0.5
         and ((dir_hit < SPOT_DIRECTION_OVERRIDE_EXPOSURE and not bw_detail.get("bw_confirms")
               and not gap_swell_in_window(hour, spot))
-             or bw_detail["swell_share"] < 0.5
+             or (bw_detail["swell_share"] < 0.5 and not point_signs_apply(spot))   # F: ikke GFS-andelen for Unstad
              or (bw_detail["spot_direction_factor"] < 0.5 and not bw_detail["spot_direction_offshore"]))
     )
     # S66 b′ (fysikk-kontrolløren 09.12.2026): sann bare når bekreftelsen fra startverdien (bw_confirms_prior) er det
@@ -2626,6 +2736,15 @@ def rate(hour, spot, _long_sea=True):
     # S29 c del 2 (S40: på for Unstad): omregningen er et anslag, ikke modellens egen deling - høyst 3 poeng.
     if long_sea_hour is not None:
         uncertain = True
+    # Prototype E: manglende toppperiode ved punktet gjør timen usikker (aldri full faktor i det stille), og det gjør
+    # også en faktor som erstatter en GFS-andel under 0,5 med en høyere verdi (D1, samme grense som «kildene uenige»).
+    if source == "barentswatch" and bw_detail is not None:
+        if bw_detail.get("point_factor_missing"):
+            uncertain = True
+        pfac = bw_detail.get("point_factor")
+        if (pfac is not None and bw_detail.get("point_factor_override") and bw_detail["swell_share_known"]
+                and bw_detail["swell_share"] < 0.5 and pfac > bw_detail["swell_share"]):
+            uncertain = True
     if sources_disagree:
         uncertain = True
 
@@ -2669,7 +2788,17 @@ def rate(hour, spot, _long_sea=True):
     energy_period_value, energy_period_source = energy_period(period, hour.get("swell_peak_period"))
     energy_swell = energy_kj(hour.get("swell_offshore"), energy_period_value)
     energy_total = energy_kj(hour.get("height_offshore"), energy_period_value)
-    energy_factor_value = energy_factor(spot, energy_swell)
+    energy_rule = energy_swell
+    if (POINT_SIGNS_ENERGY and point_signs_apply(spot) and source == "barentswatch" and bw_detail is not None
+            and bw_detail.get("point_factor") is not None):
+        # F (UNNTAK fra «aldri totalhøyden», krever Theodors ja): energiregelen leser GFS-sjøen ute (svell og vindsjø fra
+        # samme modell, GFS sin totalhøyde og -periode) × punktets faktor, via energy_period(). Mangler GFS-totalen: som main.
+        tot, tot_t = hour.get("total_height_offshore"), hour.get("total_period_offshore")
+        if hour.get("total_model") == "gfs" and tot is not None and tot_t is not None:
+            e_f = energy_kj(tot * bw_detail["point_factor"], energy_period(tot_t, None)[0])
+            if e_f is not None:
+                energy_rule = e_f
+    energy_factor_value = energy_factor(spot, energy_rule)
     # 09.10.2026, Theodors ordregel ved 0 stjerner og minst 0,8 m surfehøyde
     # (se docs/js/app.js zeroCause()): appen trenger å vite hva som faktisk
     # trekker MEST - energifaktoren, vinden, tidevannet, de lokale reglene
@@ -2837,7 +2966,7 @@ def rate(hour, spot, _long_sea=True):
         # ut. Se disagree_reason() for hvorfor. Varsles ALDRI (notify.py).
         "sources_disagree": sources_disagree,
         "sources_disagree_reason": disagree_reason(hour, dir_hit, bw_detail,
-                                                   fjord=fjord_in_window(hour, spot), chop=chop_hit) if sources_disagree else None,
+                                                   fjord=fjord_in_window(hour, spot), chop=chop_hit, share_leg=not point_signs_apply(spot)) if sources_disagree else None,
         # 07.12.2026: feltet finnes bare når coast_chop() slo til (Unstad, krapp sjø ved stranda).
         **({"krapp_sjo": True} if chop_hit else {}),
         "swell_share": round(bw_detail["swell_share"], 3) if bw_detail else None,
@@ -2845,6 +2974,12 @@ def rate(hour, spot, _long_sea=True):
         # "ute") - appen viser riktig ledd uten å regne selv.
         "bw_period_factor": round(bw_detail["bw_period_factor"], 3) if bw_detail else None,
         "bw_period_basis": bw_detail.get("bw_period_basis") if bw_detail else None,
+        # Prototype E: feltene finnes bare når forsøket er slått på for spoten
+        **({"point_factor": None if bw_detail["point_factor"] is None else round(bw_detail["point_factor"], 3),
+            "point_factor_override": bw_detail["point_factor_override"],
+            "point_factor_missing": bw_detail["point_factor_missing"],
+            "point_sea_cap": None if bw_detail["point_sea_cap"] is None else round(bw_detail["point_sea_cap"], 3)}
+           if bw_detail and (bw_detail.get("point_factor") is not None or bw_detail.get("point_factor_missing")) else {}),
         # Sann når høyden er løftet til gap-grensa (se gap_floor()).
         "gap_floor": gap_used,
         # S29 c del 2 (S40: på for Unstad): feltet finnes bare når regelen har regnet om timen (long_sea()) - det

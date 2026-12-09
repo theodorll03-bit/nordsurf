@@ -411,7 +411,10 @@ U = spots["unstad"]
 # 3 m/s, svell innenfor vinduet, BarentsWatch som kilde, retning rett inn) -
 # se disagree_reason()-svaret over for hvorfor den EKTE Unstad 26.09-timen
 # har en egen, urelatert retningskonflikt ved BarentsWatch-punktet.
-u_epic = rate({"bw_height": 0.9, "bw_dir": U["facing"], "dir_offshore": 295, "period": 15,
+# F0 (svar.md 09.12.2026 kl. 14.30, krav 2): timen har fått en toppperiode ved punktet (bw_period 15 s). Uten den er
+# timen nå usikker (høyst 3) på Unstad - mangler toppperioden ved punktet, brukes GFS-andelen og timen merkes usikker
+# (rating.POINT_FACTOR_SPOTS). Testen gjelder selve formelen, ikke en time med manglende data, så tallene er uendret.
+u_epic = rate({"bw_height": 0.9, "bw_dir": U["facing"], "bw_period": 15, "dir_offshore": 295, "period": 15,
                "wind_speed": 3, "wind_dir": 115}, U)
 show("8.2: Unstad, Hs 0,9/T 15, offshore 3 m/s", u_epic)
 assert abs(u_epic["surf_height"] - 1.67) < 0.05
@@ -2487,7 +2490,15 @@ U38p_gml = dict(U38p_uten, wind_local={"source": "Theodor 22.11.2026", "calm_bel
     "offshore": [[14, 0], [18, 1], [22, 2]], "side": [[14, 0], [18, 1], [22, 2], [26, 3]],
     "sideonshore": [[14, 0], [18, 1.5], [22, 2.5], [26, 3]], "onshore": [[14, 0], [18, 2], [22, 3], [26, 4]]}})
 r38 = {k: rate(dict(h), U38p) for k, h in H38.items()}
-gml38 = {k: rate(dict(h), U38p_gml) for k, h in H38.items()}
+# F0 (svar.md 09.12.2026 kl. 14.30, krav 2): de låste «før»-tallene under er tilstanden FØR både den nye vindkurven og
+# F0 (punktets tegn), så de regnes med F0-bryteren av. Med F0 på løftes noen av dem (punktets faktor i stedet for
+# GFS-andelen) - det er ikke det linja låser. Hva F0 gjør med 3.-7.12 i dag, står i test 55.
+_pf38 = rating.POINT_FACTOR_SPOTS
+rating.POINT_FACTOR_SPOTS = frozenset()
+try:
+    gml38 = {k: rate(dict(h), U38p_gml) for k, h in H38.items()}
+finally:
+    rating.POINT_FACTOR_SPOTS = _pf38
 for _k in H38:
     show(f"38.4: Unstad {_k} (før {gml38[_k]['stars']})", r38[_k])
 for _dag in ("12-03", "12-05", "12-06", "12-07"):
@@ -2512,7 +2523,18 @@ _t3 = [k for k in H38 if k.startswith("12-03")]
 assert [r38[k]["stars"] for k in _t3] == [0, 0, 1, 1, 1, 1], [r38[k]["stars"] for k in _t3]
 assert all(r38[k].get("krapp_sjo") and r38[k]["sources_disagree"] for k in _t3)
 assert [rate(dict(H38[k]), _uten_krapp38)["stars"] for k in _t3[2:]] == [3, 3, 3, 3]
-assert [r38[k]["low_reason"] for k in _t3] == ["stormsjo", "blown_out"] + ["stormsjo"] * 4, [r38[k]["low_reason"] for k in _t3]   # 09Z: vinden tar den (kastgulvet)
+# 09Z: vinden tar den (kastgulvet) - med F0-bryteren av. F0 (svar.md 09.12.2026 kl. 14.30): punktets faktor (0,30 ved
+# 5,9 s) erstatter andelen 0,26, høyden går fra 0,35 til 0,41 m og timen er ikke lenger under flat-sperra, så den gamle
+# «blåst ut»-veien (flat-sperra + lav GFS-andel) gjelder ikke. Kildene uenige (krapp sjø) tar potensialet ned til 1 og
+# energien (86 %) til 0 før vinden, så det er krapp sjø ved punktet som står igjen: «Stormsjø». Poengene er de samme (0).
+_pf38b = rating.POINT_FACTOR_SPOTS
+rating.POINT_FACTOR_SPOTS = frozenset()
+try:
+    _lr38_av = [rate(dict(H38[k]), U38p)["low_reason"] for k in _t3]
+finally:
+    rating.POINT_FACTOR_SPOTS = _pf38b
+assert _lr38_av == ["stormsjo", "blown_out"] + ["stormsjo"] * 4, _lr38_av
+assert [r38[k]["low_reason"] for k in _t3] == ["stormsjo"] * 6, [r38[k]["low_reason"] for k in _t3]
 _lin38 = r38["12-03T10"]["breakdown"]
 assert "Krapp sjø ved stranda: BarentsWatch 1,4 m med 6,3 s toppperiode (minst 1,0 m under 8 s gir høyst 1 poeng her)" in _lin38, _lin38
 assert _lin38.index("Krapp sjø ved stranda: BarentsWatch 1,4 m med 6,3 s toppperiode (minst 1,0 m under 8 s gir høyst 1 poeng her)") + 1 == \
@@ -3194,19 +3216,44 @@ def _av44(h, spot):
         _rating44.LONG_SEA_AS_SWELL = old
 
 
+def _av44_f0(h, spot):
+    """_av44() med F0 (POINT_FACTOR_SPOTS) også slått av inni kallet."""
+    old = _rating44.POINT_FACTOR_SPOTS
+    _rating44.POINT_FACTOR_SPOTS = frozenset()
+    try:
+        return _av44(h, spot)
+    finally:
+        _rating44.POINT_FACTOR_SPOTS = old
+
+
 # 44.1 AV (bryteren på False): feltene fra del 1 endrer ingenting i ratingen - samme svar med og uten dem, og timene står på 0.
 # Og uten feltene (eldre varsler, alle faste observasjoner fra september og oktober) gjør regelen ingenting når den er på.
+# F0 (svar.md 09.12.2026 kl. 14.30, krav 2): vindsjø-feltene ute (wind_wave_*, total_*) endrer nå ratingen gjennom taket
+# på løftet (rating.point_sea_cap()), så likheten under gjelder med F0 av også. Hva F0 gjør med timene, står i 44.1b.
 for _t, _h in H44.items():
     _uten_felt = {k: v for k, v in _h.items() if k not in _FELT44}
-    _med, _uten = _av44(_h, U44), _av44(_uten_felt, U44)
+    _med, _uten = _av44_f0(_h, U44), _av44_f0(_uten_felt, U44)
     assert _med == _uten, f"feltene fra S29 c del 1 skal ikke endre ratingen ({_t})"
     assert _med["stars"] == 0 and _med["surf_height"] == 0.0 and "long_sea" not in _med
-    assert rate(dict(_uten_felt), U44) == _uten, "uten feltene gjør regelen ingenting"
+    _pf44 = _rating44.POINT_FACTOR_SPOTS
+    _rating44.POINT_FACTOR_SPOTS = frozenset()
+    try:
+        assert rate(dict(_uten_felt), U44) == _uten, "uten feltene gjør regelen ingenting"
+    finally:
+        _rating44.POINT_FACTOR_SPOTS = _pf44
     _rating44.LONG_SEA_AS_SWELL = False
     try:
         assert long_sea(_h, U44) is None
     finally:
         _rating44.LONG_SEA_AS_SWELL = True
+# 44.1b F0: med lang sjø-regelen av og F0 på går vindsjø-feltene inn i taket (point_sea_cap 0,231 mot 0,230 kl. 11Z),
+# men taket ligger under main-høyden her, så løftet er 0 og timene står fortsatt på 0 med og uten feltene.
+assert _rating44.POINT_FACTOR_SPOTS == {"unstad"}
+for _t, _h in H44.items():
+    _uten_felt = {k: v for k, v in _h.items() if k not in _FELT44}
+    _m, _u = _av44(_h, U44), _av44(_uten_felt, U44)
+    assert _m["stars"] == _u["stars"] == 0 and _m["surf_height"] == _u["surf_height"] == 0.0, _t
+    assert _m["point_sea_cap"] != _u["point_sea_cap"], _t   # feltene er med i taket
 # bryteren selv (ikke bare _med_regel44): rate() gir 3, 2 og 3 poeng 21.11 kl. 11-13Z slik koden står
 assert [rate(dict(H44[t]), U44)["stars"] for t in (11, 12, 13)] == [3, 2, 3]
 
@@ -3897,8 +3944,24 @@ assert flat_hs_factor(dict(U53, surf_factor=0.9)) == 1.0 and flat_hs_factor(None
 # 53.2 de to timene: 0 → 2 og 0 → 1, og uten startverdien er de fortsatt flate
 r53 = [rate(dict(h), U53) for h in H53]
 r53_uten = [rate(dict(h), dict(U53, surf_factor_source="standard")) for h in H53]
-assert [r["stars"] for r in r53] == [2, 1] and [r["low_reason"] for r in r53] == [None, None], [(r["stars"], r["low_reason"]) for r in r53]
-assert [r["stars"] for r in r53_uten] == [0, 0] and all(r["low_reason"] == "flat" for r in r53_uten)
+# F0 (svar.md 09.12.2026 kl. 14.30, krav 2): kl. 12Z går fra 1 til 2. Punktets faktor (9,4 s) erstatter svellandelen, og
+# løftet holder seg under taket fra sjøen ute. Med F0 av er tallene som S66 b′ låste dem ([2, 1]).
+assert [r["stars"] for r in r53] == [2, 2] and [r["low_reason"] for r in r53] == [None, None], [(r["stars"], r["low_reason"]) for r in r53]
+_pf53 = rating.POINT_FACTOR_SPOTS
+rating.POINT_FACTOR_SPOTS = frozenset()
+try:
+    assert [rate(dict(h), U53)["stars"] for h in H53] == [2, 1]
+finally:
+    rating.POINT_FACTOR_SPOTS = _pf53
+# F0: uten startverdien løfter punktets faktor (0,905 ved 10,0 s) kl. 11Z over flat-sperra alene (0,39 m, 2 poeng). Kl. 12Z
+# er fortsatt flat (0,28 m). Med F0 av er begge flate, som S66 b′ låste.
+assert [r["stars"] for r in r53_uten] == [2, 0] and [r["low_reason"] for r in r53_uten] == [None, "flat"], [(r["stars"], r["low_reason"]) for r in r53_uten]
+rating.POINT_FACTOR_SPOTS = frozenset()
+try:
+    _r53_uten_av = [rate(dict(h), dict(U53, surf_factor_source="standard")) for h in H53]
+    assert [r["stars"] for r in _r53_uten_av] == [0, 0] and all(r["low_reason"] == "flat" for r in _r53_uten_av)
+finally:
+    rating.POINT_FACTOR_SPOTS = _pf53
 # 53.3 b′ senker aldri en time: syntetiske BarentsWatch- og reservetimer rundt hele vinduet
 n53 = 0
 for d53 in range(220, 360, 3):
@@ -3999,5 +4062,96 @@ _app54 = (Path(__file__).parent.parent / "docs" / "js" / "app.js").read_text()
 assert f"GUST_FLOOR_FACTOR = {_r54.GUST_FLOOR_FACTOR}" in _app54 and "GUST_FLOOR_FACTOR * g" in _app54
 print(f"54: kastgulvet {_r54.GUST_FLOOR_FACTOR} - Farstadsanden 10.12 kl. 14Z (4 m/s, kast 18) gir {r54['stars']} (før 3), "
       "lav vind og lave kast uendret, Breivikeidet og Unstads fralandsvind uendret - OK")
+
+# ---------- 55. F0 (svar.md 09.12.2026 kl. 14.30, Theodor): punktets tegn i stedet for GFS-delingen, bare Unstad ----------
+# Grunnlag: privat/kontor/observasjoner/unstad-lag-2026-12-09/ (BRIEF, RAPPORT_F_bygger, RAPPORT_F_kontroll, design_F.diff).
+# Bryterne: POINT_FACTOR_SPOTS {"unstad"}, POINT_FACTOR_SEA_CAP, POINT_SIGNS_RULES på, POINT_SIGNS_ENERGY AV (energidelen er
+# underkjent av kontrolløren). Høyden ved punktet kan bare løftes (max(main, bw × punktets faktor × retning)), med tak fra
+# sjøen ute; «kildene uenige» mister GFS-andel-benet; «Blåst ut»/«Stormsjø» følger krapp sjø ved punktet.
+import rating as _r55
+import itertools as _it55
+import bw_point_report as _bpr55
+assert _r55.POINT_FACTOR_SPOTS == {"unstad"} and _r55.POINT_FACTOR_SEA_CAP and _r55.POINT_SIGNS_RULES
+assert _r55.POINT_SIGNS_ENERGY is False
+
+
+def _f0_av(fn):
+    """fn() med F0 slått av (POINT_FACTOR_SPOTS tom) bare inni kallet."""
+    old = _r55.POINT_FACTOR_SPOTS
+    _r55.POINT_FACTOR_SPOTS = frozenset()
+    try:
+        return fn()
+    finally:
+        _r55.POINT_FACTOR_SPOTS = old
+
+
+# 55.1 Unstad 05.10.2026 kl. 07-10Z (4-5★, Theodor): ekte modelltall fra bw_point_report.py. Før 1, 2, 2, 2; nå minst 3.
+H55_05 = _bpr55.OBSERVATIONS["unstad"][3][2]
+assert _bpr55.OBSERVATIONS["unstad"][3][0].startswith("05.10") and len(H55_05) == 4
+r55_05 = [rate(dict(h), U38p)["stars"] for h in H55_05]
+assert all(x >= 3 for x in r55_05), r55_05
+assert _f0_av(lambda: [rate(dict(h), U38p)["stars"] for h in H55_05]) == [1, 2, 2, 2]
+# 55.2 Unstad 28.09.2026 kl. 13Z med ekte tall (RAPPORT_data/RAPPORT_C_kontroll): punktet 0,84-0,89 m fra 294°, svell
+# 1,54 m fra 271° med 9,15 s, svellandel 0,20-0,37, fralands 14 m/s (kast + 6), høyvann. Toppperioden ved punktet er ukjent
+# (prøvd 8,5-12 s). Minst 2 i alle; før høyst 1.
+n55 = 0
+for bw55, tp55, andel55 in _it55.product((0.84, 0.89), (8.5, 9.0, 10.0, 12.0), (0.20, 0.37)):
+    h55 = {"bw_height": bw55, "bw_dir": 294.0, "bw_period": tp55, "swell_offshore": 1.54, "dir_offshore": 271, "period": 9.15,
+           "height_offshore": round(1.54 / andel55, 2), "wind_speed": 14.0, "wind_dir": 147.0, "gust": 20.0,
+           "tide": {"level": 0.95, "state": "høy"}}
+    a55 = rate(dict(h55), U38p)
+    assert a55["stars"] >= 2, (bw55, tp55, andel55, a55["stars"])
+    assert _f0_av(lambda: rate(dict(h55), U38p))["stars"] <= 1, (bw55, tp55, andel55)
+    n55 += 1
+# 55.3 3.-7.12 (test 38) er uendret av F0, og ingen time der når 2 eller mer
+for k55 in [k for k in H38 if k[:5] in ("12-03", "12-05", "12-06", "12-07")]:
+    on55 = rate(dict(H38[k55]), U38p)["stars"]
+    assert on55 == _f0_av(lambda: rate(dict(H38[k55]), U38p))["stars"] and on55 <= 1, (k55, on55)
+# 55.4 bryteren av gir eksakt main: med POINT_FACTOR_SPOTS tom er svaret det samme uansett delbryterne, og ingen point_*-felt
+# finnes. (Målt i tillegg 09.12.2026 mot kastgulv-grenen uten F0-koden: 0 av 38 016 rate()-svar ulike i de 21 varslene.)
+import backtest_inputs as _bi55
+_snap55 = _bi55.snapshot_files(Path(__file__).parent.parent / "data" / "backtest" / "inputs")
+H55_arkiv = [h for _st, _ps in _snap55[-3:] for h in _bi55.read_snapshot(_ps[0])["spots"].get("unstad", {}).values()]
+H55_arkiv += [dict(h) for h in H38.values()] + [dict(h) for h in H44.values()] + [dict(h) for h in H53]
+assert len(H55_arkiv) > 200
+_sub55 = ("POINT_FACTOR_SEA_CAP", "POINT_SIGNS_RULES", "POINT_SIGNS_ENERGY")
+_old55 = {n: getattr(_r55, n) for n in _sub55}
+_old_spots55 = _r55.POINT_FACTOR_SPOTS
+_r55.POINT_FACTOR_SPOTS = frozenset()
+try:
+    base55 = [rate(dict(h), U38p) for h in H55_arkiv]
+    assert not any(k.startswith("point_") for r in base55 for k in r), "ingen point_*-felt med bryteren av"
+    for combo55 in _it55.product((False, True), repeat=3):
+        for n, v in zip(_sub55, combo55):
+            setattr(_r55, n, v)
+        assert [rate(dict(h), U38p) for h in H55_arkiv] == base55, combo55
+finally:
+    _r55.POINT_FACTOR_SPOTS = _old_spots55
+    for n, v in _old55.items():
+        setattr(_r55, n, v)
+# 55.5 én syntetisk time per spot utenom Unstad: likt svar med og uten bryteren (lav GFS-andel, kort periode ved punktet,
+# krapp sjø-aktige tall og sterk vind, så alle F0-grenene ville slått til om spoten var med)
+n55_spot = 0
+for sid55, sp55 in spots.items():
+    if sid55 == "unstad":
+        continue
+    f55 = float(sp55.get("facing", 300.0))
+    for h55 in ({"bw_height": 1.1, "bw_dir": f55, "bw_period": 7.5, "swell_offshore": 0.8, "height_offshore": 3.2, "dir_offshore": f55,
+                 "period": 10.0, "wind_speed": 9.0, "wind_dir": f55, "gust": 18.0, "tide": None, "total_model": "gfs", "swell_model": "gfs",
+                 "total_height_offshore": 3.2, "total_dir_offshore": f55, "total_period_offshore": 10.0,
+                 "wind_wave_height_offshore": 3.0, "wind_wave_dir_offshore": f55, "wind_wave_period_offshore": 9.0},
+                {"bw_height": 0.8, "bw_dir": f55, "bw_period": 11.0, "swell_offshore": 0.6, "height_offshore": 2.4, "dir_offshore": f55,
+                 "period": 11.0, "wind_speed": 3.0, "wind_dir": (f55 + 180) % 360, "gust": 5.0, "tide": None}):
+        assert rate(dict(h55), sp55) == _f0_av(lambda: rate(dict(h55), sp55)), sid55
+    n55_spot += 1
+assert n55_spot == len(spots) - 1
+# 55.6 manglende toppperiode ved punktet (None, 0 eller lavere): GFS-andelen som før, og timen er usikker - aldri full faktor
+for bp55 in (None, 0.0, -1.0):
+    h556 = {"bw_height": 0.9, "bw_dir": 295.0, "bw_period": bp55, "swell_offshore": 1.0, "height_offshore": 3.0, "dir_offshore": 290,
+            "period": 12.0, "wind_speed": 3.0, "wind_dir": 115.0, "tide": None}
+    a556 = rate(dict(h556), U38p)
+    assert a556.get("point_factor_missing") is True and a556["uncertain"] and a556["stars"] <= 3, (bp55, a556["stars"])
+print(f"55: F0 (Unstad) - 05.10 kl. 07-10Z gir {r55_05} (før 1, 2, 2, 2), 28.09 med ekte tall og 14 m/s minst 2 i {n55} varianter, "
+      f"3.-7.12 uendret, bryteren av lik main i {len(H55_arkiv)} timer × 8 delbrytere, {n55_spot} andre spots urørt - OK")
 
 print("Alle tester ok")

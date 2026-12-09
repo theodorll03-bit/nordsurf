@@ -91,9 +91,12 @@ EXPECTED = {
     # KREVER THEODORS JA (merge av fiks/fem-stjerner = ja), se STATUS.md
     # 10.11.2026 (Theodors ja til Unstads myke tidevannsregel, T2c): en femte stjerne krever nå lav eller middels vannstand.
     # Rekonstruksjonen har ikke tidevann, og økta var på høyvann, så unstad_2609 er tilbake på 4 - det Theodor observerte.
-    "grotfjord_2609": (0, 0.0), "lenangsoyra_2609": (0, 0.0), "unstad_2609": (4, 2.42), "unstad_2709_06": (3, 1.48),
-    "unstad_2709_07": (3, 1.34), "unstad_2709_08": (4, 1.49), "unstad_2809_12": (3, 1.21), "unstad_2809_13": (3, 1.17),
-    "unstad_2809_14": (3, 1.15), "unstad_2809_15": (3, 1.11), "farstadsanden_338": (0, 1.28),
+    # 09.12.2026 (F0, svar.md kl. 14.30): punktets faktor løfter 27.09 (1,48/1,34/1,49 → 1,70/1,55/1,59 m) og 28.09
+    # (3 → 4 kl. 12, 1,11-1,21 → 1,34-1,45 m). Bare opp, samme tall som lagets tabell (RAPPORT_F_bygger: 27.09 3 3 4,
+    # 1,55-1,70 m; test 17 4 3 3 3). Stjernene 27.09 og 28.09 kl. 13-15 er uendret.
+    "grotfjord_2609": (0, 0.0), "lenangsoyra_2609": (0, 0.0), "unstad_2609": (4, 2.42), "unstad_2709_06": (3, 1.70),
+    "unstad_2709_07": (3, 1.55), "unstad_2709_08": (4, 1.59), "unstad_2809_12": (4, 1.45), "unstad_2809_13": (3, 1.38),
+    "unstad_2809_14": (3, 1.42), "unstad_2809_15": (3, 1.34), "farstadsanden_338": (0, 1.28),
 }
 diff = {k: (rows.get(k), v) for k, v in EXPECTED.items() if rows.get(k) is None or rows[k][0] != v[0] or abs((rows[k][1] or 0) - v[1]) > 0.005}
 assert not diff, f"stjerner/surfehøyde har endret seg for faste observasjoner: {diff}"
