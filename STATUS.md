@@ -1,5 +1,12 @@
 # Nordsurf: status
 
+
+## Natta 9.–10.12.2026: oppsummering (svar.md 09.12 kl. 21.30, 21.35 og 21.40)
+- **PR-er, ingen flettet:** 75 (kastgulvet, med Frost-tallene), 76 (designfase 5, S71 b) og 77 (denne: WW3 ved hver kjøring, fasiten og de rettede datoene). Alle har grønn CI.
+- **Frost:** SN85470 var Kongsmarka, ikke Eggum, og har ingen vindmåling. 15 stasjoner med vind og kast er hentet (`data/frost-vind`). Modellkast delt på målt kast er 1,06 i median, ved Unstad 1,14–1,35.
+- **Fasiten:** dagens app treffer 41 av 57 timer eksakt og 52 innenfor ±1. To funn: Grøtfjord 24.09 kl. 12Z gir 3★ med de ekte inndataene (test 24 bruker rekonstruerte tall), og Unstad 3.12 kl. 12–13Z gir 2 i kjøringen kl. 11Z.
+- **Prototyper, ikke live:** WW3-høydemodellen for Unstad (`proto/unstad-ww3-hoyde`, k = 0,70, bryteren av) og 3D-kartet (`proto/3d-kart`).
+- **Analyser, ingen endring:** nordsvell på Unstad, vindretning mot Frost, tidevannet på Unstad, «for stort» på Farstadsanden, kildene og krapp sjø. Rapportene ligger i `privat/kontor/observasjoner/`, og spørsmålene S73–S79 i `til-theodor.md`.
 ## Fasit for alle spots med observasjoner og samlet treffrapport (R1), 10.12.2026
 
 Gren `data/fasit-alle` fra `origin/data/fasit-unstad` (R1 i svar.md 09.12 kl. 21.40). Bare data og rapport: rating.py, spots.json og docs/ er ikke rørt.
