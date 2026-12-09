@@ -1337,17 +1337,26 @@ def wind_type(wind_dir, spot):
 
 GUST_FACTOR = 0.3        # kastene teller 30 % av forskjellen mellom kast og middelvind ...
 GUST_MAX_ADD_MS = 2.0    # ... men kan legge til høyst 2 m/s (Theodor 15.10.2026: 8,7 m/s med kast 15 ble før 10,7 og et helt trinn)
+GUST_FLOOR_FACTOR = 0.65  # ... og effektiv vind er aldri under 0,65 × kastene (svar.md 09.12.2026 kl. 11.45, Theodor)
 
 
 def effective_wind(speed, gust):
     """Når kastene er kraftigere enn middelvinden kjennes det verre enn
     middelvinden alene skulle tilsi. Uten kastdata: bare middelvind.
     15.10.2026 (Theodors regel 3): effektiv vind = middelvind + 0,3 × (kast −
-    middelvind), men kastene kan legge til høyst 2 m/s."""
+    middelvind), men kastene kan legge til høyst 2 m/s.
+    09.12.2026 (svar.md kl. 11.45, Theodor: «Ja, lag det»; Farstadsanden 10.12 kl. 14Z): kastene setter et gulv,
+    effektiv vind er aldri under GUST_FLOOR_FACTOR × kastene. Én modelltime der middelvinden faller til 4 m/s mens
+    kastene står på 18 (varselet ellers 9-17 m/s pålands) telte som 6 m/s og ga «3 Bra»; med gulvet teller den som
+    11,7 og gir 1. Tallet er 0,65, øverst i spennet 0,55-0,65 fra svaret: 0,6 ga fortsatt 2 i den timen. Gulvet virker
+    bare når kastene er over dobbel middelvind eller over (middelvind + 2) / 0,65 (ved 14 m/s: kast over 24,6), så
+    timer med lav vind og lave kast er som før. Gjelder alle steder som leser effective_wind(): vindkurvene, det femte poenget,
+    blown_out_wind_strong() og effectiveWind() i docs/js/app.js. En spot med egen kurve uten "gusts" (Breivikeidet)
+    og Unstads fralandsvind under offshore_calm_ms leser middelvinden og er uendret."""
     if speed is None:
         return None
     if gust is not None and gust > speed:
-        return speed + min(GUST_MAX_ADD_MS, GUST_FACTOR * (gust - speed))
+        return max(speed + min(GUST_MAX_ADD_MS, GUST_FACTOR * (gust - speed)), GUST_FLOOR_FACTOR * gust)
     return speed
 
 
@@ -1905,7 +1914,8 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         wpp = wind_penalty_parts(wind_speed, wind_dir, spot, gust, energy_swell_kj)
         gusttxt = ""
         if gust is not None and gust > wind_speed and wpp["eff"] is not None and wpp["eff"] > wind_speed + 0.05:
-            gusttxt = f", kast {gust:.0f} (teller som {wpp['eff']:.1f})".replace(".", ",")
+            gulv = GUST_FLOOR_FACTOR * gust > wind_speed + min(GUST_MAX_ADD_MS, GUST_FACTOR * (gust - wind_speed)) + 1e-9
+            gusttxt = (f", kast {gust:.0f} (teller som {wpp['eff']:.1f}" + (", kastene er sterke" if gulv else "") + ")").replace(".", ",")
         elif gust is not None and gust > wind_speed and local_wind(spot) is not None:
             gusttxt = f", kast {gust:.0f}"
         calm_local = _local_calm_ms(spot)

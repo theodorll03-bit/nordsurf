@@ -200,10 +200,11 @@ function localSourceLabel(src, sr){
 // På en spot med egen grense er grensa spotens egen, se windStrong() under (Unstad: fralandsvind tar ingenting under 14 m/s
 // middelvind, og kurven over der runder først til ett poeng ved 16 m/s; PR 69, 08.12.2026).
 // Svakere vind uten poengtap: se calmWindWord() under. Bare visningsordet.
-const OFFSHORE_STRONG_MS = 12, GUST_FACTOR = 0.3, GUST_MAX_ADD_MS = 2;
+// Kastene setter et gulv: effektiv vind er aldri under 0,65 × kastene (GUST_FLOOR_FACTOR i rating.py, svar.md 09.12.2026).
+const OFFSHORE_STRONG_MS = 12, GUST_FACTOR = 0.3, GUST_MAX_ADD_MS = 2, GUST_FLOOR_FACTOR = 0.65;
 function effectiveWind(h){
   const v = h.wind_speed, g = h.gust;
-  return v==null ? null : (g!=null && g > v ? v + Math.min(GUST_MAX_ADD_MS, GUST_FACTOR * (g - v)) : v);
+  return v==null ? null : (g!=null && g > v ? Math.max(v + Math.min(GUST_MAX_ADD_MS, GUST_FACTOR * (g - v)), GUST_FLOOR_FACTOR * g) : v);
 }
 // Ukjent retning med kjent styrke (fysikk-kontrolløren 19.11.2026): henteren regner vinden som pålands, men vi vet det
 // ikke. Har den tatt poeng, eller er den fra 8 m/s (BLOWN_OUT_WIND_MS i fetcher/rating.py, vindstyrken uten kast som der),
