@@ -484,7 +484,7 @@
     const vind = h && h.wind_speed!=null ? windLabel(h) : "";
     const kanBli = ht && H.kanBli ? H.kanBli(h) : null;
     // S64 (Theodor 09.12.2026): under en flat dag står ingenting - verken «–» for vindu og surf eller vinden
-    const flatDag = n===0 && !!h && !ht && !grunn && karakter(h).ord===STR.starWords[0];   // langt fram: usikkerhetsspennet som tillegg, sist i kolonnen
+    const flatDag = n===0 && !!h && !ht && !grunn && !H.hoydeMangler(h) && karakter(h).ord===STR.starWords[0];   // langt fram: usikkerhetsspennet som tillegg, sist i kolonnen
     const aria = `${cap(fmtDato.format(at))}: ${n!=null ? STR.starsAria(n, 0) + ", " + ord + (grunn ? ", " + grunn.toLowerCase() : "") : domOrd(b).toLowerCase()}${vindu ? `, ${STR.spot.best.toLowerCase()} ${vindu}` : ""}${surf && surf!=="–" ? `, ${sjo ? "" : STR.spot.surf.toLowerCase() + " "}${surf}` : ""}${kanBli ? `, ${kanBli}` : ""}`;
     return `<button type="button" class="dagknapp stor r-${n!=null ? n : 0}${n==null ? " " + b.cls : ""}" data-day="${x.key}" aria-pressed="${x.key===valgt}" aria-label="${esc(aria)}">
         <span class="ud">${esc(ukedagKort(at))} ${x.key.slice(8, 10)}.${x.key.slice(5, 7)}</span>

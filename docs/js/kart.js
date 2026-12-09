@@ -414,7 +414,7 @@
         // liten indeks nede til høyre. Har ingen i klyngen tall (mørkt, mangler, forbud), er ringen tom - aldri en 0 som
         // ser ut som et poeng.
         const medTall = g.members.filter(m=> !m.v.rute), tall = medTall.length ? String(Math.min(5, Math.max(...medTall.map(m=> m.v.st || 0)))) : "";
-        html.push(`<button type="button" class="klynge r-${Math.min(5, best.v.st||0)}${tall ? "" : " tom"}" style="transform:translate3d(${(g.x-22).toFixed(1)}px,${(g.y-22).toFixed(1)}px,0)" data-ids="${esc(ids)}" data-n="${g.members.length}" aria-label="${esc(`${g.members.length} spots, beste ${best.v.word || "–"}. Zoom inn`)}"><span class="ring"><b>${tall}</b></span><span class="ant" aria-hidden="true">${g.members.length}</span></button>`);
+        html.push(`<button type="button" class="klynge r-${Math.min(5, best.v.st||0)}${tall ? "" : " uten-tall"}" style="transform:translate3d(${(g.x-22).toFixed(1)}px,${(g.y-22).toFixed(1)}px,0)" data-ids="${esc(ids)}" data-n="${g.members.length}" aria-label="${esc(`${g.members.length} spots, beste ${best.v.word || "–"}. Zoom inn`)}"><span class="ring"><b>${tall}</b></span><span class="ant" aria-hidden="true">${g.members.length}</span></button>`);
         continue;
       }
       const m = g.members[0], sel = m.p.id===selected;
