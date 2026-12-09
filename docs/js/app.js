@@ -112,6 +112,8 @@ function relDayShort(d){
   if(r==="i dag") return r;
   return fmtDayShort.format(d).replace(/\.$/,"");
 }
+// S63 (Theodor 09.12.2026): ukedagen forkortes med to bokstaver overalt, og står alltid med dato («on 9», versaler i CSS)
+function ukedag2(d){ return fmtDayShort.format(d).replace(/\.$/,"").slice(0, 2); }
 function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
 function escRaw(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
 // Hardt mellomrom mellom tall og enhet overalt i appen (Theodor 07.12.2026, svar.md kl. 14.40, punkt 3 b: «1,6 m» ble brutt slik

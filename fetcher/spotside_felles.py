@@ -1448,7 +1448,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     go("#hjem", "#viewHjem:not([hidden]) :is(#forside, .hjem-linje)")
                     gen = oslo(FORECAST["generated"])
                     if mobile:   # B 4.0 steg 3: topplinja «ONS 14.10 · LYS 06:50–18:00» og «Fra Tromsø», oppdatert-tiden står nederst
-                        dato = f"{WD[TODAY.weekday()][:3].capitalize()} {TODAY:%d.%m} · " + (f"Lys {_LYS[0]:%H:%M}–{_LYS[-1]:%H:%M}" if _LYS else "Mørkt hele dagen")
+                        dato = f"{WD[TODAY.weekday()][:2].capitalize()} {TODAY:%d.%m} · " + (f"Lys {_LYS[0]:%H:%M}–{_LYS[-1]:%H:%M}" if _LYS else "Mørkt hele dagen")
                         linje = page.text_content("#viewHjem .hjem-linje")
                         assert dato in linje and f"Fra {FRA_NAVN}" in linje, f"topplinja mangler «{dato}» eller startstedet: {linje}"
                         assert f"Oppdatert i dag kl. {gen:%H:%M}." in page.text_content("#viewHjem .kilder"), "oppdatert-tiden mangler nederst på Hjem"

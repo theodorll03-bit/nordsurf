@@ -13,7 +13,6 @@
   const $$ = (s, r)=> [...(r||document).querySelectorAll(s)];
   const fmtDato = new Intl.DateTimeFormat("nb-NO", {weekday:"long", day:"numeric", month:"long", timeZone:TZ});
   const fmtWd = new Intl.DateTimeFormat("nb-NO", {weekday:"long", timeZone:TZ});
-  const fmtWdShort = new Intl.DateTimeFormat("nb-NO", {weekday:"short", timeZone:TZ});
   let H = null;   // hjelpere fra ui.js (nowIdx, usable, mork, known, stars, dkOf, heightText, regionOf, close, isDesktop)
 
   /* ---------- tekster som tolker tall ---------- */
@@ -192,7 +191,7 @@
   // Hele henvisningen står under Kilder nederst (mobil: siste avsnitt, nettsiden: bunnen).
   const kreditHtml = ()=> fotoKreditHtml(false);
   const lengsteOrd = (navn)=> Math.max(...String(navn).split(/[\s-]+/).map(o=> o.length), 1);
-  const ukedagKort = (at)=> fmtWdShort.format(at).replace(/\.$/, "");
+  const ukedagKort = (at)=> ukedag2(at);   // S63: to bokstaver, som ukestripa på Hjem
   const stegAv = (s, idxs)=> idxs.length >= 2 && (Date.parse(s.hours[idxs[1]].t) - Date.parse(s.hours[idxs[0]].t)) >= 2 * 36e5 ? 6 : 1;
   function valgMobil(s, S){
     // dagen og timen siden viser. Åpnet på «nå» (S.idx null): i dag og timen nå så lenge den er lys, ellers
