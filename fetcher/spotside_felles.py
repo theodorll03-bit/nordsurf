@@ -1921,7 +1921,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     def markers():
                         return page.evaluate("[...document.querySelectorAll('.mk')].filter(m => !m.hidden).map(m => ({id: m.dataset.id, cls: m.className, ord: m.querySelector('.ord') ? m.querySelector('.ord').textContent : '', bare: m.classList.contains('bare')}))")
                     def clusters():
-                        return page.evaluate("[...document.querySelectorAll('.klynge')].map(k => ({ids: k.dataset.ids.split(','), cls: k.className, n: +k.querySelector('b').textContent}))")
+                        return page.evaluate("[...document.querySelectorAll('.klynge')].map(k => ({ids: k.dataset.ids.split(','), cls: k.className, n: +k.querySelector('.ant').textContent, tall: k.querySelector('.ring b').textContent}))")
                     def check_colors(val, what):
                         mk, cl = markers(), clusters()
                         assert mk or cl, f"ingen markører/klynger ({what})"
@@ -1929,6 +1929,9 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             exp, _ = val(m["id"]); assert exp in m["cls"].split(), f"markøren {what} for {m['id']} skal ha {exp}: {m['cls']}"
                         for c in cl:
                             best = max((val(sid)[1] or 0) for sid in c["ids"]); assert f"r-{best}" in c["cls"].split() and c["n"] == len(c["ids"]), (c, best)
+                            # S62 (Theodor 09.12.2026): ringen har det beste tallet i klyngen, tom når ingen i klyngen har tall (mørkt, mangler)
+                            med_ = [val(sid) for sid in c["ids"] if val(sid)[0].startswith("r-") and val(sid)[1] is not None]
+                            assert c["tall"] == (str(min(5, max(v_[1] for v_ in med_))) if med_ else ""), f"klyngen skal vise beste tall i ringen: {c} {med_}"
                         return mk, cl
                     def val_now(sid):
                         h = naa_of(OV[sid]); st = h.get("stars") or 0
