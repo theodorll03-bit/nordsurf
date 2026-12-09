@@ -1,0 +1,2091 @@
+{
+ "_om": "Varseltimene for fasiten i unstad.json: inndataene (samme felt som data/backtest/inputs) fra siste lagrede kjøring med generert tid <= timen, så fetcher/treffrapport.py kan rate dem med dagens kode uten nett. null = ingen lagret kjøring dekker timen (mangler, aldri 0). app_den_gang = det appen viste fra den kjøringen, der det er lagret. Kilder i prioritert rekkefølge ved lik kjøretid: varsel-artifact, git-historikk, test 44, inndata-arkivet. Bygget 09.12.2026 (oppgave 4, svar.md 09.12 kl. 21.30). Sept/okt: bw_dir +180 før 27.09 kl. 12Z og sekundærsvell 0/0 satt til None, se feltet omregnet.",
+ "timer": {
+  "2026-09-26T12:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 5b06fb5 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "bw_dir 116.0 + 180 (kjøring før 27.09 12Z)",
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-26T12:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 3,
+    "height": 0.94
+   },
+   "inndata": {
+    "bw_height": 0.94,
+    "bw_dir": 296.0,
+    "bw_period": 10.496,
+    "bw_height_max": 1.7859999999999998,
+    "bw_interpolated": false,
+    "swell_offshore": 3.72,
+    "height_offshore": 3.9,
+    "dir_offshore": 254,
+    "period": 15.55,
+    "swell_model": "gfs",
+    "height_spot_model": 3.8,
+    "turn": 42.39999999999998,
+    "wind_speed": 5.5,
+    "wind_dir": 217.0,
+    "gust": 9.8,
+    "tide": {
+     "level": 0.93,
+     "state": "høy",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.496
+   }
+  },
+  "2026-09-26T13:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 5b06fb5 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "bw_dir 116.0 + 180 (kjøring før 27.09 12Z)",
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-26T12:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 3,
+    "height": 0.93
+   },
+   "inndata": {
+    "bw_height": 0.9333333333333333,
+    "bw_dir": 296.0,
+    "bw_period": 10.496,
+    "bw_height_max": 1.7733333333333332,
+    "bw_interpolated": true,
+    "swell_offshore": 3.64,
+    "height_offshore": 3.8,
+    "dir_offshore": 254,
+    "period": 15.35,
+    "swell_model": "gfs",
+    "height_spot_model": 3.7,
+    "turn": 42.19999999999999,
+    "wind_speed": 5.6,
+    "wind_dir": 220.0,
+    "gust": 9.5,
+    "tide": {
+     "level": 0.75,
+     "state": "høy",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.496
+   }
+  },
+  "2026-09-27T06:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit ef68727 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-27T06:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 1,
+    "height": 0.62
+   },
+   "inndata": {
+    "bw_height": 0.85,
+    "bw_dir": 295.0,
+    "bw_period": 9.8,
+    "bw_height_max": 1.615,
+    "bw_interpolated": false,
+    "swell_offshore": 2.5,
+    "height_offshore": 3.4,
+    "dir_offshore": 255,
+    "period": 9.05,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.06,
+    "secondary_swell_dir": 189,
+    "secondary_swell_period": 6.2,
+    "height_spot_model": 3.0,
+    "turn": 36.30000000000001,
+    "wind_speed": 5.7,
+    "wind_dir": 198.0,
+    "gust": 11.4,
+    "tide": {
+     "level": 0.02,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 9.8
+   }
+  },
+  "2026-09-27T07:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit ef68727 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-27T06:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.56
+   },
+   "inndata": {
+    "bw_height": 0.7866666666666666,
+    "bw_dir": 295.0,
+    "bw_period": 9.8,
+    "bw_height_max": 1.4946666666666666,
+    "bw_interpolated": true,
+    "swell_offshore": 2.42,
+    "height_offshore": 3.4,
+    "dir_offshore": 256,
+    "period": 8.95,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.04,
+    "secondary_swell_dir": 187,
+    "secondary_swell_period": 6.7,
+    "height_spot_model": 3.0,
+    "turn": 35.39999999999998,
+    "wind_speed": 6.8,
+    "wind_dir": 197.0,
+    "gust": 11.3,
+    "tide": {
+     "level": 0.16,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 9.8
+   }
+  },
+  "2026-09-27T08:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit ef68727 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "bw_dir 115.0 + 180 (kjøring før 27.09 12Z)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-27T06:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.51
+   },
+   "inndata": {
+    "bw_height": 0.7233333333333334,
+    "bw_dir": 295.0,
+    "bw_period": 9.8,
+    "bw_height_max": 1.3743333333333334,
+    "bw_interpolated": true,
+    "swell_offshore": 2.34,
+    "height_offshore": 3.3,
+    "dir_offshore": 256,
+    "period": 8.95,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.04,
+    "secondary_swell_dir": 186,
+    "secondary_swell_period": 7.35,
+    "height_spot_model": 2.9,
+    "turn": 34.69999999999999,
+    "wind_speed": 7.2,
+    "wind_dir": 197.0,
+    "gust": 12.1,
+    "tide": {
+     "level": 0.39,
+     "state": "middels",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 9.8
+   }
+  },
+  "2026-09-28T05:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit c8beb3c (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-28T03:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 1,
+    "height": 0.55
+   },
+   "inndata": {
+    "bw_height": 0.7133333333333334,
+    "bw_dir": 294.0,
+    "bw_period": 9.504,
+    "bw_height_max": 1.3553333333333333,
+    "bw_interpolated": true,
+    "swell_offshore": 2.72,
+    "height_offshore": 3.5,
+    "dir_offshore": 247,
+    "period": 11.0,
+    "swell_model": "gfs",
+    "height_spot_model": 3.2,
+    "turn": 42.0,
+    "wind_speed": 6.6,
+    "wind_dir": 152.0,
+    "gust": 12.3,
+    "tide": {
+     "level": 0.05,
+     "state": "lav",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 9.504
+   }
+  },
+  "2026-09-28T06:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 1bd3a56 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-28T06:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.58
+   },
+   "inndata": {
+    "bw_height": 0.74,
+    "bw_dir": 294.0,
+    "bw_period": 9.504,
+    "bw_height_max": 1.406,
+    "bw_interpolated": false,
+    "swell_offshore": 2.66,
+    "height_offshore": 3.4,
+    "dir_offshore": 247,
+    "period": 10.95,
+    "swell_model": "gfs",
+    "height_spot_model": 3.2,
+    "turn": 41.89999999999998,
+    "wind_speed": 7.4,
+    "wind_dir": 162.0,
+    "gust": 12.6,
+    "tide": {
+     "level": 0.0,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 9.504
+   }
+  },
+  "2026-09-28T07:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 1bd3a56 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-28T06:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.54
+   },
+   "inndata": {
+    "bw_height": 0.71,
+    "bw_dir": 294.0,
+    "bw_period": 9.504,
+    "bw_height_max": 1.349,
+    "bw_interpolated": true,
+    "swell_offshore": 2.58,
+    "height_offshore": 3.4,
+    "dir_offshore": 247,
+    "period": 10.95,
+    "swell_model": "gfs",
+    "height_spot_model": 3.1,
+    "turn": 41.10000000000002,
+    "wind_speed": 9.3,
+    "wind_dir": 169.0,
+    "gust": 15.9,
+    "tide": {
+     "level": 0.07,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 9.504
+   }
+  },
+  "2026-09-28T08:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 1bd3a56 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-09-28T06:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.53
+   },
+   "inndata": {
+    "bw_height": 0.68,
+    "bw_dir": 294.0,
+    "bw_period": 9.504,
+    "bw_height_max": 1.2919999999999998,
+    "bw_interpolated": true,
+    "swell_offshore": 2.58,
+    "height_offshore": 3.3,
+    "dir_offshore": 244,
+    "period": 10.95,
+    "swell_model": "gfs",
+    "height_spot_model": 3.0,
+    "turn": 42.89999999999998,
+    "wind_speed": 10.8,
+    "wind_dir": 171.0,
+    "gust": 18.5,
+    "tide": {
+     "level": 0.25,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 9.504
+   }
+  },
+  "2026-10-03T09:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 1b04732 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-03T09:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 1,
+    "height": 0.43
+   },
+   "inndata": {
+    "bw_height": 0.57,
+    "bw_dir": 294.0,
+    "bw_period": 10.4,
+    "bw_height_max": 1.083,
+    "bw_interpolated": false,
+    "swell_offshore": 1.58,
+    "height_offshore": 2.1,
+    "dir_offshore": 247,
+    "period": 12.05,
+    "swell_model": "gfs",
+    "secondary_swell_height": 1.02,
+    "secondary_swell_dir": 237,
+    "secondary_swell_period": 6.7,
+    "height_spot_model": 1.4,
+    "turn": 16.69999999999999,
+    "wind_speed": 6.6,
+    "wind_dir": 154.0,
+    "gust": 11.4,
+    "tide": {
+     "level": 0.02,
+     "state": "lav",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-10-03T10:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 1b04732 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-03T09:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 1,
+    "height": 0.44
+   },
+   "inndata": {
+    "bw_height": 0.57,
+    "bw_dir": 294.0,
+    "bw_period": 10.200000000000001,
+    "bw_height_max": 1.083,
+    "bw_interpolated": true,
+    "swell_offshore": 1.68,
+    "height_offshore": 2.2,
+    "dir_offshore": 248,
+    "period": 12.1,
+    "swell_model": "gfs",
+    "height_spot_model": 1.5,
+    "turn": 16.19999999999999,
+    "wind_speed": 8.1,
+    "wind_dir": 150.0,
+    "gust": 14.2,
+    "tide": {
+     "level": 0.01,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-10-03T11:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 1b04732 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-03T09:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 1,
+    "height": 0.45
+   },
+   "inndata": {
+    "bw_height": 0.57,
+    "bw_dir": 294.0,
+    "bw_period": 10.0,
+    "bw_height_max": 1.083,
+    "bw_interpolated": true,
+    "swell_offshore": 1.72,
+    "height_offshore": 2.2,
+    "dir_offshore": 249,
+    "period": 12.0,
+    "swell_model": "gfs",
+    "height_spot_model": 1.6,
+    "turn": 15.699999999999989,
+    "wind_speed": 7.9,
+    "wind_dir": 141.0,
+    "gust": 13.9,
+    "tide": {
+     "level": 0.12,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-10-03T12:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 1b04732 (dataetterforskeren 09.12.2026, ekte_sept.json)",
+   "omregnet": [
+    "sekundærsvell 0/0° -> None (gammel feil, data mangler)",
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "secondary_swell_height",
+    "secondary_swell_dir",
+    "secondary_swell_period",
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-03T09:00Z",
+   "ledetid_t": 3.0,
+   "app_den_gang": {
+    "stars": 1,
+    "height": 0.43
+   },
+   "inndata": {
+    "bw_height": 0.57,
+    "bw_dir": 294.0,
+    "bw_period": 9.8,
+    "bw_height_max": 1.083,
+    "bw_interpolated": false,
+    "swell_offshore": 1.74,
+    "height_offshore": 2.3,
+    "dir_offshore": 250,
+    "period": 11.9,
+    "swell_model": "gfs",
+    "height_spot_model": 1.6,
+    "turn": 15.199999999999989,
+    "wind_speed": 7.0,
+    "wind_dir": 141.0,
+    "gust": 13.7,
+    "tide": {
+     "level": 0.33,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-10-05T07:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 39ac4ef (dataetterforskeren 09.12.2026, ekte_okt.json)",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-05T06:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.4
+   },
+   "inndata": {
+    "bw_height": 0.8766666666666667,
+    "bw_dir": 294.3333333333333,
+    "bw_period": 10.336,
+    "bw_height_max": 1.6656666666666666,
+    "bw_interpolated": true,
+    "swell_offshore": 1.78,
+    "height_offshore": 3.9,
+    "dir_offshore": 268,
+    "period": 8.5,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.32,
+    "secondary_swell_dir": 218,
+    "secondary_swell_period": 9.05,
+    "height_spot_model": 2.7,
+    "turn": 3.0,
+    "wind_speed": 8.9,
+    "wind_dir": 204.0,
+    "gust": 17.7,
+    "tide": {
+     "level": 0.98,
+     "state": "høy",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-10-05T08:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit 39ac4ef (dataetterforskeren 09.12.2026, ekte_okt.json)",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-05T06:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.4
+   },
+   "inndata": {
+    "bw_height": 0.7533333333333334,
+    "bw_dir": 294.6666666666667,
+    "bw_period": 10.368,
+    "bw_height_max": 1.4313333333333333,
+    "bw_interpolated": true,
+    "swell_offshore": 2.08,
+    "height_offshore": 3.9,
+    "dir_offshore": 261,
+    "period": 8.75,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.2,
+    "secondary_swell_dir": 183,
+    "secondary_swell_period": 7.95,
+    "height_spot_model": 2.7,
+    "turn": 4.5,
+    "wind_speed": 9.5,
+    "wind_dir": 206.0,
+    "gust": 15.9,
+    "tide": {
+     "level": 0.86,
+     "state": "høy",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-10-05T09:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit acd6cec (dataetterforskeren 09.12.2026, ekte_okt.json)",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-05T09:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.38
+   },
+   "inndata": {
+    "bw_height": 0.63,
+    "bw_dir": 295.0,
+    "bw_period": 10.4,
+    "bw_height_max": 1.1969999999999998,
+    "bw_interpolated": false,
+    "swell_offshore": 2.4,
+    "height_offshore": 4.0,
+    "dir_offshore": 255,
+    "period": 9.0,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.06,
+    "secondary_swell_dir": 147,
+    "secondary_swell_period": 7.05,
+    "height_spot_model": 2.7,
+    "turn": 10.800000000000011,
+    "wind_speed": 8.9,
+    "wind_dir": 203.0,
+    "gust": 15.3,
+    "tide": {
+     "level": 0.64,
+     "state": "middels",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-10-05T10:00Z": {
+   "kilde": "git-historikken til docs/data/forecast.json, commit acd6cec (dataetterforskeren 09.12.2026, ekte_okt.json)",
+   "omregnet": [
+    "bw_period_real_max_3h regnet fra kjøringens egne ekte BW-timer"
+   ],
+   "mangler": [
+    "wind_source",
+    "total_model",
+    "total_height_offshore",
+    "total_dir_offshore",
+    "total_period_offshore",
+    "wind_wave_height_offshore",
+    "wind_wave_dir_offshore",
+    "wind_wave_period_offshore",
+    "swell_despiked"
+   ],
+   "kjoring": "2026-10-05T09:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": 0.44
+   },
+   "inndata": {
+    "bw_height": 0.7033333333333334,
+    "bw_dir": 295.0,
+    "bw_period": 10.4,
+    "bw_height_max": 1.3363333333333332,
+    "bw_interpolated": true,
+    "swell_offshore": 2.58,
+    "height_offshore": 4.1,
+    "dir_offshore": 254,
+    "period": 9.15,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.06,
+    "secondary_swell_dir": 147,
+    "secondary_swell_period": 6.55,
+    "height_spot_model": 2.8,
+    "turn": 11.899999999999977,
+    "wind_speed": 9.3,
+    "wind_dir": 198.0,
+    "gust": 15.8,
+    "tide": {
+     "level": 0.39,
+     "state": "middels",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_period_real_max_3h": 10.4
+   }
+  },
+  "2026-11-21T11:00Z": {
+   "kilde": "lagret varsel 21.11 kl. 11Z (test_rating.py test 44, H44); samlet sjø og vindsjø ute hentet fra Open-Meteo 24.11 (past_days)",
+   "kjoring": "2026-11-21T11:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": null
+   },
+   "inndata": {
+    "bw_period_real_max_3h": 9.4,
+    "total_model": "gfs",
+    "height_offshore": 3.2,
+    "swell_offshore": 0.58,
+    "swell_model": "gfs",
+    "dir_offshore": 250,
+    "period": 12.0,
+    "swell_peak_period": null,
+    "turn": 92.2,
+    "wind_speed": 7.2,
+    "wind_dir": 5.0,
+    "gust": 12.7,
+    "tide": {
+     "level": 0.63,
+     "state": "middels",
+     "rising": false
+    },
+    "light": "dag",
+    "daylight": true,
+    "bw_interpolated": true,
+    "bw_height": 0.43,
+    "bw_height_max": 0.817,
+    "bw_period": 7.7,
+    "bw_dir": 316.0,
+    "height_spot_model": 2.7,
+    "dir_spot": 342.2,
+    "total_height_offshore": 2.76,
+    "total_dir_offshore": 3,
+    "total_period_offshore": 10.15,
+    "wind_wave_height_offshore": 2.7,
+    "wind_wave_dir_offshore": 359,
+    "wind_wave_period_offshore": 10.15
+   }
+  },
+  "2026-11-21T12:00Z": {
+   "kilde": "lagret varsel 21.11 kl. 11Z (test_rating.py test 44, H44); samlet sjø og vindsjø ute hentet fra Open-Meteo 24.11 (past_days)",
+   "kjoring": "2026-11-21T11:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": null
+   },
+   "inndata": {
+    "bw_period_real_max_3h": 9.4,
+    "total_model": "gfs",
+    "height_offshore": 3.1,
+    "swell_offshore": 0.56,
+    "swell_model": "gfs",
+    "dir_offshore": 250,
+    "period": 11.95,
+    "swell_peak_period": null,
+    "turn": 91.5,
+    "wind_speed": 7.0,
+    "wind_dir": 357.0,
+    "gust": 11.7,
+    "tide": {
+     "level": 0.38,
+     "state": "middels",
+     "rising": false
+    },
+    "light": "skumring",
+    "daylight": true,
+    "bw_interpolated": false,
+    "bw_height": 0.37,
+    "bw_height_max": 0.703,
+    "bw_period": 9.4,
+    "bw_dir": 312.0,
+    "height_spot_model": 2.6,
+    "dir_spot": 341.5,
+    "total_height_offshore": 2.7,
+    "total_dir_offshore": 4,
+    "total_period_offshore": 10.2,
+    "wind_wave_height_offshore": 2.64,
+    "wind_wave_dir_offshore": 358,
+    "wind_wave_period_offshore": 10.15
+   }
+  },
+  "2026-11-21T13:00Z": {
+   "kilde": "lagret varsel 21.11 kl. 11Z (test_rating.py test 44, H44); samlet sjø og vindsjø ute hentet fra Open-Meteo 24.11 (past_days)",
+   "kjoring": "2026-11-21T11:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": null
+   },
+   "inndata": {
+    "bw_period_real_max_3h": 9.4,
+    "total_model": "gfs",
+    "height_offshore": 2.9,
+    "swell_offshore": 0.52,
+    "swell_model": "gfs",
+    "dir_offshore": 250,
+    "period": 11.9,
+    "swell_peak_period": null,
+    "turn": 90.8,
+    "wind_speed": 6.0,
+    "wind_dir": 351.0,
+    "gust": 11.4,
+    "tide": {
+     "level": 0.15,
+     "state": "lav",
+     "rising": false
+    },
+    "light": "skumring",
+    "daylight": true,
+    "bw_interpolated": true,
+    "bw_height": 0.43,
+    "bw_height_max": 0.817,
+    "bw_period": 7.7,
+    "bw_dir": 316.0,
+    "height_spot_model": 2.5,
+    "dir_spot": 340.8,
+    "total_height_offshore": 2.6,
+    "total_dir_offshore": 4,
+    "total_period_offshore": 10.15,
+    "wind_wave_height_offshore": 2.54,
+    "wind_wave_dir_offshore": 358,
+    "wind_wave_period_offshore": 10.1
+   }
+  },
+  "2026-11-22T12:00Z": {
+   "kilde": "lagret varsel 21.11 kl. 11Z (test_rating.py test 44, H44); samlet sjø og vindsjø ute hentet fra Open-Meteo 24.11 (past_days)",
+   "kjoring": "2026-11-21T11:00Z",
+   "ledetid_t": 25.0,
+   "app_den_gang": {
+    "stars": 0,
+    "height": null
+   },
+   "inndata": {
+    "bw_period_real_max_3h": 4.3,
+    "total_model": "gfs",
+    "height_offshore": 2.7,
+    "swell_offshore": 0.38,
+    "swell_model": "gfs",
+    "dir_offshore": 251,
+    "period": 11.1,
+    "swell_peak_period": null,
+    "turn": 90.9,
+    "wind_speed": 8.1,
+    "wind_dir": 355.0,
+    "gust": 13.1,
+    "tide": {
+     "level": 0.57,
+     "state": "middels",
+     "rising": false
+    },
+    "light": "skumring",
+    "daylight": true,
+    "bw_interpolated": false,
+    "bw_height": 0.53,
+    "bw_height_max": 1.007,
+    "bw_period": 4.3,
+    "bw_dir": 324.0,
+    "height_spot_model": 2.4,
+    "dir_spot": 341.9,
+    "total_height_offshore": 2.44,
+    "total_dir_offshore": 4,
+    "total_period_offshore": 9.75,
+    "wind_wave_height_offshore": 2.42,
+    "wind_wave_dir_offshore": 0,
+    "wind_wave_period_offshore": 9.75
+   }
+  },
+  "2026-11-22T13:00Z": null,
+  "2026-12-02T09:00Z": {
+   "kilde": "data/backtest/inputs/2026-12-02T02.json",
+   "kjoring": "2026-12-02T02:00Z",
+   "ledetid_t": 7.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.73
+   },
+   "inndata": {
+    "bw_height": 0.68,
+    "bw_dir": 295.0,
+    "bw_period": 10.4,
+    "bw_height_max": 1.292,
+    "bw_interpolated": false,
+    "swell_offshore": 0.98,
+    "height_offshore": 3.1,
+    "dir_offshore": 258,
+    "period": 14.05,
+    "swell_model": "gfs",
+    "secondary_swell_height": 0.18,
+    "secondary_swell_dir": 29,
+    "secondary_swell_period": 7.45,
+    "height_spot_model": 2.2,
+    "turn": 6.300000000000011,
+    "wind_speed": 7.6,
+    "wind_dir": 241.0,
+    "gust": 12.3,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.41,
+     "state": "middels",
+     "rising": false,
+     "cm": 142
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 11.4,
+    "total_height_offshore": 2.88,
+    "total_dir_offshore": 240,
+    "total_period_offshore": 11.3,
+    "wind_wave_height_offshore": 2.7,
+    "wind_wave_dir_offshore": 242,
+    "wind_wave_period_offshore": 11.3
+   }
+  },
+  "2026-12-02T10:00Z": {
+   "kilde": "data/backtest/inputs/2026-12-02T02.json",
+   "kjoring": "2026-12-02T02:00Z",
+   "ledetid_t": 8.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.78
+   },
+   "inndata": {
+    "bw_height": 0.7033333333333334,
+    "bw_dir": 296.0,
+    "bw_period": 10.733333333333334,
+    "bw_height_max": 1.3363333333333334,
+    "bw_interpolated": true,
+    "swell_offshore": 1.6,
+    "height_offshore": 3.4,
+    "dir_offshore": 259,
+    "period": 14.0,
+    "swell_model": "gfs",
+    "secondary_swell_height": 0.2,
+    "secondary_swell_dir": 31,
+    "secondary_swell_period": 7.25,
+    "height_spot_model": 2.5,
+    "turn": 8.300000000000011,
+    "wind_speed": 8.0,
+    "wind_dir": 244.0,
+    "gust": 13.1,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.18,
+     "state": "lav",
+     "rising": false,
+     "cm": 120
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 11.4,
+    "total_height_offshore": 3.1,
+    "total_dir_offshore": 245,
+    "total_period_offshore": 12.15,
+    "wind_wave_height_offshore": 2.66,
+    "wind_wave_dir_offshore": 243,
+    "wind_wave_period_offshore": 11.35
+   }
+  },
+  "2026-12-02T11:00Z": {
+   "kilde": "data/backtest/inputs/2026-12-02T02.json",
+   "kjoring": "2026-12-02T02:00Z",
+   "ledetid_t": 9.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.28
+   },
+   "inndata": {
+    "bw_height": 0.7266666666666667,
+    "bw_dir": 297.0,
+    "bw_period": 11.066666666666666,
+    "bw_height_max": 1.3806666666666665,
+    "bw_interpolated": true,
+    "swell_offshore": 2.8,
+    "height_offshore": 4.0,
+    "dir_offshore": 253,
+    "period": 9.55,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.14,
+    "secondary_swell_dir": 186,
+    "secondary_swell_period": 6.0,
+    "height_spot_model": 3.0,
+    "turn": 18.30000000000001,
+    "wind_speed": 8.2,
+    "wind_dir": 244.0,
+    "gust": 13.4,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.03,
+     "state": "lav",
+     "rising": false,
+     "cm": 107
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 11.4,
+    "total_height_offshore": 3.5,
+    "total_dir_offshore": 259,
+    "total_period_offshore": 14.3,
+    "wind_wave_height_offshore": 3.5,
+    "wind_wave_dir_offshore": 252,
+    "wind_wave_period_offshore": 14.3
+   }
+  },
+  "2026-12-03T08:00Z": {
+   "kilde": "«varsel»-artifact 15698618842 (laget 2026-12-03T08:23:57Z), forecast.json",
+   "kjoring": "2026-12-03T08:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 1,
+    "surf_height": 1.17
+   },
+   "inndata": {
+    "bw_height": 1.3366666666666667,
+    "bw_dir": 280.0,
+    "bw_period": 5.9,
+    "bw_height_max": 2.5396666666666667,
+    "bw_interpolated": true,
+    "swell_offshore": 1.2,
+    "height_offshore": 3.5,
+    "dir_offshore": 242,
+    "period": 12.1,
+    "swell_model": "gfs",
+    "height_spot_model": 3.1,
+    "turn": 40.0,
+    "wind_speed": 7.1,
+    "wind_dir": 256.0,
+    "gust": 15.0,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.91,
+     "state": "høy",
+     "rising": false,
+     "cm": 187
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 5.9,
+    "total_height_offshore": 3.14,
+    "total_dir_offshore": 271,
+    "total_period_offshore": 11.0,
+    "wind_wave_height_offshore": 2.98,
+    "wind_wave_dir_offshore": 275,
+    "wind_wave_period_offshore": 10.9
+   }
+  },
+  "2026-12-03T09:00Z": {
+   "kilde": "«varsel»-artifact 15698618842 (laget 2026-12-03T08:23:57Z), forecast.json",
+   "kjoring": "2026-12-03T08:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 2.23
+   },
+   "inndata": {
+    "bw_height": 1.35,
+    "bw_dir": 280.0,
+    "bw_period": 5.9,
+    "bw_height_max": 2.565,
+    "bw_interpolated": false,
+    "swell_offshore": 1.08,
+    "height_offshore": 3.4,
+    "dir_offshore": 244,
+    "period": 11.8,
+    "swell_model": "gfs",
+    "height_spot_model": 3.0,
+    "turn": 38.69999999999999,
+    "wind_speed": 3.6,
+    "wind_dir": 217.0,
+    "gust": 19.4,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.71,
+     "state": "høy",
+     "rising": false,
+     "cm": 169
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 9.2,
+    "total_height_offshore": 3.12,
+    "total_dir_offshore": 272,
+    "total_period_offshore": 10.9,
+    "wind_wave_height_offshore": 2.98,
+    "wind_wave_dir_offshore": 275,
+    "wind_wave_period_offshore": 10.85
+   }
+  },
+  "2026-12-03T10:00Z": {
+   "kilde": "«varsel»-artifact 15698618842 (laget 2026-12-03T08:23:57Z), forecast.json",
+   "kjoring": "2026-12-03T08:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 2.65
+   },
+   "inndata": {
+    "bw_height": 1.1833333333333333,
+    "bw_dir": 286.0,
+    "bw_period": 7.0,
+    "bw_height_max": 2.248333333333333,
+    "bw_interpolated": true,
+    "swell_offshore": 0.96,
+    "height_offshore": 3.3,
+    "dir_offshore": 246,
+    "period": 12.0,
+    "swell_model": "gfs",
+    "height_spot_model": 2.9,
+    "turn": 36.69999999999999,
+    "wind_speed": 5.5,
+    "wind_dir": 211.0,
+    "gust": 9.1,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.46,
+     "state": "middels",
+     "rising": false,
+     "cm": 145
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 9.2,
+    "total_height_offshore": 3.1,
+    "total_dir_offshore": 272,
+    "total_period_offshore": 10.85,
+    "wind_wave_height_offshore": 3.04,
+    "wind_wave_dir_offshore": 274,
+    "wind_wave_period_offshore": 10.8
+   }
+  },
+  "2026-12-03T11:00Z": {
+   "kilde": "«varsel»-artifact 15713111917 (laget 2026-12-03T11:20:33Z), forecast.json",
+   "kjoring": "2026-12-03T11:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 2.33
+   },
+   "inndata": {
+    "bw_height": 1.0166666666666666,
+    "bw_dir": 292.0,
+    "bw_period": 8.1,
+    "bw_height_max": 1.9316666666666666,
+    "bw_interpolated": true,
+    "swell_offshore": 1.04,
+    "height_offshore": 3.3,
+    "dir_offshore": 247,
+    "period": 11.8,
+    "swell_model": "gfs",
+    "height_spot_model": 2.8,
+    "turn": 34.39999999999998,
+    "wind_speed": 6.6,
+    "wind_dir": 256.0,
+    "gust": 10.6,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.21,
+     "state": "lav",
+     "rising": false,
+     "cm": 122
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 9.2,
+    "total_height_offshore": 3.08,
+    "total_dir_offshore": 273,
+    "total_period_offshore": 10.8,
+    "wind_wave_height_offshore": 3.02,
+    "wind_wave_dir_offshore": 274,
+    "wind_wave_period_offshore": 10.65
+   }
+  },
+  "2026-12-03T12:00Z": {
+   "kilde": "«varsel»-artifact 15713111917 (laget 2026-12-03T11:20:33Z), forecast.json",
+   "kjoring": "2026-12-03T11:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.48
+   },
+   "inndata": {
+    "bw_height": 0.85,
+    "bw_dir": 298.0,
+    "bw_period": 9.2,
+    "bw_height_max": 1.615,
+    "bw_interpolated": false,
+    "swell_offshore": 2.32,
+    "height_offshore": 3.4,
+    "dir_offshore": 292,
+    "period": 10.45,
+    "swell_model": "gfs",
+    "height_spot_model": 2.9,
+    "turn": 11.399999999999977,
+    "wind_speed": 6.8,
+    "wind_dir": 251.0,
+    "gust": 12.1,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.05,
+     "state": "lav",
+     "rising": false,
+     "cm": 107
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 9.2,
+    "total_height_offshore": 3.04,
+    "total_dir_offshore": 274,
+    "total_period_offshore": 10.65,
+    "wind_wave_height_offshore": 1.98,
+    "wind_wave_dir_offshore": 244,
+    "wind_wave_period_offshore": 11.45
+   }
+  },
+  "2026-12-03T13:00Z": {
+   "kilde": "«varsel»-artifact 15713111917 (laget 2026-12-03T11:20:33Z), forecast.json",
+   "kjoring": "2026-12-03T11:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.63
+   },
+   "inndata": {
+    "bw_height": 0.9933333333333333,
+    "bw_dir": 292.0,
+    "bw_period": 8.1,
+    "bw_height_max": 1.8873333333333333,
+    "bw_interpolated": true,
+    "swell_offshore": 2.26,
+    "height_offshore": 3.4,
+    "dir_offshore": 292,
+    "period": 10.4,
+    "swell_model": "gfs",
+    "height_spot_model": 2.9,
+    "turn": 12.300000000000011,
+    "wind_speed": 9.1,
+    "wind_dir": 231.0,
+    "gust": 16.9,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.0,
+     "state": "lav",
+     "rising": true,
+     "cm": 103
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 9.2,
+    "total_height_offshore": 3.04,
+    "total_dir_offshore": 275,
+    "total_period_offshore": 10.55,
+    "wind_wave_height_offshore": 2.04,
+    "wind_wave_dir_offshore": 244,
+    "wind_wave_period_offshore": 11.4
+   }
+  },
+  "2026-12-05T08:00Z": {
+   "kilde": "«varsel»-artifact 15923318477 (laget 2026-12-05T08:20:33Z), forecast.json",
+   "kjoring": "2026-12-05T08:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 2,
+    "surf_height": 1.16
+   },
+   "inndata": {
+    "bw_height": 1.1066666666666667,
+    "bw_dir": 273.0,
+    "bw_period": 6.7,
+    "bw_height_max": 2.102666666666667,
+    "bw_interpolated": true,
+    "swell_offshore": 2.78,
+    "height_offshore": 5.1,
+    "dir_offshore": 272,
+    "period": 9.5,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.1,
+    "secondary_swell_dir": 88,
+    "secondary_swell_period": 9.75,
+    "height_spot_model": 3.7,
+    "turn": 1.1000000000000227,
+    "wind_speed": 12.1,
+    "wind_dir": 213.0,
+    "gust": 20.6,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.97,
+     "state": "høy",
+     "rising": true,
+     "cm": 203
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 6.7,
+    "total_height_offshore": 4.7,
+    "total_dir_offshore": 256,
+    "total_period_offshore": 11.5,
+    "wind_wave_height_offshore": 4.7,
+    "wind_wave_dir_offshore": 251,
+    "wind_wave_period_offshore": 11.5
+   }
+  },
+  "2026-12-05T09:00Z": {
+   "kilde": "«varsel»-artifact 15923318477 (laget 2026-12-05T08:20:33Z), forecast.json",
+   "kjoring": "2026-12-05T08:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 2,
+    "surf_height": 1.17
+   },
+   "inndata": {
+    "bw_height": 1.12,
+    "bw_dir": 273.0,
+    "bw_period": 6.7,
+    "bw_height_max": 2.128,
+    "bw_interpolated": false,
+    "swell_offshore": 2.82,
+    "height_offshore": 5.2,
+    "dir_offshore": 269,
+    "period": 9.6,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.08,
+    "secondary_swell_dir": 33,
+    "secondary_swell_period": 9.6,
+    "height_spot_model": 3.7,
+    "turn": 1.8000000000000114,
+    "wind_speed": 11.9,
+    "wind_dir": 213.0,
+    "gust": 20.2,
+    "wind_source": "metno",
+    "tide": {
+     "level": 1.0,
+     "state": "høy",
+     "rising": false,
+     "cm": 206
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 6.7,
+    "total_height_offshore": 4.7,
+    "total_dir_offshore": 257,
+    "total_period_offshore": 11.7,
+    "wind_wave_height_offshore": 4.7,
+    "wind_wave_dir_offshore": 251,
+    "wind_wave_period_offshore": 11.7
+   }
+  },
+  "2026-12-05T10:00Z": {
+   "kilde": "«varsel»-artifact 15923318477 (laget 2026-12-05T08:20:33Z), forecast.json",
+   "kjoring": "2026-12-05T08:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 2,
+    "surf_height": 1.17
+   },
+   "inndata": {
+    "bw_height": 1.12,
+    "bw_dir": 273.0,
+    "bw_period": 6.7,
+    "bw_height_max": 2.128,
+    "bw_interpolated": true,
+    "swell_offshore": 2.82,
+    "height_offshore": 5.2,
+    "dir_offshore": 269,
+    "period": 9.65,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.06,
+    "secondary_swell_dir": 33,
+    "secondary_swell_period": 9.0,
+    "height_spot_model": 3.7,
+    "turn": 1.8999999999999773,
+    "wind_speed": 11.7,
+    "wind_dir": 208.0,
+    "gust": 19.9,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.9,
+     "state": "høy",
+     "rising": false,
+     "cm": 195
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 6.7,
+    "total_height_offshore": 4.7,
+    "total_dir_offshore": 256,
+    "total_period_offshore": 11.8,
+    "wind_wave_height_offshore": 4.7,
+    "wind_wave_dir_offshore": 250,
+    "wind_wave_period_offshore": 11.8
+   }
+  },
+  "2026-12-05T11:00Z": {
+   "kilde": "«varsel»-artifact 15931696626 (laget 2026-12-05T12:02:06Z), forecast.json",
+   "kjoring": "2026-12-05T11:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.18
+   },
+   "inndata": {
+    "bw_height": 1.12,
+    "bw_dir": 273.0,
+    "bw_period": 6.7,
+    "bw_height_max": 2.128,
+    "bw_interpolated": true,
+    "swell_offshore": 2.8,
+    "height_offshore": 4.68,
+    "dir_offshore": 270,
+    "period": 9.7,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.06,
+    "secondary_swell_dir": 33,
+    "secondary_swell_period": 8.2,
+    "wind_speed": 12.39,
+    "wind_dir": 222,
+    "gust": 18.5,
+    "wind_source": "openmeteo",
+    "tide": {
+     "level": 0.7,
+     "state": "høy",
+     "rising": false,
+     "cm": 173
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 6.7,
+    "total_height_offshore": 4.68,
+    "total_dir_offshore": 256,
+    "total_period_offshore": 12.0,
+    "wind_wave_height_offshore": 4.68,
+    "wind_wave_dir_offshore": 250,
+    "wind_wave_period_offshore": 12.0
+   }
+  },
+  "2026-12-05T12:00Z": {
+   "kilde": "«varsel»-artifact 15931696626 (laget 2026-12-05T12:02:06Z), forecast.json",
+   "kjoring": "2026-12-05T11:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.18
+   },
+   "inndata": {
+    "bw_height": 1.12,
+    "bw_dir": 273.0,
+    "bw_period": 6.7,
+    "bw_height_max": 2.128,
+    "bw_interpolated": false,
+    "swell_offshore": 2.8,
+    "height_offshore": 5.2,
+    "dir_offshore": 270,
+    "period": 9.7,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.04,
+    "secondary_swell_dir": 33,
+    "secondary_swell_period": 7.5,
+    "height_spot_model": 3.7,
+    "turn": 1.1999999999999886,
+    "wind_speed": 11.0,
+    "wind_dir": 217.0,
+    "gust": 20.0,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.44,
+     "state": "middels",
+     "rising": false,
+     "cm": 144
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 6.7,
+    "total_height_offshore": 4.62,
+    "total_dir_offshore": 256,
+    "total_period_offshore": 12.0,
+    "wind_wave_height_offshore": 4.62,
+    "wind_wave_dir_offshore": 251,
+    "wind_wave_period_offshore": 12.0
+   }
+  },
+  "2026-12-05T13:00Z": {
+   "kilde": "«varsel»-artifact 15931696626 (laget 2026-12-05T12:02:06Z), forecast.json",
+   "kjoring": "2026-12-05T11:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 2,
+    "surf_height": 1.16
+   },
+   "inndata": {
+    "bw_height": 1.2166666666666668,
+    "bw_dir": 275.3333333333333,
+    "bw_period": 6.433333333333334,
+    "bw_height_max": 2.3116666666666665,
+    "bw_interpolated": true,
+    "swell_offshore": 2.98,
+    "height_offshore": 5.2,
+    "dir_offshore": 261,
+    "period": 9.7,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.16,
+    "secondary_swell_dir": 9,
+    "secondary_swell_period": 7.0,
+    "height_spot_model": 3.6,
+    "turn": 10.399999999999977,
+    "wind_speed": 11.9,
+    "wind_dir": 216.0,
+    "gust": 19.7,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.21,
+     "state": "lav",
+     "rising": false,
+     "cm": 117
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 6.7,
+    "total_height_offshore": 4.6,
+    "total_dir_offshore": 256,
+    "total_period_offshore": 11.95,
+    "wind_wave_height_offshore": 4.6,
+    "wind_wave_dir_offshore": 251,
+    "wind_wave_period_offshore": 11.95
+   }
+  },
+  "2026-12-06T08:00Z": {
+   "kilde": "«varsel»-artifact 15978197758 (laget 2026-12-06T08:20:19Z), forecast.json",
+   "kjoring": "2026-12-06T08:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 2,
+    "surf_height": 1.17
+   },
+   "inndata": {
+    "bw_height": 1.4,
+    "bw_dir": 285.6666666666667,
+    "bw_period": 6.166666666666666,
+    "bw_height_max": 2.66,
+    "bw_interpolated": true,
+    "swell_offshore": 2.34,
+    "height_offshore": 3.9,
+    "dir_offshore": 248,
+    "period": 9.5,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.8,
+    "secondary_swell_dir": 316,
+    "secondary_swell_period": 6.6,
+    "height_spot_model": 3.2,
+    "turn": 30.80000000000001,
+    "wind_speed": 9.0,
+    "wind_dir": 264.0,
+    "gust": 16.8,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.87,
+     "state": "høy",
+     "rising": true,
+     "cm": 197
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 7.1,
+    "total_height_offshore": 3.6,
+    "total_dir_offshore": 254,
+    "total_period_offshore": 12.7,
+    "wind_wave_height_offshore": 3.6,
+    "wind_wave_dir_offshore": 265,
+    "wind_wave_period_offshore": 12.7
+   }
+  },
+  "2026-12-06T09:00Z": {
+   "kilde": "«varsel»-artifact 15978197758 (laget 2026-12-06T08:20:19Z), forecast.json",
+   "kjoring": "2026-12-06T08:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 3,
+    "surf_height": 1.64
+   },
+   "inndata": {
+    "bw_height": 1.49,
+    "bw_dir": 282.0,
+    "bw_period": 7.1,
+    "bw_height_max": 2.831,
+    "bw_interpolated": false,
+    "swell_offshore": 2.3,
+    "height_offshore": 3.9,
+    "dir_offshore": 248,
+    "period": 9.55,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.86,
+    "secondary_swell_dir": 307,
+    "secondary_swell_period": 6.75,
+    "height_spot_model": 3.2,
+    "turn": 29.399999999999977,
+    "wind_speed": 10.9,
+    "wind_dir": 265.0,
+    "gust": 17.9,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.99,
+     "state": "høy",
+     "rising": true,
+     "cm": 213
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 7.1,
+    "total_height_offshore": 3.54,
+    "total_dir_offshore": 254,
+    "total_period_offshore": 12.6,
+    "wind_wave_height_offshore": 3.54,
+    "wind_wave_dir_offshore": 264,
+    "wind_wave_period_offshore": 12.6
+   }
+  },
+  "2026-12-07T10:00Z": {
+   "kilde": "«varsel»-artifact 16042300133 (laget 2026-12-07T08:19:56Z), forecast.json",
+   "kjoring": "2026-12-07T08:00Z",
+   "ledetid_t": 2.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "inndata": {
+    "bw_height": 1.1066666666666667,
+    "bw_dir": 311.0,
+    "bw_period": 4.2,
+    "bw_height_max": 2.1026666666666665,
+    "bw_interpolated": true,
+    "swell_offshore": 4.04,
+    "height_offshore": 4.6,
+    "dir_offshore": 266,
+    "period": 11.55,
+    "swell_model": "gfs",
+    "height_spot_model": 3.7,
+    "turn": 18.100000000000023,
+    "wind_speed": 9.4,
+    "wind_dir": 334.0,
+    "gust": 19.9,
+    "wind_source": "metno",
+    "tide": {
+     "level": 1.0,
+     "state": "høy",
+     "rising": true,
+     "cm": 222
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 4.2,
+    "total_height_offshore": 4.04,
+    "total_dir_offshore": 254,
+    "total_period_offshore": 11.55
+   }
+  },
+  "2026-12-07T11:00Z": {
+   "kilde": "«varsel»-artifact 16053588819 (laget 2026-12-07T11:20:00Z), forecast.json",
+   "kjoring": "2026-12-07T11:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 2,
+    "surf_height": 0.93
+   },
+   "inndata": {
+    "bw_height": 1.1733333333333333,
+    "bw_dir": 311.0,
+    "bw_period": 4.2,
+    "bw_height_max": 2.2293333333333334,
+    "bw_interpolated": true,
+    "swell_offshore": 3.06,
+    "height_offshore": 4.6,
+    "dir_offshore": 251,
+    "period": 8.95,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.22,
+    "secondary_swell_dir": 1,
+    "secondary_swell_period": 6.65,
+    "height_spot_model": 3.7,
+    "turn": 35.39999999999998,
+    "wind_speed": 12.1,
+    "wind_dir": 315.0,
+    "gust": 19.2,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.95,
+     "state": "høy",
+     "rising": false,
+     "cm": 215
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 4.2,
+    "total_height_offshore": 4.1,
+    "total_dir_offshore": 254,
+    "total_period_offshore": 11.6,
+    "wind_wave_height_offshore": 4.1,
+    "wind_wave_dir_offshore": 269,
+    "wind_wave_period_offshore": 11.6
+   }
+  },
+  "2026-12-09T10:00Z": {
+   "kilde": "«varsel»-artifact 16268705323 (laget 2026-12-09T09:39:41Z), forecast.json",
+   "kjoring": "2026-12-09T09:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "inndata": {
+    "bw_height": 0.7233333333333333,
+    "bw_dir": 286.6666666666667,
+    "bw_period": 7.433333333333333,
+    "bw_height_max": 1.3743333333333332,
+    "bw_interpolated": true,
+    "swell_offshore": 0.72,
+    "height_offshore": 2.9,
+    "dir_offshore": 351,
+    "period": 8.3,
+    "swell_model": "gfs",
+    "secondary_swell_height": 0.22,
+    "secondary_swell_dir": 272,
+    "secondary_swell_period": 12.3,
+    "height_spot_model": 1.9,
+    "turn": 92.10000000000002,
+    "wind_speed": 12.3,
+    "wind_dir": 160.0,
+    "gust": 23.2,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.89,
+     "state": "høy",
+     "rising": true,
+     "cm": 216
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 8.2,
+    "total_height_offshore": 2.68,
+    "total_dir_offshore": 252,
+    "total_period_offshore": 8.1,
+    "wind_wave_height_offshore": 2.58,
+    "wind_wave_dir_offshore": 223,
+    "wind_wave_period_offshore": 8.0
+   }
+  },
+  "2026-12-09T11:00Z": {
+   "kilde": "«varsel»-artifact 16277165621 (laget 2026-12-09T11:19:58Z), forecast.json",
+   "kjoring": "2026-12-09T11:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "inndata": {
+    "bw_height": 0.9366666666666665,
+    "bw_dir": 283.3333333333333,
+    "bw_period": 6.666666666666667,
+    "bw_height_max": 1.7796666666666665,
+    "bw_interpolated": true,
+    "swell_offshore": 0.66,
+    "height_offshore": 3.2,
+    "dir_offshore": 351,
+    "period": 8.2,
+    "swell_model": "gfs",
+    "secondary_swell_height": 0.26,
+    "secondary_swell_dir": 30,
+    "secondary_swell_period": 9.1,
+    "height_spot_model": 2.0,
+    "turn": 90.30000000000001,
+    "wind_speed": 7.7,
+    "wind_dir": 263.0,
+    "gust": 22.0,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.99,
+     "state": "høy",
+     "rising": true,
+     "cm": 231
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 8.2,
+    "total_height_offshore": 2.9,
+    "total_dir_offshore": 248,
+    "total_period_offshore": 8.65,
+    "wind_wave_height_offshore": 2.82,
+    "wind_wave_dir_offshore": 236,
+    "wind_wave_period_offshore": 8.75
+   }
+  },
+  "2026-12-09T12:00Z": {
+   "kilde": "«varsel»-artifact 16277165621 (laget 2026-12-09T11:19:58Z), forecast.json",
+   "kjoring": "2026-12-09T11:00Z",
+   "ledetid_t": 1.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.64
+   },
+   "inndata": {
+    "bw_height": 1.15,
+    "bw_dir": 280.0,
+    "bw_period": 5.9,
+    "bw_height_max": 2.1849999999999996,
+    "bw_interpolated": false,
+    "swell_offshore": 0.58,
+    "height_offshore": 3.1,
+    "dir_offshore": 350,
+    "period": 8.25,
+    "swell_model": "gfs",
+    "secondary_swell_height": 0.28,
+    "secondary_swell_dir": 27,
+    "secondary_swell_period": 8.9,
+    "height_spot_model": 2.2,
+    "turn": 86.19999999999999,
+    "wind_speed": 8.7,
+    "wind_dir": 265.0,
+    "gust": 17.8,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.97,
+     "state": "høy",
+     "rising": false,
+     "cm": 228
+    },
+    "light": "skumring",
+    "daylight": true,
+    "total_model": "gfs",
+    "bw_period_real_max_3h": 8.2,
+    "total_height_offshore": 2.8,
+    "total_dir_offshore": 253,
+    "total_period_offshore": 8.9,
+    "wind_wave_height_offshore": 2.74,
+    "wind_wave_dir_offshore": 247,
+    "wind_wave_period_offshore": 8.95
+   }
+  },
+  "2026-12-09T14:00Z": {
+   "kilde": "data/backtest/inputs/2026-12-09T14.json.gz",
+   "kjoring": "2026-12-09T14:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "inndata": {
+    "bw_dir": 290.0,
+    "bw_height": 1.01,
+    "bw_height_max": 1.919,
+    "bw_interpolated": true,
+    "bw_period": 7.5,
+    "bw_period_real_max_3h": 7.7,
+    "daylight": false,
+    "dir_offshore": 350,
+    "gust": 15.1,
+    "height_offshore": 3.1,
+    "height_spot_model": 2.4,
+    "light": "mørkt",
+    "period": 8.15,
+    "secondary_swell_dir": 28,
+    "secondary_swell_height": 0.24,
+    "secondary_swell_period": 8.85,
+    "swell_model": "gfs",
+    "swell_offshore": 0.48,
+    "tide": {
+     "cm": 173,
+     "level": 0.62,
+     "rising": false,
+     "state": "middels"
+    },
+    "total_dir_offshore": 259,
+    "total_height_offshore": 2.7,
+    "total_model": "gfs",
+    "total_period_offshore": 9.0,
+    "turn": 79.89999999999998,
+    "wind_dir": 250.0,
+    "wind_source": "metno",
+    "wind_speed": 7.8,
+    "wind_wave_dir_offshore": 257,
+    "wind_wave_height_offshore": 2.66,
+    "wind_wave_period_offshore": 9.05
+   }
+  }
+ }
+}
