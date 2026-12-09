@@ -1,5 +1,18 @@
 # Nordsurf: status
 
+## Designfase 5: Theodors bilder og Fraunces, 09.12.2026
+
+Gren `design/fase5`, ikke pushet (venter på at Theodor ser bildene). Svarene: `privat/kontor/svar.md` 09.12.2026 kl. 11.10, 11.30 og 11.35. Bare visning: ingen tall, rating eller data endret.
+
+- **Stilen «Lett»** er bygd inn i `privat/.../fase-5/lag_web.py` (utenfor git): fargemetning 0,70, 25 % dagrampe TRYKK, korn 0,035 og svartpunkt 0,04, lagt på hele originalen før beskjæring og skalering. Partikkelen er 1,8 skjermpiksler i alle utgaver (regnet om etter utsnittets bredde og bredden utgaven vises i). Alle utgaver er laget på nytt og holder takene (kvalitet 72/78, ingen måtte ned).
+- **Toppen av Hjem på PC:** foto2 bak datolinja, overskriften, I DAG / I MORGEN og regionfanene, kant til kant, med gradient B. Nytt utsnitt med surferen til høyre (1664 px), og et videre utsnitt fra 1600 px (2014 px). Tekst og kontroller i papir i begge temaer; dempet tekst er også papir der. Under 1440 px står gradientstoppene fast fra tekstkanten (lik svaret ved 1440, prosentene ga 3,2:1 ved 1024–1279 px). Mer kontrast: jevn blekkflate.
+- **Fraunces** (variabel, latin og latin-ext, @fontsource-variable/fraunces 5.3.1 via `npm pack`, OFL i `docs/fonts/LICENSE-fraunces.txt`) i `.t-overskrift`: Hjem-overskriften (mobil og PC), «Logger» og «Innstillinger». Vekt 600, SOFT 100, WONK 0, opsz 96, −0,01em. I `sw.js`, `font-display: swap`.
+- **Tom Logger** har foto1 med «Foto: Theodor Lund». **Delingsbildet** (og:image) er foto4. **«Flatt i dag»** har ikke fått bilde: det er ingen egen flate for det, og Hjem har nå foto2 øverst (spørsmål til Theodor).
+- **Kontrast:** `tools/kontrast.py` OK. Pikselsjekk av teksten mot den lyseste enkeltpikselen bak hver tekst (teksten skjult, kornet med), 1024–2560 px, begge temaer, med fiksturen og med sju regioner: 864 tekstbokser, ingen under kravet, svakest 4,58:1 («Møre og Romsdal» ved 1200 px).
+- **Feiljegeren** fant fire feil, alle rettet: fokusringen, musa over og trykk var blekk på blekk i toppen (nå papir), «Varselet er gammelt»-linja ble dekket av bildet, og en sed-erstatning hadde flyttet utsnittet på satellittbildene (tilbake til 50 % 50 %). Fokustesten i `spotside_felles.py` venter nå papirring i toppen, og dempet farge leses fra tabellhodet. Fysikk-kontrolløren: godkjent (ingen tall, ord eller rating endret).
+- **Bilder før/etter og mobilskisser:** `privat/design-b4/revisjon-2026-11-21/fase-5/for-etter/`.
+- **Gjenstår:** Theodors ja på bildene, mobilplasseringen (skisse A/B/C eller bare PC) og «Flatt i dag».
+
 ## Gjennomgangen av appen 08.12 og S61–S64, 09.12.2026
 
 Gren `design/gjennomgang-0812`. Svarene: `privat/kontor/svar.md` 08.12.2026 kl. 19.55 punkt 3 (full gjennomgang) og 09.12.2026 kl. 08.45 (S61 b, S62–S65 ja). Bare visning og ordlyd: ingen tall, rating eller data endret.
