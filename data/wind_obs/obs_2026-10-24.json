@@ -1,0 +1,1170 @@
+{
+ "unstad": {
+  "2026-10-24T00:00Z": {
+   "speed": 6.2,
+   "dir": 124.0,
+   "gust": 10.5,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 4.8,
+   "dir": 117.0,
+   "gust": 11.0,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 5.4,
+   "dir": 109.0,
+   "gust": 9.2,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 4.3,
+   "dir": 106.0,
+   "gust": 10.8,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 5.6,
+   "dir": 103.0,
+   "gust": 9.8,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 6.0,
+   "dir": 125.0,
+   "gust": 10.7,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 5.8,
+   "dir": 133.0,
+   "gust": 12.9,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 7.5,
+   "dir": 171.0,
+   "gust": 18.1,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 8.1,
+   "dir": 183.0,
+   "gust": 12.7,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 7.3,
+   "dir": 193.0,
+   "gust": 14.6,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 6.6,
+   "dir": 188.0,
+   "gust": 11.6,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 7.2,
+   "dir": 189.0,
+   "gust": 12.4,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 7.6,
+   "dir": 190.0,
+   "gust": 12.5,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 6.6,
+   "dir": 185.0,
+   "gust": 12.5,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 6.1,
+   "dir": 189.0,
+   "gust": 9.8,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 4.1,
+   "dir": 189.0,
+   "gust": 9.2,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 1.3,
+   "dir": 153.0,
+   "gust": 6.1,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 2.3,
+   "dir": 158.0,
+   "gust": 4.5,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 4.2,
+   "dir": 153.0,
+   "gust": 7.6,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 3.7,
+   "dir": 141.0,
+   "gust": 9.8,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 5.3,
+   "dir": 134.0,
+   "gust": 9.0,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 5.1,
+   "dir": 142.0,
+   "gust": 8.9,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 5.4,
+   "dir": 132.0,
+   "gust": 9.2,
+   "station": "Leknes lufthavn SN85560"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 4.4,
+   "dir": 139.0,
+   "gust": 10.3,
+   "station": "Leknes lufthavn SN85560"
+  }
+ },
+ "farstadsanden": {
+  "2026-10-24T00:00Z": {
+   "speed": 2.0,
+   "dir": 72.0,
+   "gust": 2.6,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 1.0,
+   "dir": 146.0,
+   "gust": 2.7,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 1.0,
+   "dir": 51.0,
+   "gust": 1.7,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 1.4,
+   "dir": 175.0,
+   "gust": 2.1,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 1.9,
+   "dir": 97.0,
+   "gust": 2.6,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 3.1,
+   "dir": 164.0,
+   "gust": 3.8,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 1.0,
+   "dir": 124.0,
+   "gust": 4.0,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 2.7,
+   "dir": 167.0,
+   "gust": 3.5,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 1.9,
+   "dir": 170.0,
+   "gust": 3.2,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 1.8,
+   "dir": 140.0,
+   "gust": 2.7,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 1.9,
+   "dir": 138.0,
+   "gust": 2.4,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 1.1,
+   "dir": 35.0,
+   "gust": 3.1,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 4.0,
+   "dir": 50.0,
+   "gust": 5.2,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 2.8,
+   "dir": 100.0,
+   "gust": 7.8,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 3.4,
+   "dir": 86.0,
+   "gust": 5.7,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 4.0,
+   "dir": 82.0,
+   "gust": 6.8,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 5.2,
+   "dir": 72.0,
+   "gust": 7.8,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 4.4,
+   "dir": 110.0,
+   "gust": 8.7,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 5.6,
+   "dir": 120.0,
+   "gust": 9.7,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 3.9,
+   "dir": 60.0,
+   "gust": 8.9,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 5.7,
+   "dir": 120.0,
+   "gust": 11.1,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 8.0,
+   "dir": 50.0,
+   "gust": 11.6,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 7.2,
+   "dir": 63.0,
+   "gust": 12.7,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 6.7,
+   "dir": 72.0,
+   "gust": 10.0,
+   "station": "Fv64 Atlanterhavsvegen SN62860"
+  }
+ },
+ "grotfjord": {
+  "2026-10-24T00:00Z": {
+   "speed": 3.1,
+   "dir": 116.0,
+   "gust": 8.0,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 7.4,
+   "dir": 109.0,
+   "gust": 9.2,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 6.7,
+   "dir": 134.0,
+   "gust": 8.6,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 6.2,
+   "dir": 101.0,
+   "gust": 8.8,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 7.7,
+   "dir": 115.0,
+   "gust": 9.8,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 7.2,
+   "dir": 117.0,
+   "gust": 11.9,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 8.2,
+   "dir": 96.0,
+   "gust": 9.6,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 8.1,
+   "dir": 130.0,
+   "gust": 10.3,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 7.9,
+   "dir": 98.0,
+   "gust": 9.1,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 8.9,
+   "dir": 102.0,
+   "gust": 16.6,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 7.4,
+   "dir": 132.0,
+   "gust": 9.1,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 1.9,
+   "dir": 17.0,
+   "gust": 10.7,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 3.5,
+   "dir": 254.0,
+   "gust": 7.4,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 3.2,
+   "dir": 250.0,
+   "gust": 7.3,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 5.7,
+   "dir": 267.0,
+   "gust": 7.5,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 2.0,
+   "dir": 299.0,
+   "gust": 8.3,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 1.7,
+   "dir": 88.0,
+   "gust": 4.2,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 4.3,
+   "dir": 97.0,
+   "gust": 5.9,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 3.3,
+   "dir": 118.0,
+   "gust": 7.6,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 4.1,
+   "dir": 106.0,
+   "gust": 6.3,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 6.9,
+   "dir": 113.0,
+   "gust": 9.1,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 5.6,
+   "dir": 151.0,
+   "gust": 8.4,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 6.1,
+   "dir": 136.0,
+   "gust": 7.3,
+   "station": "Klokkarelvosen SN90270"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 5.1,
+   "dir": 120.0,
+   "gust": 7.2,
+   "station": "Klokkarelvosen SN90270"
+  }
+ },
+ "tromvik": {
+  "2026-10-24T00:00Z": {
+   "speed": 7.5,
+   "dir": 235.0,
+   "gust": 12.0,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 7.8,
+   "dir": 240.0,
+   "gust": 10.2,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 8.1,
+   "dir": 241.0,
+   "gust": 9.6,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 7.2,
+   "dir": 246.0,
+   "gust": 10.2,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 7.2,
+   "dir": 236.0,
+   "gust": 9.8,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 6.0,
+   "dir": 231.0,
+   "gust": 8.1,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 6.7,
+   "dir": 211.0,
+   "gust": 10.0,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 9.3,
+   "dir": 223.0,
+   "gust": 12.7,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 7.3,
+   "dir": 227.0,
+   "gust": 10.3,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 7.2,
+   "dir": 223.0,
+   "gust": 9.5,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 8.9,
+   "dir": 217.0,
+   "gust": 13.0,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 8.1,
+   "dir": 221.0,
+   "gust": 12.2,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 9.5,
+   "dir": 221.0,
+   "gust": 10.8,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 7.0,
+   "dir": 227.0,
+   "gust": 12.3,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 6.6,
+   "dir": 227.0,
+   "gust": 9.8,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 7.0,
+   "dir": 206.0,
+   "gust": 8.9,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 5.9,
+   "dir": 221.0,
+   "gust": 7.5,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 5.7,
+   "dir": 233.0,
+   "gust": 7.8,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 6.9,
+   "dir": 243.0,
+   "gust": 9.3,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 6.1,
+   "dir": 234.0,
+   "gust": 8.2,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 5.9,
+   "dir": 223.0,
+   "gust": 7.8,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 6.6,
+   "dir": 262.0,
+   "gust": 9.2,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 4.8,
+   "dir": 238.0,
+   "gust": 8.2,
+   "station": "Sessøya SN90295"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 6.0,
+   "dir": 250.0,
+   "gust": 8.5,
+   "station": "Sessøya SN90295"
+  }
+ },
+ "ersfjordstranda": {
+  "2026-10-24T00:00Z": {
+   "speed": 0.4,
+   "dir": 18.0,
+   "gust": 1.5,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 0.5,
+   "dir": 358.0,
+   "gust": 1.5,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 0.4,
+   "dir": 357.0,
+   "gust": 3.5,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 0.4,
+   "dir": 306.0,
+   "gust": 2.9,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 0.8,
+   "dir": 235.0,
+   "gust": 2.3,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 0.7,
+   "dir": 210.0,
+   "gust": 1.7,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 0.9,
+   "dir": 338.0,
+   "gust": 2.6,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 1.3,
+   "dir": 206.0,
+   "gust": 2.9,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 1.2,
+   "dir": 246.0,
+   "gust": 4.6,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 1.8,
+   "dir": 221.0,
+   "gust": 4.8,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 1.8,
+   "dir": 164.0,
+   "gust": 4.5,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 2.1,
+   "dir": 172.0,
+   "gust": 4.2,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 3.4,
+   "dir": 131.0,
+   "gust": 5.0,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 5.6,
+   "dir": 186.0,
+   "gust": 9.8,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 1.3,
+   "dir": 203.0,
+   "gust": 9.5,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 0.9,
+   "dir": 157.0,
+   "gust": 7.4,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 1.3,
+   "dir": 343.0,
+   "gust": 5.8,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 1.0,
+   "dir": 58.0,
+   "gust": 3.8,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 1.2,
+   "dir": 140.0,
+   "gust": 3.4,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 1.1,
+   "dir": 298.0,
+   "gust": 2.5,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 1.5,
+   "dir": 344.0,
+   "gust": 2.2,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 0.3,
+   "dir": 17.0,
+   "gust": 2.1,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 1.1,
+   "dir": 189.0,
+   "gust": 1.9,
+   "station": "Senja - Botnhamn SN88650"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 0.8,
+   "dir": 354.0,
+   "gust": 2.9,
+   "station": "Senja - Botnhamn SN88650"
+  }
+ },
+ "breivikeidet": {
+  "2026-10-24T00:00Z": {
+   "speed": 1.7,
+   "dir": 288.0,
+   "gust": 4.1,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 1.7,
+   "dir": 261.0,
+   "gust": 3.2,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 1.1,
+   "dir": 277.0,
+   "gust": 3.7,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 1.9,
+   "dir": 310.0,
+   "gust": 4.0,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 1.5,
+   "dir": 236.0,
+   "gust": 3.2,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 1.0,
+   "dir": 14.0,
+   "gust": 2.9,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 1.7,
+   "dir": 273.0,
+   "gust": 4.0,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 1.9,
+   "dir": 29.0,
+   "gust": 6.2,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 2.4,
+   "dir": 244.0,
+   "gust": 10.6,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 2.7,
+   "dir": 259.0,
+   "gust": 6.1,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 1.2,
+   "dir": 21.0,
+   "gust": 4.5,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 1.8,
+   "dir": 241.0,
+   "gust": 7.8,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 1.2,
+   "dir": 179.0,
+   "gust": 3.6,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 0.5,
+   "dir": 333.0,
+   "gust": 2.7,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 0.6,
+   "dir": 293.0,
+   "gust": 1.8,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 0.7,
+   "dir": 283.0,
+   "gust": 1.7,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 0.7,
+   "dir": 290.0,
+   "gust": 1.9,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 0.8,
+   "dir": 302.0,
+   "gust": 2.7,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 0.5,
+   "dir": 11.0,
+   "gust": 2.5,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 0.6,
+   "dir": 228.0,
+   "gust": 1.9,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 1.6,
+   "dir": 265.0,
+   "gust": 3.5,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 1.1,
+   "dir": 235.0,
+   "gust": 3.3,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 1.7,
+   "dir": 283.0,
+   "gust": 2.8,
+   "station": "Fv91 Breivikeidet SN91010"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 0.9,
+   "dir": 252.0,
+   "gust": 2.6,
+   "station": "Fv91 Breivikeidet SN91010"
+  }
+ },
+ "russelv": {
+  "2026-10-24T00:00Z": {
+   "speed": 8.9,
+   "dir": 203.0,
+   "gust": 13.7,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 11.6,
+   "dir": 206.0,
+   "gust": 14.1,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 2.4,
+   "dir": 219.0,
+   "gust": 12.4,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 4.0,
+   "dir": 223.0,
+   "gust": 7.8,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 4.4,
+   "dir": 192.0,
+   "gust": 7.2,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 1.9,
+   "dir": 171.0,
+   "gust": 7.9,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 2.4,
+   "dir": 177.0,
+   "gust": 4.4,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 3.3,
+   "dir": 195.0,
+   "gust": 8.3,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 1.6,
+   "dir": 180.0,
+   "gust": 3.6,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 3.6,
+   "dir": 184.0,
+   "gust": 5.3,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 2.3,
+   "dir": 226.0,
+   "gust": 6.0,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 3.4,
+   "dir": 186.0,
+   "gust": 4.3,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 4.0,
+   "dir": 251.0,
+   "gust": 6.3,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 4.7,
+   "dir": 93.0,
+   "gust": 7.5,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 10.1,
+   "dir": 205.0,
+   "gust": 10.8,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 1.9,
+   "dir": 200.0,
+   "gust": 11.1,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 2.7,
+   "dir": 213.0,
+   "gust": 8.3,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 4.5,
+   "dir": 194.0,
+   "gust": 10.4,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 3.4,
+   "dir": 191.0,
+   "gust": 11.0,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 1.2,
+   "dir": 228.0,
+   "gust": 10.0,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 4.0,
+   "dir": 178.0,
+   "gust": 5.5,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 1.0,
+   "dir": 121.0,
+   "gust": 5.4,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 3.9,
+   "dir": 198.0,
+   "gust": 5.1,
+   "station": "Uløya - Holten SN91670"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 2.0,
+   "dir": 168.0,
+   "gust": 4.2,
+   "station": "Uløya - Holten SN91670"
+  }
+ },
+ "lenangsoyra": {
+  "2026-10-24T00:00Z": {
+   "speed": 1.4,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T01:00Z": {
+   "speed": 1.1,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T02:00Z": {
+   "speed": 1.0,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T03:00Z": {
+   "speed": 0.4,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T04:00Z": {
+   "speed": 2.2,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T05:00Z": {
+   "speed": 2.7,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T06:00Z": {
+   "speed": 3.0,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T07:00Z": {
+   "speed": 3.5,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T08:00Z": {
+   "speed": 2.7,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T09:00Z": {
+   "speed": 1.4,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T10:00Z": {
+   "speed": 1.7,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T11:00Z": {
+   "speed": 2.9,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T12:00Z": {
+   "speed": 1.7,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T13:00Z": {
+   "speed": 1.5,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T14:00Z": {
+   "speed": 2.2,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T15:00Z": {
+   "speed": 1.9,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T16:00Z": {
+   "speed": 1.8,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T17:00Z": {
+   "speed": 2.1,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T18:00Z": {
+   "speed": 0.9,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T19:00Z": {
+   "speed": 0.8,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T20:00Z": {
+   "speed": 0.9,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T21:00Z": {
+   "speed": 1.0,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T22:00Z": {
+   "speed": 0.9,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  },
+  "2026-10-24T23:00Z": {
+   "speed": 0.6,
+   "dir": null,
+   "gust": null,
+   "station": "Grøtsundet - Solheim SN90730"
+  }
+ }
+}
