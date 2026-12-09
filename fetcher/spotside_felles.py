@@ -1302,8 +1302,10 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     flat = next(((sid, i) for sid, d in details.items() for i, x in enumerate(d["hours"]) if x.get("low_reason") == "flat" and x.get("surf_height") == 0 and i > now_idx(d["hours"])), None)
                     if flat:
                         hx = aapne(flat); surf = tekst("#spOver .svell.surf")
-                        assert not tallene(surf) and tekst("#spOver .t-svell") == "–" and "Mangler" not in surf, (flat, surf)
-                        assert (page.evaluate("(h) => ratingWord(h)", hx) in surf) == (light_of(hx) != "mørkt"), (flat, surf)   # mørk time: ingen karakter under «–» (feiljegeren 25.11.2026, funn 2)
+                        if light_of(hx) != "mørkt":   # S64 (Theodor 09.12.2026): bare «Flatt» i seksjonsstarten, ingen SURF-del med «–»
+                            assert surf is None and tekst("#spOver .tdom .to") == "Flatt", (flat, surf, tekst("#spOver .tdom"))
+                        else:   # mørk time: «–» uten karakter under (feiljegeren 25.11.2026, funn 2)
+                            assert not tallene(surf) and tekst("#spOver .t-svell") == "–" and "Mangler" not in surf and "Flatt" not in surf, (flat, surf)
                     # «Treffer ikke» med surfehøyde > 0: regel (c) sier intet pålitelig tall → ordet, ikke et tall (runde 3)
                     ti = next(((sid, i) for sid, d in details.items() for i, x in enumerate(d["hours"]) if x.get("low_reason") == "treffer_ikke" and (x.get("surf_height") or 0) > 0 and i > now_idx(d["hours"]) and light_of(x) != "mørkt"), None)
                     if ti:
@@ -1328,7 +1330,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     def med(endring):
                         page.evaluate("""([i, e]) => { const s = DATA.spots.find(x => x.id === 'unstad'); s.__gml = s.__gml || {...s.hours[i]}; s.hours[i] = {...s.__gml, light: 'dag', daylight: true, faded: 0, faded_wind: 0, faded_tide: 0, long_sea: false, ...e}; Front.refresh(); }""", [i_, endring])
                         page.wait_for_timeout(150)
-                        return page.evaluate("""() => { const k = document.querySelector('#tstripe .tk.valgt'), v = document.querySelector('#spOver .svell.surf'), sub = v.querySelector('.svell-sub');
+                        return page.evaluate("""() => { const k = document.querySelector('#tstripe .tk.valgt'), v = document.querySelector('#spOver .svell.surf') || document.createElement('div'), sub = v.querySelector('.svell-sub');
+                            if(!v.isConnected) return {surf: false, to: (document.querySelector('#spOver .tdom .to') || {}).textContent || null, stolpe: !!k.querySelector('.sbx i'), skravur: k.querySelector('.sbx').classList.contains('miss'), tall: k.querySelector('.srf b') ? k.querySelector('.srf b').textContent : null};
                             return {stort: v.querySelector('.t-svell') ? v.querySelector('.t-svell').textContent : null, under: sub ? sub.textContent : null, stolpe: !!k.querySelector('.sbx i'), skravur: k.querySelector('.sbx').classList.contains('miss'), tall: k.querySelector('.srf b') ? k.querySelector('.srf b').textContent : null,
                                 etikett: v.querySelector('.etikett').textContent.trim(), ark: v.querySelector('.etikett .forklar').dataset.explain, omriss: k.querySelector('.srf').classList.contains('sjo'), graa: !!v.querySelector('.t-surf.mork'),
                                 fyll: k.querySelector('.sbx i') ? getComputedStyle(k.querySelector('.sbx i')).backgroundColor : null, note: document.querySelector('#tstripe .tnote') ? document.querySelector('#tstripe .tnote').textContent : null,
@@ -1377,7 +1380,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         assert rd_ == {"alle": ["Sjø m", True], "blandet": ["Surf / sjø m", True], "ingen": ["Surf m", False]}, f"raden over stolpene på nettsiden (runde 4 viktig 1): {rd_}"
                     # funn 3: en flat time har «–» i det store tallet og i stripa, som i listene. Ikke «0,0 m, Nesten flatt»
                     fl_ = med({"stars": 0, "low_reason": None, "surf_height": 0.04, "surf_height_sets": 0.05, "zero_losses": None, "local_rules": None})
-                    assert fl_["stort"] == "–" and fl_["under"] == "Flatt" and not fl_["stolpe"] and not fl_["skravur"] and fl_["tall"] == (None if mobile else "–"), f"flat time: {fl_}"
+                    # S64 (Theodor 09.12.2026): bare ordet «Flatt» i seksjonsstarten, ingen SURF-del med «–» og setningen
+                    assert fl_["surf"] is False and fl_["to"] == "Flatt" and not fl_["stolpe"] and not fl_["skravur"] and fl_["tall"] == (None if mobile else "–"), f"flat time: {fl_}"
                     # en mørk flat time: ingen karakter under «–» (funn 2)
                     fm_ = med({"light": "mørkt", "daylight": False, "stars": 0, "low_reason": "flat", "surf_height": 0.04})
                     assert fm_["stort"] == "–" and fm_["under"] is None, f"mørk flat time: {fm_}"
@@ -2502,7 +2506,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         trykk(andre[0]);
                         for(const d of [...andre.slice(1), valgt, andre[0]]){ trykk(d);
                             ut.push({dag: d, valgt: document.querySelector('#viewSpot .dagknapp[aria-pressed="true"]').dataset.day, fane: Math.round(document.querySelector('.tabbar').getBoundingClientRect().top), dv: r('.dagvelger'),
-                                     tall: r('.dom .t-tall') || r('.dom-ord b'), ord: r('.dom-ord b'), kl: r('#spOver .sek-spot'), stort: r('#spOver .t-svell') || r('#spOver .svell'), blokk: r('#spOver'), y: Math.round(scrollY)}); }
+                                     tall: r('.dom .t-tall') || r('.dom-ord b'), ord: r('.dom-ord b'), kl: r('#spOver .sek-spot'), stort: r('#spOver .t-svell') || r('#spOver .svell') || r('#spOver .maalene') || (() => { const k = r('#spOver .sek-spot'); return k && [k[1], k[1]]; })(), blokk: r('#spOver'), y: Math.round(scrollY)}); }
                         return ut; }"""
                     for bw_, bh_ in ((320, 568), (360, 640), (375, 548), (390, 663)):   # 320 x 568: feiljegeren 25.11.2026, funn 20. 375 x 548: iPhone SE med verktøylinja i Safari (S38 2 a)
                         page.set_viewport_size({"width": bw_, "height": bh_})
