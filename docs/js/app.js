@@ -197,7 +197,8 @@ function localSourceLabel(src, sr){
 // 15 m/s fralands er ikke blåst ut). Det gjelder når fralandsvinden har tatt poeng, og når den er sterk nok til å ta
 // dem selv om det ikke var noen å ta: effektiv vind fra 12 m/s, der fralandskurven i fetcher/rating.py
 // (WIND_PENALTY_CURVES og effective_wind, samme tall her) runder til ett poeng (fysikk-kontrolløren 19.11.2026).
-// På en spot med egen vindkurve er grensa spotens egen, se windStrong() under (Unstads kurve runder først til ett poeng ved 16 m/s).
+// På en spot med egen grense er grensa spotens egen, se windStrong() under (Unstad: fralandsvind tar ingenting under 14 m/s
+// middelvind, og kurven over der runder først til ett poeng ved 16 m/s; PR 69, 08.12.2026).
 // Svakere vind uten poengtap: se calmWindWord() under. Bare visningsordet.
 const OFFSHORE_STRONG_MS = 12, GUST_FACTOR = 0.3, GUST_MAX_ADD_MS = 2;
 function effectiveWind(h){
@@ -209,9 +210,10 @@ function effectiveWind(h){
 // heter det «For mye vind».
 const UNKNOWN_DIR_STRONG_MS = 8, CALM_WIND_MS = 8;
 // Er vinden sterk nok til å få skylda i en blåst ut-time? Effektiv vind med kast fra 12 m/s fralands og fra 8 m/s ellers.
-// En spot med egen vindkurve (Unstad og Breivikeidet, wind_local i spots.json) har grensa si med i timen (wind_calm_ms):
-// der er det middelvinden uansett kast mot spotens grense, og fralands den høyeste av grensa og 12 m/s (fysikk-kontrolløren
-// og feiljegeren 23.11.2026). Samme regel som rating.blown_out_wind_strong() i henteren. null når vindstyrken mangler.
+// En spot med egen grense har den med i timen (wind_calm_ms, rating.wind_calm_ms()): Breivikeidet 8 m/s i alle timer, Unstad
+// 14 m/s bare i fralandstimer (offshore_calm_ms, 08.12.2026; andre timer på Unstad har ingen wind_calm_ms og følger de vanlige
+// grensene). Der er det middelvinden uansett kast mot spotens grense, og fralands den høyeste av grensa og 12 m/s
+// (fysikk-kontrolløren og feiljegeren 23.11.2026). Samme regel som rating.blown_out_wind_strong() i henteren. null når vindstyrken mangler.
 function windStrong(h){
   const egen = h.wind_calm_ms, fra = h.wind_type==="offshore";
   if(egen!=null) return h.wind_speed==null ? null : h.wind_speed >= (fra ? Math.max(egen, OFFSHORE_STRONG_MS) : egen);
@@ -232,8 +234,8 @@ function windLossWord(h){
 // effektiv vind med kast (effectiveWind, samme mål som vindkurven i rating.py) under 12 m/s fralands og under 8 m/s fra
 // alle andre retninger, også ukjent (S24 a: ellers hopper ordet mellom «Flatt» og «Blåst ut» når vinden dreier; S26 b: med
 // kast, som kontrolløren, så 7–8 m/s pålands med kast 12 fortsatt heter «Blåst ut»). Mangler kastet, er det middelvinden.
-// En spot med egen vindkurve bruker sin egen grense på middelvinden (windStrong over): på Unstad heter en slik time «Flatt»
-// helt til 14 m/s. Samme grenser som teksten i regnestykket (rating.blown_out_wind_strong). null når regelen ikke gjelder: vinden har tatt
+// En spot med egen grense bruker den på middelvinden (windStrong over): på Unstad heter en slik time med fralandsvind «Flatt»
+// helt til 14 m/s middelvind, med vind fra andre retninger gjelder de vanlige grensene (08.12.2026). Samme grenser som teksten i regnestykket (rating.blown_out_wind_strong). null når regelen ikke gjelder: vinden har tatt
 // poeng eller er sterk (windLossWord), høyden er fra 0,8 m (da er det bølger, og de er vindsjø), eller høyden eller
 // vindstyrken mangler (manglende data er aldri 0). Bare visningsordet.
 function calmWindWord(h){
@@ -259,8 +261,11 @@ function betterDayHour(h, b){
 }
 // Setningen bak low_reason på forsiden og i dagslista (ui.js favSetning) når ordet ikke har egen forklaring. Svak vind
 // uten poengtap (calmWindWord, S21 a, S24 a og S26 b) får ingen setning, som en flat time: «Sterk vind ødelegger bølgene» er ikke sant der.
+// «Stormsjø» fordi krapp sjø ved stranda kappet timen (krapp_sjo, bare Unstad, rating.coast_chop()) sier det, ikke
+// «Mest vindsjø, lite ekte svell»: svellet ute kan være mest ekte svell da (svar.md 07.12.2026 kl. 15.20 punkt 1).
 function lowReasonNotice(h){
   if(!h || !h.low_reason || !STR.notice[h.low_reason] || calmWindWord(h)!=null) return null;
+  if(h.low_reason==="stormsjo" && h.krapp_sjo) return STR.notice.krappSjo + ".";
   return STR.notice[h.low_reason] + ".";
 }
 // S42 a: den lokale tidevannslinja fra henteren (rating.TIDE_STATE_WORD), nye og eldre ord for vannstanden
@@ -457,7 +462,7 @@ function starsAriaLost(n, h){
   return STR.spot.timeTall(n, p.map(x=> STR.spot.timeTapt(x.n, x.hva)).join(", "));
 }
 // Vindstyrken som tall (S28, Theodor 23.11.2026): hele m/s som før, men på en spot med egen vindgrense (wind_calm_ms:
-// Breivikeidet 8, Unstad 14 m/s middelvind) står én desimal, rundet ned, når avrundingen ellers ville vist grensa uten at
+// Breivikeidet 8, Unstad 14 m/s middelvind i fralandstimer) står én desimal, rundet ned, når avrundingen ellers ville vist grensa uten at
 // den er nådd (7,9 og ikke 8; vinden teller først fra grensa). Samme regel som rating.wind_ms_text() i henteren.
 function windMsText(h){
   const v = h.wind_speed, egen = h.wind_calm_ms;

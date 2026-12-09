@@ -266,6 +266,9 @@
       disagree: "Kildene er uenige, usikkert varsel",
       blown_out: "Sterk vind ødelegger bølgene",
       stormsjo: "Mest vindsjø, lite ekte svell",
+      // Unstad 07.12.2026 (rating.coast_chop(), feltet krapp_sjo i timen): kort, bratt sjø ved stranda kappet timen, selv når
+      // svellet ute er mest ekte svell (svar.md 07.12.2026 kl. 15.20 punkt 1). Brukes i stedet for stormsjo i de timene.
+      krappSjo: "Krapp sjø ved stranda",
       treffer_ikke: "Svellet kommer fra feil retning",
       lowEnergy: "For lite energi i svellet",
       edge: "Svellet kommer i kanten av vinduet",
