@@ -218,6 +218,23 @@ def main():
                               "Løftet til 0,4 m: svell ute gjennom gapet (anslag)", "0,1 m: svell ute gjennom gapet (anslag)",
                               "0,4 m: svell ute gjennom gapet (anslag)", "Løftet til 0,4 m: svell ute gjennom gapet (anslag)", "",
                               True, True, False, False], fj
+                # 09.12.2026 (F0, Unstad): forklaringen av høyden når punktets faktor har løftet den, i «ute»-timer, når
+                # toppperioden mangler, og explain.js sin tekst om kildene uenige og «Stormsjø» der punktets tegn gjelder.
+                f0 = page.evaluate("""() => {
+                    const b = {height: 0.8, bw_height: 0.9, height_source: 'barentswatch', swell_share: 0.26, bw_period_factor: 0.65,
+                               spot_direction_factor: 1.0, point_factor_override: true};
+                    const how = (h) => EXPLAIN.notice.how(h).join(' ');
+                    return [surfAdjustmentLine({...b, point_factor: 0.906, bw_period: 10.04, bw_period_basis: 'bw'}),
+                            surfAdjustmentLine({...b, point_factor: 1.0, bw_period: 5.9, bw_period_basis: 'ute'}),
+                            surfAdjustmentLine({...b, point_factor: null, bw_period: 0}),
+                            surfAdjustmentLine({...b, point_factor_override: false, point_factor: 0.906, bw_period: 10.0}),
+                            how({point_signs: true}).includes('mest vindsjø'), how({point_signs: true}).includes('krapp sjø ved punktet'),
+                            how({}).includes('mest vindsjø'), how({}).includes('Stormsjø\": mye av totalhøyden er vindsjø')]; }""")
+                assert f0 == ["Etter justering 0,8 m (faktor fra punktet 91 %, toppperiode 10,0 s)",
+                              "Etter justering 0,8 m (nesten alt ute er svell)",
+                              "Etter justering 0,8 m (svellandel 26 %, toppperioden ved punktet mangler)",
+                              "Etter justering 0,8 m (svellandel 26 %)",
+                              False, True, True, True], f0
                 f79 = page.evaluate("""() => { const H = Front.helpers, s = DATA.spots.find(x => x.id === 'test079'), n = DATA.spots.find(x => x.id === 'test000');
                     const fi = H.forbudInfo(s), v = H.naaVisning(s, H.naaOf(s));
                     return [H.forbudNa(s), H.stedText(s), H.forbudNa(s, Date.parse('2026-05-01T12:00:00Z')), H.forbudNa(n), H.iBesteOkt(s, Date.parse('2026-05-01T12:00:00Z')),

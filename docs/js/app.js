@@ -720,6 +720,10 @@ function surfAdjustmentLine(h){
   const share = h.swell_share, pf = h.bw_period_factor!=null ? h.bw_period_factor : bwPeriodFactor(h.bw_period), dirfac = h.spot_direction_factor;
   // 09.12.2026 (F0, Unstad): punktets egen faktor har løftet høyden i stedet for svellandelen (rating.barentswatch_height()).
   // I en «ute»-time er faktoren 1,0 fordi nesten alt ute er svell, ikke av toppperioden.
+  // Toppperioden ved punktet mangler (eller er 0): svellandelen er brukt uten periodeleddet, og timen er usikker.
+  if(h.point_factor_override && h.point_factor==null){
+    return `Etter justering ${nf1.format(h.height)} m (${h.swell_share!=null ? `svellandel ${Math.round(h.swell_share*100)} %, ` : ""}toppperioden ved punktet mangler)`;
+  }
   if(h.point_factor_override && h.point_factor!=null){
     const grunn = h.bw_period_basis==="ute" ? "nesten alt ute er svell"
       : `faktor fra punktet ${Math.round(h.point_factor*100)} %${h.bw_period!=null ? `, toppperiode ${nf1.format(h.bw_period)} s` : ""}`;

@@ -2942,6 +2942,11 @@ def rate(hour, spot, _long_sea=True):
         # ved stranda, ikke ute: linja sier det. Bare tekst.
         breakdown[:] = [x.replace("Surfehøyde: blåst ut, mye vindsjø", "Surfehøyde: blåst ut, krapp sjø ved stranda", 1)
                         for x in breakdown]
+        # F0 (feiljegeren 09.12.2026): med punktets tegn er krapp sjø under flat-sperra «Stormsjø», ikke «blåst ut»
+        # (is_blown_out()). Da skal linja ikke si «flatt» uten å nevne krapp sjø. Bare tekst.
+        if point_signs_apply(spot):
+            breakdown[:] = [f"Surfehøyde: krapp sjø ved stranda, ikke surfbart (BarentsWatch {_fmt_m(hour['bw_height'])} totalt ved punktet)"
+                            if x.startswith("Surfehøyde: flatt (") else x for x in breakdown]
 
     result = {
         "stars": solid,
@@ -2987,7 +2992,8 @@ def rate(hour, spot, _long_sea=True):
         "bw_period_basis": bw_detail.get("bw_period_basis") if bw_detail else None,
         # F0: punktets tegn gjelder for spoten (appen sier da ikke «mest vindsjø» om kildene uenige og «Stormsjø»).
         # Feltet finnes bare da.
-        **({"point_signs": True} if point_signs_apply(spot) else {}),
+        # Feiljegeren 09.12.2026: bare i timer med BarentsWatch-tall (ikke reserve- og langtidstimer).
+        **({"point_signs": True} if point_signs_apply(spot) and source == "barentswatch" and bw_detail is not None else {}),
         # F0: feltene finnes bare når forsøket er slått på for spoten
         **({"point_factor": None if bw_detail["point_factor"] is None else round(bw_detail["point_factor"], 3),
             "point_factor_override": bw_detail["point_factor_override"],

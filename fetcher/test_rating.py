@@ -4155,7 +4155,7 @@ assert n55_tak > 0
 uregel55 = _med55(POINT_SIGNS_RULES=False)
 n55_regel = sum((u["sources_disagree"], u["low_reason"]) != (f["sources_disagree"], f["low_reason"]) for u, f in zip(uregel55, f0_55))
 assert n55_regel > 0
-assert all("point_signs" not in u for u in uregel55) and all(f.get("point_signs") for f in f0_55)
+assert all("point_signs" not in u for u in uregel55) and all(f.get("point_signs") for f in f0_55 if f["height_source"] == "barentswatch")
 # energidelen på (underkjent, ikke i bruk): endrer energiregelen i minst én time, og bare der reglene også er på
 energi55 = _med55(POINT_SIGNS_ENERGY=True)
 n55_energi = sum(e != f for e, f in zip(energi55, f0_55))
@@ -4193,6 +4193,20 @@ assert not _r55.is_blown_out(h557, U38p, "barentswatch", d557, True, chop=True)
 assert _f0_av(lambda: _r55.is_blown_out(h557, U38p, "barentswatch", d557, True, chop=True))
 assert _r55.is_blown_out(dict(h557, wind_speed=12.0, wind_dir=295.0), U38p, "barentswatch", d557, True, chop=True)
 assert _r55.classify_low_rating(h557, U38p, "barentswatch", d557, True, 0.0, 1.0, 0, 0, 0, 0, False, chop=True) == "stormsjo"
+# 55.8 (feiljegeren 09.12.2026) tekstene: «Surfehøyde» under «Stormsjø» nevner krapp sjø, ikke «flatt»; breakdown-linjene for
+# punktets faktor («Faktor fra punktet» og, i «ute»-timer, «Nesten alt ute er svell»); point_signs bare i BarentsWatch-timer.
+r558 = rate({"bw_height": 1.05, "bw_dir": 330.0, "bw_period": 5.0, "swell_offshore": 0.6, "height_offshore": 3.0, "dir_offshore": 290,
+             "period": 10.0, "swell_model": "gfs", "wind_speed": 4.0, "wind_dir": 120.0, "gust": 6.0, "tide": None}, U38p)
+_sh558 = [x for x in r558["breakdown"] if x.startswith("Surfehøyde")]
+assert r558["low_reason"] == "stormsjo" and _sh558 == ["Surfehøyde: krapp sjø ved stranda, ikke surfbart (BarentsWatch 1,1 m totalt ved punktet)"], (r558["low_reason"], _sh558)
+_bd558 = [(r, x) for r in f0_55 if r.get("point_factor_override") for x in r["breakdown"]]
+_ute558 = [x for r, x in _bd558 if r.get("bw_period_basis") == "ute" and x.startswith("Nesten alt ute er svell")]
+_fak558 = [x for r, x in _bd558 if r.get("bw_period_basis") != "ute" and x.startswith("Faktor fra punktet: ")]
+assert _ute558 and all(x == "Nesten alt ute er svell: hele høyden ved punktet brukt i stedet for svellandelen" for x in _ute558)
+assert _fak558 and all(re.fullmatch(r"Faktor fra punktet: \d+ % \(toppperiode \d+,\d s\), brukt i høyden i stedet for svellandelen", x) for x in _fak558), _fak558[:3]
+assert not any("Faktor fra punktet: 100 %" in x for r, x in _bd558 if r.get("bw_period_basis") == "ute")
+assert all(r.get("point_signs") is (True if r["height_source"] == "barentswatch" else None) for r in f0_55)
+assert any(r["height_source"] != "barentswatch" for r in f0_55)
 print(f"55: F0 (Unstad) - 05.10 kl. 07-10Z gir {r55_05} (før 1, 2, 2, 2), 28.09 med ekte tall og 14 m/s minst 2 i {n55} varianter, "
       f"3.-7.12 uendret, bryteren av lik main i {len(H55_arkiv)} timer × 8 delbrytere, delbryterne én og én (taket {n55_tak}, "
       f"reglene {n55_regel}, energien {n55_energi} timer), {n55_spot} andre id-er med Unstads felter urørt - OK")
