@@ -418,8 +418,10 @@
         <div class="sek-spot"><h2 class="h2">${esc(STR.spot.timeForTime)}</h2>${morkeKol ? `<p class="sub">${esc(STR.lightOnly)}</p>` : ""}</div>
         <div id="spStripe">${Timestripe.html(s, d, idx, best, H)}</div>
         <div class="sp-tilbakena" id="spTilbakeNa">${tilbakeNa()}</div>
+        ${window.Terreng3d ? Terreng3d.plassHtml(s) : ""}
         <div id="spUnder">${under()}</div>
       </div>`;
+    if(window.Terreng3d) Terreng3d.mount($("#sp3d", root), s, timen().h);   // R9-prototypen: 3D bare på spotsiden
     const heleSiden = (etter, visDom)=>{
       // nytt valg som bytter dag: tegn alt på nytt uten å hoppe i siden eller i dagrekka
       const y = window.scrollY, dv = $(".dagvelger", root), x = dv ? dv.scrollLeft : 0;
@@ -465,6 +467,7 @@
       idx = i; S.idx = i;
       $("#spOver", root).innerHTML = over(); $("#spUnder", root).innerHTML = under(); $("#spTilbakeNa", root).innerHTML = tilbakeNa();
       kobleUnder(); kobleTilbakeNa();
+      if(window.Terreng3d) Terreng3d.oppdater(s, timen().h);
       const hv2 = $("#hvorfor", root); if(hv2 && open) hv2.open = true;
       const dy = stripe.getBoundingClientRect().top - y0; if(dy) window.scrollBy(0, dy);
     });
@@ -553,11 +556,13 @@
         <div id="spStripe">${Timestripe.html(s, d, idx, best, H, {bred: true})}</div>
         <div class="sp-tilbakena" id="spTilbakeNa">${tilbakeNa()}</div>
         <div id="spHvorfor">${hvorfor()}</div>
+        ${window.Terreng3d ? Terreng3d.plassHtml(s) : ""}
         <div class="spw-to${ff ? "" : " alene"}">
           ${ff ? `<section><div class="sek-spot"><h2 class="h2">${esc(STR.web.spotten)}</h2></div><div id="spFly">${flyfotoHtml(s, timen().h)}</div></section>` : ""}
           <section><div class="sek-spot"><h2 class="h2">${esc(STR.web.omSpotten)}</h2></div><div id="spOm">${omSpottenHtml(s, timen().h)}</div></section>
         </div>
       </div></div>`;
+    if(window.Terreng3d) Terreng3d.mount($("#sp3d", root), s, timen().h);
     const heleSiden = (etter)=>{ const y = window.scrollY; renderWeb(root, s, S); window.scrollTo(0, y); if(etter) etter(); };
     const kobleTilbakeNa = ()=>{ const tn = $("#tilbakeNa", root); if(tn) tn.onclick = ()=>{ S.idx = null; heleSiden(); }; };
     const kobleHvorfor = ()=>{ const hv = $("#hvorfor", root); if(hv) hv.addEventListener("toggle", ()=> hv.querySelector("summary").setAttribute("aria-expanded", String(hv.open)));
@@ -579,6 +584,7 @@
       $("#spHvorfor", root).innerHTML = hvorfor(); $("#spOm", root).innerHTML = omSpottenHtml(s, timen().h); $("#spTilbakeNa", root).innerHTML = tilbakeNa();
       $("#spForkl", root).innerHTML = forkl(); if(ff) $("#spFly", root).innerHTML = flyfotoHtml(s, timen().h);
       kobleTilbakeNa(); kobleHvorfor();
+      if(window.Terreng3d) Terreng3d.oppdater(s, timen().h);
       const hv2 = $("#hvorfor", root); if(hv2 && open) hv2.open = true;
     });
   }

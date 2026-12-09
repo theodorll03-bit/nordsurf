@@ -228,7 +228,7 @@
       lagVind();
       bevegelse();
       if(!window.maplibregl || !window.pmtiles){ console.error("MapLibre/PMTiles mangler"); return; }
-      if(!Lag._proto){ Lag._proto = new pmtiles.Protocol(); maplibregl.addProtocol("pmtiles", Lag._proto.tile); }
+      if(!window.__nsPm){ window.__nsPm = new pmtiles.Protocol(); maplibregl.addProtocol("pmtiles", window.__nsPm.tile); }   // delt med terreng3d.js (spotsiden)
       const tGl = performance.now();
       map = new maplibregl.Map({
         container: root.querySelector("#mlKart"), style: style(), bounds: [[4, 57.5], [31.5, 71.3]],
