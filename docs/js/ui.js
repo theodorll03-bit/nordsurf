@@ -372,7 +372,11 @@
   }
   function overskriftHtml(spots, days, egne, utenSpot){
     const linjer = overskrift(spots, days, egne, utenSpot);
-    return linjer.length ? `<h1 class="t-overskrift hjem-overskrift">${linjer.map(l=>`<span>${esc(l)}</span>`).join("")}</h1>` : "";
+    if(!linjer.length) return "";
+    // PC (utenSpot): overskriften sier bare noe om dagen lista viser, og den andre setningen («Best lørdag.») står på en
+    // liten linje under (S71 b, svar.md 09.12.2026 kl. 21.30)
+    if(utenSpot) return `<h1 class="t-overskrift hjem-overskrift"><span>${esc(linjer[0])}</span></h1>${linjer[1] ? `<p class="hjem-underlinje">${esc(linjer[1])}</p>` : ""}`;
+    return `<h1 class="t-overskrift hjem-overskrift">${linjer.map(l=>`<span>${esc(l)}</span>`).join("")}</h1>`;
   }
   function kjoreText(id){
     // «ca. 45 min», «ca. 1 t 20 min», «ca. 7 t»; null når spoten ikke står i tabellen (js/kjoretid.js).

@@ -2547,8 +2547,11 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     for dag_ in (0, 1):
                         for reg_ in [""] + page.evaluate("Front.helpers.regions()"):
                             fs_ = page.evaluate("""([d, r]) => { Front.state.fsDag = d; Front.state.fsRegion = r; Front.refresh();
-                                const o = document.querySelector('#forside .fs-topp .hjem-overskrift'); return {o: o ? o.textContent : '', navn: DATA.spots.map(x => x.name)}; }""", [dag_, reg_])
-                            assert fs_["o"] and not any(n_ in fs_["o"] for n_ in fs_["navn"]), f"spotnavn i overskriften over bildet ({dag_}, «{reg_}»): {fs_['o']}"
+                                const o = document.querySelector('#forside .fs-topp .hjem-overskrift'), u = document.querySelector('#forside .fs-topp .hjem-underlinje');
+                                return {o: o ? o.textContent : '', n: o ? o.querySelectorAll('span').length : 0, u: u ? u.textContent : '', navn: DATA.spots.map(x => x.name)}; }""", [dag_, reg_])
+                            assert fs_["o"] and not any(n_ in fs_["o"] + fs_["u"] for n_ in fs_["navn"]), f"spotnavn i overskriften over bildet ({dag_}, «{reg_}»): {fs_}"
+                            # S71 b (svar.md 09.12.2026 kl. 21.30): overskriften er én setning om dagen lista viser; resten står på den lille linja under
+                            assert fs_["n"] == 1, f"overskriften over bildet skal være én setning ({dag_}, «{reg_}»): {fs_}"
                     page.evaluate("() => { Front.state.fsDag = 0; Front.state.fsRegion = null; Front.refresh(); }")
                     ring([".topbar .wm", ".topnav a", "#temaKnapp", "#forside .fs-seg button", "#forside .fs-faner button", "#forside .knapp1", ".bunn a[href='#innstillinger']"], "forsiden")
                     # mørketid nås med tastaturet: mellomrom på knappen bytter tema
