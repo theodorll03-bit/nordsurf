@@ -798,6 +798,10 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
             "bw_height_near": bwk_near.get("height") if bwk_near else None,
             # 14.10.2026: skyggepunktet (Theodors nål) - bare til sammenligning, aldri i ratingen
             "bw_height_shadow": bwk_shadow.get("height") if bwk_shadow else None,
+            # 09.12.2026 (svar.md kl. 14.30, krav 7): skyggepunktets toppperiode og retning («fra», som bw_dir), så en flytting
+            # av punktet (ROADMAP N) kan måles bakover i data/backtest/inputs/. Aldri i ratingen; None når de mangler.
+            "bw_period_shadow": bwk_shadow.get("period") if bwk_shadow else None,
+            "bw_dir_shadow": bwk_shadow.get("dir") if bwk_shadow else None,
             "dir_offshore": dir_off,
             "dir_spot": dir_spot,
             "turn": turn,

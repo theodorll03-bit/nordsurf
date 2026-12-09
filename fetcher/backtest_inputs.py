@@ -44,7 +44,10 @@ INPUT_KEYS = ("bw_height", "bw_dir", "bw_period", "bw_height_max", "bw_interpola
               "wind_wave_height_offshore", "wind_wave_dir_offshore", "wind_wave_period_offshore",
               # K3 (fysikk-kontrolløren 25.11.2026): regelen for lang sjø hopper over timer der svellet er glattet (M3).
               # Uten merket ville en avspilling av arkivet regnet slike timer annerledes enn henteren gjorde.
-              "swell_despiked")
+              "swell_despiked",
+              # 09.12.2026 (svar.md kl. 14.30, krav 7): skyggepunktets rå BarentsWatch-tall (høyde, toppperiode og retning),
+              # så flytting av punktet (ROADMAP N) kan måles senere. Ingen endring i ratingen.
+              "bw_height_shadow", "bw_period_shadow", "bw_dir_shadow")
 
 
 def snapshot(fc):

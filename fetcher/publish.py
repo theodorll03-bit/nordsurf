@@ -65,6 +65,8 @@ DETAIL_EXCLUDE = (
     # K2 (25.11.2026): regelen for lang sjø traff, men vanlig regning vant - et merke for læringen. Ute av appens filer,
     # men offentlig i forecast.json som de andre feltene i denne lista (F4, se rating.rate()).
     "long_sea_seen",
+    # 09.12.2026 (krav 7): skyggepunktets toppperiode og retning - bare i forecast.json og data/backtest/inputs/
+    "bw_period_shadow", "bw_dir_shadow",
 )
 
 # ---------- oversikt-2 (Tillegg 2, Theodor 15.10.2026): forsiden laster ikke timer ----------

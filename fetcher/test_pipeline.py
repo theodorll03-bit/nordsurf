@@ -800,6 +800,13 @@ finally:
 sh_vals = [h["bw_height_shadow"] for h in with_sh["hours"] if h.get("bw_height_shadow") is not None]
 assert sh_vals and all(abs(v - 2.0) < 1e-9 for v in sh_vals), sh_vals[:3]
 assert all(h.get("bw_height_shadow") is None for h in without["hours"])
+# 09.12.2026 (krav 7): toppperioden og retningen ved skyggepunktet lagres ved siden av høyden (og i inndata-arkivet), None uten punkt
+assert all(h["bw_period_shadow"] == 12.0 and h["bw_dir_shadow"] is not None for h in with_sh["hours"] if h.get("bw_height_shadow") is not None)
+assert all(h.get("bw_period_shadow") is None and h.get("bw_dir_shadow") is None for h in without["hours"])
+import backtest_inputs as _bi9e, publish as _pub9e
+for _f in ("bw_height_shadow", "bw_period_shadow", "bw_dir_shadow"):
+    assert _f in _bi9e.INPUT_KEYS, _f
+assert "bw_period_shadow" in _pub9e.DETAIL_EXCLUDE and "bw_dir_shadow" in _pub9e.DETAIL_EXCLUDE and "bw_height_shadow" not in _pub9e.DETAIL_EXCLUDE
 assert rows_sh and "skyggepunkt snitt 2.00 m" in rows_sh[0][3] and "i bruk snitt 0.90 m" in rows_sh[0][3], rows_sh
 _k9e = ("t", "stars", "surf_height", "height", "height_source", "bw_height", "low_reason", "faded")
 assert [tuple(h.get(k) for k in _k9e) for h in with_sh["hours"]] == [tuple(h.get(k) for k in _k9e) for h in without["hours"]], "skyggepunktet skal ikke endre noe i ratingen"
