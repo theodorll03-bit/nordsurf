@@ -609,13 +609,21 @@
     const resten = rader.filter(r=> r!==helt), surf = resten.filter(r=> r.b.st!=null && r.b.st >= 1);
     const vis = S.fsAlle ? resten : surf.length ? surf.slice(0, FS_RADER) : resten.slice(0, 5);
     const tegn = `<p class="vurd-s fs-tegn etikett"><span><i class="r-4"></i>${esc(STR.web.tegn.hoy)}</span><span><i class="r-3"></i>${esc(STR.web.tegn.tre)}</span><span><i class="r-1"></i>${esc(STR.web.tegn.lav)}</span><span><i class="r-0"></i>${esc(STR.web.tegn.null)}</span><span><i class="mork"></i>${esc(STR.hjem.morktOrd)}</span><span><i class="miss"></i>${esc(STR.hjem.mangler)}</span></p>`;
+    // Toppen (designfase 5, svar.md 09.12.2026 kl. 11.35, valg B): foto2 i stilen «Lett» bak datolinja, overskriften,
+    // I DAG / I MORGEN og regionfanene, med blekk-gradienten oppå (ui.css .fs-topp). Samme bilde og gradient i begge
+    // temaene og døgnet rundt. Utsnittet har surferen til høyre for teksten; skjermer fra 1600 px får et videre utsnitt.
+    // Bildet er pynt (alt=""), og krediteringen står nede til høyre.
+    const F = "img/foto/";
+    const toppFoto = `<picture class="fs-topp-foto" aria-hidden="true"><source media="(min-width: 1600px)" type="image/webp" srcset="${F}foto2-topp-bred-pc-2014.webp"><source media="(min-width: 1600px)" srcset="${F}foto2-topp-bred-pc-2014.jpg"><source type="image/webp" srcset="${F}foto2-topp-pc-1664.webp"><img src="${F}foto2-topp-pc-1664.jpg" alt="" width="1664" height="565" decoding="async" fetchpriority="high"></picture>`;
     root.innerHTML = `${typeof staleBanner==="function" ? staleBanner() : ""}<div id="forside">
+      <div class="fs-topp">${toppFoto}
       <p class="etikett fs-dato">${esc(dato)}</p>
       ${dag ? overskriftHtml(spots, days.slice(valg), false) : ""}
       <div class="fs-filter">
         <div class="fs-seg" role="group" aria-label="${esc(STR.web.dag)}">${days.slice(0, 2).map((d, i)=> `<button type="button" data-fsdag="${i}" aria-pressed="${i===valg}">${esc(dagNavn(d))}</button>`).join("")}</div>
         <div class="fs-faner" role="group" aria-label="${esc(STR.web.region)}"><button type="button" data-fsreg="" aria-pressed="${!reg}">${esc(STR.web.alle)} <span>${DATA.spots.length}</span></button>${regs.map(r=> `<button type="button" data-fsreg="${esc(r)}" aria-pressed="${r===reg}">${esc(r)} <span>${DATA.spots.filter(s=> regionOf(s)===r).length}</span></button>`).join("")}</div>
       </div>
+      <p class="fs-fotokreditt">${esc(STR.web.fotoTheodor)}</p></div>
       ${helt && dag ? fsHeltHtml(helt, relDay(new Date(dag.key + "T11:00:00Z"))) : ""}
       <section class="sek"><h2 class="h2">${esc(besteTittel)}</h2><p class="sub">${esc(`${STR.web.tallFra} · ${STR.web.bareLyse}`)}</p></section>
       <table class="fs-tabell"><thead><tr><th scope="col" class="fs-nr">${esc(STR.web.kol.nr)}</th><th scope="col">${esc(STR.web.kol.spot)}</th><th scope="col">${esc(dag ? dagNavn(dag) : "")}</th><th scope="col">${esc(STR.web.kol.best)}</th><th scope="col">${esc(STR.web.kol.surf)}</th><th scope="col" class="fs-tim">${esc(STR.web.kol.timer)}</th></tr></thead>
@@ -846,7 +854,7 @@
       bar.innerHTML = "";
       renderLogs();
       if(!loadLogs().length){
-        $("#detailPane").insertAdjacentHTML("afterbegin", `<header class="top"><h1 class="t-overskrift">Logger</h1></header><div class="tom"><h3>Ingen økter logget ennå</h3><p>Når du logger hvordan det faktisk var, lærer varselet spotene dine bedre.</p><button type="button" class="knapp1" id="loggForste">Logg en økt</button></div>`);
+        $("#detailPane").insertAdjacentHTML("afterbegin", `<header class="top"><h1 class="t-overskrift">Logger</h1></header><div class="tom"><figure class="tom-foto"><picture><source media="(min-width: 1024px)" type="image/webp" srcset="img/foto/foto1-pc-2020.webp"><source media="(min-width: 1024px)" srcset="img/foto/foto1-pc-2020.jpg"><source type="image/webp" srcset="img/foto/foto1-mobil-780.webp"><img src="img/foto/foto1-mobil-780.jpg" alt="" width="780" height="440" decoding="async" loading="lazy"></picture><figcaption>${esc(STR.web.fotoTheodor)}</figcaption></figure><h3>Ingen økter logget ennå</h3><p>Når du logger hvordan det faktisk var, lærer varselet spotene dine bedre.</p><button type="button" class="knapp1" id="loggForste">Logg en økt</button></div>`);
         const first = $("#detailPane header.top + .tom + header.top"); if(first) first.remove();
         $("#loggForste").onclick = ()=> openSheet();
       }

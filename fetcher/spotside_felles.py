@@ -2302,7 +2302,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     assert " r-4" in h4["cls"] and h4["ring"] and h4["farge"] == "rgb(192, 81, 81)" and h4["signal"].upper() == "#C05151", f"ringen rundt «Best» fra 4 poeng skal være korall: {h4}"
                     nul = page.evaluate("""() => { const c = [...document.querySelectorAll('#forside .fs-matrise td.r-0 .mx')][0], t = [...document.querySelectorAll('#forside .fs-matrise td .mx.tre, #forside .fs-matrise td .mx.hoy')][0];
                         const i1 = document.querySelector('#forside .fs-tegn i.r-1'), cs = getComputedStyle;
-                        return {vekt0: c && cs(c).fontWeight, farge0: c && cs(c).color, tekst0: c && c.textContent, vektAndre: t && cs(t).fontWeight, lav: cs(i1).backgroundColor, muted: cs(document.querySelector('#forside .fs-dato')).color}; }""")
+                        return {vekt0: c && cs(c).fontWeight, farge0: c && cs(c).color, tekst0: c && c.textContent, vektAndre: t && cs(t).fontWeight, lav: cs(i1).backgroundColor, muted: cs(document.querySelector('#forside .fs-tabell thead th')).color}; }""")   # designfase 5: datolinja står i papir på bildet, så dempet farge leses fra tabellhodet
                     assert nul["tekst0"] == "0" and nul["vekt0"] == "500" and nul["farge0"] == nul["muted"] and nul["vektAndre"] == "800", f"nullene i matrisa: dempet, vekt 500 og fortsatt tallet 0: {nul}"
                     assert nul["lav"] == "rgb(138, 132, 120)", f"fyllet for 1 og 2 om dagen skal være #8A8478: {nul['lav']}"
                 else:
@@ -2399,7 +2399,9 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                     page.keyboard.press("Tab")   # tastatur sist brukt: fokus satt fra skript regnes da som synlig fokus
                     for q in sel_liste:
                         r_ = page.evaluate(FOKUS_JS, q)
-                        assert r_ == f"solid 2px {INK}", f"fokusringen skal være 2 px blekk på {q} ({hvor}, {label}): {r_}"
+                        # designfase 5: på bildet øverst på PC-Hjem (.fs-topp) er tekst og ring papir, så ringen synes på blekk-gradienten
+                        farge_ = "rgb(242, 239, 232)" if page.evaluate("(q) => !!document.querySelector(q + ':not(.x)')?.closest('.fs-topp')", q) else INK
+                        assert r_ == f"solid 2px {farge_}", f"fokusringen skal være 2 px {'papir' if farge_ != INK else 'blekk'} på {q} ({hvor}, {label}): {r_}"
                 if mobile:
                     faner = page.evaluate("[...document.querySelectorAll('.tabbar .tabs a')].map(a => ({nav: a.dataset.nav, txt: a.textContent.trim(), cur: a.getAttribute('aria-current'), w: a.getBoundingClientRect().width, h: a.getBoundingClientRect().height}))")
                     assert [f_["nav"] for f_ in faner] == ["hjem", "utforsk", "logger", "sok"] and [f_["txt"] for f_ in faner] == ["Hjem", "Utforsk", "Logger", "Søk"], f"fanelinja: {faner}"

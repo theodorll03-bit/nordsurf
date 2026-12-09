@@ -226,6 +226,8 @@
 
     web: {
       morketid: "Mørketid",                      // temaknappen i toppen (SPEC §6C punkt 1)
+      // Theodors egne bilder (designfase 5, svar.md 09.12.2026 kl. 11.10 og 11.35): aldri ved et spotnavn
+      fotoTheodor: "Foto: Theodor Lund",
       lagreFav: "Lagre som favoritt", fjernFav: "Fjern fra favoritter",
       neste7: "Neste 7 dager", usikre: "Dag 4–7 er usikre",
       uke2: "Uke 2 · usikker",                   // etiketten foran dag 8 og utover på spotsiden (designrevisjonen 21.11.2026)
