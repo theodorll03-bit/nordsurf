@@ -436,6 +436,10 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .mk-dot,.mk-pill{pointer-events:auto}
 .mk-pill::before{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
 .mk[hidden]{display:none}
+/* merkene i margen rundt utsnittet (kart.js MARG): skjult i ro, synlige mens kartet dras og zoomes, så de glir inn
+   (Theodor 09.12.2026: «de hakker»). Merkelaget er klippet til utsnittet, så de vises aldri oppå brikkene. */
+.mk.utenfor,.klynge.utenfor{visibility:hidden}
+.kart.beveger .mk.utenfor,.kart.beveger .klynge.utenfor{visibility:visible}
 /* Vinduet-merket (SPEC §6A): ring 18 pt, strek 3 pt, åpning mot svellvinduet, papirskive 26 pt bak. Korall fra 4. */
 .mk,.klynge,.hk-mk{--mk-ring:var(--ink)}
 .mk.r-4,.mk.r-5,.klynge.r-4,.klynge.r-5,.hk-mk.r-4,.hk-mk.r-5{--mk-ring:var(--signal)}
