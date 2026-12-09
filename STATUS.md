@@ -2,6 +2,8 @@
 
 ## Kastgulvet: effektiv vind aldri under 0,65 × kastene, 09.12.2026
 
+**Målte kast (Frost, 10.12.2026, oppgave 1 i svar.md 09.12 kl. 21.30):** 15 stasjoner, modellkast delt på målt kast i median 0,77-1,55, medianen av stasjonene 1,06. Ved Unstad 1,14-1,35, og i timene der gulvet slår inn er modellkastene der 12-36 % for høye (S73). Regelen i svaret («innenfor ±20 % i median») gir PR. Rapport: `privat/kontor/observasjoner/frost-2026-12-10.md`.
+
 **Hva:** `rating.effective_wind()` og `effectiveWind()` i docs/js/app.js gir nå den største av den gamle formelen (middelvind + 0,3 × (kast − middelvind), høyst +2 m/s) og 0,65 × kastene (`GUST_FLOOR_FACTOR`). Grunnen er svar.md 09.12.2026 kl. 11.45 (Theodor: «Ja, lag det»). Appen viste Farstadsanden torsdag 10.12 som «3 Bra, best kl. 14–15», selv om varselet hadde 9–17 m/s pålands med kast 19–27. Kl. 14Z falt middelvinden til 4 m/s i én modelltime mens kastene sto på 18, og timen telte som 6 m/s. Alt som leser effektiv vind følger med: vindkurvene, det femte poenget, `blown_out_wind_strong()`, `publish.wind_blamed()`, `windStrong()` og vakthunden. «Hvorfor» sier «kast 18 (teller som 11,7, kastene er sterke)» når gulvet bestemmer. Breivikeidet leser middelvinden, og Unstads fralandsvind under 14 m/s midt i sektoren er uendret.
 
 **Tallet:** svaret ga 0,55–0,65. I Farstadsanden-timen (varselet 08Z med vinden Theodor så) gir 0,55 og 0,60 fortsatt 2 poeng, og først 0,65 gir 1 («blown_out»). Derfor er tallet 0,65.
