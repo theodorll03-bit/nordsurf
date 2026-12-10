@@ -6,13 +6,13 @@ Laget av `fetcher/treffrapport.py`. Fasiten: `data/observasjoner/<spot>.json`. V
 
 | spot | obs. | timer | eksakt | ±1 | per obs. eksakt | per obs. ±1 | høyde | den gang eksakt | den gang ±1 | mangler | regeltreff (sum over regler) | regel eksakt | regel ±1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| unstad | 12 | 40 | 25/40 | 36/40 | 8/12 | 11/12 | 6/13 | 5/40 | 17/40 | 1 | – | – | – |
+| unstad | 13 | 41 | 26/41 | 37/41 | 9/13 | 12/13 | 6/13 | 6/41 | 18/41 | 1 | – | – | – |
 | breivikeidet | 4 | 7 | 7/7 | 7/7 | 4/4 | 4/4 | 6/6 | 1/7 | 2/7 | 0 | – | – | – |
 | farstadsanden | 1 | 1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | – | – | 0 | 273 | 263/273 | 265/273 |
 | grotfjord | 3 | 6 | 5/6 | 5/6 | 2/3 | 2/3 | 5/6 | 5/6 | 5/6 | 0 | – | – | – |
 | lenangsoyra | 1 | 2 | 2/2 | 2/2 | 1/1 | 1/1 | – | 2/2 | 2/2 | 0 | – | – | – |
 | russelv | 1 | 1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 2 | – | – | – |
-| **alle** | 22 | 57 | 41/57 | 52/57 | 17/22 | 20/22 | 19/27 | 13/56 | 27/56 | 3 | 273 | 263/273 | 265/273 |
+| **alle** | 23 | 58 | 42/58 | 53/58 | 18/23 | 21/23 | 19/27 | 14/57 | 28/57 | 3 | 273 | 263/273 | 265/273 |
 
 Prosentene står i seksjonene. «Per obs.»: en observasjon treffer når minst halvparten av timene treffer. Regeltimene (Farstadsanden) er Magnus sine regler og Nordneset, prøvd på alle lyse timer; de telles for seg, ikke i «timer».
 
@@ -22,11 +22,11 @@ Fasiten: `data/observasjoner/unstad.json`. Varseltimene: `data/observasjoner/uns
 
 ### Sammendrag
 
-- Stjerner, eksakt (innenfor fasitens spenn): 25 av 40 (62 %) timer.
-- Stjerner, ±1: 36 av 40 (90 %) timer.
-- Per observasjon (minst halvparten av timene treffer): eksakt 8 av 12 (67 %), ±1 11 av 12 (92 %).
+- Stjerner, eksakt (innenfor fasitens spenn): 26 av 41 (63 %) timer.
+- Stjerner, ±1: 37 av 41 (90 %) timer.
+- Per observasjon (minst halvparten av timene treffer): eksakt 9 av 13 (69 %), ±1 12 av 13 (92 %).
 - Høyde (der den er sagt): 6 av 13 (46 %) timer innenfor spennet (± 0,3 m for «ca.»).
-- Appen den gang (samme timer, der det er lagret): eksakt 5 av 40 (12 %), ±1 17 av 40 (42 %).
+- Appen den gang (samme timer, der det er lagret): eksakt 6 av 41 (15 %), ±1 18 av 41 (44 %).
 - Timer uten lagret kjøring (mangler, ikke telt): 1.
 
 ### Per observasjon
@@ -47,6 +47,7 @@ Fasiten: `data/observasjoner/unstad.json`. Varseltimene: `data/observasjoner/uns
 | 2026-12-07 | Blåst ut. | 0-1 | – | 07.12 10, 11 | 0 0 | 0,98 0,93 | 2/2 | 2/2 | – | 0 2 |
 | 2026-12-09 | Ganske greit, rene linjer som lukker seg. Theodor: 1 stjerne kl. 10-12 | 1 | – | 09.12 10, 11, 12 | 0 0 0 | 0,00 0,00 0,64 | 0/3 | 3/3 | – | 0 0 0 |
 | ref-surfline-2026-12-09 (modell, aldri fasit) | «Poor» | – | 1,2-1,8 m | 09.12 14 | 0 | 0,00 | – | – | 0/1 | 0 |
+| 2026-12-10 | «Update, it's coocking». Lang, ren linje, ingen skumtopper (fralands), | 3 | – | 10.12 09 | 3 | 1,24 | 1/1 | 1/1 | – | 3 |
 
 ### Per time
 
@@ -97,11 +98,12 @@ Fasiten: `data/observasjoner/unstad.json`. Varseltimene: `data/observasjoner/uns
 | 2026-12-09T11:00Z | 2026-12-09 | 2026-12-09T11:00Z | 0 | 0 | 0,00 | blown_out | ja | nei | ja | – | 0 |
 | 2026-12-09T12:00Z | 2026-12-09 | 2026-12-09T11:00Z | 1 | 0 | 0,64 | stormsjo | ja | nei | ja | – | 0 |
 | 2026-12-09T14:00Z | ref-surfline-2026-12-09 | 2026-12-09T14:00Z | 0 | 0 | 0,00 | blown_out | ja | – | – | nei (-1,20) | 0 |
+| 2026-12-10T09:00Z | 2026-12-10 | 2026-12-10T02:00Z | 7 | 3 | 1,24 | – | nei | ja | ja | – | 3 |
 
 ### Forbehold
 
 - 27.09 («Offshore and big») har ingen stjerner og ingen meter, og teller ikke. 22.11 er bare «minst 1»: ±1 er da alltid et treff.
-- Sept/okt-timene er fra git-historikken (inndata uten samlet sjø og vindsjø-del ute, så regelen for lang sjø kan ikke slå til der). 21.-22.11 er fra varselet 21.11 kl. 11Z (22.11 med 25 t ledetid). 2.12 er fra inndata-arkivet kl. 02Z (7-9 t ledetid). 3.-9.12 er fra «varsel»-artifacts med 0-2 t ledetid.
+- Sept/okt-timene er fra git-historikken (inndata uten samlet sjø og vindsjø-del ute, så regelen for lang sjø kan ikke slå til der). 21.-22.11 er fra varselet 21.11 kl. 11Z (22.11 med 25 t ledetid). 2.12 er fra inndata-arkivet kl. 02Z (7-9 t ledetid). 3.-9.12 er fra «varsel»-artifacts med 0-2 t ledetid. 10.12 kl. 09Z er fra inndata-arkivet kl. 02Z (7 t ledetid, den siste lagrede kjøringen med inndata før timen). 10.12 har ingen høyde (None): storyen kan ikke måles.
 
 ## breivikeidet
 

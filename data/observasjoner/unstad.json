@@ -198,6 +198,20 @@
       "usikkerhet": "Modell, aldri fasit. Vises bare til sammenligning og telles aldri.",
       "fasit": false,
       "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-10",
+      "dato": "2026-12-10",
+      "tidsvindu_utc": {"fra": "2026-12-10T09:53Z", "til": "2026-12-10T09:54Z", "hva": "story lagt ut (skjermbilde kl. 10.37Z, storyen 43 min gammel)"},
+      "timer": ["2026-12-10T09:00Z"],
+      "kilde": "Lofoten Surfsenters story («Update, it's coocking») og Theodor",
+      "sagt": "«Update, it's coocking». Lang, ren linje, ingen skumtopper (fralands), tre surfere ute. 3 stjerner (Theodor).",
+      "storrelse_sagt": "ukjent (kan ikke måles fra bildet)",
+      "hoyde_m": null,
+      "stjerner": {"min": 3, "max": 3},
+      "usikkerhet": "Stjernene er Theodors fra storyen. Størrelsen kan ikke måles: surferne er 4-5 piksler høye og 300-400 m unna, og anslaget spriker fra 1,3 til 2,5 m. Høyden er derfor None, aldri et tall og aldri 0. Én kilde uten størrelse: ikke fast observasjon og ingen test (svar.md 10.12 kl. 12.05).",
+      "fasit": true,
+      "fast_observasjon": false
     }
   ]
 }

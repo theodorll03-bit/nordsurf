@@ -244,7 +244,8 @@ FORBEHOLD = {
     "unstad": ["27.09 («Offshore and big») har ingen stjerner og ingen meter, og teller ikke. 22.11 er bare «minst 1»: ±1 er da alltid et treff.",
                "Sept/okt-timene er fra git-historikken (inndata uten samlet sjø og vindsjø-del ute, så regelen for lang sjø kan ikke slå til der). "
                "21.-22.11 er fra varselet 21.11 kl. 11Z (22.11 med 25 t ledetid). 2.12 er fra inndata-arkivet kl. 02Z (7-9 t ledetid). "
-               "3.-9.12 er fra «varsel»-artifacts med 0-2 t ledetid."],
+               "3.-9.12 er fra «varsel»-artifacts med 0-2 t ledetid. 10.12 kl. 09Z er fra inndata-arkivet kl. 02Z (7 t ledetid, "
+               "den siste lagrede kjøringen med inndata før timen). 10.12 har ingen høyde (None): storyen kan ikke måles."],
     "grotfjord": ["Klokkeslettene er ikke sagt; timene er de testene og kildesammenligningen i STATUS.md bruker. «Helt flatt» er 0 stjerner og 0 m.",
                   "24.09 kl. 09Z er testens rekonstruksjon fra Windy (første kjøring er kl. 11Z): vist, men ikke telt.",
                   "Timene er fra git-historikken (0-1 t ledetid). Kjøringer før 27.09 kl. 12Z har fått bw_dir + 180."],
