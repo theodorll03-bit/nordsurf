@@ -58,8 +58,11 @@ _LEAD_BRACKETS = re.compile(r"^(\[\d+\])+,?\s*")
 REQUEST_PAUSE_S = 1.0  # se moduldocstring punkt 3 - unngår korrupte/trunkerte svar
 
 
+TIMEOUT_S = 60  # per kall; arkivhentingen (ww3_archive.backfill_day) setter den høyere - thredds brukte ~60 s på små kall 09.12.2026
+
+
 def fetch_ascii(var_expr):
-    r = requests.get(f"{BASE}.ascii?{var_expr}", timeout=60)
+    r = requests.get(f"{BASE}.ascii?{var_expr}", timeout=TIMEOUT_S)
     r.raise_for_status()
     time.sleep(REQUEST_PAUSE_S)
     return r.text

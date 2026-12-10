@@ -1125,7 +1125,7 @@ assert _warn16 is None
 U16["exposure_smoothed"], U16["exposure_raw"] = _smoothed16, _raw16
 # 06.10.2026, Theodors rettelse (Farstadsanden 337 grader, Nordneset - se
 # STATUS.md): samme ekte avstand/bredde-data som produksjonen, slik at
-# item 17 under (Unstad 28.09) faktisk PRØVER rating.blocked_by_near_obstacle()
+# item 17 under (Unstad 03.10, «firing») faktisk PRØVER rating.blocked_by_near_obstacle()
 # sin bredde-sjekk mot ekte tall - uten disse to linjene ville item 17 bestått
 # "gratis" (feltene mangler, blocked_by_near_obstacle() faller da alltid
 # tilbake til False, uavhengig av om bredde-grensa er riktig satt).
@@ -1154,31 +1154,25 @@ assert abs(r_2609["surf_height"] - 2.4) < 0.1
 assert any(line.startswith("Surf-faktor 1,45 (startverdi fra 2 observasjoner)") for line in r_2609["breakdown"])
 assert r_2609["energy_swell_kj"] is not None and r_2609["energy_swell_kj"] >= 2000  # full energifaktor
 
-# 16.2: Unstad 27.09.2026 kl. 06-08 (fast observasjon i CLAUDE.md) - minst
-# 2 stjerner. Ekte historiske inndata (rekonstruert fra git-historikken til
-# docs/data/forecast.json FØR retningskonvensjon-fiksen samme dag, bw_dir
-# rettet med +180 - se STATUS.md for fremgangsmåten). Kl. 09-10 (ikke en del
-# av den faste observasjonen) faller til 1 stjerne i samme rekonstruksjon -
-# svellet falmer utover morgenen, og vinden appen beregnet (5-8 m/s
-# side-onshore) stemmer ikke med videoens "nesten ingen vind" (se ROADMAP.md
-# sin "Venter på Theodor" - ikke noe koden kan rette).
+# 16.2: Unstad 27.09.2026 kl. 06-08Z (fast observasjon i CLAUDE.md) - minst 2 stjerner. Datoen og timene er rettet
+# 09.12.2026 (svar.md 09.12 kl. 14.45 og 21.30, oppgave 5; Theodors ja til rettede datoer): kilden er Lofoten
+# Surfsenters story «Update! Offshore and big», lagt ut 06:54-07:53Z (RAPPORT_tider.md i
+# privat/kontor/observasjoner/unstad-lag-2026-12-09/). Timene er de EKTE varseltimene kl. 06-08Z fra kjøringen
+# 27.09 kl. 06Z (git-historikken til docs/data/forecast.json, data/observasjoner/unstad_timer.json), ikke de gamle
+# rekonstruerte timene kl. 06-08 norsk tid (04-06Z, før storyen). «Decent morning, brysthøyt til hodehøyt» som sto
+# her før, er flyttet til 28.09-morgen (støtte, se data/observasjoner/unstad.json). «Big» gir ingen meter, så kravet
+# står på minst 2 (å heve det krever Theodor). Dagens kode gir 3 i alle tre timene.
 h_2709 = [
-    {"t": "06:00", "bw_height": 0.8366666666666667, "bw_dir": 295.0, "bw_period": 9.8,
-     "swell_offshore": 2.56, "height_offshore": 3.5, "dir_offshore": 255, "period": 9.45,
-     "wind_speed": 7.8, "wind_dir": 227.0, "gust": 13.9},
-    {"t": "07:00", "bw_height": 0.7533333333333334, "bw_dir": 295.0, "bw_period": 9.8,
-     "swell_offshore": 2.54, "height_offshore": 3.5, "dir_offshore": 255, "period": 9.2,
-     "wind_speed": 6.5, "wind_dir": 211.0, "gust": 12.9},
-    {"t": "08:00", "bw_height": 0.67, "bw_dir": 295.0, "bw_period": 9.8,
-     "swell_offshore": 2.72, "height_offshore": 3.4, "dir_offshore": 251, "period": 12.55,
-     "wind_speed": 5.4, "wind_dir": 193.0, "gust": 10.8},
+    {"t": "06:00", "bw_height": 0.85, "bw_dir": 295.0, "bw_period": 9.8, "bw_height_max": 1.615, "bw_interpolated": False, "swell_offshore": 2.5, "height_offshore": 3.4, "dir_offshore": 255, "period": 9.05, "swell_model": "standard", "secondary_swell_height": 0.06, "secondary_swell_dir": 189, "secondary_swell_period": 6.2, "height_spot_model": 3.0, "turn": 36.3, "wind_speed": 5.7, "wind_dir": 198.0, "gust": 11.4, "tide": {"level": 0.02, "state": "lav", "rising": True}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 9.8},
+    {"t": "07:00", "bw_height": 0.7867, "bw_dir": 295.0, "bw_period": 9.8, "bw_height_max": 1.4947, "bw_interpolated": True, "swell_offshore": 2.42, "height_offshore": 3.4, "dir_offshore": 256, "period": 8.95, "swell_model": "standard", "secondary_swell_height": 0.04, "secondary_swell_dir": 187, "secondary_swell_period": 6.7, "height_spot_model": 3.0, "turn": 35.4, "wind_speed": 6.8, "wind_dir": 197.0, "gust": 11.3, "tide": {"level": 0.16, "state": "lav", "rising": True}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 9.8},
+    {"t": "08:00", "bw_height": 0.7233, "bw_dir": 295.0, "bw_period": 9.8, "bw_height_max": 1.3743, "bw_interpolated": True, "swell_offshore": 2.34, "height_offshore": 3.3, "dir_offshore": 256, "period": 8.95, "swell_model": "standard", "secondary_swell_height": 0.04, "secondary_swell_dir": 186, "secondary_swell_period": 7.35, "height_spot_model": 2.9, "turn": 34.7, "wind_speed": 7.2, "wind_dir": 197.0, "gust": 12.1, "tide": {"level": 0.39, "state": "middels", "rising": True}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 9.8},
 ]
 for h in h_2709:
     r = rate(h, U16)
-    show(f"16.2: Unstad 27.09 kl. {h['t']}", r)
+    show(f"16.2: Unstad 27.09 kl. {h['t']}Z", r)
     assert r["stars"] >= 2, f"{h['t']} ga bare {r['stars']} stjerner"
 
-# ---------- 30.09.2026, Theodors rettelse: bw_confirms (Unstad 28.09) ----------
+# ---------- 30.09.2026, Theodors rettelse: bw_confirms (Unstad «firing», 03.10 - sto som 28.09 til 09.12.2026) ----------
 # "Safe to say it's firing" - lange, rene linjer, offshore-sprøyt, 4-5
 # stjerner. Svellet ute var 3-5 grader UTENFOR vinduet (eksponering 62-66 %,
 # rett under 0,667), men BarentsWatch ved SPOTEN selv bekreftet treff (1
@@ -1186,23 +1180,22 @@ for h in h_2709:
 # ("Trolig ikke surfbart"), fordi sources_disagree sitt eksponeringsledd
 # ikke visste om bekreftelsen fra punktet. Se barentswatch_height() og
 # rate() sin bruk av bw_confirms.
-h_2809 = [
-    {"t": "12:00", "bw_height": 0.60, "bw_dir": 294.0, "bw_period": 11.5,
-     "swell_offshore": 1.40, "height_offshore": 2.00, "dir_offshore": 249, "period": 12.0,
-     "wind_speed": 7.5, "wind_dir": 145.0, "gust": 10.5},
-    {"t": "13:00", "bw_height": 0.58, "bw_dir": 293.5, "bw_period": 11.8,
-     "swell_offshore": 1.35, "height_offshore": 1.95, "dir_offshore": 248, "period": 12.1,
-     "wind_speed": 7.8, "wind_dir": 148.0, "gust": 11.0},
-    {"t": "14:00", "bw_height": 0.57, "bw_dir": 295.0, "bw_period": 12.0,
-     "swell_offshore": 1.32, "height_offshore": 1.90, "dir_offshore": 250, "period": 12.0,
-     "wind_speed": 8.0, "wind_dir": 150.0, "gust": 11.5},
-    {"t": "15:00", "bw_height": 0.55, "bw_dir": 294.0, "bw_period": 11.6,
-     "swell_offshore": 1.28, "height_offshore": 1.85, "dir_offshore": 249, "period": 11.8,
-     "wind_speed": 7.6, "wind_dir": 147.0, "gust": 10.8},
+# Datoen er rettet 09.12.2026 (svar.md 09.12 kl. 14.15, 14.45 og 21.30, oppgave 5; Theodors ja til rettede datoer):
+# storyen ble lagt ut 03.10 kl. 10:08-11:07Z (EXIF 14:07:56 norsk tid, «1 t»), ikke 28.09. De fire konstruerte
+# timene som sto her («28.09 kl. 12-15») var bygd fra varselet for 03.10 (STATUS «Oppfølging 03.10.2026») - bare
+# datoen var feil. Nå brukes de EKTE varseltimene 03.10 kl. 09-12Z fra kjøringen kl. 09Z (git-historikken,
+# data/observasjoner/unstad_timer.json): svell 1,58-1,74 m fra 247-250 grader, 12 s, BarentsWatch 0,57 m fra 294 grader,
+# fralandsvind 6,6-8,1 m/s fra 141-154 grader, lavvann. Krav minst 3 (observert 4-5). Dagens kode gir 3, 3, 3, 3.
+# Den ekte 28.09 (13-18 m/s fra SSV, kast 23-31) har ingen observasjon.
+h_0310 = [
+    {"t": "09:00", "bw_height": 0.57, "bw_dir": 294.0, "bw_period": 10.4, "bw_height_max": 1.083, "bw_interpolated": False, "swell_offshore": 1.58, "height_offshore": 2.1, "dir_offshore": 247, "period": 12.05, "swell_model": "gfs", "secondary_swell_height": 1.02, "secondary_swell_dir": 237, "secondary_swell_period": 6.7, "height_spot_model": 1.4, "turn": 16.7, "wind_speed": 6.6, "wind_dir": 154.0, "gust": 11.4, "tide": {"level": 0.02, "state": "lav", "rising": False}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 10.4},
+    {"t": "10:00", "bw_height": 0.57, "bw_dir": 294.0, "bw_period": 10.2, "bw_height_max": 1.083, "bw_interpolated": True, "swell_offshore": 1.68, "height_offshore": 2.2, "dir_offshore": 248, "period": 12.1, "swell_model": "gfs", "height_spot_model": 1.5, "turn": 16.2, "wind_speed": 8.1, "wind_dir": 150.0, "gust": 14.2, "tide": {"level": 0.01, "state": "lav", "rising": True}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 10.4},
+    {"t": "11:00", "bw_height": 0.57, "bw_dir": 294.0, "bw_period": 10.0, "bw_height_max": 1.083, "bw_interpolated": True, "swell_offshore": 1.72, "height_offshore": 2.2, "dir_offshore": 249, "period": 12.0, "swell_model": "gfs", "height_spot_model": 1.6, "turn": 15.7, "wind_speed": 7.9, "wind_dir": 141.0, "gust": 13.9, "tide": {"level": 0.12, "state": "lav", "rising": True}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 10.4},
+    {"t": "12:00", "bw_height": 0.57, "bw_dir": 294.0, "bw_period": 9.8, "bw_height_max": 1.083, "bw_interpolated": False, "swell_offshore": 1.74, "height_offshore": 2.3, "dir_offshore": 250, "period": 11.9, "swell_model": "gfs", "height_spot_model": 1.6, "turn": 15.2, "wind_speed": 7.0, "wind_dir": 141.0, "gust": 13.7, "tide": {"level": 0.33, "state": "lav", "rising": True}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 10.4},
 ]
-for h in h_2809:
+for h in h_0310:
     r = rate(h, U16)
-    show(f"17: Unstad 28.09 kl. {h['t']}", r)
+    show(f"17: Unstad 03.10 kl. {h['t']}Z", r)
     assert r["stars"] >= 3, f"{h['t']} ga bare {r['stars']} stjerner"
     assert r["bw_confirms"] is True
     assert r["sources_disagree"] is False
@@ -1347,7 +1340,7 @@ for other_id in ("grotfjord", "tromvik", "ersfjordstranda", "russelv", "lenangso
 # under 1 km fra stranda. bw_confirms (BarentsWatch sin EGEN bekreftelse ved
 # punktet) overstyrte eksponeringen uansett - feil når hindringen er NÆR OG
 # BRED (geometrien sikrere enn BarentsWatch sin retning der), motsatt av
-# Unstad 28.09 (se item 17) som bw_confirms ble laget for (hindring smal/
+# Unstad 03.10 (se item 17) som bw_confirms ble laget for (hindring smal/
 # fjern, GFS sin retning det usikre leddet). Se rating.blocked_by_near_obstacle()
 # og STATUS.md.
 from rating import blocked_by_near_obstacle as _blocked_by_near_obstacle
@@ -1422,13 +1415,13 @@ assert r_305["bw_confirms"] is True
 assert r_305["directness"] >= 0.95
 assert r_305["stars"] > r_338["stars"]
 
-# 20.6: item 17 (Unstad 28.09, se over) kjørte FØR denne seksjonen, men bruker
+# 20.6: item 17 (Unstad 03.10, se over) kjørte FØR denne seksjonen, men bruker
 # U16 som nå (etter wiringen ved 20.2) har ekte bredde/avstand-data - dens
 # bw_confirms==True og stars>=3 der er derfor allerede en ekte, ende-til-ende
 # bekreftelse på at bredde-grensa ikke rører Unstad. Gjentar bare selve
 # påstanden her, samlet, som et eksplisitt regresjonspunkt for denne
 # seksjonen (ikke en ny beregning).
-for h in h_2809:
+for h in h_0310:
     r17b = rate(h, U16)
     assert r17b["bw_confirms"] is True and r17b["stars"] >= 3
 
@@ -1503,13 +1496,15 @@ print(f"21.1b: {len(OFFSET_CENTER_SPOTS)} spots (offshore_wind IKKE sentrert på
 # 21.2: Unstad - de fem observasjonene (modellvind, se STATUS.md punkt 14)
 # skal ALLE klassifiseres offshore med den utvidede sektoren [70,232] -
 # selve grunnen til den første rettelsen.
+# Rettet 09.12.2026 (svar.md 09.12 kl. 14.45 og 21.30, oppgave 5): «28.09 145-150°» var 03.10, der varselet hadde
+# 141-154° kl. 09-12Z, og 27.09-morgenen har 196-211° i de ekte timene 05-09Z (git-historikken). Alle er i [70,232].
 U21 = spots["unstad"]
 assert U21["offshore_wind"] == [70, 232]
 _unstad_obs_wind = [
     ("26.09 kl. 14:45", 213), ("26.09 kl. 14:45 (øvre)", 220),
-    ("27.09 morgen", 193), ("27.09 morgen (øvre)", 227),
+    ("27.09 morgen", 196), ("27.09 morgen (øvre)", 211),
     ("27.09 ettermiddag", 188), ("27.09 ettermiddag (øvre)", 191),
-    ("28.09 (allerede riktig)", 145), ("28.09 (øvre)", 150),
+    ("03.10 (allerede riktig)", 141), ("03.10 (øvre)", 154),
     ("05.10", 199), ("05.10 (øvre)", 206),
 ]
 for label, d in _unstad_obs_wind:
@@ -2565,7 +2560,7 @@ for vdir38 in (295.0, 355.0, 20.0, 120.0, 220.0, 240.0):
             ny38 = rate(dict(t38), U38)["stars"]
             assert ny38 <= rate(dict(t38), _gml38)["stars"], (vdir38, v38, bwp38)
             assert ny38 <= rate(dict(t38), _uk38)["stars"], (vdir38, v38, bwp38)
-# de faste observasjonene for Unstad 26.-28.09 er testet over med spots.json slik den står nå (16.1, 16.2, 17), og 21.11 i
+# de faste observasjonene for Unstad 26.09, 27.09 og 03.10 er testet over med spots.json slik den står nå (16.1, 16.2, 17), og 21.11 i
 # test 44. Det femte poenget krever fortsatt ren vind (five_star_losses(), fralands eller under 3 m/s).
 print("38: Unstad 07.12.2026 - vindkurve med kast, strengest pålands, fralands tar ingenting under 14 m/s (08.12); krapp sjø ved stranda gir høyst 1 og «Stormsjø»; 3.12, 5.12, 6.12 og 7.12 høyst 1 i alle lyse timer (6.-7.12: 0), 2.12 står på 3 - OK")
 # 39: tillit til BarentsWatch per spot, bw_tillit (svar.md 23.11.2026 kl. 11.25, Theodor; fysikk-kontrolløren 23.11.2026;
@@ -3295,7 +3290,7 @@ _uten_merke44 = lambda r: {k: v for k, v in r.items() if k != "long_sea_seen"}
 assert blocked_by_near_obstacle(338, _F44) and _med_regel44(_hf44, _F44, spots=None, variant=None) == r27, "Nordneset: lang sjø fra 338° løfter aldri Farstadsanden"
 # 44.4 regelen kan bare løfte. Verste fall for Unstads faste observasjoner: hele resten av totalhøyden ute lagt inn
 # som lang sjø (10 s) rett inn mot stranda. 27.09 kl. 08 gir 4 på main og ville fått 3 med taket for usikre timer:
-# da gjelder main sitt svar. Alle kravene i CLAUDE.md holder (27.09 kl. 06-08 minst 2, 28.09 kl. 12-15 minst 3).
+# da gjelder main sitt svar. Alle kravene i CLAUDE.md holder (27.09 kl. 06-08Z minst 2, 03.10 kl. 09-12Z minst 3).
 import backtest as _backtest44
 _n44 = 0
 for _c in _backtest44.fixed_cases():

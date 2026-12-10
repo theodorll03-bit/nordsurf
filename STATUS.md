@@ -1,5 +1,35 @@
 # Nordsurf: status
 
+
+## Natta 9.–10.12.2026: oppsummering (svar.md 09.12 kl. 21.30, 21.35 og 21.40)
+- **PR-er, ingen flettet:** 75 (kastgulvet, med Frost-tallene), 76 (designfase 5, S71 b) og 77 (denne: WW3 ved hver kjøring, fasiten og de rettede datoene). Alle har grønn CI.
+- **Frost:** SN85470 var Kongsmarka, ikke Eggum, og har ingen vindmåling. 15 stasjoner med vind og kast er hentet (`data/frost-vind`). Modellkast delt på målt kast er 1,06 i median, ved Unstad 1,14–1,35.
+- **Fasiten:** dagens app treffer 41 av 57 timer eksakt og 52 innenfor ±1. To funn: Grøtfjord 24.09 kl. 12Z gir 3★ med de ekte inndataene (test 24 bruker rekonstruerte tall), og Unstad 3.12 kl. 12–13Z gir 2 i kjøringen kl. 11Z.
+- **Prototyper, ikke live:** WW3-høydemodellen for Unstad (`proto/unstad-ww3-hoyde`, k = 0,70, bryteren av) og 3D-kartet (`proto/3d-kart`).
+- **Analyser, ingen endring:** nordsvell på Unstad, vindretning mot Frost, tidevannet på Unstad, «for stort» på Farstadsanden, kildene og krapp sjø. Rapportene ligger i `privat/kontor/observasjoner/`, og spørsmålene S73–S79 i `til-theodor.md`.
+## Fasit for alle spots med observasjoner og samlet treffrapport (R1), 10.12.2026
+
+Gren `data/fasit-alle` fra `origin/data/fasit-unstad` (R1 i svar.md 09.12 kl. 21.40). Bare data og rapport: rating.py, spots.json og docs/ er ikke rørt.
+
+- **Fasiten:** `data/observasjoner/<spot>.json` i samme format som Unstad for Grøtfjord (24., 25. og 26.09, «helt flatt» = 0 stjerner og 0 m), Lenangsøyra (26.09, «ikke surfbart» = 0-1), Russelv (16.11, 1-2 og ca. 1 m), Breivikeidet (17.11, 22.11, 26.11 kl. 08Z og 10Z) og Farstadsanden (15.10 kl. 15Z, 4-5 og ca. 2-3 m). Farstadsanden har i tillegg tre **fasit-regler**: Nordneset (svell ute 330-358° gir høyst 1) og Magnus sine regler («bomtur» = høyst 1 når et vilkår er brutt; «bra» = minst 3 når alle fire holder). Bare størrelser som er sagt.
+- **Varseltimene:** `data/observasjoner/<spot>_timer.json`, siste lagrede kjøring før timen: git-historikken til docs/data/forecast.json (24.09-14.10; commits laget mer enn 3 t etter kjøringen hoppes over, f.eks. 3dadcf7 med andre tall for 24.09 12Z), inndata-arkivet, 78 «varsel»-artifacts (2.-9.12) og timene testene bruker (27, 34, 36, 46, publisert Russelv 16.11 11Z). Grøtfjord 24.09 kl. 09Z finnes bare som testens rekonstruksjon fra Windy: vist, ikke telt.
+- **Treffrapporten:** `fetcher/treffrapport.py` skriver nå én samlet `data/observasjoner/treff.md` (erstatter treff_unstad.md). Alle spots: stjerner eksakt 41 av 57 timer, ±1 52 av 57, høyde 19 av 27. Farstadsandens regler: 263 av 273 regeltreff eksakt. Selvtest: test 10 og 10.2 i test_backtest.py.
+- **Bom på en fast observasjon:** Grøtfjord 24.09 kl. 12Z gir 3 stjerner og 1,6 m med de lagrede inndataene fra kjøringen den dagen (svell 2,22 m fra 308,8°, innenfor vinduet, 10,4 s, ingen BarentsWatch). Observert helt flatt. Test 24 (og fixed_cases) bruker rekonstruerte tall (311°, BarentsWatch 0,3 m) og holder. Ikke rettet (ingen endring i ratingen i natt).
+- **Magnus mot observasjonen:** 15.10 kl. 15Z (4-5 stjerner observert) hadde sidevind, så regelen ville kalt den «bomtur». Observasjonen slår regelen, og timen prøves ikke mot reglene. 6 av 10 bom mot «bomtur» er de andre timene 15.10 (høyvann og sidevind, appen 3-4).
+- **Gjenstår:** Russelv 16.11 kl. 09-10Z og Unstad 22.11 kl. 13Z mangler kjøring. Ingen time har oppfylt alle fire av Magnus sine vilkår, så «bra» er ikke prøvd.
+
+## Fasiten for Unstad som data, treffrapport og rettede datoer, 09.12.2026
+
+Gren `data/fasit-unstad` fra `origin/main` (svar.md 09.12 kl. 21.30, oppgave 4 og 5; Theodors ja til rettede datoer i svaret 14.45). Ratingkoden (rating.py, spots.json) og docs/ er ikke rørt. Skal i samme PR som oppgave 3 (WW3-lagring, egen gren).
+
+- **Fasiten:** `data/observasjoner/unstad.json`, 13 poster og 1 modellrad (Surfline 9.12 14Z, «modell, aldri fasit», telles aldri). Tidsvindu i UTC (storytid = klokka i skjermbildet minus storyens alder), kilde, hva som ble sagt, størrelse bare der den er sagt, stjerner som spenn og usikkerhet.
+- **Varseltimene:** `data/observasjoner/unstad_timer.json`, inndata fra siste lagrede kjøring før hver time: git-historikken (sept/okt, dataetterforskeren), varselet 21.11 kl. 11Z (test 44), inndata-arkivet (2.12, 7-9 t ledetid) og «varsel»-artifacts (3.-9.12, 0-2 t ledetid). 22.11 kl. 13Z mangler (ingen lagret kjøring).
+- **Treffrapporten:** `fetcher/treffrapport.py` skriver `data/observasjoner/treff_unstad.md` (fra 10.12: samlet i `treff.md`). Dagens kode: stjerner eksakt 25 av 40 timer (62 %), ±1 36 av 40 (90 %), høyde 6 av 13 (46 %). Appen den gang i de samme timene: eksakt 5 av 40, ±1 17 av 40. Bommene: 05.10 (1-2 mot 4-5, 1,0 m mot ca. 2,4 m), 03.10 (3 mot 4-5), 9.12 (0 mot 1), 22.11 kl. 12Z (0 mot minst 1, 25 t ledetid), 21.11 høyde (1,0-1,15 m mot 1,3-1,8) og 3.12 kl. 12-13Z (2 mot høyst 1 i kjøringen kl. 11Z). Rapport, ikke test. Selvtest: test 10 i test_backtest.py.
+- **Rettede faste observasjoner:** test 16.2 bruker de ekte timene 27.09 kl. 06-08Z («Offshore and big»), krav minst 2, gir 3/3/3. Test 17 er 03.10 kl. 09-12Z (var «28.09 kl. 12-15», konstruerte timer), krav minst 3, gir 3/3/3/3 med `bw_confirms` og uten «kildene uenige». «Decent morning» er flyttet til 28.09-morgen som støtte. Test 21.2: 03.10 141-154° og 27.09 196-211°. Testlabens faste saker (`backtest.fixed_cases()`) leser de samme ekte timene, og test_display_only har de nye tallene. Ingen test er merket som forventet feil: alle holder med dagens rating.
+- **Tidevann:** CLAUDE.md og test 8 i test_backtest.py er skrevet om: 27.09, 28.09-morgen og 03.10 var på lavvann, bare 26.09 og 05.10 på høyvann. Regelen er uendret.
+- **Kontrolløren:** godkjent. Tre små tekstrettelser i CLAUDE.md er gjort (196-211° vs. 197-198° i timene 06-08Z, 0,94 m, 27.09 kl. 08Z middels). Meldt videre: grunnlaget for den myke tidevannsregelen er nå bare 26.09 og 05.10; 3.12 kl. 12-13Z gir 2 i kjøringen kl. 11Z (punktet 0,85-0,99 m med 8,1-9,2 s, rett under `krapp_sjo`), mens test 38 (kjøringen kl. 02Z) holder.
+- **Gjenstår:** kommentarer som fortsatt sier «28.09» i rating.py, spots.json (`_offshore_wind`, `_krapp_sjo`, `_local_rules`) og appteksten i docs/js/explain.js (eksempelet «Unstad 28.09.2026, lett fralandsvind») - ikke rørt fordi ratingfilene og docs/ var utenfor oppgaven. Alle 19 testfilene er grønne.
+
 ## Utforsk-kartet: merkene glir med kartet, 09.12.2026
 
 Gren `fiks/kart-glid` fra `origin/main`. Theodor 09.12.2026: «Spotsene glir ikke noe pent når man flytter på kartet. De hakker.» Bare visning: ingen tall, rating eller data endret.
