@@ -20,6 +20,21 @@
   };
   const KILE_M = 1800, PIL_FRA_M = 2300, PIL_TIL_M = 250;
   const OVERDRIV = 1.25;   // terrenget forsterkes litt (1,25x), så fjellene leses på en liten skjerm
+  // Terrengnettet: MapLibre tegner hver terrengflis som et rutenett på 128x128 ruter (33 000 trekanter), to ganger per
+  // bilde (dybde og farge). Det var det meste av hakket (R4, 10.12.2026, tools/maal_3d_hakk.py): i programvare-GPU kostet
+  // et bilde 54 ms GPU-tid mot de 17 ms nettleseren ga det, køen vokste under bevegelse og ble tømt i ett bilde på 1-11 s.
+  // 64x64 ruter koster 30 ms og ser likt ut (under 0,5 % av pikslene endret i skjermbildene). Ruta er 57 m i de nære
+  // flisene (z12), og høydeflisene har 14 m per piksel der.
+  // meshSize er ikke et offentlig valg i MapLibre 5.24, så det settes på terrengobjektet (og på nytt hvis det lages på nytt).
+  const NETT = 64;
+  // GPU-mottrykk: høyst KO bilder kan ligge i GPU-køen. Er GPU-en ikke ferdig med bildet for KO bilder siden, hopper kartet
+  // over dette bildet og prøver igjen neste gang (i stedet for å legge enda et bilde i køen). Uten dette godtok nettleseren
+  // nye bilder i 60 per sekund selv om programvare-GPU-en klarte 20-30, og køen ble tømt i ett hakk på flere sekunder
+  // (R4). På en telefon med ekte GPU er bildene ferdige i tide, og ingenting hoppes over. Venter et bilde i mer enn
+  // MAKS_VENT_MS, tegnes neste likevel, så kartet aldri står fast om en nettleser ikke melder fra. Skjer det AV_ETTER
+  // ganger på rad uten at et eneste bilde noen gang er meldt ferdig, slås mottrykket av for dette kartet (da er det
+  // nettleseren som ikke melder fra, ikke GPU-en som er treg: i programvare-GPU kan første bilde med nye fliser ta over 250 ms).
+  const KO = 2, MAKS_VENT_MS = 250, AV_ETTER = 5;
   const reduced = ()=> matchMedia("(prefers-reduced-motion: reduce)").matches;
   const dark = ()=> { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
   const cssVar = (n)=> getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -108,6 +123,32 @@
     return {type: "FeatureCollection", features: f};
   }
 
+  function mottrykk(map){
+    const gl = map.painter && map.painter.context && map.painter.context.gl;
+    if(!gl || typeof gl.fenceSync !== "function") return;   // WebGL1: som før
+    const ko = [], tegn = map._render, tall = map.__mottrykk = {hoppet: 0, tvunget: 0, av: false};
+    let paRad = 0, meldt = false;
+    const tom = ()=>{ for(const f of ko) gl.deleteSync(f.sync); ko.length = 0; };
+    map._render = function(t){
+      while(!tall.av && ko.length >= KO){
+        const f = ko[0], s = gl.clientWaitSync(f.sync, 0, 0);
+        if(s === gl.TIMEOUT_EXPIRED){
+          if(performance.now() - f.t < MAKS_VENT_MS){ tall.hoppet++; this.triggerRepaint(); return this; }
+          tall.tvunget++;
+          if(++paRad >= AV_ETTER && !meldt){ tall.av = true; tom(); break; }
+        } else { paRad = 0; meldt = true; }
+        gl.deleteSync(f.sync); ko.shift();
+      }
+      const svar = tegn.call(this, t);
+      if(!tall.av){
+        const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        if(sync){ ko.push({sync, t: performance.now()}); gl.flush(); }
+      }
+      return svar;
+    };
+    map.once("remove", tom);
+  }
+
   /* ---------- kameraet ---------- */
   // sluttbildet: fra sjøen mot land (svellet kommer bak kameraet og inn mot stranda), med fjellene bak
   function mot(s){
@@ -140,6 +181,15 @@
     });
     map.addControl(new maplibregl.NavigationControl({showZoom: false, visualizePitch: true}), "top-right");
     st.map = map;
+    const nett = ()=>{
+      const tr = map.terrain;
+      if(!tr || typeof tr.meshSize !== "number" || tr.meshSize === NETT) return;
+      tr.meshSize = NETT;
+      for(const k in tr._meshCache) tr._meshCache[k].destroy();
+      tr._meshCache = {};
+    };
+    map.on("terrain", nett);
+    mottrykk(map);
     window.__t3d = map;   // målingene leser kameraet herfra
     window.__t3dOppsettMs = performance.now() - t0;
     // Forvarming: flisene til sluttbildet lastes (usynlig) før flyturen. Ellers kommer nye terreng- og relieff-fliser inn
@@ -147,6 +197,7 @@
     const start = {center: [s.spot.lon, s.spot.lat], zoom: 11.6, pitch: 0, bearing: 0};
     const klar = ()=>{ if(!st || st.map !== map) return; st.el.classList.remove("forvarm"); window.__t3dLastMs = performance.now() - st.t0; st.el.dataset.lastet = "1"; if(st.synlig) vippInn(); };
     map.once("load", ()=>{
+      nett();
       st.el.classList.add("forvarm");
       map.jumpTo(mot(s));
       map.once("idle", ()=>{ if(reduced()){ st.inn = true; st.el.dataset.vippet = "1"; klar(); return; } map.jumpTo(start); map.once("idle", klar); });
