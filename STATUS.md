@@ -56,6 +56,21 @@ Gren `data/fasit-unstad` fra `origin/main` (svar.md 09.12 kl. 21.30, oppgave 4 o
 
 **Gjenstår:** surfehøyden 3,5–4,4 m på Farstadsanden («over dobbel hodehøyde») trekker ikke ned under `max_height` 4,5 m. Det er notert i svaret og ikke bestilt.
 
+## Designfase 5: Theodors bilder og Fraunces, 09.12.2026
+
+Gren `design/fase5`, ikke pushet (venter på at Theodor ser bildene). Svarene: `privat/kontor/svar.md` 09.12.2026 kl. 11.10, 11.30 og 11.35. Bare visning: ingen tall, rating eller data endret.
+
+- **Stilen «Lett»** er bygd inn i `privat/.../fase-5/lag_web.py` (utenfor git): fargemetning 0,70, 25 % dagrampe TRYKK, korn 0,035 og svartpunkt 0,04, lagt på hele originalen før beskjæring og skalering. Partikkelen er 1,8 skjermpiksler i alle utgaver (regnet om etter utsnittets bredde og bredden utgaven vises i). Alle utgaver er laget på nytt og holder takene (kvalitet 72/78, ingen måtte ned).
+- **Toppen av Hjem på PC:** foto2 bak datolinja, overskriften, I DAG / I MORGEN og regionfanene, kant til kant, med gradient B. Nytt utsnitt med surferen til høyre (1664 px), og et videre utsnitt fra 1600 px (2014 px). Tekst og kontroller i papir i begge temaer; dempet tekst er også papir der. Under 1440 px står gradientstoppene fast fra tekstkanten (lik svaret ved 1440, prosentene ga 3,2:1 ved 1024–1279 px). Mer kontrast: jevn blekkflate.
+- **Fraunces** (variabel, latin og latin-ext, @fontsource-variable/fraunces 5.3.1 via `npm pack`, OFL i `docs/fonts/LICENSE-fraunces.txt`) i `.t-overskrift`: Hjem-overskriften (mobil og PC), «Logger» og «Innstillinger». Vekt 600, SOFT 100, WONK 0, opsz 96, −0,01em. I `sw.js`, `font-display: swap`.
+- **Tom Logger** har foto1 med «Foto: Theodor Lund». **Delingsbildet** (og:image) er foto4. **«Flatt i dag»** har ikke fått bilde: det er ingen egen flate for det, og Hjem har nå foto2 øverst (spørsmål til Theodor).
+- **Kontrast:** `tools/kontrast.py` OK. Pikselsjekk av teksten mot den lyseste enkeltpikselen bak hver tekst (teksten skjult, kornet med), 1024–2560 px, begge temaer, med fiksturen og med sju regioner: 864 tekstbokser, ingen under kravet, svakest 4,58:1 («Møre og Romsdal» ved 1200 px).
+- **Feiljegeren** fant fire feil, alle rettet: fokusringen, musa over og trykk var blekk på blekk i toppen (nå papir), «Varselet er gammelt»-linja ble dekket av bildet, og en sed-erstatning hadde flyttet utsnittet på satellittbildene (tilbake til 50 % 50 %). Fokustesten i `spotside_felles.py` venter nå papirring i toppen, og dempet farge leses fra tabellhodet. Fysikk-kontrolløren: godkjent (ingen tall, ord eller rating endret).
+- **Bilder før/etter og mobilskisser:** `privat/design-b4/revisjon-2026-11-21/fase-5/for-etter/`.
+- **foto3 og foto5** (svar.md 09.12.2026 kl. 11.55: «Ja, som de andre»): utgaver i «Lett» laget av `lag_web.py`, med nytt tak på 2426 px i bredden. PC 442/479 og 235/351 kB, mobil 34/56 og 52/70 kB, deling 136 og 179 kB (webp/jpg). De er ikke i appen og ikke i `docs/`. Kontaktark med foto1–5 som kandidater: `privat/design-b4/revisjon-2026-11-21/fase-5/for-etter/kontaktark-foto1-5-lett.png`.
+- **S67 c, S68 d, S69 og S70 (svar.md 09.12.2026 kl. 14.25):** overskriften over bildet på PC nevner aldri et spotnavn (`overskrift(..., utenSpot)`): «Bra på X i dag.» blir «Bra i dag.», og «X er best, lørdag.» blir «Best lørdag.». Mobil er uendret. Testene sjekker alle de syntetiske tilfellene uten spotnavn, og den ekte forsiden i alle regionfaner og begge dager. Bildet står bare på PC (renderForside tegnes bare fra 1024 px). Ingen foto1 i «Flatt i dag». Tomrommet under bildet er 40 px (var 96). Nye bilder: `for-etter/r2_hjem-pc-{1280,1440}-{dag,morketid}.png`.
+- **Gjenstår:** stedfortrederen ser på r2-bildene før PR.
+
 ## Utforsk-kartet: merkene glir med kartet, 09.12.2026
 
 Gren `fiks/kart-glid` fra `origin/main`. Theodor 09.12.2026: «Spotsene glir ikke noe pent når man flytter på kartet. De hakker.» Bare visning: ingen tall, rating eller data endret.
