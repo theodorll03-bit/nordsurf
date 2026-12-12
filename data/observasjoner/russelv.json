@@ -1,0 +1,30 @@
+{
+  "_om": "Fasiten for Russelv som data (R1 i svar.md 09.12.2026 kl. 21.40, samme format som unstad.json). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Størrelser står bare der de er sagt (svar.md 09.12 kl. 21.30: ikke spør, bruk bare de som er sagt). stjerner: {min, max}, max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. «Helt flatt» er 0 m og 0 stjerner; «ikke surfbart» og «bomtur» er 0-1 stjerner (appens ord: 0 Flatt, 1 Dårlig). Grunnlag: CLAUDE.md «Faste observasjoner» og svar.md 16.11.2026 kl. 15.45. Leses av fetcher/treffrapport.py.",
+  "spot": "russelv",
+  "observasjoner": [
+    {
+      "id": "2026-11-16",
+      "dato": "2026-11-16",
+      "timer": [
+        "2026-11-16T09:00Z",
+        "2026-11-16T10:00Z",
+        "2026-11-16T11:00Z"
+      ],
+      "kilde": "observasjon 16.11.2026 (bilde, Russelv)",
+      "sagt": "Surfbart, rene sett rundt 1 m, fralandsvind (ca. 106 grader). Skal gi 1-2 poeng.",
+      "storrelse_sagt": "sett rundt 1 m",
+      "hoyde_m": {
+        "min": 1.0,
+        "max": 1.0,
+        "ca": true
+      },
+      "stjerner": {
+        "min": 1,
+        "max": 2
+      },
+      "usikkerhet": "Observert ca. kl. 09-10Z. Den første lagrede kjøringen er 16.11 kl. 11Z (publisert varsel), så kl. 09-10Z mangler og kl. 11Z er med som i test 31. Stjernene 1-2 er målet i svar.md, ikke sagt som stjerner av observatøren. «Sett rundt 1 m» måles mot surfehøyden (ca.).",
+      "fasit": true,
+      "fast_observasjon": true
+    }
+  ]
+}

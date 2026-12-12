@@ -133,11 +133,13 @@ assert ww3_archive.index_of([__import__("datetime").datetime(2026, 10, 7, h, tzi
 print("7: WW3-verdisperre, tomme partisjoner og tidsakse-oppslag OK")
 
 # 8: Unstads myke tidevannsregel (Lofoten Surfsenter, 09.11.2026 - Theodors ja 10.11.2026).
-# To av de faste observasjonene var gode økter PÅ HØYVANN (26.09 kl. 14:45 og 28.09 ca. kl. 13).
-# På høyvann koster regelen høyst én stjerne, lav og middels koster ingenting (samme tall som
-# uten regelen), og en femte stjerne krever lav eller middels vannstand. Ingen fast observasjon
-# kommer under kravet sitt på høyvann. Det er 28.09 (krav 3) som holder regelen myk: med
-# fradrag 1,0 faller den til 2 - 26.09 holder 4 også da.
+# Rettet 09.12.2026 (svar.md 09.12 kl. 14.45 og 21.30, oppgave 5): med de rettede datoene var bare 26.09 og 05.10
+# gode økter på høyvann. 27.09, 28.09-morgen og 03.10 («firing», sto før som «28.09 ca. kl. 13» på høyvann) var på
+# lavvann. Testen prøver likevel hver fast observasjon på alle tre vannstander: på høyvann koster regelen høyst én
+# stjerne, lav og middels koster ingenting (samme tall som uten regelen), og en femte stjerne krever lav eller middels
+# vannstand. Ingen fast observasjon kommer under kravet sitt selv om den hadde vært på høyvann. Det er 03.10 (krav 3)
+# som viser at regelen må være myk: med fradrag 1,0 ville den falt til 2 - 26.09 holder 4 også da. Regelen selv er
+# uendret (endres ikke uten Theodor); at grunnlaget nå er tynnere, står i CLAUDE.md under «Lokalkunnskap».
 import rating  # noqa: E402
 sp8 = backtest.prepare_spot("unstad", backtest.load_spots(), json.loads(backtest.EXPOSURE_BASELINE.read_text(encoding="utf-8")), {}, {})
 assert sp8["local_rules"]["tide_prefer"] == ["lav", "middels"] and sp8["local_rules"]["tide_penalty_high"] == 0.5
@@ -153,8 +155,8 @@ for c8 in (c for c in backtest.fixed_cases() if c["spot"] == "unstad"):
         assert st8["høy"] >= 4 and rating.rate(dict(c8["hour"], tide={"state": "høy"}), hard8)["stars"] >= 4, st8
     if rating.rate(dict(c8["hour"], tide={"state": "høy"}), hard8)["stars"] < c8["expect"]["stars_min"]:
         under_hard8.append(c8["id"])
-assert under_hard8 and all(i.startswith("unstad_2809") for i in under_hard8), under_hard8
-print(f"8: Unstads tidevannsregel er myk - høyvann koster høyst én stjerne og ingen fast observasjon faller under kravet (med fradrag 1,0 ville {len(under_hard8)} timer 28.09 falt) OK")
+assert under_hard8 and all(i.startswith("unstad_0310") for i in under_hard8), under_hard8
+print(f"8: Unstads tidevannsregel er myk - høyvann koster høyst én stjerne og ingen fast observasjon faller under kravet (med fradrag 1,0 ville {len(under_hard8)} timer 03.10 falt) OK")
 # 9: S52 a (svar.md 27.11.2026 kl. 10.25) - nye inndata-bilder skrives komprimert, og testlaben leser begge slag.
 # Vilkåret: en komprimert fil gir NØYAKTIG de samme dataene som den ukomprimerte. Samme bilde skrives på begge
 # måter (den gamle skrivelinja og backtest_inputs.main()), begge leses med load_inputs_archive(), og hele strukturen
@@ -328,4 +330,47 @@ with _tmp9.TemporaryDirectory() as _d9:
     assert not backtest_inputs.has_day(_d9 / "tom", fc9["generated"]) and not backtest_inputs.has_day(_d9 / "komp", "2026-10-15T03:00:00+00:00")
 print(f"9: komprimert inndata-bilde gir nøyaktig de samme dataene som ukomprimert ({n_timer9} timer, hele strukturen) og samme rate()-svar "
       f"({n_rate9} timer); begge slag leses, dobbel fil telles én gang, ødelagt fil hoppes over med advarsel, tom mappe gir tomt arkiv OK")
+# 10: treffrapporten (svar.md 09.12.2026 kl. 21.30, oppgave 4) - en rapport, ikke en test som kan feile på dårlige treff.
+# Selvtesten her sjekker bare at skriptet virker: tellereglene på syntetiske tall, at en manglende time er «mangler»
+# (aldri 0) og ikke telles, at en modellrad (fasit false) aldri telles, og at hele fasiten for Unstad lar seg rate.
+import tempfile as _tf10  # noqa: E402
+import treffrapport  # noqa: E402
+assert treffrapport.stjerner_treff(3, {"min": 4, "max": 5}) == (False, True)
+assert treffrapport.stjerner_treff(2, {"min": 4, "max": 5}) == (False, False)
+assert treffrapport.stjerner_treff(0, {"min": 1, "max": None}) == (False, True) and treffrapport.stjerner_treff(5, {"min": 1, "max": None}) == (True, True)
+assert treffrapport.stjerner_treff(None, {"min": 1, "max": 1}) == (None, None) and treffrapport.stjerner_treff(3, None) == (None, None)
+assert treffrapport.hoyde_treff(2.2, {"min": 2.4, "max": 2.4, "ca": True}) == (True, -0.2)
+assert treffrapport.hoyde_treff(1.2, {"min": 1.3, "max": 1.8, "ca": False}) == (False, -0.1)
+assert treffrapport.hoyde_treff(1.5, None) == (None, None)
+with _tf10.TemporaryDirectory() as _d10:
+    _t10 = {"bw_height": 0.9, "bw_dir": 294.8, "bw_period": 12.0, "swell_offshore": 2.0, "height_offshore": 2.0, "dir_offshore": 290,
+            "period": 12.0, "wind_speed": 3.0, "wind_dir": 120.0}
+    (Path(_d10) / "unstad.json").write_text(json.dumps({"observasjoner": [
+        {"id": "a", "dato": "2026-01-01", "sagt": "x", "timer": ["2026-01-01T10:00Z", "2026-01-01T11:00Z"], "stjerner": {"min": 0, "max": 5}, "hoyde_m": None, "fasit": True},
+        {"id": "ref", "dato": "2026-01-01", "sagt": "modell", "timer": ["2026-01-01T10:00Z"], "stjerner": {"min": 0, "max": 5}, "hoyde_m": None, "fasit": False}]}))
+    (Path(_d10) / "unstad_timer.json").write_text(json.dumps({"timer": {"2026-01-01T10:00Z": {"inndata": _t10, "app_den_gang": {"stars": 2}}, "2026-01-01T11:00Z": None}}))
+    _r10 = treffrapport.vurder("unstad", obs_dir=_d10, spot=sp8)
+    _n10 = treffrapport.oppsummer(_r10)
+    assert _r10[0]["timer"][1]["mangler"] is True and _n10["mangler"] == 1
+    assert _n10["timer_stjerner"] == 1 and _n10["eksakt"] == 1 and _n10["den_gang_timer"] == 1   # modellraden telles ikke
+    assert "| ref (modell, aldri fasit) |" in treffrapport.rapport(_r10)
+_rader10 = treffrapport.vurder("unstad")
+_n10 = treffrapport.oppsummer(_rader10)
+assert len(_rader10) == len(json.loads((backtest.ROOT / "data" / "observasjoner" / "unstad.json").read_text(encoding="utf-8"))["observasjoner"])
+assert _n10["timer_stjerner"] > 0 and 0 <= _n10["eksakt"] <= _n10["pm1"] <= _n10["timer_stjerner"]
+# 10.2 (R1, svar.md 09.12 kl. 21.40): fasit for alle spots med observasjoner og fasit-regler (Farstadsanden: Magnus og Nordneset).
+# Vilkår med ukjent verdi er aldri oppfylt, «i» tåler sektorer over nord, og en time med egen observasjon prøves ikke mot reglene.
+_felt10 = {"svellretning_ute": 340, "tidevann": None, "energi_svell_kj": 2500, "vindtype": "offshore", "yr_hoyde_m": None}
+assert treffrapport.regel_slar_til({"alle": [{"felt": "svellretning_ute", "op": "i", "verdi": [330, 358]}]}, _felt10)
+assert treffrapport.regel_slar_til({"alle": [{"felt": "svellretning_ute", "op": "i", "verdi": [350, 10]}]}, dict(_felt10, svellretning_ute=5))
+assert not treffrapport.regel_slar_til({"minst_en": [{"felt": "tidevann", "op": "==", "verdi": "høy"}, {"felt": "yr_hoyde_m", "op": "<", "verdi": 3.0}]}, _felt10)
+assert treffrapport.regel_slar_til({"minst_en": [{"felt": "tidevann", "op": "==", "verdi": "høy"}, {"felt": "energi_svell_kj", "op": "<", "verdi": 3000}]}, _felt10)
+assert treffrapport.fasit_spots() == ["breivikeidet", "farstadsanden", "grotfjord", "lenangsoyra", "russelv", "unstad"]
+_far10 = treffrapport.vurder_regler("farstadsanden")
+assert [rr["regel"]["id"] for rr in _far10] == ["nordneset", "magnus-bomtur", "magnus-bra"] and all(rr["provd"] > 100 for rr in _far10)
+assert not any(h["t"] == "2026-10-15T15:00Z" for rr in _far10 for h in rr["timer"])     # observasjonen 15.10 slår regelen
+_alle10 = {sid: (treffrapport.vurder(sid), treffrapport.vurder_regler(sid)) for sid in ("grotfjord", "breivikeidet")}
+assert "## grotfjord" in treffrapport.rapport_alle(_alle10) and "rekonstruert (ikke telt)" in treffrapport.rapport_alle(_alle10)
+print(f"10: treffrapporten - telleregler, «mangler», modellrad og fasit-regler OK; Unstad i dag: eksakt {_n10['eksakt']}/{_n10['timer_stjerner']}, "
+      f"±1 {_n10['pm1']}/{_n10['timer_stjerner']}, høyde {_n10['hoyde']}/{_n10['timer_hoyde']} (rapport, ikke krav)")
 print("Alle tester ok")

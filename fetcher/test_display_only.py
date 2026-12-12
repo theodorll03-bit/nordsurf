@@ -91,9 +91,13 @@ EXPECTED = {
     # KREVER THEODORS JA (merge av fiks/fem-stjerner = ja), se STATUS.md
     # 10.11.2026 (Theodors ja til Unstads myke tidevannsregel, T2c): en femte stjerne krever nå lav eller middels vannstand.
     # Rekonstruksjonen har ikke tidevann, og økta var på høyvann, så unstad_2609 er tilbake på 4 - det Theodor observerte.
-    "grotfjord_2609": (0, 0.0), "lenangsoyra_2609": (0, 0.0), "unstad_2609": (4, 2.42), "unstad_2709_06": (3, 1.48),
-    "unstad_2709_07": (3, 1.34), "unstad_2709_08": (4, 1.49), "unstad_2809_12": (3, 1.21), "unstad_2809_13": (3, 1.17),
-    "unstad_2809_14": (3, 1.15), "unstad_2809_15": (3, 1.11), "farstadsanden_338": (0, 1.28),
+    "grotfjord_2609": (0, 0.0), "lenangsoyra_2609": (0, 0.0), "unstad_2609": (4, 2.42),
+    # 09.12.2026 (svar.md 09.12 kl. 14.45 og 21.30, oppgave 5): rettede datoer, ekte varseltimer fra git-historikken
+    # (data/observasjoner/unstad_timer.json). 27.09 er nå kl. 06-08Z (var 04-06Z rekonstruert), og «28.09 kl. 12-15»
+    # er 03.10 kl. 09-12Z. Ratingkoden er uendret - bare inndataene til sakene er byttet.
+    "unstad_2709_06": (3, 1.48), "unstad_2709_07": (3, 1.35), "unstad_2709_08": (3, 1.26),
+    "unstad_0310_09": (3, 1.23), "unstad_0310_10": (3, 1.24), "unstad_0310_11": (3, 1.26), "unstad_0310_12": (3, 1.23),
+    "farstadsanden_338": (0, 1.28),
 }
 diff = {k: (rows.get(k), v) for k, v in EXPECTED.items() if rows.get(k) is None or rows[k][0] != v[0] or abs((rows[k][1] or 0) - v[1]) > 0.005}
 assert not diff, f"stjerner/surfehøyde har endret seg for faste observasjoner: {diff}"

@@ -1,0 +1,103 @@
+{
+  "_om": "Fasiten for Breivikeidet som data (R1 i svar.md 09.12.2026 kl. 21.40, samme format som unstad.json). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Størrelser står bare der de er sagt (svar.md 09.12 kl. 21.30: ikke spør, bruk bare de som er sagt). stjerner: {min, max}, max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. «Helt flatt» er 0 m og 0 stjerner; «ikke surfbart» og «bomtur» er 0-1 stjerner (appens ord: 0 Flatt, 1 Dårlig). Grunnlag: CLAUDE.md «Faste observasjoner» og svar.md 22.11 kl. 12.20, 23.11 og 26.11.2026 kl. 13.10. Leses av fetcher/treffrapport.py.",
+  "spot": "breivikeidet",
+  "observasjoner": [
+    {
+      "id": "2026-11-17",
+      "dato": "2026-11-17",
+      "tidsvindu_utc": {
+        "fra": "2026-11-17T08:00Z",
+        "til": "2026-11-17T09:59Z",
+        "hva": "i vannet"
+      },
+      "timer": [
+        "2026-11-17T08:00Z",
+        "2026-11-17T09:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon, i vannet)",
+      "sagt": "Hoftehøyt og rent på sandbanken, bratte bølger, middels kraft, vindstille. Hodehøye sett ca. kl. 09.30-09.50Z. «Minst 2» (Theodor 23.11).",
+      "storrelse_sagt": "hoftehøyt (surfehøyde 0,5-0,9 m i CLAUDE.md)",
+      "hoyde_m": {
+        "min": 0.5,
+        "max": 0.9,
+        "ca": false
+      },
+      "stjerner": {
+        "min": 2,
+        "max": null
+      },
+      "usikkerhet": "Liten. Tid og sted er Theodors egne. Timene er fra varselet 16.11 kl. 18Z (test 34).",
+      "fasit": true,
+      "fast_observasjon": true
+    },
+    {
+      "id": "2026-11-22",
+      "dato": "2026-11-22",
+      "tidsvindu_utc": {
+        "fra": "2026-11-22T08:00Z",
+        "til": "2026-11-22T10:30Z",
+        "hva": "i vannet"
+      },
+      "timer": [
+        "2026-11-22T08:00Z",
+        "2026-11-22T09:00Z",
+        "2026-11-22T10:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon, i vannet 08.00-10.30Z)",
+      "sagt": "«Litt samme som tirsdag. Rene fine bølger. Litt mindre kanskje. Og definitivt best på laveste vann.» «Minst 2» (Theodor 23.11).",
+      "storrelse_sagt": "litt mindre enn 17.11 (surfehøyde 0,4-0,8 m i CLAUDE.md)",
+      "hoyde_m": {
+        "min": 0.4,
+        "max": 0.8,
+        "ca": false
+      },
+      "stjerner": {
+        "min": 2,
+        "max": null
+      },
+      "usikkerhet": "Liten. Kravet «minst 2» gjelder kl. 08Z og 09Z i CLAUDE.md; test 36 krever det også kl. 10Z. Timene er fra varselet 21.11 kl. 11Z (test 36).",
+      "fasit": true,
+      "fast_observasjon": true
+    },
+    {
+      "id": "2026-11-26-08",
+      "dato": "2026-11-26",
+      "timer": [
+        "2026-11-26T08:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon, fra stranda 08.13Z: «Ganske flatt.»)",
+      "sagt": "Ikke surfbart før 10-10.30 norsk tid pga. lavvann. Høyst 1 poeng, mål 0.",
+      "storrelse_sagt": null,
+      "hoyde_m": null,
+      "stjerner": {
+        "min": 0,
+        "max": 1
+      },
+      "usikkerhet": "Liten. Timen er fra varselet 25.11 kl. 23Z (test 46).",
+      "fasit": true,
+      "fast_observasjon": true
+    },
+    {
+      "id": "2026-11-26-10",
+      "dato": "2026-11-26",
+      "timer": [
+        "2026-11-26T10:00Z"
+      ],
+      "kilde": "Theodor (fast observasjon)",
+      "sagt": "«Litt dårligere enn de to andre gangene.» «Mellom 1 og 2 stjerner i dag. Var noen sets som var 2 stjerner.»",
+      "storrelse_sagt": "litt dårligere enn 17. og 22.11 (surfehøyde 0,4-0,8 m i CLAUDE.md)",
+      "hoyde_m": {
+        "min": 0.4,
+        "max": 0.8,
+        "ca": false
+      },
+      "stjerner": {
+        "min": 1,
+        "max": 2
+      },
+      "usikkerhet": "Liten. Kl. 09Z er overgangen og har ikke krav. Timen er fra varselet 25.11 kl. 23Z (test 46).",
+      "fasit": true,
+      "fast_observasjon": true
+    }
+  ]
+}

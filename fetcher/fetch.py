@@ -1094,7 +1094,7 @@ WW3_ENABLED = os.environ.get("NORDSURF_WW3", "1") != "0"
 WW3_DISAGREE_RATIO = 1.5   # høyde: mer enn 1,5× den ene eller andre veien ...
 WW3_MIN_HEIGHT = 0.5       # ... og bare når minst én av høydene er over 0,5 m (ellers støy)
 WW3_DISAGREE_DEG = 30      # retning: mer enn 30 grader
-WW3_BUDGET_S = 120         # samlet frist for hele annenmeningen (CLAUDE.md: ingenting uten tidsgrense)
+WW3_BUDGET_S = 240         # samlet frist for annenmening + lagring, 27 spots × ett kall (CLAUDE.md: ingenting uten tidsgrense)
 WW3_LABEL = "WW3 4 km (annenmening, ikke kilde)"
 
 
@@ -1146,41 +1146,36 @@ def ww3_compare(hours, ww3_hours):
     return ("uenig" if bad_any > n / 2 else "ok"), "; ".join(parts).replace(".", ",")
 
 
-def ww3_second_opinion(spots, budget_s=WW3_BUDGET_S):
-    """Henter WW3 ved hvert havpunkt for de neste 48 timene (siste fil i
-    ww3_4km_latest_files, indeks slått opp i tidsaksen - se ww3_archive.py)
-    og legger én rad per spot i kilderapporten. Samlet frist budget_s:
-    spots som ikke rekkes får raden "tom"/"tidsgrense nådd". Feiler stille
-    med en feil-rad - varselet er allerede skrevet når dette kjører."""
+def ww3_second_opinion(spots, budget_s=WW3_BUDGET_S, store_skip=()):
+    """Henter WW3 ved hvert havpunkt fra siste fil i ww3_4km_latest_files
+    (indeks slått opp i tidsaksen - se ww3_archive.py), LAGRER alle feltene
+    66 timer fram i data/ww3/runs/ (oppgave 3, Theodors ja 09.12.2026 - en
+    fil per WW3-utstedelse, se ww3_archive.store_latest) og legger én rad per
+    spot i kilderapporten. Spots i `store_skip` (status «hemmelig») hentes
+    ikke og lagres ikke (git-repoet er offentlig). Samlet frist
+    budget_s: spots som ikke rekkes får raden "tom"/"tidsgrense nådd".
+    Feiler ALDRI videre - varselet er allerede skrevet når dette kjører, og en
+    WW3-feil skal aldri stoppe det (én linje i loggen og en feil-rad)."""
     if not WW3_ENABLED:
         return
     import time as _time
-    t_start = _time.monotonic()
+    deadline = _time.monotonic() + budget_s
     try:
         import ww3_archive as wa
-        url, t0 = wa.latest_file()
-        axis = wa.time_axis(url)
-        k0 = wa.index_of(axis, t0)
-        if k0 is None:
-            raise RuntimeError("utstedelsestiden finnes ikke i tidsaksen")
-        pts = wa.load_points()   # bare mellomlagrede punkter her - nye spots søkes i backtest-workflowen (ensure_points), ikke i varselkjøringen
+        stored = [s for s in spots if s["id"] not in store_skip]
+        url, t0, hours_by_spot, notes = wa.store_latest(stored, deadline)
+        note = dict(notes)
+        print(f"  WW3 {t0:%Y-%m-%dT%H}Z: {len(hours_by_spot)} spots lagret/lest, {len(notes)} uten tall")
         for s in spots:
-            if _time.monotonic() - t_start > budget_s:
-                REPORT.append((s["name"], WW3_LABEL, "tom", f"tidsgrense nådd ({budget_s} s samlet)"))
+            w = hours_by_spot.get(s["id"])
+            if w is None:
+                why = note.get(s["id"], "ikke hentet (hemmelig)" if s["id"] in store_skip else "mangler")
+                REPORT.append((s["name"], WW3_LABEL, "feil" if why.startswith("feil") else "tom", why))
                 continue
-            p = pts.get(s["id"])
-            if not p:
-                REPORT.append((s["name"], WW3_LABEL, "tom", "ingen WW3-punkt i data/ww3/points.json (kjør testlab-workflowen)"))
-                continue
-            try:
-                k1 = min(k0 + wa.HOURS_AHEAD - 1, len(axis) - 1)
-                rows = wa.fetch_point_hours(url, p["i"], p["j"], k0, k1)
-                ww3_hours = {wa.hour_key(axis[k0 + k]): rows[k] for k in range(len(rows))}
-                res = ww3_compare(s["hours"], ww3_hours)
-                REPORT.append((s["name"], WW3_LABEL, *res) if res else (s["name"], WW3_LABEL, "tom", "ingen felles timer med GFS-svell"))
-            except Exception as e:
-                REPORT.append((s["name"], WW3_LABEL, "feil", str(e)[:120]))
-    except Exception as e:
+            res = ww3_compare(s["hours"], w)
+            REPORT.append((s["name"], WW3_LABEL, *res) if res else (s["name"], WW3_LABEL, "tom", "ingen felles timer med GFS-svell"))
+    except Exception as e:  # noqa: BLE001 - WW3 er annenmening og lager, aldri en grunn til å stoppe varselet
+        print(f"  WW3 feilet (varselet går videre): {str(e)[:160]}")
         REPORT.append(("alle", WW3_LABEL, "feil", str(e)[:120]))
 
 
@@ -1267,7 +1262,8 @@ def finish(ctx, spots):
     EXPOSURE_LEARNED.parent.mkdir(parents=True, exist_ok=True)
     EXPOSURE_LEARNED.write_text(json.dumps(ctx["exposure_learned_data"], ensure_ascii=False, indent=1), encoding="utf-8")
     notify.run(forecast, now)
-    ww3_second_opinion(spots)   # annenmening i kilderapporten, aldri i tallene
+    # annenmening i kilderapporten og WW3-lager i data/ww3/runs/, aldri i tallene
+    ww3_second_opinion(spots, store_skip={s["id"] for s in ctx["enabled"] if s.get("status") == HEMMELIG})
     # ROADMAP oppgave G: helsesjekk til slutt (alt over er skrevet uansett -
     # et halvdårlig varsel er bedre enn ingen), ett driftsvarsel per problem.
     for problem in health_check(spots):

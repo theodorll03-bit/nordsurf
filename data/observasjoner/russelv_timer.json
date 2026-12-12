@@ -1,0 +1,46 @@
+{
+ "_om": "Varseltimene for fasiten i russelv.json: inndataene (samme felt som data/backtest/inputs) fra siste lagrede kjøring med generert tid <= timen, så fetcher/treffrapport.py kan rate dem med dagens kode uten nett. null = ingen lagret kjøring dekker timen (mangler, aldri 0). app_den_gang = det appen viste fra den kjøringen, der det er lagret. bruk: observasjon og/eller regel (regeltimene er alle lyse timer med høyst 24 t ledetid). Kilder ved lik kjøretid: varsel-artifact/publisert varsel, git-historikk, testens timer, inndata-arkivet. Git-kjøringer før 27.09 kl. 12Z: bw_dir + 180, og sekundærsvell 0/0 satt til None (se omregnet). Bygget 10.12.2026 (R1, svar.md 09.12 kl. 21.40).",
+ "timer": {
+  "2026-11-16T09:00Z": null,
+  "2026-11-16T10:00Z": null,
+  "2026-11-16T11:00Z": {
+   "kilde": "publisert varsel 16.11 kl. 11Z (privat/kontor/observasjoner/russelv-publisert-2026-11-16.json, test 29 og 31)",
+   "kjoring": "2026-11-16T11:00Z",
+   "ledetid_t": 0.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "bw_height": 0.25666666666666665,
+    "bw_dir": 6.0,
+    "bw_period": 4.433333333333334,
+    "bw_height_max": 0.4876666666666666,
+    "bw_interpolated": true,
+    "swell_offshore": 2.42,
+    "height_offshore": 2.3,
+    "dir_offshore": 20,
+    "period": 7.9,
+    "swell_model": "standard",
+    "secondary_swell_height": 0.38,
+    "secondary_swell_dir": 267,
+    "secondary_swell_period": 8.4,
+    "wind_speed": 4.6,
+    "wind_dir": 106.0,
+    "gust": 7.1,
+    "wind_source": "metno",
+    "tide": {
+     "level": 0.06,
+     "state": "lav",
+     "rising": true
+    },
+    "light": "dag",
+    "daylight": true,
+    "swell_despiked": null
+   }
+  }
+ }
+}

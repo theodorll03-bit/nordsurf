@@ -212,6 +212,7 @@ jobs:
           git add -A data/forecast_archive 2>/dev/null || true
           git add data/forecast_accuracy.json 2>/dev/null || true
           git add -A data/backtest/inputs 2>/dev/null || true
+          git add -A data/ww3/runs 2>/dev/null || true   # oppgave 3 (09.12.2026): WW3 alle partisjoner, én .json.gz per utstedelse
           git diff --cached --quiet || git commit -m "Nytt varsel (læringsdata)"
           git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push
@@ -295,6 +296,7 @@ jobs:
           git add -A data/forecast_archive 2>/dev/null || true
           git add data/forecast_accuracy.json 2>/dev/null || true
           git add -A data/backtest/inputs 2>/dev/null || true
+          git add -A data/ww3/runs 2>/dev/null || true   # oppgave 3 (09.12.2026): WW3 alle partisjoner, én .json.gz per utstedelse
           git diff --cached --quiet || git commit -m "Nytt varsel (læringsdata)"
           git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push
