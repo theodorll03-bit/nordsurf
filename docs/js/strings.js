@@ -148,6 +148,7 @@
       // dårlig dag (under 2 poeng) med en bedre dag senere: overskriften gir råd (designrevisjonen fase 3 punkt 5,
       // ordlyden fra planen: «Lite å hente i morgen. Tromvik er best, onsdag.»)
       lite: (dag) => `Lite å hente ${dag}.`, bestSpot: (spot, dag) => `${spot} er best, ${dag}.`,
+      bestDag: (dag) => `Best ${dag}.`,   // samme råd uten spotnavn, over bildet på PC (S67 c, svar.md 09.12.2026 kl. 14.25)
       morkt: (dag) => `Mørkt ${dag}.`,
       manglerDag: (dag) => `Mangler data ${dag}.`,
       best: (a, b) => `Best kl. ${a}–${b}.`,
@@ -226,6 +227,8 @@
 
     web: {
       morketid: "Mørketid",                      // temaknappen i toppen (SPEC §6C punkt 1)
+      // Theodors egne bilder (designfase 5, svar.md 09.12.2026 kl. 11.10 og 11.35): aldri ved et spotnavn
+      fotoTheodor: "Foto: Theodor Lund",
       lagreFav: "Lagre som favoritt", fjernFav: "Fjern fra favoritter",
       neste7: "Neste 7 dager", usikre: "Dag 4–7 er usikre",
       uke2: "Uke 2 · usikker",                   // etiketten foran dag 8 og utover på spotsiden (designrevisjonen 21.11.2026)
