@@ -587,7 +587,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                 svake = ("paland", "side", "retning", "skra", "pa_under", "side_under", "retn_under", "skra_under", "pa_lavkast", "pa_kast_under", "side_kast_under", "retn_kast_under", "skra_kast_under")
                 assert all(sf[k] == [sf["flatt"], None, None, None] for k in svake), f"svak vind uten poengtap skal hete «{sf['flatt']}» fra alle retninger: { {k: sf[k] for k in svake} }"
                 assert sf["side_smaa"] == [sf["smatt"], sf["smatt_fork"], None, None] and sf["pa_smaa"] == [sf["smatt"], sf["smatt_fork"], None, None], f"fra 0,3 m skal ordet være «{sf['smatt']}» også i side- og pålandsvind: {sf}"
-                # grensa er 8 m/s effektiv vind med kast (S26 b, som fysikk-kontrolløren): 8,0 m/s, 6 m/s med kast 14 (teller som 8,0),
+                # grensa er 8 m/s effektiv vind med kast (S26 b, som fysikk-kontrolløren): 8,0 m/s, 6 m/s med kast 14 (teller som 9,1 med kastgulvet fra 09.12),
                 # 6,5 med kast 11,5 (8,0) og 7,9 med kast 12 (9,1, Horseid- og Bunes-typen 22.11) er ikke svak. Da står «Blåst ut» med tallet
                 # og setningen. Fralandsvind på 8 m/s, også med kast 14, er fortsatt svak (grensa der er 12 m/s med kast).
                 sterke = ("pa_atte", "side_atte", "skra_atte", "pa_kast", "pa_kast12", "side_kast")

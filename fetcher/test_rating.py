@@ -170,7 +170,9 @@ c3 = rate({**base09, "period": 16, "wind_speed": 4, "wind_dir": 300}, G)
 show("6.3a: 0,9m/16s, 4 m/s onshore, uten kast", c3); assert c3["stars"] == 4
 
 c4 = rate({**base09, "period": 16, "wind_speed": 4, "wind_dir": 300, "gust": 12}, G)
-show("6.3b: 0,9m/16s, 4 m/s onshore, kast 12 (eff. 6,0 - kast teller høyst 2 m/s, Theodor 15.10)", c4); assert c4["stars"] == 3
+# 09.12.2026 (svar.md kl. 11.45, kastgulvet): kast 12 er tre ganger middelvinden, så vinden teller som 0,65 × 12 = 7,8
+# (før 6,0: kastene la til høyst 2 m/s). Pålandskurven tar da 1,9 i stedet for 0,7.
+show("6.3b: 0,9m/16s, 4 m/s onshore, kast 12 (eff. 7,8 - kastgulvet 0,65 × kast, svar.md 09.12)", c4); assert c4["stars"] == 2
 
 c5 = rate({**base09, "period": 8, "wind_speed": 1, "wind_dir": 120}, G)
 show("6.4: 0,9m/8s, 1 m/s", c5)
@@ -820,7 +822,7 @@ assert blown_line(wind_speed=7.9, wind_dir=301) == SVAK               # rett und
 assert blown_line(wind_speed=8.0, wind_dir=301) == STERK              # på grensa
 assert blown_line(wind_speed=7.9, wind_dir=301, gust=6) == SVAK       # kast under middelvinden teller ikke
 # S26 b: kastene teller med for pålandsvind også (før: 8 m/s middelvind uten kast)
-assert blown_line(wind_speed=7.9, wind_dir=301, gust=20) == STERK     # teller som 9,9
+assert blown_line(wind_speed=7.9, wind_dir=301, gust=20) == STERK     # teller som 13,0 (kastgulvet 0,65 × 20, 09.12)
 assert blown_line(wind_speed=7.9, wind_dir=301, gust=12) == STERK     # Horseid-typen 22.11: 7,9 m/s med kast 12 teller som 9,1
 assert blown_line(wind_speed=7.0, wind_dir=301, gust=10.3) == SVAK    # teller som 7,99: rett under
 assert blown_line(wind_speed=6.5, wind_dir=301, gust=11.5) == STERK   # teller som nøyaktig 8,0 (6,5 + 0,3 * 5): på grensa
@@ -2501,10 +2503,11 @@ for _k in [k for k in H38 if k[:5] in ("12-05", "12-06", "12-07")]:
 # 3.12: svak modellvind (2,9-7,8 m/s). Det er krapp sjø ved stranda (1,29-1,5 m med 5,4-7,8 s) som tar dagen: 0 kl. 08Z
 # (tidevannet tok resten), 1 kl. 09-13Z, ordet «Stormsjø». Uten krapp sjø-regelen hadde 10-13Z fortsatt 3 poeng.
 _t3 = [k for k in H38 if k.startswith("12-03")]
-assert [r38[k]["stars"] for k in _t3] == [0, 1, 1, 1, 1, 1], [r38[k]["stars"] for k in _t3]
+# 09.12.2026 (kastgulvet, svar.md kl. 11.45): kl. 09Z går fra 1 til 0, mot målet for dagen (høyst 1, mål 0).
+assert [r38[k]["stars"] for k in _t3] == [0, 0, 1, 1, 1, 1], [r38[k]["stars"] for k in _t3]
 assert all(r38[k].get("krapp_sjo") and r38[k]["sources_disagree"] for k in _t3)
 assert [rate(dict(H38[k]), _uten_krapp38)["stars"] for k in _t3[2:]] == [3, 3, 3, 3]
-assert [r38[k]["low_reason"] for k in _t3] == ["stormsjo"] * 6, [r38[k]["low_reason"] for k in _t3]
+assert [r38[k]["low_reason"] for k in _t3] == ["stormsjo", "blown_out"] + ["stormsjo"] * 4, [r38[k]["low_reason"] for k in _t3]   # 09Z: vinden tar den (kastgulvet)
 _lin38 = r38["12-03T10"]["breakdown"]
 assert "Krapp sjø ved stranda: BarentsWatch 1,4 m med 6,3 s toppperiode (minst 1,0 m under 8 s gir høyst 1 poeng her)" in _lin38, _lin38
 assert _lin38.index("Krapp sjø ved stranda: BarentsWatch 1,4 m med 6,3 s toppperiode (minst 1,0 m under 8 s gir høyst 1 poeng her)") + 1 == \
@@ -3937,5 +3940,59 @@ for d535 in (290.0, 280.0, 250.0):
             assert len(_el53.exposure_pairs_for_run([t535], "r53", sp535)) == 1, (d535, bw535, sp535["surf_factor_source"])
 print(f"53: S66 b′ - Unstad 10.12 kl. 11-12Z gir {r53[0]['stars']} og {r53[1]['stars']} (før 0 og 0, «Flatt»), faktoren 1,0 for alle andre, "
       f"{n53} syntetiske timer aldri lavere - OK")
+
+# 54 (svar.md 09.12.2026 kl. 11.45, Theodor: «Ja, lag det»): kastene setter et gulv for vinden, effektiv vind er aldri
+# under GUST_FLOOR_FACTOR × kastene. Farstadsanden 10.12 kl. 14Z i varselet fra 9.12 kl. 08Z, med vinden fra kjøringa
+# Theodor så (4 m/s fra 260°, kast 18; resten av varselet 9-17 m/s pålands med kast 19-27): før «3 Bra», nå høyst 1.
+import rating as _r54
+H54 = json.loads(r'''{"t": "2026-12-10T14:00Z", "height_offshore": 6.3, "height_spot_model": 5.7, "swell_offshore": 4.42, "swell_model": "standard", "secondary_swell_height": 0.96, "secondary_swell_dir": 283, "secondary_swell_period": 8.15, "bw_height": 3.4466666666666663, "bw_dir": 305.6666666666667, "bw_period": 11.533333333333333, "bw_interpolated": true, "bw_period_real_max_3h": 12.2, "bw_height_max": 6.548666666666666, "bw_source": null, "bw_dir_raw": 125.66666666666667, "bw_height_near": 1.79, "dir_offshore": 326, "dir_spot": 326.0, "turn": 0.0, "period": 11.0, "swell_peak_period": 13.5, "swell_despiked": null, "total_model": "gfs", "total_height_offshore": 5.24, "total_dir_offshore": 336, "total_period_offshore": 13.25, "wind_wave_height_offshore": 5.24, "wind_wave_dir_offshore": 333, "wind_wave_period_offshore": 13.25, "water_temp": 8.8, "wind_speed": 4.0, "wind_dir": 260.0, "gust": 18.0, "air_temp": 5.7, "wind_interpolated": false, "wind_source": "metno", "light": "skumring", "daylight": true, "tide": {"level": 0.36, "state": "middels", "rising": false, "cm": 129}, "day": 2}''')
+F54 = dict(spots["farstadsanden"], transfer=0.6, surf_factor=1.0, surf_factor_source="standard")
+assert 0.55 <= _r54.GUST_FLOOR_FACTOR <= 0.65, _r54.GUST_FLOOR_FACTOR
+r54 = rate(dict(H54), F54)
+assert r54["stars"] <= 1, r54["stars"]
+assert any("teller som 11,7, kastene er sterke" in l for l in r54["breakdown"]), [l for l in r54["breakdown"] if l.startswith("Vind")]
+_g54 = _r54.GUST_FLOOR_FACTOR
+try:
+    _r54.GUST_FLOOR_FACTOR = 0.0
+    assert rate(dict(H54), F54)["stars"] == 3   # uten gulvet: hullet i middelvinden ga «3 Bra»
+finally:
+    _r54.GUST_FLOOR_FACTOR = _g54
+# 54.1 gulvet endrer ingenting når kastene er høyst dobbel middelvind og høyst (middelvind + 2) / 0,65, og aldri når vind
+# og kast er lave
+for v54 in (0.5, 1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 10.0, 14.0):
+    for g54 in (v54, v54 * 1.2, v54 * 1.5, v54 * 1.9, v54 * 2.0):
+        if g54 > (v54 + 2.0) / _r54.GUST_FLOOR_FACTOR:
+            continue
+        assert abs(_r54.effective_wind(v54, g54) - (v54 + min(2.0, 0.3 * (g54 - v54)))) < 1e-9, (v54, g54)
+for v54 in (0.0, 1.0, 2.0, 3.0):
+    for g54 in (4.0, 5.0, 6.0, 7.0):
+        e54 = _r54.effective_wind(v54, g54)
+        for kind54 in ("side", "sideonshore"):
+            assert _r54.wind_curve_penalty(e54, kind54) == 0, (v54, g54, kind54, e54)   # under 6 m/s: gratis som før
+assert _r54.effective_wind(None, 18.0) is None and _r54.effective_wind(4.0, None) == 4.0
+# 54.2 Breivikeidet leser middelvinden (wind_local uten gusts): uendret med og uten gulvet
+B54 = spots["breivikeidet"]
+assert not (B54.get("wind_local") or {}).get("gusts")
+for v54, g54 in ((4.0, 18.0), (7.0, 16.0), (9.0, 22.0)):
+    assert _r54._wind_eff(v54, g54, B54) == v54
+# 54.3 Unstad: fralandsvind under 14 m/s middelvind tar ingenting, uansett kast
+U54 = spots["unstad"]
+for v54, g54 in ((4.0, 18.0), (8.0, 22.0), (13.0, 26.0)):
+    assert _r54.wind_penalty(v54, 120.0, U54, g54, 1000.0) == 0, (v54, g54)
+# 54.3b (fysikk-kontrolløren 09.12.2026) de siste 10 gradene inn mot kantene av sektoren (70-80° og 222-232°) glir
+# straffen mot vinden rett utenfor (_offshore_edge_blend()), og den leses med gulvet. Midt i sektoren: ingenting.
+# Låst slik det er bestemt (STATUS.md 09.12): 4 m/s med kast 18 ved 228° tar 0,81 (før 0), ved 75° 0,55 (før 0).
+for d54 in (100.0, 150.0, 200.0, 215.0):
+    assert _r54.wind_penalty(4.0, d54, U54, 18.0, 1000.0) == 0, d54
+assert abs(_r54.wind_penalty(4.0, 228.0, U54, 18.0, 1000.0) - 0.81) < 0.02, _r54.wind_penalty(4.0, 228.0, U54, 18.0, 1000.0)
+assert abs(_r54.wind_penalty(4.0, 75.0, U54, 18.0, 1000.0) - 0.55) < 0.02, _r54.wind_penalty(4.0, 75.0, U54, 18.0, 1000.0)
+# 54.3c (fysikk-kontrolløren) det femte poenget krever effektiv vind under 3 m/s utenom fralands: med gulvet betyr det også
+# kast under ca. 4,6 m/s (3 / 0,65). 1 m/s med kast 4,5 er fortsatt under, 1 m/s med kast 5 ikke (før: kast opp til 7,7).
+assert _r54.effective_wind(1.0, 4.5) < _r54.FIVE_STAR_CALM_MS <= _r54.effective_wind(1.0, 5.0)
+# 54.4 samme tall i appen (effectiveWind i docs/js/app.js)
+_app54 = (Path(__file__).parent.parent / "docs" / "js" / "app.js").read_text()
+assert f"GUST_FLOOR_FACTOR = {_r54.GUST_FLOOR_FACTOR}" in _app54 and "GUST_FLOOR_FACTOR * g" in _app54
+print(f"54: kastgulvet {_r54.GUST_FLOOR_FACTOR} - Farstadsanden 10.12 kl. 14Z (4 m/s, kast 18) gir {r54['stars']} (før 3), "
+      "lav vind og lave kast uendret, Breivikeidet og Unstads fralandsvind uendret - OK")
 
 print("Alle tester ok")
