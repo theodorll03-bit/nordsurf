@@ -1713,3 +1713,77 @@ assert notify.describe({"name": "Unstad"}, _w19(dict(_t19, wind_type=None)), _no
 assert notify.describe({"name": "Unstad"}, _w19(dict(_t19)), _now19)[1] == "1,1 m (sett 1,5 m), 12 s, skrått pålands"
 assert notify.describe({"name": "Unstad"}, _w19(dict(_t19, long_sea={"swell_offshore": 2.76, "period": None})), _now19)[1].startswith("1,1 m (sett 1,5 m), 12 s"), "mangler perioden i long_sea: timens egen, aldri 0"
 print("18: inndata-bildet lagres daglig (døgnets første varsel, uten hemmelige spots, mangler lagres ikke), i samme commit som læringsdataene - OK")
+
+# 19 (oppgave 3, 09.12.2026): WW3 lagres ved hver kjøring i data/ww3/runs/ (én .json.gz per utstedelse, alle
+# partisjoner). En WW3-feil stopper aldri varselet, og en manglende verdi blir aldri 0 - verken fra fyllverdier,
+# fra en bokstavelig 0,0 eller gjennom lagring og innlesing.
+import gzip as _gz19, tempfile as _tf19, json as _js19
+import ww3_archive as _wa19
+assert _wa19.sane("phs1", 0.0) is None and _wa19.sane("hs", 0.0) is None and _wa19.sane("ff", 0.0) is None, "bokstavelig 0 m / 0 m/s er «dekker ikke», aldri flatt"
+assert _wa19.sane("pt01c1", 0.0) is None and _wa19.sane("t01", -999.0) is None and _wa19.sane("dp", 400.0) is None and _wa19.sane("dd", -999.0) is None
+assert _wa19.sane("pt01c1", 9.4) == 9.4 and _wa19.sane("dp", 0.0) == 0.0 and _wa19.sane("phs0", 0.31) == 0.31
+_r19 = _wa19.drop_empty_partitions({"hs": 2.0, "dir": 250, "dp": 255, "tp": 14.0, "t01": 9.0, "phs0": None, "pdir0": 200, "ptp0": 4.0, "pt01c0": 3.5,
+                                     "phs1": 1.8, "pdir1": 255, "ptp1": None, "pt01c1": 11.0, "ff": None, "dd": 180})
+assert _r19["pdir0"] is None and _r19["ptp0"] is None and _r19["pt01c0"] is None, "partisjon uten høyde er fraværende"
+assert _r19["phs1"] is None and _r19["pt01c1"] is None and _r19["dd"] is None and _r19["hs"] == 2.0
+_now19w = dt.datetime(2026, 12, 9, 12, tzinfo=dt.timezone.utc)
+_axis19 = [_now19w - dt.timedelta(hours=6) + dt.timedelta(hours=k) for k in range(73)]
+_calls19 = []
+def _fake_fetch19(url, i, j, a, b, variables=None, compact=False):
+    _calls19.append((i, a, b))
+    if i == 666:
+        raise RuntimeError("thredds svarte 500")
+    return [_wa19.drop_empty_partitions({v: (None if v in ("phs0", "ptp0") or k == 0 else 1.5) for v in variables}) for k in range(b - a + 1)]
+_pts19 = {"a": {"i": 1, "j": 1, "lat": 68.0, "lon": 13.0, "dist_km": 1.0}, "b": {"i": 666, "j": 1, "lat": 63.0, "lon": 7.0, "dist_km": 2.0}}
+with _tf19.TemporaryDirectory() as _d19:
+    _u, _t, _out, _notes = _wa19.store_latest([{"id": "a"}, {"id": "b"}, {"id": "c"}], float("inf"), url="u", t0=_now19w, axis=_axis19,
+                                              points=_pts19, runs_dir=_d19, fetch=_fake_fetch19)
+    assert set(_out) == {"a"} and dict(_notes)["b"].startswith("feil") and "points.json" in dict(_notes)["c"], _notes
+    assert len(_out["a"]) == 66 and _calls19[0][1:] == (6, 71), _calls19   # 66 timer fra utstedelsen, ikke fra filas start
+    _raw19 = _js19.loads(_gz19.decompress((Path(_d19) / "2026-12-09T12.json.gz").read_bytes()))
+    assert _raw19["fields"] == _wa19.RUN_VARS and _raw19["spots"]["a"]["start"] == "2026-12-09T12:00Z" and "b" not in _raw19["spots"]
+    assert all(v is None for v in _raw19["spots"]["a"]["rows"][0]), "time uten verdier lagres som null, aldri 0"
+    _back19 = _wa19.load_run(_now19w, _d19)
+    assert _back19["a"]["2026-12-09T12:00Z"]["phs1"] is None and _back19["a"]["2026-12-09T13:00Z"]["phs1"] == 1.5 and _back19["a"]["2026-12-09T13:00Z"]["phs0"] is None
+    assert 0 not in [v for row in _raw19["spots"]["a"]["rows"] for v in row]
+    # samme utstedelse igjen: lest fra lageret, bare den manglende spoten prøves på nytt
+    _calls19.clear()
+    _wa19.store_latest([{"id": "a"}, {"id": "b"}], float("inf"), url="u", t0=_now19w, axis=_axis19, points=_pts19, runs_dir=_d19, fetch=_fake_fetch19)
+    assert [c[0] for c in _calls19] == [666], _calls19
+    # fristen nådd: ingen kall, et notat i stedet for tall
+    _calls19.clear()
+    _u, _t, _out, _notes = _wa19.store_latest([{"id": "b"}], 0.0, url="u", t0=_now19w, axis=_axis19, points=_pts19, runs_dir=_d19, fetch=_fake_fetch19, clock=lambda: 1.0)
+    assert _calls19 == [] and _out == {} and _notes == [("b", "tidsgrense nådd")]
+    # fetch.ww3_second_opinion: thredds nede gir én feil-rad, ingen unntak - varselet går videre
+    _old19 = (fetch.WW3_ENABLED, _wa19.latest_file, _wa19.RUNS_DIR)
+    fetch.WW3_ENABLED, _wa19.RUNS_DIR = True, Path(_d19)
+    def _down19():
+        raise TimeoutError("Read timed out")
+    _wa19.latest_file = _down19
+    fetch.REPORT.clear()
+    fetch.ww3_second_opinion([{"id": "a", "name": "A", "hours": []}])
+    assert fetch.REPORT == [("alle", fetch.WW3_LABEL, "feil", "Read timed out")], fetch.REPORT
+    # én spot feiler, de andre får raden sin; en hemmelig spot hentes ikke og lagres ikke
+    _wa19.latest_file = lambda: ("u", _now19w)
+    _old19b = (_wa19.time_axis, _wa19.fetch_point_hours, _wa19.load_points)
+    _wa19.time_axis, _wa19.fetch_point_hours, _wa19.load_points = (lambda url: _axis19), _fake_fetch19, (lambda: dict(_pts19, h={"i": 7, "j": 1, "lat": 0, "lon": 0, "dist_km": 0}))
+    (Path(_d19) / "2026-12-09T12.json.gz").unlink()
+    _calls19.clear(); fetch.REPORT.clear()
+    fetch.ww3_second_opinion([{"id": "a", "name": "A", "hours": []}, {"id": "b", "name": "B", "hours": []}, {"id": "h", "name": "H", "hours": []}], store_skip={"h"})
+    _rows19 = {r[0]: r for r in fetch.REPORT}
+    assert _rows19["A"][2] == "tom" and _rows19["B"][2] == "feil" and _rows19["H"][3] == "ikke hentet (hemmelig)", fetch.REPORT
+    assert 7 not in [c[0] for c in _calls19] and "h" not in _wa19.load_run(_now19w, _d19)
+    # selv et uventet unntak inne i lagringen (f.eks. full disk) slipper aldri ut
+    _old19c = _wa19.write_run
+    _wa19.write_run = lambda *a, **k: (_ for _ in ()).throw(OSError("No space left on device"))
+    (Path(_d19) / "2026-12-09T12.json.gz").unlink()
+    fetch.REPORT.clear()
+    fetch.ww3_second_opinion([{"id": "a", "name": "A", "hours": []}])
+    assert fetch.REPORT == [("alle", fetch.WW3_LABEL, "feil", "No space left on device")], fetch.REPORT
+    _wa19.write_run = _old19c
+    _wa19.time_axis, _wa19.fetch_point_hours, _wa19.load_points = _old19b
+    fetch.WW3_ENABLED, _wa19.latest_file, _wa19.RUNS_DIR = _old19
+fetch.REPORT.clear()
+_wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
+assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
+print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")

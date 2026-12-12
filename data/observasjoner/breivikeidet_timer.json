@@ -1,0 +1,220 @@
+{
+ "_om": "Varseltimene for fasiten i breivikeidet.json: inndataene (samme felt som data/backtest/inputs) fra siste lagrede kjøring med generert tid <= timen, så fetcher/treffrapport.py kan rate dem med dagens kode uten nett. null = ingen lagret kjøring dekker timen (mangler, aldri 0). app_den_gang = det appen viste fra den kjøringen, der det er lagret. bruk: observasjon og/eller regel (regeltimene er alle lyse timer med høyst 24 t ledetid). Kilder ved lik kjøretid: varsel-artifact/publisert varsel, git-historikk, testens timer, inndata-arkivet. Git-kjøringer før 27.09 kl. 12Z: bw_dir + 180, og sekundærsvell 0/0 satt til None (se omregnet). Bygget 10.12.2026 (R1, svar.md 09.12 kl. 21.40).",
+ "timer": {
+  "2026-11-17T08:00Z": {
+   "kilde": "publisert varsel 16.11 kl. 18Z (test_rating.py test 34, bre_1711)",
+   "kjoring": "2026-11-16T18:00Z",
+   "ledetid_t": 14.0,
+   "app_den_gang": {
+    "stars": 0
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "height_offshore": 2.4,
+    "swell_offshore": 2.24,
+    "swell_model": "standard",
+    "bw_height": 0.43,
+    "bw_dir": 19.0,
+    "bw_period": 2.57,
+    "bw_height_max": 0.82,
+    "dir_offshore": 17,
+    "period": 7.75,
+    "wind_speed": 5.4,
+    "wind_dir": 22.0,
+    "gust": 10.5,
+    "tide": {
+     "level": 0.47,
+     "state": "middels",
+     "rising": false
+    }
+   }
+  },
+  "2026-11-17T09:00Z": {
+   "kilde": "publisert varsel 16.11 kl. 18Z (test_rating.py test 34, bre_1711)",
+   "kjoring": "2026-11-16T18:00Z",
+   "ledetid_t": 15.0,
+   "app_den_gang": {
+    "stars": 0
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "height_offshore": 2.3,
+    "swell_offshore": 2.22,
+    "swell_model": "standard",
+    "bw_height": 0.37,
+    "bw_dir": 19.0,
+    "bw_period": 2.4,
+    "bw_height_max": 0.7,
+    "dir_offshore": 17,
+    "period": 7.75,
+    "wind_speed": 4.3,
+    "wind_dir": 14.0,
+    "gust": 9.1,
+    "tide": {
+     "level": 0.23,
+     "state": "lav",
+     "rising": false
+    }
+   }
+  },
+  "2026-11-22T08:00Z": {
+   "kilde": "varselet 21.11 kl. 11Z, vannstand fra Kartverket 22.11 (test_rating.py test 36, bre_2211)",
+   "kjoring": "2026-11-21T11:00Z",
+   "ledetid_t": 21.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "height_offshore": 3.8,
+    "swell_offshore": 2.88,
+    "swell_model": "standard",
+    "bw_height": 0.36,
+    "bw_dir": 347.0,
+    "bw_period": 1.6,
+    "dir_offshore": 350,
+    "period": 7.6,
+    "wind_speed": 5.1,
+    "wind_dir": 317.0,
+    "gust": 8.9,
+    "tide": {
+     "level": 0.84,
+     "state": "høy",
+     "rising": true,
+     "cm": 247
+    }
+   }
+  },
+  "2026-11-22T09:00Z": {
+   "kilde": "varselet 21.11 kl. 11Z, vannstand fra Kartverket 22.11 (test_rating.py test 36, bre_2211)",
+   "kjoring": "2026-11-21T11:00Z",
+   "ledetid_t": 22.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "height_offshore": 3.8,
+    "swell_offshore": 2.86,
+    "swell_model": "standard",
+    "bw_height": 0.35,
+    "bw_dir": 347.0,
+    "bw_period": 1.6,
+    "dir_offshore": 351,
+    "period": 7.55,
+    "wind_speed": 5.2,
+    "wind_dir": 314.0,
+    "gust": 9.7,
+    "tide": {
+     "level": 0.97,
+     "state": "høy",
+     "rising": true,
+     "cm": 274
+    }
+   }
+  },
+  "2026-11-22T10:00Z": {
+   "kilde": "varselet 21.11 kl. 11Z, vannstand fra Kartverket 22.11 (test_rating.py test 36, bre_2211)",
+   "kjoring": "2026-11-21T11:00Z",
+   "ledetid_t": 23.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.0
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "height_offshore": 3.7,
+    "swell_offshore": 2.6,
+    "swell_model": "standard",
+    "bw_height": 0.35,
+    "bw_dir": 347.0,
+    "bw_period": 1.6,
+    "dir_offshore": 355,
+    "period": 7.5,
+    "wind_speed": 5.3,
+    "wind_dir": 319.0,
+    "gust": 9.5,
+    "tide": {
+     "level": 0.99,
+     "state": "høy",
+     "rising": false,
+     "cm": 279
+    }
+   }
+  },
+  "2026-11-26T08:00Z": {
+   "kilde": "«varsel»-artifact fra kjøring 45722872045, 25.11 kl. 23Z (test_rating.py test 46, bre_2611)",
+   "kjoring": "2026-11-25T23:00Z",
+   "ledetid_t": 9.0,
+   "app_den_gang": {
+    "stars": 2
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "height_offshore": 2.3,
+    "swell_offshore": 1.86,
+    "swell_model": "standard",
+    "bw_height": 0.12666666666666668,
+    "bw_dir": 84.0,
+    "bw_period": 2.3,
+    "bw_period_real_max_3h": 2.3,
+    "dir_offshore": 26,
+    "period": 7.45,
+    "wind_speed": 1.7,
+    "wind_dir": 95.0,
+    "gust": 2.8,
+    "tide": {
+     "level": 0.17,
+     "state": "lav",
+     "rising": true,
+     "cm": 99
+    }
+   }
+  },
+  "2026-11-26T10:00Z": {
+   "kilde": "«varsel»-artifact fra kjøring 45722872045, 25.11 kl. 23Z (test_rating.py test 46, bre_2611)",
+   "kjoring": "2026-11-25T23:00Z",
+   "ledetid_t": 11.0,
+   "app_den_gang": {
+    "stars": 2
+   },
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "height_offshore": 2.3,
+    "swell_offshore": 1.86,
+    "swell_model": "standard",
+    "bw_height": 0.12,
+    "bw_dir": 84.0,
+    "bw_period": 2.3,
+    "bw_period_real_max_3h": 2.3,
+    "dir_offshore": 27,
+    "period": 7.5,
+    "wind_speed": 1.6,
+    "wind_dir": 58.0,
+    "gust": 2.8,
+    "tide": {
+     "level": 0.64,
+     "state": "middels",
+     "rising": true,
+     "cm": 223
+    }
+   }
+  }
+ }
+}
