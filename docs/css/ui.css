@@ -930,13 +930,27 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
 .forklar .fk{display:inline}   /* teksten selv: målt for seg, så den store trykkflaten ikke regnes som tekst som overlapper */
 .maal > .etikett{min-width:0}
 .maal .forklar{max-width:100%;overflow-wrap:anywhere}   /* med 200 % tekst er «TIDEVANN» bredere enn kolonnen: brytes i stedet for å gå inn i tallet */
-.dom{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--s2);margin-top:var(--s3)}
-.dom-v{display:flex;align-items:flex-end;gap:var(--s2);min-width:0}
+/* Feiljegeren 13.12.2026 (S1, F1): med minutter i «Best» («09:30–14:40») var det ikke alltid plass ved siden av tallet og ordet,
+   og vinduet la seg over vurderingen. Nå regnes begge delene med sin minste bredde (width:min-content) når linja fylles:
+   - får vinduet ikke plass på én linje ved siden av, brytes klokkeslettet etter streken («18–» over «18:50»), aldri inne i et klokkeslett;
+   - får det heller ikke plass slik, står «Best» på en egen linje under, høyre-justert (flex-wrap).
+   Ledig plass går først til vinduet, opp til én linje (flex-grow 1000, max-width:max-content), resten til tallet og ordet som før. */
+.dom{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:var(--s2);margin-top:var(--s3)}
+.dom-v{flex:1 1 auto;width:min-content;display:flex;align-items:flex-end;gap:var(--s2);min-width:0}
 .dom-ord{display:flex;flex-direction:column;gap:var(--strek-luft);min-width:0}
 .dom-ord b{font-family:var(--mono);font-stretch:87.5%;font-size:var(--t-etikett);line-height:var(--lh-etikett);font-weight:800;letter-spacing:var(--sperr);text-transform:uppercase}
-.dom-h{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:var(--strek-luft)}
-.dom .t-vindu{color:var(--ink);white-space:nowrap}   /* korall først fra 4 (SPEC §5) */
+.dom-h{flex:1000 0 auto;width:min-content;max-width:max-content;margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:var(--strek-luft)}
+.dom .t-vindu{color:var(--ink);text-align:right}   /* korall først fra 4 (SPEC §5) */
 .dom.r-4 .t-vindu,.dom.r-5 .t-vindu{color:var(--signal)}
+/* Feiljegeren 13.12.2026, runde 2: på mobil skal dommen ikke bli høyere av et langt vindu, ellers får ikke KL.-blokka plass over
+   fanelinja etter dagbytte (rullingen i spot.js stopper når dommen når dagvelgeren). Vinduet krymper derfor til det står på
+   én linje ved siden av tallet og ordet: dommen er 100vw - 32 px bred, tallet, ordet («VELDIG BRA») og luften tar opptil 8,5rem, og
+   hvert tegn er 0,65 em bredt (regnet med 0,66 for avrunding) (--n = antall tegn, satt i spot.js). Korte vinduer («12–15») står i full størrelse som før. Er ordet
+   bredere enn vanlig, brytes vinduet etter streken i den mindre størrelsen, og dommen blir fortsatt ikke høyere enn tallet. */
+/* Runde 3: gulvet max(1.5rem, 24px) følger tekststørrelsen (150 og 200 % tekst gav ellers 2-16 px), og holder SPEC § 2: korall
+   (4 og 5) aldri under 24 px i dagtema. Når gulvet nås, brytes vinduet etter streken («09:30–» over «14:40»); med 24 px er to linjer
+   ikke høyere enn tallet, så KL.-blokka står som før med vanlig tekststørrelse. Med større tekst kan dommen bli høyere. */
+@media (max-width: 1023px){ .sp-inn .dom .t-vindu{font-size:max(1.5rem, 24px, min(var(--t-vindu), calc((100vw - 32px - 8.5rem) / (var(--n, 5) * .66))))} }
 .dom-setn{margin:var(--s3) 0 0;font-size:var(--t-brod);line-height:var(--lh-brod)}
 .fakta-linje{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin:var(--s3) 0 0;line-height:var(--lh-etikett);font-weight:500;color:var(--ink)}
 .sek-spot > .tdom{display:inline-flex;align-items:center;gap:var(--s2)}
