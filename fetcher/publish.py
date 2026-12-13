@@ -21,8 +21,9 @@ kjøringer i samme time har samme «generated» (fetch.py runder ned til hel tim
 
 Ren omforming - ingen tall regnes eller endres her, feltene kopieres som de
 er (og et felt som mangler, mangler fortsatt: aldri 0, se grunnregelen).
-To visningsregler er unntak, og ingen av dem endrer stjernene: vis_lang_sjo()
-(S40) og lys_klipp() (kantene av «Best»-vinduet klippes til lyset, R3 funn 2).
+Tre visningsregler er unntak, og ingen av dem endrer stjernene: vis_lang_sjo()
+(S40), forklar_flatt() (low_reason «flat», R3 funn 3) og lys_klipp() (kantene av
+«Best»-vinduet klippes til lyset, R3 funn 2).
 
 Atomisk: alt skrives i en ny mappe ved siden av og byttes inn til slutt
 (detaljfilene først, oversikt.json sist), så appen aldri ser en halv kjøring.
@@ -402,6 +403,23 @@ def vis_lang_sjo(h):
     return dict(h, **{k: ls[k] for k in LONG_SEA_SHOWN if ls.get(k) is not None})
 
 
+def forklar_flatt(h):
+    """R3 funn 3 (svar.md 10.12.2026 kl. 14.25, E1 og F3): en time med 0 poeng og surfehøyde 0 skal ha en grunn.
+    rating.classify_low_rating() kaller timen «flat» bare når BarentsWatch-tallet ved punktet også er lite (under 0,5 m).
+    Når punktet viser minst 0,5 m, men høyden er kuttet under flat-sperren fordi BarentsWatch-perioden er kort (regnet
+    som vindsjø), og ingen annen grunn slår til, ble low_reason stående tom (Skagsanden 11.12 kl. 08Z: 0,53 m ved
+    punktet, 0,18 m etter justeringen; Berlevåg 12.12 kl. 07-12Z). «Hvorfor» sa likevel «Surfehøyde: flatt», og appen
+    viste «Flatt» uten forklaring. Her får slike timer low_reason «flat», det samme ordet appen alt viste. Bare visning,
+    som vis_lang_sjo(): stjernene, surfehøyden, forecast.json, inndata-arkivet og læringen er urørt. Andre timer
+    returneres som de er (samme objekt). Bare når surfehøyden er et tall og nøyaktig 0, aldri når den mangler."""
+    if h.get("low_reason") is not None or (h.get("stars") or 0) != 0:
+        return h
+    sh = h.get("surf_height")
+    if sh is None or isinstance(sh, bool) or sh != 0:
+        return h
+    return dict(h, low_reason="flat")
+
+
 def public_forecast(forecast):
     """Varselet uten «hemmelig»-spots (samme objekt hvis det ikke finnes noen)."""
     spots = forecast.get("spots", [])
@@ -468,7 +486,8 @@ def split(forecast, exclude=DETAIL_EXCLUDE, now=None, regions_cfg=None, days=SUM
     overview["langt_fram"] = longrange.langt_fram()
     details = {}
     for s in spots:
-        hours = [vis_lang_sjo(h) for h in s.get("hours", [])]   # S40: timer med lang sjø vises med den sjøen ratingen brukte
+        # S40: timer med lang sjø vises med den sjøen ratingen brukte. F3: en flat time uten grunn får «flat» (forklar_flatt())
+        hours = [forklar_flatt(vis_lang_sjo(h)) for h in s.get("hours", [])]
         meta_all = {k: v for k, v in s.items() if k != "hours"}
         cfg = cfg_spots.get(s["id"], {})
         for k in ("region", "aliases"):

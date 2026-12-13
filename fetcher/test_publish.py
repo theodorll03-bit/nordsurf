@@ -226,7 +226,8 @@ def main():
         assert d["swell_window"] == s["swell_window"] and d.get("tide_events") == s.get("tide_events") and d["ideal_height"] == s["ideal_height"], "spotens meta ligger i detaljfila"
         assert len(d["hours"]) == len(s["hours"])
         for dh, h in zip(d["hours"], s["hours"]):
-            assert dh == {k: v for k, v in h.items() if k not in publish.DETAIL_EXCLUDE}
+            # visningsreglene (vis_lang_sjo, forklar_flatt) er de eneste endringene i timene
+            assert dh == {k: v for k, v in publish.forklar_flatt(publish.vis_lang_sjo(h)).items() if k not in publish.DETAIL_EXCLUDE}
     print(f"3: {len(details)} detaljfiler med hele meta og alle {len(fc['spots'][0]['hours'])} timer unntatt {len(publish.DETAIL_EXCLUDE)} utelatte - OK")
 
     # 4. et felt som mangler, mangler fortsatt (aldri 0/None lagt til)
@@ -384,7 +385,8 @@ def main():
     assert all("langt_fram" not in d for d in details.values()), "feltet står bare øverst i oversikten"
     for s in fc["spots"]:   # timene i detaljfila har samme poeng, høyde og low_reason som varselet
         for h, hd in zip(s["hours"], details[s["id"]]["hours"]):
-            assert all(h.get(k) == hd.get(k) for k in ("stars", "surf_height", "surf_height_sets", "low_reason")) or h.get("long_sea"), (s["id"], h["t"])
+            assert all(h.get(k) == hd.get(k) for k in ("stars", "surf_height", "surf_height_sets")) or h.get("long_sea"), (s["id"], h["t"])
+            assert publish.forklar_flatt(h).get("low_reason") == hd.get("low_reason") or h.get("long_sea"), (s["id"], h["t"])   # F3: «flat» der grunnen manglet
     tx = longrange.hoydespenn_tekst
     assert [tx(1.5, 1.91, d) for d in (1, 2, 3, 17)] == [None] * 4 and tx(None, None, 9) is None
     assert tx(1.5, 1.91, 14) == "flatt til 3,1" and tx(0.31, 0.39, 9) == "flatt til 1,3" and tx(4.84, 6.15, 11) == "flatt til 7,1"
@@ -437,6 +439,18 @@ def main():
     assert n14 > 0, "testfila skal ha dagvinduer med lys"
     print(f"14: «Best»-vinduet går ikke forbi lyset (lys_klipp, «fra»/«til»), {n14} dagvinduer i testfila sjekket - OK")
 
+    # 15. R3 funn 3 (E1, F3): 0 poeng og surfehøyde 0 uten grunn får low_reason «flat» i appens filer, bare visning
+    h15 = {"t": "2026-12-11T08:00Z", "stars": 0, "surf_height": 0.0, "low_reason": None, "bw_height": 0.53, "light": "skumring"}
+    assert publish.forklar_flatt(h15)["low_reason"] == "flat" and h15["low_reason"] is None, "timen i varselet skal være urørt"
+    for urort in (dict(h15, surf_height=None), dict(h15, surf_height=0.4), dict(h15, stars=1), dict(h15, low_reason="stormsjo"), dict(h15, low_reason="flat")):
+        assert publish.forklar_flatt(urort) is urort, urort
+    fc15 = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    sid15 = next(s["id"] for s in fc15["spots"] if s.get("status") != "hemmelig")
+    s15 = next(s for s in fc15["spots"] if s["id"] == sid15)
+    s15["hours"][0].update(stars=0, surf_height=0.0, low_reason=None)
+    ov15, det15 = publish.split(fc15)
+    assert det15[sid15]["hours"][0]["low_reason"] == "flat" and s15["hours"][0]["low_reason"] is None
+    print("15: flat time uten grunn får low_reason «flat» i oversikten og detaljfila, varselet er urørt (R3 funn 3) - OK")
     print("Alle tester ok")
 
 
