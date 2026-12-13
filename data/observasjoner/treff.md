@@ -315,7 +315,7 @@ Flat-sperra slik koden har den: Hs ved spoten × flat_hs_factor (1,000) under 0,
 - Klokkeslettene er ikke sagt; timene er de testene og kildesammenligningen i STATUS.md bruker. «Helt flatt» er 0 stjerner og 0 m.
 - 24.09 kl. 09Z er testens rekonstruksjon fra Windy (første kjøring er kl. 11Z): vist, men ikke telt.
 - Timene er fra git-historikken (0-1 t ledetid). Kjøringer før 27.09 kl. 12Z har fått bw_dir + 180.
-- Før timen: fem timer med ledetid 0 bruker kjøringen før (ferdig 35-60 min inn i timen). Stjernene er de samme.
+- Før timen: fem timer med ledetid 0 bruker kjøringen før (ferdig 35-61 min inn i timen). Stjernene er de samme.
 
 ## lenangsoyra
 

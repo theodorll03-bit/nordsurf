@@ -400,7 +400,7 @@ FORBEHOLD = {
     "grotfjord": ["Klokkeslettene er ikke sagt; timene er de testene og kildesammenligningen i STATUS.md bruker. «Helt flatt» er 0 stjerner og 0 m.",
                   "24.09 kl. 09Z er testens rekonstruksjon fra Windy (første kjøring er kl. 11Z): vist, men ikke telt.",
                   "Timene er fra git-historikken (0-1 t ledetid). Kjøringer før 27.09 kl. 12Z har fått bw_dir + 180.",
-                  "Før timen: fem timer med ledetid 0 bruker kjøringen før (ferdig 35-60 min inn i timen). Stjernene er de samme."],
+                  "Før timen: fem timer med ledetid 0 bruker kjøringen før (ferdig 35-61 min inn i timen). Stjernene er de samme."],
     "lenangsoyra": ["Klokkeslettet er ikke sagt; timene er de STATUS.md bruker. «Ikke surfbart» er 0-1 stjerner. Timene er fra git-historikken.",
                     "R2: «ikke surfbart» med 0-1 stjerner regnes som surfbart i R2-definisjonen (høyeste stjerne 0 eller «flatt»), "
                     "så alle kildene står med bom her. Det er definisjonen, ikke kildene.",
