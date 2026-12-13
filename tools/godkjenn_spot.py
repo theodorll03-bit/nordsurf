@@ -7,7 +7,8 @@ Leser data/kandidater/bygget/<id>.json (tools/bygg_spot.py) og legger spoten til
   status "forelopig", forelopig_fra (dagens dato), region, kilde «liste 15.10 + spotfabrikken» og
   restriksjoner fra verneforskriften (data/kandidater/vern.json: ferdsels-/surfeforbud for sjø eller strand
   i et verneområde innen 200 m av spoten, ikke stedsbundne).
-Appen viser da merkelappen «Foreløpig», holder spoten utenfor «Beste økt» de første 14 dagene, og viser
+Appen viser da merkelappen «Foreløpig», holder spoten utenfor «Beste økt» så lenge den har status «forelopig»
+(R3 funn 4, 13.12.2026; før bare de første 14 dagene), og viser
 «Forbud nå» (aldri i «Beste økt») i forbudsperioden. Henteren henter og rater spoten som alle andre - ratingen
 røres ikke. Regionen legges i spots.json sin «regions» først når den første spoten i regionen kommer inn
 (rekkefølge nord til sør etter regionforslagene i data/kandidater/kandidater.json).

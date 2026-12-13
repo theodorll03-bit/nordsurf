@@ -18,12 +18,15 @@
   /* ---------- data (oversikt-2) ---------- */
   const regionOf = (s)=> s.region || s.area || "";
   /* ROADMAP K del C.4 (bare visning, ratingen røres ikke): nye spots (status «forelopig», tools/godkjenn_spot.py)
-     har merkelappen «Foreløpig» og er ikke med i «Beste økt» de første 14 dagene; spots med ferdsels- eller
-     surfeforbud (fra verneforskriften, data/kandidater/vern.json) vises med «Forbud nå» i perioden og er aldri
-     med i «Beste økt» da. Mangler forelopig_fra regnes spoten som ny (ikke anbefalt før datoen er kjent).
+     har merkelappen «Foreløpig»; spots med ferdsels- eller surfeforbud (fra verneforskriften, data/kandidater/vern.json)
+     vises med «Forbud nå» i perioden og er aldri med i «Beste økt» da.
+     R3 funn 4 (svar.md 10.12.2026 kl. 14.25, F2): en spot med status «forelopig» løftes ikke fram i overskriften på Hjem
+     eller som hovedbildet på PC foran spots uten merket, så lenge en av dem er surfbar. Før gjaldt det bare de første 14
+     dagene etter forelopig_fra, og «Alle» sa «Bra på Kvalnes (foreløpig) i morgen» foran Unstad. Regelen følger nå
+     merkelappen i listene (status), ikke en dato, og unntaket fra S45 3 a står: har en foreløpig spot minst 2 og alle
+     de andre under 2, nevnes den med «(foreløpig)» bak navnet.
      23.11.2026 (bw_tillit, svar.md 23.11.2026 kl. 14.00 og 14.05): en spot der andelen er satt uten observasjon
      (andel_forelopig i spots.json) har samme merkelapp. Den er med i «Beste økt» som før (nyForelopig() ser bare på status). */
-  const FORELOPIG_DAGER = 14;
   const MD_FMT = new Intl.DateTimeFormat("en-CA", {month:"2-digit", day:"2-digit", timeZone:TZ});   // én gang - kalles per spot per bilde
   const osloMD = (t)=>{ const p = MD_FMT.formatToParts(new Date(t)); return `${p.find(x=>x.type==="month").value}-${p.find(x=>x.type==="day").value}`; };
   function forbudNa(s, t){
@@ -61,7 +64,7 @@
     if(!forbudRestr(s).length || !s.hours) return s;
     return {...s, hours: s.hours.map(h=> h && forbudInfo(s, Date.parse(h.t)) ? {...h, stars: 0, faded: 0, _forbud: true} : h)};
   }
-  const nyForelopig = (s)=> s.status==="forelopig" && !(s.forelopig_fra && Date.now() - Date.parse(s.forelopig_fra) >= FORELOPIG_DAGER*864e5);
+  const nyForelopig = (s)=> s.status==="forelopig";   // F2: hele tiden spoten har status «forelopig», ikke bare 14 dager
   const iBesteOkt = (s, t)=> !nyForelopig(s) && !forbudNa(s, t);
   const erForelopig = (s)=> s.status==="forelopig" || !!s.andel_forelopig;   // merkelappen «Foreløpig»: ny spot, eller en andel satt uten observasjon
   const merker = (s)=> [erForelopig(s) ? STR.forelopig : null, forbudRestr(s).length ? forbudLinje(s) : null].filter(Boolean);
