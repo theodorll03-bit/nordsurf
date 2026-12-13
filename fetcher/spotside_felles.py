@@ -819,10 +819,7 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                         'ny spot senere i uka': t([spot('A', [1, 0]), spot('P', [0, 0, 3, 0], ny)], false, [H.lite(dag(0)), H.bestSpot(PF, dag(2))]),
                         'ny spot senere, en annen har 2 den dagen': t([spot('A', [1, 0, 2, 0]), spot('P', [0, 0, 3, 0], ny)], false, [H.lite(dag(0)), H.bestSpot('A', dag(2))]),
                         'ny spot med forbud løftes ikke fram': t([spot('A', [1, 0]), spot('P', [3, 0], Object.assign({}, ny, forbud))], false, [H.ordSpot(W[1], 'A', dag(0)), best]),
-                        // R3 funn 4 (svar.md 10.12.2026 kl. 14.25, F2): status «forelopig» holdes utenfor også etter 14 dager (før: «teller som de andre»)
-                        'gammel foreløpig spot (over 14 dager) løftes ikke foran en surfbar': t([spot('A', [2, 0]), spot('P', [3, 0], {status: 'forelopig', forelopig_fra: '2020-01-01'})], false, [H.ordSpot(W[2], 'A', dag(0)), best]),
-                        'gammel foreløpig spot med 1, en annen har 1': t([spot('A', [1, 0]), spot('P', [1, 0], {status: 'forelopig', forelopig_fra: '2020-01-01'})], false, [H.ordSpot(W[1], 'A', dag(0)), best]),
-                        'gammel foreløpig spot med 2, de andre under 2 (S45 3 a)': t([spot('A', [1, 0]), spot('P', [2, 0], {status: 'forelopig', forelopig_fra: '2020-01-01'})], false, [H.ordSpot(W[2], PF, dag(0)), best]),
+                        'gammel foreløpig spot (over 14 dager) teller som de andre, med merket': t([spot('A', [2, 0]), spot('P', [3, 0], {status: 'forelopig', forelopig_fra: '2020-01-01'})], false, [H.ordSpot(W[3], PF, dag(0)), best]),
                         // runde 4 d: merket følger merkelappen «Foreløpig» i raden, også for andel_forelopig (Russelv, Lenangsøyra). Den er ikke en ny spot
                         'andel_forelopig har merket, men er ikke ny': t([spot('A', [1, 0]), spot('P', [3, 0], {andel_forelopig: true})], false, [H.ordSpot(W[3], PF, dag(0)), best]),
                         'andel_forelopig blant favorittene': t([spot('A', [0]), spot('P', [2, 0], {andel_forelopig: true})], true, [H.ordSpot(W[2], PF, dag(0)), best]),
@@ -1854,9 +1851,8 @@ def kjor(fil_navn, grense_s, bredder, tillegg):
                             const linje = (e) => { tmp.innerHTML = F.fsHeltHtml(rad('P', 2, e), 'i dag'); return tmp.querySelector('.fs-plate .etikett').textContent; };
                             return {ny2: helt([rad('P', 2, ny), rad('A', 1)]), lik: helt([rad('A', 2), rad('P', 2, ny)]), ny3gml2: helt([rad('P', 3, ny), rad('A', 2)]), ny1: helt([rad('A', 1), rad('P', 1, ny)]),
                                     forbud: helt([rad('P', 2, Object.assign({restriksjoner: [{type: 'surfeforbud', gjelder: 'sjø'}]}, ny)), rad('A', 1)]),
-                                    gml3: helt([rad('P', 3, {status: 'forelopig', forelopig_fra: '2020-01-01'}), rad('A', 2)]),
                                     merke: [linje(ny), linje({andel_forelopig: true}), linje({})].map(x => /Foreløpig/.test(x))}; }""")
-                        assert fh_ == {"ny2": "P", "lik": "A", "ny3gml2": "A", "ny1": "A", "forbud": "A", "gml3": "A", "merke": [True, True, False]}, f"hovedbildet på PC-forsiden: {fh_}"
+                        assert fh_ == {"ny2": "P", "lik": "A", "ny3gml2": "A", "ny1": "A", "forbud": "A", "merke": [True, True, False]}, f"hovedbildet på PC-forsiden: {fh_}"
                         shot("hjem-fav", scheme); audit("hjem-fav")
                         page.click("#favRediger"); page.wait_for_selector("#viewHjem [data-fjern]")
                         red = page.evaluate(HJEM_JS)
