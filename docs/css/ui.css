@@ -947,7 +947,10 @@ b,strong{font-weight:600}   /* nettleserens «bold» er 700, som ikke er en av v
    én linje ved siden av tallet og ordet: dommen er 100vw - 32 px bred, tallet, ordet («VELDIG BRA») og luften tar opptil 8,5rem, og
    hvert tegn er 0,65 em bredt (regnet med 0,66 for avrunding) (--n = antall tegn, satt i spot.js). Korte vinduer («12–15») står i full størrelse som før. Er ordet
    bredere enn vanlig, brytes vinduet etter streken i den mindre størrelsen, og dommen blir fortsatt ikke høyere enn tallet. */
-@media (max-width: 1023px){ .sp-inn .dom .t-vindu{font-size:min(var(--t-vindu), calc((100vw - 32px - 8.5rem) / (var(--n, 5) * .66)))} }
+/* Runde 3: gulvet max(1.5rem, 24px) følger tekststørrelsen (150 og 200 % tekst gav ellers 2-16 px), og holder SPEC § 2: korall
+   (4 og 5) aldri under 24 px i dagtema. Når gulvet nås, brytes vinduet etter streken («09:30–» over «14:40»); med 24 px er to linjer
+   ikke høyere enn tallet, så KL.-blokka står som før med vanlig tekststørrelse. Med større tekst kan dommen bli høyere. */
+@media (max-width: 1023px){ .sp-inn .dom .t-vindu{font-size:max(1.5rem, 24px, min(var(--t-vindu), calc((100vw - 32px - 8.5rem) / (var(--n, 5) * .66))))} }
 .dom-setn{margin:var(--s3) 0 0;font-size:var(--t-brod);line-height:var(--lh-brod)}
 .fakta-linje{display:flex;flex-wrap:wrap;gap:var(--s1) var(--s3);margin:var(--s3) 0 0;line-height:var(--lh-etikett);font-weight:500;color:var(--ink)}
 .sek-spot > .tdom{display:inline-flex;align-items:center;gap:var(--s2)}
