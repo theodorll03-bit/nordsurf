@@ -399,15 +399,23 @@ FORBEHOLD = {
                "(2,0-6,5 m, to målinger som er uenige) står i posten, men er ikke surfehøyde og telles aldri."],
     "grotfjord": ["Klokkeslettene er ikke sagt; timene er de testene og kildesammenligningen i STATUS.md bruker. «Helt flatt» er 0 stjerner og 0 m.",
                   "24.09 kl. 09Z er testens rekonstruksjon fra Windy (første kjøring er kl. 11Z): vist, men ikke telt.",
-                  "Timene er fra git-historikken (0-1 t ledetid). Kjøringer før 27.09 kl. 12Z har fått bw_dir + 180."],
-    "lenangsoyra": ["Klokkeslettet er ikke sagt; timene er de STATUS.md bruker. «Ikke surfbart» er 0-1 stjerner. Timene er fra git-historikken."],
+                  "Timene er fra git-historikken (0-1 t ledetid). Kjøringer før 27.09 kl. 12Z har fått bw_dir + 180.",
+                  "Før timen: fem timer med ledetid 0 bruker kjøringen før (ferdig 35-60 min inn i timen). Stjernene er de samme."],
+    "lenangsoyra": ["Klokkeslettet er ikke sagt; timene er de STATUS.md bruker. «Ikke surfbart» er 0-1 stjerner. Timene er fra git-historikken.",
+                    "R2: «ikke surfbart» med 0-1 stjerner regnes som surfbart i R2-definisjonen (høyeste stjerne 0 eller «flatt»), "
+                    "så alle kildene står med bom her. Det er definisjonen, ikke kildene.",
+                    "Før timen: kjøringene kl. 10Z og 12Z ble ferdige 11.01Z og 12.41Z, så timene bruker kjøringene kl. 06Z og 10Z."],
     "russelv": ["Observert kl. 09-10Z, men første lagrede kjøring er 16.11 kl. 11Z (publisert varsel). Kl. 11Z er med, som i test 31.",
-                "Stjernene 1-2 er målet i svar.md. «Sett rundt 1 m» er målt mot surfehøyden (ca., ± toleransen)."],
+                "Stjernene 1-2 er målet i svar.md. «Sett rundt 1 m» er målt mot surfehøyden (ca., ± toleransen).",
+                "Før timen: varselet kl. 11Z ble lagret 11.25Z, og ingen tidligere kjøring er lagret lokalt. Alle tre timene er da «mangler»."],
     "breivikeidet": ["Timene er testenes (34, 36 og 46): publiserte varsler 16.11 kl. 18Z, 21.11 kl. 11Z og 25.11 kl. 23Z, med 9-23 t ledetid. "
                      "Ingen lagret kjøring er nærmere timen. Høydespennene er de som står i CLAUDE.md."],
     "farstadsanden": ["15.10 kl. 15Z (17:20-17:50 norsk tid) er fra kjøringen 15.10 kl. 15Z med det nye BarentsWatch-punktet (test 27).",
                       "Regeltimene: git-historikken 05.-14.10 (det gamle punktet i brytesonen), inndata-arkivet og «varsel»-artifacts 25.11-9.12. "
-                      "Alle lyse timer med høyst 24 t ledetid. Magnus sine regler er lest som «bomtur» = 0-1 og «bra» = minst 3 stjerner."],
+                      "Alle lyse timer med høyst 24 t ledetid. Magnus sine regler er lest som «bomtur» = 0-1 og «bra» = minst 3 stjerner.",
+                      "Før timen: kjøringen 15.10 kl. 15Z ble lagret 15.54Z, etter observasjonen (15.20-15.50Z). Siste kjøring ferdig før timen "
+                      "er 14.10 kl. 19Z (git-historikken, det gamle BarentsWatch-punktet, 20 t ledetid), og den gir 3 stjerner mot 4-5. "
+                      "Regeltimene med ledetid 0 bruker kjøringen før, innenfor 24 t."],
 }
 
 
