@@ -1,5 +1,5 @@
 {
-  "_om": "Fasiten for Unstad som data (svar.md 09.12.2026 kl. 21.30, oppgave 4). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Storytider: klokka i skjermbildet (EXIF) minus storyens alder; Instagram runder ned, så «1 t» betyr 1:00-1:59 og gir et vindu på en time. Størrelser står bare der de er sagt (Theodor kan ikke anslå dem, svar.md 21.30). stjerner: {min, max}, null der ingen stjerner er sagt; max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. Størrelsesord er regnet om med calibrate.SIZE_M (brysthøy 1,3, hodehøy 1,8, over hodet 2,4). fasit false: posten er med som referanse og telles aldri som treff eller bom. Leses av fetcher/treffrapport.py. Grunnlag: privat/kontor/observasjoner/unstad-lag-2026-12-09/RAPPORT_tider.md, svar.md 09.12 kl. 14.15, 14.45 og 21.30.",
+  "_om": "Fasiten for Unstad som data (svar.md 09.12.2026 kl. 21.30, oppgave 4). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Storytider: klokka i skjermbildet (EXIF) minus storyens alder; Instagram runder ned, så «1 t» betyr 1:00-1:59 og gir et vindu på en time. Størrelser står bare der de er sagt (Theodor kan ikke anslå dem, svar.md 21.30). stjerner: {min, max}, null der ingen stjerner er sagt; max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. Størrelsesord er regnet om med calibrate.SIZE_M (brysthøy 1,3, hodehøy 1,8, over hodet 2,4). fasit false: posten er med som referanse og telles aldri som treff eller bom. Leses av fetcher/treffrapport.py. Grunnlag: privat/kontor/observasjoner/unstad-lag-2026-12-09/RAPPORT_tider.md, svar.md 09.12 kl. 14.15, 14.45 og 21.30. Fra bilde (13.12.2026): hoyde_m med fra_bilde true er et anslag fra et bilde, ikke sagt; treffrapporten teller det for seg og ingen test bruker det. hoyde_fra_bilde er flatehøyde målt i et bilde (ikke surfehøyde) og telles aldri. timer [] betyr klokkeslett ukjent: posten teller ikke. merke «nordsvell»: grunnlag for S74.",
   "spot": "unstad",
   "observasjoner": [
     {
@@ -210,6 +210,65 @@
       "hoyde_m": null,
       "stjerner": {"min": 3, "max": 3},
       "usikkerhet": "Stjernene er Theodors fra storyen. Størrelsen kan ikke måles: surferne er 4-5 piksler høye og 300-400 m unna, og anslaget spriker fra 1,3 til 2,5 m. Høyden er derfor None, aldri et tall og aldri 0. Én kilde uten størrelse: ikke fast observasjon og ingen test (svar.md 10.12 kl. 12.05).",
+      "fasit": true,
+      "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-10-story-2",
+      "dato": "2026-12-10",
+      "tidsvindu_utc": {"fra": null, "til": null, "hva": "klokkeslett ukjent (skjermbildet er tatt kl. 13.13Z, men viser ikke hvor gammel storyen er)"},
+      "timer": [],
+      "kilde": "Lofoten Surfsenters story 2 («Wooops»), svar.md 10.12 kl. 14.25 C",
+      "sagt": "«Wooops». Én surfer står på bølgen, og én sitter på brettet ved siden av.",
+      "storrelse_sagt": null,
+      "hoyde_m": null,
+      "hoyde_fra_bilde": {"min": 2.0, "max": 6.5, "hva": "flatehøyde målt i bildet med de to surferne som målestokk. Det er ikke surfehøyden appen viser.", "svaert_usikker": true, "malinger": [{"hvem": "uavhengig måling", "min": 3.5, "max": 6.5, "sentralt": {"min": 4.5, "max": 5.0}, "fil": "privat/kontor/observasjoner/unstad-2026-12-10-story-2-maling-uavhengig.md"}, {"hvem": "stedfortrederen", "min": 2.0, "max": 3.5, "fil": "privat/kontor/observasjoner/unstad-2026-12-10-story-2-maling-stedfortreder.md"}]},
+      "stjerner": null,
+      "usikkerhet": "Klokkeslettet er ukjent til Theodor svarer, så posten har ingen timer og teller ikke i treffene. De to målingene er uenige, og begge står (samlet 2,0-6,5 m): surferne er 15-21 piksler, og målingene er uenige om bunnen av flaten og vannlinjen ved den sittende surferen. Flatehøyde fra bilde, ikke et sagt tall. Brukes ikke i noen test.",
+      "fasit": true,
+      "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-11",
+      "dato": "2026-12-11",
+      "tidsvindu_utc": {"fra": "2026-12-11T08:30Z", "til": "2026-12-11T09:29Z", "hva": "story lagt ut (skjermbilde kl. 10.29Z, «1 t»)"},
+      "timer": ["2026-12-11T08:00Z", "2026-12-11T09:00Z"],
+      "kilde": "Lofoten Surfsenters story («Morning report») og Theodor, svar.md 11.12 kl. 11.40",
+      "sagt": "«Morning report». Små bølger som bryter, én surfer rir en liten bølge og minst én til er i vannet. Theodor: «Pitte lite i dag.» 1 stjerne.",
+      "storrelse_sagt": "små (kne- til hoftehøyt fra bilde, svakt anslag)",
+      "hoyde_m": {"min": 0.5, "max": 0.8, "ca": false, "fra_bilde": true},
+      "stjerner": {"min": 1, "max": 1},
+      "merke": ["nordsvell"],
+      "nordsvell": "Svell ute 1,5-1,6 m fra 12° (GFS) og 352-353° (WW3). Grunnlag for S74 (nordsvell 337-10°), sammen med 21.11.",
+      "usikkerhet": "Stjernene er Theodors. Høyden er stedfortrederens anslag ut fra surferen som står, merket fra bilde: den telles for seg og brukes ikke i noen test.",
+      "fasit": true,
+      "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-12",
+      "dato": "2026-12-12",
+      "tidsvindu_utc": {"fra": "2026-12-12T07:38Z", "til": "2026-12-12T08:37Z", "hva": "story lagt ut (skjermbilde kl. 10.37Z, «2 t»)"},
+      "timer": ["2026-12-12T07:00Z", "2026-12-12T08:00Z"],
+      "kilde": "Lofoten Surfsenters story («Good morning») og Theodor, svar.md 12.12 kl. 11.50",
+      "sagt": "«Good morning». Lange linjer, én bølge bryter til høyre ved steinene. Theodor: «3 høres riktig ut.» 3 stjerner.",
+      "storrelse_sagt": null,
+      "hoyde_m": null,
+      "stjerner": {"min": 3, "max": 3},
+      "usikkerhet": "Mørkt i bildet og ingen surfere, så størrelsen kan ikke måles: høyden er None.",
+      "fasit": true,
+      "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-13",
+      "dato": "2026-12-13",
+      "tidsvindu_utc": {"fra": "2026-12-13T08:07Z", "til": "2026-12-13T09:06Z", "hva": "story lagt ut (skjermbilde kl. 13.06Z, «4 t»)"},
+      "timer": ["2026-12-13T08:00Z", "2026-12-13T09:00Z"],
+      "kilde": "Lofoten Surfsenters story («Another beautiful morning») og Theodor, svar.md 13.12 kl. 14.15",
+      "sagt": "«Another beautiful morning». Små, rene linjer langs stranda, fralands. Theodor: «Traff bra på 1 stjerne i dag.» 1 stjerne.",
+      "storrelse_sagt": null,
+      "hoyde_m": null,
+      "stjerner": {"min": 1, "max": 1},
+      "usikkerhet": "Ingen målestokk og ingen surfere i bildet, så høyden er None.",
       "fasit": true,
       "fast_observasjon": false
     }
