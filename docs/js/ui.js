@@ -228,7 +228,7 @@
     if(d && d.status==="dark") return {cls:"dark", st:null, h:null, t:null};   // før !d.h - en mørk dag har ingen time
     if(!d || d.status==="miss" || !d.h) return {cls:"miss", st:null, h:null, t:null};
     const st = stars(d.h);
-    return {cls:`r-${min5(st)}`, st, h:d.h, t:d.h.t, start:d.start || d.h.t, slutt:d.slutt || d.h.t, lo:d.lo, hi:d.hi};
+    return {cls:`r-${min5(st)}`, st, h:d.h, t:d.h.t, start:d.start || d.h.t, slutt:d.slutt || d.h.t, fra:d.fra, til:d.til, lo:d.lo, hi:d.hi};
   }
   function ukeHtml(s, days, withLetters){
     const cells = days.map(d=>{ const b = dayBest(s, d.key); const n = b.st!=null ? b.st : b.cls==="over" ? "–" : ""; const title = b.cls==="forbud" ? `${d.lang}: surfing forbudt` : b.cls==="over" ? `${d.lang}: dagens lys er over` : b.cls==="miss" ? `${d.lang}: mangler data` : b.cls==="dark" ? `${d.lang}: mørkt` : `${d.lang}: ${STR.starsAria(b.st, 0)}`; return `<i class="vurd vurd-m ${b.cls}" data-day="${d.key}" title="${esc(title)}">${n}</i>`; }).join("");
@@ -265,11 +265,17 @@
     return {spots: DATA.spots.filter(s=> regionOf(s)===r), txt: r, favs: false};
   }
 
-  // vinduet som klokkeslett: første time og timen etter den siste («10» og «13» for timene 10, 11 og 12)
-  function vinduKl(start, slutt){
-    const end = (+fmtHour.format(new Date(slutt)) + 1) % 24;
-    return [fmtHour.format(new Date(start)), String(end).padStart(2, "0")];
+  // vinduet som klokkeslett: første time og timen etter den siste («10» og «13» for timene 10, 11 og 12).
+  // R3 funn 2 (svar.md 10.12.2026 kl. 14.25, F1): vinduet går ikke forbi lyset. Dagssammendraget har «fra» og «til» når
+  // lyset begynner etter første time eller slutter før timen etter den siste (publish.lys_klipp()); da står den kanten
+  // som klokkeslett med minutter, som «Lys» («12–14:40» under «Lys 09:20–14:40»). Ellers hele timer som før.
+  const klTid = (t)=>{ const d = new Date(t); return d.getUTCMinutes() ? fmtTime.format(d) : fmtHour.format(d); };
+  function vinduKl(b){
+    const end = (+fmtHour.format(new Date(b.slutt)) + 1) % 24;
+    return [b.fra ? klTid(b.fra) : fmtHour.format(new Date(b.start)), b.til ? klTid(b.til) : String(end).padStart(2, "0")];
   }
+  // når vinduet slutter (ms): slutten av lyset hvis det kom før timen etter den siste, ellers den timen
+  const vinduSlutt = (b)=> b.til ? Date.parse(b.til) : new Date(b.slutt).getTime() + 36e5;
   /* ---------- Hjem på mobil (design B 4.0, SPEC §6A): topplinje, overskrift, favorittrader ---------- */
   // Brukbart lys i dag ved startstedet (KJORETID.fra): sola over −6°, samme regnestykke og 10-minutters rutenett som
   // fetcher/sun.py (elevation, light_days). Oversikten har ikke light_days, så topplinja regner selv. Bare visning.
@@ -357,9 +363,9 @@
       // er lyset over for noen av dem, vet vi ikke hvordan dagen var der: da gjelder setningen bare resten av dagen
       s1 = noen(r0, "over") ? H.ingenRest : o && o!=="–" ? H.ord(o, dag0) : H.ingen(dag0);
     }
-    const apent = !!t0 && st0 >= 1 && new Date(t0.b.slutt).getTime() + 36e5 > Date.now();   // dagens vindu er ikke over
+    const apent = !!t0 && st0 >= 1 && vinduSlutt(t0.b) > Date.now();   // dagens vindu er ikke over
     let s2 = null;
-    if(apent && (!neste || neste.t.b.st <= st0)) s2 = H.best(...vinduKl(t0.b.start, t0.b.slutt));
+    if(apent && (!neste || neste.t.b.st <= st0)) s2 = H.best(...vinduKl(t0.b));
     else if(neste) s2 = ordSpot(ordAv(neste.t.b.h), neste.t.s, dagOrd(neste.d) + usikkertTillegg(neste.t.b.h));
     else if(st0 < 1 && !surfSenere && rest.length && rest.every(x=> !noen(x.rs, "miss"))){
       // Dager uten lyse timer (mørketid) har ingen vurdering, så «Ingen surf» er ikke kjent for dem: er alle dagene
@@ -405,7 +411,7 @@
     const tall = [deler.length ? cap(deler.join(", ")) + "." : null, us || null].filter(Boolean).join(" ");
     // et vindu som er over, er ikke et råd (fysikk-kontrolløren 19.11.2026): da står bare tallene, som i fsApent på PC-forsiden
     if(utenVindu || !fsApent(b)) return tall || null;
-    return `${tall ? tall + " " : ""}${STR.hjem.best(...vinduKl(b.start, b.slutt))}`;
+    return `${tall ? tall + " " : ""}${STR.hjem.best(...vinduKl(b))}`;
   }
   function favObs(s){
     // siste egne logg på spoten de siste 7 dagene (lokale logger har ingen fritekst - bare feltene fra loggarket)
@@ -531,7 +537,7 @@
   const fsSurf = (h)=> (h && hoydeMedMerke(h)) || "–";
   // «Best hh–hh» vises bare mens vinduet er åpent (fysikk-kontrolløren 15.10 og 16.11.2026) - samme test som «apent»
   // i overskrift(): et vindu som er over, er ikke et råd
-  const fsApent = (b)=> !!b.slutt && new Date(b.slutt).getTime() + 36e5 > Date.now();
+  const fsApent = (b)=> !!b.slutt && vinduSlutt(b) > Date.now();
   function fsStripe(s, key, b){
     // 13 ruter for kl. 06-18 fra «timer» (publish.py): tallet som farge (SPEC §5), «m» mørkt, «x» mangler, «.» over.
     // Timer som har gått siden oversikten ble laget, er også over (blanke) - ellers viser stripa farger for i formiddag
@@ -542,7 +548,7 @@
   }
   function fsRadHtml(r, nr, key){
     const {s, b} = r, h = b.h, n = b.st!=null ? min5(b.st) : null, kj = kjoreText(s.id);
-    const vindu = n!=null && n >= 1 && fsApent(b) ? vinduKl(b.start, b.slutt).join("–") : "–";
+    const vindu = n!=null && n >= 1 && fsApent(b) ? vinduKl(b).join("–") : "–";
     const href = `#spot=${encodeURIComponent(s.id)}${b.t ? "&t=" + encodeURIComponent(b.t) : ""}`;
     const aria = [`${s.name}, ${[regionOf(s), kj].filter(Boolean).join(", ")}`, `${n!=null ? starsAriaLost(n, h) + ", " : ""}${fsOrd(b)}${n!=null && karakter(h).aarsak ? ", " + karakter(h).aarsak.toLowerCase() : ""}`, vindu!=="–" ? `${STR.spot.best} ${vindu}` : null, n!=null && fsSurf(h)!=="–" ? (erSjo(h) ? cap(fsSurf(h)) : `${STR.spot.surf} ${fsSurf(h)}`) : null].filter(Boolean).join(". ");
     return `<tr class="s r-${n!=null ? n : 0}" data-spot="${esc(s.id)}" data-href="${esc(href)}">
@@ -555,7 +561,7 @@
   }
   function fsHeltHtml(r, dag){
     const {s, b} = r, h = b.h, n = min5(b.st), foto = !!(window.Skive && Skive.harBilde(s.id)), id = encodeURIComponent(s.id), kj = kjoreText(s.id), K = window.KJORETID;
-    const vindu = fsApent(b) ? vinduKl(b.start, b.slutt).join("–") : "";   // vinduet er over: ingen «Best», ingen ring
+    const vindu = fsApent(b) ? vinduKl(b).join("–") : "";   // vinduet er over: ingen «Best», ingen ring
     const fakta = [fsSurf(h), h && h.wind_speed!=null ? windLabel(h) : null].filter(x=> x && x!=="–").join(" · ");
     // «Foreløpig» står i linja over navnet, som i raden og i overskriften (runde 4 d)
     const linje = [STR.web.nr(1), STR.web.bestDag(dag), regionOf(s), kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null, erForelopig(s) ? STR.forelopig : null].filter(Boolean).join(" · ");

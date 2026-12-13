@@ -411,6 +411,32 @@ def main():
     assert longrange.dag_fram(dt.datetime(2026, 11, 27, 22, 59, tzinfo=U), dt.datetime(2026, 11, 27, 23, tzinfo=U)) == 2 and longrange.dag_fram(dt.datetime(2026, 11, 27, 10, tzinfo=U), dt.datetime(2026, 11, 26, 10, tzinfo=U)) is None
     assert longrange._f1(2.84 + 0.51) == "3,4" and longrange._f1(1.91 + 1.14) == "3,1" and longrange._f1(0.3) == "0,3" and longrange._f1(0.249) == "0,2" and longrange._f1(1.66 * 0.75) == "1,2" and longrange._f1(0.25) == "0,3"
     print("13: «langt_fram» øverst i oversikten (kurvene A, B og B7A8, A valgt og foreløpig), timene urørt, push har modellens høyde med spennet som tillegg - OK")
+
+    # 14. R3 funn 2 (svar.md 10.12.2026 kl. 14.25, F1): «Best»-vinduet klippes til lyset. Skagsanden 10.12: lys 08:20-13:40Z,
+    # vinduet timene 11-13Z (til 14:00Z) → «til» 13:40Z. Starten klippes likt. Timene, dagens time og tallet er de samme.
+    lys14 = {"start": "2026-12-10T08:20:00+00:00", "end": "2026-12-10T13:40:00+00:00", "sun": False}
+    assert publish.lys_klipp("2026-12-10T11:00Z", "2026-12-10T13:00Z", lys14) == {"til": "2026-12-10T13:40Z"}
+    assert publish.lys_klipp("2026-12-10T08:00Z", "2026-12-10T10:00Z", lys14) == {"fra": "2026-12-10T08:20Z"}
+    assert publish.lys_klipp("2026-12-10T08:00Z", "2026-12-10T13:00Z", lys14) == {"fra": "2026-12-10T08:20Z", "til": "2026-12-10T13:40Z"}
+    assert publish.lys_klipp("2026-12-10T09:00Z", "2026-12-10T11:00Z", lys14) == {}, "vinduet inne i lyset: ingenting klippes"
+    assert publish.lys_klipp("2026-12-10T09:00Z", "2026-12-10T11:00Z", None) == {} and publish.lys_klipp("2026-12-10T09:00Z", "2026-12-10T11:00Z", {"start": None, "end": None}) == {}, "mangler lyset: ingenting klippes"
+    hs14 = [dict(H(f"2026-12-10T{k:02d}:00Z", 2 if k >= 11 else 1, 1.0), light="skumring") for k in range(8, 14)]
+    d14, d14u = publish.day_summary(hs14, lys14), publish.day_summary(hs14)
+    assert d14["til"] == "2026-12-10T13:40Z" and "fra" not in d14 and {k: v for k, v in d14.items() if k != "til"} == d14u, d14
+    fc14 = json.loads(FIXTURE.read_text(encoding="utf-8"))
+    ov14, _ = publish.split(fc14)
+    n14 = 0
+    for s_ov, s_fc in zip(ov14["spots"], [s for s in fc14["spots"] if s.get("status") != "hemmelig"]):
+        for d in s_ov["dager"]:
+            L = (s_fc.get("light_days") or {}).get(d["d"])
+            if not d.get("slutt") or not L or not L.get("end"):
+                continue
+            slutt = dt.datetime.fromisoformat((d.get("til") or d["slutt"]).replace("Z", "+00:00")) + (dt.timedelta(0) if d.get("til") else dt.timedelta(hours=1))
+            assert slutt <= dt.datetime.fromisoformat(L["end"]), f"«Best» går forbi lyset: {s_ov['id']} {d['d']} {d}"
+            n14 += 1
+    assert n14 > 0, "testfila skal ha dagvinduer med lys"
+    print(f"14: «Best»-vinduet går ikke forbi lyset (lys_klipp, «fra»/«til»), {n14} dagvinduer i testfila sjekket - OK")
+
     print("Alle tester ok")
 
 

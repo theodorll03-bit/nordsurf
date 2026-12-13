@@ -253,7 +253,7 @@
     const n = b.st!=null ? Math.min(5, b.st) : null;
     // beste vindu som klokkeslett; dager med seks timer mellom varslene har bare tidspunktet
     // et vindu som er over, er ikke et råd (fysikk-kontrolløren 19.11.2026) - samme regel som favorittradene og forsiden
-    const vindu = n!=null && n >= 1 && H.fsApent(b) ? (d.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(b.h.t))) : null;
+    const vindu = n!=null && n >= 1 && H.fsApent(b) ? (d.step===1 ? H.vinduKl(b).join("–") : fmtHour.format(new Date(b.h.t))) : null;
     const setn = H.favSetning(s, b, true);
     // dag 8 og utover: én rolig linje per dag, under dommen (svar.md 27.11.2026 kl. 08.40). Alle dager med en vurdering,
     // også «Flatt» og «Treffer ikke» (S54 d, svar.md 28.11.2026 kl. 12.55: begge veier er like usikre). Ikke på dager uten
@@ -479,7 +479,7 @@
     // én stor kolonne i «Neste 7 dager»: dato, dagens tall (44 px) og karakter, årsaken, beste vindu, surfehøyden ved
     // spoten og vinden i den beste timen. Surfehøyden, ikke svellet ute (fase 3 punkt 3): «–» når ordet er Flatt eller Treffer ikke
     const b = dagsdom(s, x), at = midtPaa(x.key), n = b.st!=null ? Math.min(5, b.st) : null, h = b.h;
-    const vindu = n!=null && n >= 1 && H.fsApent(b) ? (x.step===1 ? H.vinduKl(b.start, b.slutt).join("–") : fmtHour.format(new Date(h.t))) : null;   // som i domHtml: et vindu som er over, vises ikke
+    const vindu = n!=null && n >= 1 && H.fsApent(b) ? (x.step===1 ? H.vinduKl(b).join("–") : fmtHour.format(new Date(h.t))) : null;   // som i domHtml: et vindu som er over, vises ikke
     const ht = n!=null && h ? H.hoydeMedMerke(h) : null, sjo = !!ht && H.erSjo(h), surf = n!=null ? (ht || "–") : "", grunn = domGrunn(b), ord = domOrd(b) + (n!=null ? H.usikkertTillegg(h) : "");   // «, usikkert» ved lang sjø (S40), som i listene
     const vind = h && h.wind_speed!=null ? windLabel(h) : "";
     const kanBli = ht && H.kanBli ? H.kanBli(h) : null;

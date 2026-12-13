@@ -21,6 +21,8 @@ kjøringer i samme time har samme «generated» (fetch.py runder ned til hel tim
 
 Ren omforming - ingen tall regnes eller endres her, feltene kopieres som de
 er (og et felt som mangler, mangler fortsatt: aldri 0, se grunnregelen).
+To visningsregler er unntak, og ingen av dem endrer stjernene: vis_lang_sjo()
+(S40) og lys_klipp() (kantene av «Best»-vinduet klippes til lyset, R3 funn 2).
 
 Atomisk: alt skrives i en ny mappe ved siden av og byttes inn til slutt
 (detaljfilene først, oversikt.json sist), så appen aldri ser en halv kjøring.
@@ -206,10 +208,34 @@ def best_hour(hours):
     return best, "ok"
 
 
-def day_summary(hours):
+def _iso_min(t):
+    return t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+
+
+def lys_klipp(start, slutt, lys):
+    """R3 funn 2 (svar.md 10.12.2026 kl. 14.25, F1): «Best» skal ikke gå forbi lyset. Vinduet er timene start til og med
+    slutt, altså fram til slutt + 1 time. En time regnes som lys når midten av timen er lys (sun.light()), så første og
+    siste time kan være lys bare en del av timen: Skagsanden 10.12 hadde lys til 13:40Z og vinduet til 14:00Z («Best
+    12-15» under «Lys 09:20-14:40»). Vinduet klippes til lyset (light_days, de samme tallene som «Lys» på spotsiden):
+    {"fra": ...} når lyset begynner etter start, {"til": ...} når det slutter før slutt + 1 time, ellers {}. Timene og
+    dagens tall er de samme, bare kantene av vinduet flyttes. Mangler lyset for dagen, klippes ingenting."""
+    if not lys or not lys.get("start") or not lys.get("end"):
+        return {}
+    a, z = datetime.fromisoformat(start.replace("Z", "+00:00")), datetime.fromisoformat(slutt.replace("Z", "+00:00")) + timedelta(hours=1)
+    la, lz = datetime.fromisoformat(lys["start"].replace("Z", "+00:00")), datetime.fromisoformat(lys["end"].replace("Z", "+00:00"))
+    out = {}
+    if a < la < z:
+        out["fra"] = _iso_min(la)
+    if a < lz < z:
+        out["til"] = _iso_min(lz)
+    return out
+
+
+def day_summary(hours, lys=None):
     """Dagssammendrag for én dag: beste time (best_hour) med feltene appen trenger, slutt på vinduet
     (sammenhengende lyse timer samme dag med samme stjerner), laveste surf_height blant lyse timer
-    over 0 og høyeste surf_height_sets i lyse timer. Mangler tall: «miss», mørkt hele dagen: «dark»."""
+    over 0 og høyeste surf_height_sets i lyse timer. Mangler tall: «miss», mørkt hele dagen: «dark».
+    lys: dagens lys fra light_days ({start, end}); vinduet får da «fra»/«til» når det går forbi lyset (lys_klipp())."""
     b, status = best_hour(hours)
     out = {"status": status}
     if b is None:
@@ -224,6 +250,7 @@ def day_summary(hours):
     while end + 1 < len(hours) and same(hours[end + 1]):
         end += 1
     out["start"], out["slutt"] = hours[start]["t"], hours[end]["t"]   # vinduet: sammenhengende lyse timer med samme stjerner
+    out.update(lys_klipp(out["start"], out["slutt"], lys))   # F1: kantene av vinduet går ikke forbi lyset
     lys = [h for h in hours if _light(h) not in (None, "mørkt") and known(h)]
     over0 = [h["surf_height"] for h in lys if h.get("surf_height") is not None and h["surf_height"] > 0]
     sets = [h.get("surf_height_sets") if h.get("surf_height_sets") is not None else h.get("surf_height") for h in lys]
@@ -276,8 +303,9 @@ def naa_hours(now):
     return max(NAA_HOURS, neste - h + 1)
 
 
-def summarise(hours, now, days=SUMMARY_DAYS):
-    """{«naa»: nå-timen, «dager»: [sammendrag per døgn fra i dag]} for ett spot."""
+def summarise(hours, now, days=SUMMARY_DAYS, light_days=None):
+    """{«naa»: nå-timen, «dager»: [sammendrag per døgn fra i dag]} for ett spot. light_days: spotens lys per norsk
+    dato (fetch.py, sun.light_days()), brukt til å klippe «Best»-vinduet til lyset (lys_klipp())."""
     naa, n_naa = [], naa_hours(now)
     for h in hours:
         if _t(h) + timedelta(hours=1) > now:
@@ -306,7 +334,7 @@ def summarise(hours, now, days=SUMMARY_DAYS):
             # viser ingenting for dagen og starter på neste dag med dagslys.
             summ = {"status": "over"}
         else:
-            summ = day_summary(hs) if hs else {"status": "miss"}
+            summ = day_summary(hs, (light_days or {}).get(d.isoformat())) if hs else {"status": "miss"}
             if k == 0 and lyse(hs):
                 summ["lys_til"] = lyse(hs)[-1]["t"]   # siste lyse time i dag - appen regner dagen som over etter den
         if k < TIMER_DAYS:
@@ -451,7 +479,7 @@ def split(forecast, exclude=DETAIL_EXCLUDE, now=None, regions_cfg=None, days=SUM
             meta["calibration"] = {k: v for k, v in meta["calibration"].items() if k not in CALIBRATION_DROP}
         if "region" not in meta and s.get("area"):
             meta["region"] = s["area"]
-        overview["spots"].append(dict(meta, **summarise(hours, now, days)))
+        overview["spots"].append(dict(meta, **summarise(hours, now, days, s.get("light_days"))))
         details[s["id"]] = dict(meta_all, format="spot-2", generated=forecast.get("generated"), run=run,
                                 tide_regel=tide_regel(meta_all),
                                 hours=[{k: v for k, v in h.items() if k not in exclude} for h in hours])
