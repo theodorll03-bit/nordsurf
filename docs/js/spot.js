@@ -261,7 +261,7 @@
     const langt = !mobil ? langtFram(b, n) : null;
     return `<div class="dom r-${n!=null ? n : 0}">
         <div class="dom-v">${n!=null ? `<span class="vurd vurd-xl t-tall" role="img" aria-label="${esc(starsAriaLost(n, b.h))}">${n}</span>` : ""}<span class="dom-ord"><b>${esc(domOrd(b) + (n!=null ? H.usikkertTillegg(b.h) : ""))}</b>${domGrunn(b) ? `<span class="dom-grunn">${esc(domGrunn(b))}</span>` : ""}<span class="etikett">${esc(relDay(midtPaa(d.key)))}</span></span></div>
-        ${vindu ? `<div class="dom-h"><span class="etikett">${esc(STR.spot.best)}</span><span class="t-vindu">${esc(vindu)}</span></div>` : ""}
+        ${vindu ? `<div class="dom-h"><span class="etikett">${esc(STR.spot.best)}</span><span class="t-vindu" style="--n:${vindu.length}">${esc(vindu)}</span></div>` : ""}
       </div>${setn ? `<p class="dom-setn">${esc(setn)}</p>` : ""}${langt ? `<p class="sub dom-langt">${esc(langt)}</p>` : ""}`;
   }
   const langtFram = (b, n)=> n!=null && b.h && H.langtFramLinje ? H.langtFramLinje(b.h) : null;
