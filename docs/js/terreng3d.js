@@ -5,7 +5,19 @@
    (ved prefers-reduced-motion hopper det rett til sluttbildet, uten flytur).
 
    Terrenget er egne fliser rundt spoten (tools/lag_terreng.py): Kartverkets høydemodell DTM 10 m (CC BY 4.0,
-   «© Kartverket»), hentet åpent fra Geonorge sin WCS, Terrarium-kodet. Sjøen er havflaten (0 m), ingen dybder.
+   «© Kartverket»), hentet åpent fra Geonorge sin WCS, Terrarium-kodet. Sjøen er havflaten (0 m) i terrenget.
+
+   Havbunnen (13.12.2026, svar.md 12.12.2026 kl. 11.55 del 2, tools/lag_dybde.py): Kartverkets «Sjøkart - Dybdedata»
+   (CC BY 4.0, «Dybdedata © Kartverket (CC BY 4.0)»), bygd av loddskudd ca. 50 m fra hverandre og dybdekurvene. Den
+   tegnes som farge på havflaten (grunt vann i --data, dypt i papir), ikke som høyde: en havbunn under terrenget ville
+   gjort havflaten til et hull, og svellkilen ligger på havflaten. Kurvene 5, 10 og 20 m er Kartverkets egne; 2 m-kurven
+   finnes ikke i datasettet og er regnet ut (prikket, «anslag»). Farge og kurver er bakt inn i relieff-flisene, én per
+   tema, så kartet har like mange lag og kilder som før (tools/maal_3d_hakk.py: GeoJSON-kurver i egne linjelag ga flere
+   lange bilder og 0,7 s lengre lastetid, og et eget rasterlag ga fortsatt flere bilder over 100 ms). Farge og kurver
+   ligger derfor i laget over landet; dybdefargen dekker bare sjøen i Kartverkets dybdeareal, som slutter ved
+   sjøkartnull, utenfor kystlinja. BarentsWatch-punktene ligger i figuren (ingen ny kilde) og tegnes i spotlaget.
+   Merkelappene på kurvene er egne HTML-elementer flyttet med map.project(): MapLibres Marker leser dybdebufferen med
+   readPixels for å se om den er dekket, og det tvinger GPU-en til å bli ferdig (det som var hakket i R4).
    Stilen er papir, ikke satellitt: hav i Skum (--bg), land i varm grå med relieffskygge i varm grå (--muted, bakt inn i egne
    fliser), grunnvannsbåndet (--data) langs kysten. Ingen Kartverket-raster her (Geovekst fra z12 kan ikke
    kopieres, og rasteret er grått). Land og kyst er de samme OSM-flisene som Utforsk bruker (ODbL).
@@ -16,7 +28,12 @@
 (function(){
   // spots med egne terrengfliser (tools/lag_terreng.py skriver bounds/fin ut når flisene lages)
   const TERRENG = {
-    unstad: {bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12},
+    unstad: {bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
+      // havbunnen (tools/lag_dybde.py skriver dette ut og bygger relieff/lys|mork): BarentsWatch-punktene fra spots.json med
+      // avstand fra spoten (nærmeste 10 m) og dybde (hel meter), og hvor merkelappene på kurvene står
+      dybde: {
+        bw: [{t: "idag", ll: [13.575278, 68.270164], m: 250, d: 4}, {t: "mulig", ll: [13.565367, 68.271871], m: 700, d: 11}],
+        merker: [{d: 5, ll: [13.56899, 68.2691]}, {d: 10, ll: [13.56179, 68.26903]}, {d: 20, ll: [13.5404, 68.26881]}]}},
   };
   const KILE_M = 1800, PIL_FRA_M = 2300, PIL_TIL_M = 250;
   const OVERDRIV = 1.25;   // terrenget forsterkes litt (1,25x), så fjellene leses på en liten skjerm
@@ -39,7 +56,8 @@
   const dark = ()=> { const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; };
   const cssVar = (n)=> getComputedStyle(document.documentElement).getPropertyValue(n).trim();
   const har = (id)=> Object.prototype.hasOwnProperty.call(TERRENG, id);
-  let st = null;   // {id, el, map, spot, h, inn (har vippet inn), obs}
+  let st = null;   // {id, el, map, spot, h, inn (har vippet inn), obs, merker}
+  const S = ()=> (window.STR && STR.t3d) || {};
 
   function farger(){
     const d = dark();
@@ -62,7 +80,10 @@
         dem: dem,
         // relieffskyggen er bakt inn i egne fliser (tools/lag_terreng.py skygge()): MapLibres hillshade-lag tegnet hver ny
         // flis på nytt under bevegelse og ga bilder på 0,5-1 s i målingene (4x struping) - et rasterlag koster nesten ingenting
-        skygge: {type: "raster", tiles: [abs(`geo/terreng/${st.id}/skygge/`) + "{z}/{x}/{y}.png"], tileSize: 256, minzoom: t.minzoom, maxzoom: t.maxzoom, bounds: t.bounds},
+        // med havbunnen (tools/lag_dybde.py): relieffet med dybdefarge og kurver bakt inn under, én flis per tema (relieff/lys|mork,
+        // mørketid bakt inn), så kartet har like mange lag og kilder som før
+        skygge: {type: "raster", tiles: [abs(t.dybde ? `geo/terreng/${st.id}/relieff/${d ? "mork" : "lys"}/` : `geo/terreng/${st.id}/skygge/`) + "{z}/{x}/{y}.png"],
+          tileSize: 256, minzoom: t.minzoom, maxzoom: t.maxzoom, bounds: t.bounds},
         figur: {type: "geojson", data: figur()},
       },
       sky: {"sky-color": c.hav, "horizon-color": c.hav, "fog-color": c.hav, "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.8, "fog-ground-blend": 0.75, "atmosphere-blend": 0},
@@ -72,16 +93,21 @@
         {id: "kyst", type: "line", source: "hoy", "source-layer": "kyst", layout: {"line-join": "round", "line-cap": "round"}, paint: {"line-color": c.kyst, "line-width": ["interpolate", ["linear"], ["zoom"], 9, 3, 13, 9]}},
         {id: "kjerne", type: "fill", source: "lav", "source-layer": "kjerne", paint: {"fill-color": c.land}},
         {id: "land", type: "fill", source: "hoy", "source-layer": "land", paint: {"fill-color": c.land}},
-        {id: "relieff", type: "raster", source: "skygge", paint: {"raster-fade-duration": 0, "raster-opacity": d ? 0.9 : 1, "raster-brightness-max": d ? 0.45 : 1}},
-        {id: "kile", type: "fill", source: "figur", filter: ["==", ["get", "k"], "kile"], paint: {"fill-color": c.fyll, "fill-opacity": 0.5}},
+        // relieffet (og havbunnen, se kilden): grunt vann i --data i trinn mot dypt, kurvene i blekk (papir i mørketid)
+        {id: "relieff", type: "raster", source: "skygge", paint: {"raster-fade-duration": 0, "raster-opacity": d && !t.dybde ? 0.9 : 1, "raster-brightness-max": d && !t.dybde ? 0.45 : 1}},
+        // med havbunnen er kilen svakere (0,3), så dybdetrinnene under synes; kanten og frontene viser den fortsatt
+        {id: "kile", type: "fill", source: "figur", filter: ["==", ["get", "k"], "kile"], paint: {"fill-color": c.fyll, "fill-opacity": t.dybde ? 0.3 : 0.5}},
         {id: "kile-kant", type: "line", source: "figur", filter: ["==", ["get", "k"], "kile"], paint: {"line-color": c.blekk, "line-width": 1.2, "line-dasharray": [3, 3]}},
         {id: "fronter", type: "line", source: "figur", filter: ["==", ["get", "k"], "front"], layout: {"line-cap": "round"}, paint: {"line-color": c.blekk, "line-width": 2, "line-opacity": 0.75}},
         {id: "pil-u", type: "line", source: "figur", filter: ["==", ["get", "k"], "pil"], layout: {"line-cap": "round"}, paint: {"line-color": c.hav, "line-width": 7}},
         {id: "pil", type: "line", source: "figur", filter: ["==", ["get", "k"], "pil"], layout: {"line-cap": "round"},
           paint: {"line-color": ["match", ["get", "t"], "hoy", c.signal, "bom", c.bom, c.blekk], "line-width": 3, "line-dasharray": ["match", ["get", "t"], "bom", ["literal", [2, 2]], ["literal", [1, 0]]]}},
         {id: "spiss", type: "fill", source: "figur", filter: ["==", ["get", "k"], "spiss"], paint: {"fill-color": ["match", ["get", "t"], "hoy", c.signal, "bom", c.bom, c.blekk]}},
-        {id: "spot", type: "circle", source: "figur", filter: ["==", ["get", "k"], "spot"], paint: {"circle-radius": 6.5, "circle-color": c.hav,
-          "circle-stroke-color": c.blekk, "circle-stroke-width": 3, "circle-pitch-alignment": "viewport", "circle-pitch-scale": "viewport"}},
+        // spotmerket, og BarentsWatch-punktene i samme lag (ingen ekstra tegning): i dag fylt blekk, det mulige nye punktet en ring
+        {id: "spot", type: "circle", source: "figur", filter: ["match", ["get", "k"], ["spot", "bw"], true, false], paint: {
+          "circle-radius": ["match", ["get", "k"], "bw", 4.5, 6.5], "circle-color": ["match", ["get", "t"], "idag", c.blekk, c.hav],
+          "circle-stroke-color": ["match", ["get", "t"], "idag", c.hav, c.blekk], "circle-stroke-width": ["match", ["get", "k"], "bw", 2, 3],
+          "circle-pitch-alignment": "viewport", "circle-pitch-scale": "viewport"}},
       ],
     };
   }
@@ -119,8 +145,49 @@
         feat("front", "LineString", p);
       }
     }
+    const dyp = TERRENG[st.id].dybde;
+    for(const p of (dyp && dyp.bw) || []) feat("bw", "Point", p.ll, p.t);
     feat("spot", "Point", [lon, lat]);
     return {type: "FeatureCollection", features: f};
+  }
+
+  /* ---------- havbunnen: merkelappene på kurvene og tegnforklaringen ---------- */
+  function merker(){
+    const map = st && st.map, dyp = st && TERRENG[st.id].dybde;
+    if(!map || !dyp || st.merker) return;
+    const lag = document.createElement("div");
+    lag.className = "t3d-merker"; lag.setAttribute("aria-hidden", "true");
+    st.merker = dyp.merker.map((m)=>{
+      const el = document.createElement("span");
+      el.className = "t3d-dyp"; el.textContent = `${m.d}\u00a0m`;
+      lag.appendChild(el);
+      return {el, ll: m.ll};
+    });
+    map.getContainer().appendChild(lag);
+    map.on("move", plasser); map.on("resize", plasser);
+    plasser();
+  }
+  // en merkelapp som ikke får plass helt inne i kartet, skjules (ikke halvveis klippet av kanten)
+  function plasser(){
+    const map = st && st.map;
+    if(!map || !st.merker) return;
+    const c = map.getContainer(), W = c.clientWidth, H = c.clientHeight;
+    for(const m of st.merker){
+      if(!m.w){ m.w = m.el.offsetWidth; m.h = m.el.offsetHeight; }
+      const p = map.project(m.ll), inne = p.x - m.w / 2 >= 2 && p.x + m.w / 2 <= W - 2 && p.y - m.h / 2 >= 2 && p.y + m.h / 2 <= H - 2;
+      m.el.style.visibility = inne ? "" : "hidden";
+      m.el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px) translate(-50%,-50%)`;
+    }
+  }
+  function tegnforklaring(s, dyp){
+    const t = S(), esc = (x)=> String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const bw = dyp.bw.filter((p)=> p.d != null).map((p)=> `<li><svg class="t3d-prikk ${p.t}" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/></svg>${esc(p.t === "idag" ? t.bwIdag(p.m, p.d) : t.bwMulig(p.m, p.d))}</li>`).join("");
+    return `<ul class="t3d-tegn">
+        <li><span class="t3d-farge" aria-hidden="true"></span>${esc(t.farge)}</li>
+        <li><span class="t3d-strek" aria-hidden="true"></span>${esc(t.kurver)}</li>
+        <li><span class="t3d-strek prikket" aria-hidden="true"></span>${esc(t.kurve2)}</li>${bw}
+      </ul>
+      <p class="sub t3d-grovt">${esc(t.grovt)}</p>`;
   }
 
   function mottrykk(map){
@@ -197,7 +264,7 @@
     const start = {center: [s.spot.lon, s.spot.lat], zoom: 11.6, pitch: 0, bearing: 0};
     const klar = ()=>{ if(!st || st.map !== map) return; st.el.classList.remove("forvarm"); window.__t3dLastMs = performance.now() - st.t0; st.el.dataset.lastet = "1"; if(st.synlig) vippInn(); };
     map.once("load", ()=>{
-      nett();
+      nett(); merker();
       st.el.classList.add("forvarm");
       map.jumpTo(mot(s));
       map.once("idle", ()=>{ if(reduced()){ st.inn = true; st.el.dataset.vippet = "1"; klar(); return; } map.jumpTo(start); map.once("idle", klar); });
@@ -219,7 +286,8 @@
 
   function plassHtml(s){
     if(!har(s.id)) return "";
-    return `<section class="t3d" aria-labelledby="t3dTittel"><div class="sek-spot"><h2 class="h2" id="t3dTittel">Terrenget</h2><p class="sub">Prøve: 3D med Kartverkets høydemodell. To fingre vipper og roterer.</p></div><div id="sp3d"></div></section>`;
+    const t = S();
+    return `<section class="t3d" aria-labelledby="t3dTittel"><div class="sek-spot"><h2 class="h2" id="t3dTittel">${t.tittel}</h2><p class="sub">${TERRENG[s.id].dybde ? t.subDybde : t.sub}</p></div><div id="sp3d"></div></section>`;
   }
   function mount(plass, s, h){
     if(!plass) { rydd(); return; }
@@ -231,10 +299,12 @@
     fjern();
     const el = document.createElement("figure");
     el.className = "t3d-fig";
-    el.innerHTML = `<div class="t3d-kart" role="img" aria-label="${(`Terrenget rundt ${s.name} i 3D, med svellvinduet og svellretningen.`).replace(/"/g, "&quot;")}"></div>
-      <figcaption class="kredit">Høydemodell <a href="https://hoydedata.no" target="_blank" rel="noopener">© Kartverket</a> (DTM 10&nbsp;m, CC BY 4.0) · Kyst <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></figcaption>`;
+    const t = S(), dyp = !!TERRENG[s.id].dybde, esc = (x)=> String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+    const tegn = dyp ? tegnforklaring(s, TERRENG[s.id].dybde) : "";
+    el.innerHTML = `<div class="t3d-kart" role="img" aria-label="${esc(dyp ? t.ariaDybde(s.name) : t.aria(s.name))}"></div>${tegn}
+      <figcaption class="kredit">Høydemodell <a href="https://hoydedata.no" target="_blank" rel="noopener">© Kartverket</a> (DTM 10&nbsp;m, CC BY 4.0)${dyp ? ` · Dybdedata <a href="https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a" target="_blank" rel="noopener">© Kartverket</a> (CC BY 4.0)` : ""} · Kyst <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></figcaption>`;
     plass.appendChild(el);
-    st = {id: s.id, el, map: null, spot: s, h, inn: false, synlig: false, t0: performance.now()};
+    st = {id: s.id, el, map: null, spot: s, h, inn: false, synlig: false, t0: performance.now(), merker: null};
     observer();
   }
   function observer(){

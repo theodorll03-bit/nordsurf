@@ -261,6 +261,25 @@
       kildeListe: ["BarentsWatch (kystmodell 100 m)", "MET Norge", "Open-Meteo", "Kartverket"],   // samme kilder som linja nederst på spotsiden
     },
 
+    /* 3D-kartet på spotsiden (PROTOTYPE, grenen proto/3d-kart, ikke live; js/terreng3d.js). tittel, sub og aria stod før
+       rett i terreng3d.js (R9, 10.12.2026). Resten er nye 13.12.2026 for havbunnen (svar.md 12.12.2026 kl. 11.55 del 2)
+       og venter på Theodors ja. Tallene i bwIdag og bwMulig kommer fra docs/geo/terreng/<spot>/dybde.json
+       (tools/lag_dybde.py), aldri regnet her. Hardt mellomrom mellom tall og enhet (spotsidetestene). */
+    t3d: {
+      tittel: "Terrenget",
+      sub: "Prøve: 3D med Kartverkets høydemodell. To fingre vipper og roterer.",
+      subDybde: "Prøve: 3D med Kartverkets høydemodell og dybdedata. To fingre vipper og roterer.",
+      aria: (navn) => `Terrenget rundt ${navn} i 3D, med svellvinduet og svellretningen.`,
+      ariaDybde: (navn) => `Terrenget og havbunnen rundt ${navn} i 3D, med dybdekurver, BarentsWatch-punktene, svellvinduet og svellretningen.`,
+      farge: "Blått er grunt vann, dybde under sjøkartnull",
+      kurver: "Dybdekurver 5, 10 og 20\u00a0m",
+      kurve2: "2\u00a0m, anslag (finnes ikke i dataene)",
+      bwIdag: (m, d) => `BarentsWatch-punktet i dag: ${m}\u00a0m ut, ca. ${d}\u00a0m dypt`,
+      bwMulig: (m, d) => `Mulig nytt punkt: ${m}\u00a0m ut, ca. ${d}\u00a0m dypt (ikke i bruk)`,
+      // den ærlige linja (bestillingen): dataene er grove og viser ikke sandbanker eller rev
+      grovt: "Dybdene er grove: målt i punkter ca. 50\u00a0m fra hverandre. Sandbanker og rev synes ikke.",
+    },
+
     /* advarsler i vanlig språk (én linje, forklaring ved trykk) */
     notice: {
       disagree: "Kildene er uenige, usikkert varsel",
