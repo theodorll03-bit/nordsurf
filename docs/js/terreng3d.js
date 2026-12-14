@@ -33,7 +33,10 @@
       // avstand fra spoten (nærmeste 10 m) og dybde (hel meter), og hvor merkelappene på kurvene står
       dybde: {
         bw: [{t: "idag", ll: [13.575278, 68.270164], m: 250, d: 4}, {t: "mulig", ll: [13.565367, 68.271871], m: 700, d: 11}],
-        merker: [{d: 5, ll: [13.56899, 68.2691]}, {d: 10, ll: [13.56179, 68.26903]}, {d: 20, ll: [13.5404, 68.26881]}]}},
+        merker: [{d: 5, ll: [13.56899, 68.2691]}, {d: 10, ll: [13.56179, 68.26903]}, {d: 20, ll: [13.5404, 68.26881]}]},
+      // havet ut til åpent hav (tools/lag_havdybde.py, 15.12.2026): EMODnet og Kartverkets 50 m-rutenett som ett bilde i Web Mercator,
+      // og strålene fra strålefølgingen (14 s fra 225°, hver 15. stråle). Lastes først når «Havet» eller «Strålene» velges.
+      hav: {bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
   };
   const KILE_M = 1800, PIL_FRA_M = 2300, PIL_TIL_M = 250;
   const OVERDRIV = 1.25;   // terrenget forsterkes litt (1,25x), så fjellene leses på en liten skjerm
@@ -85,17 +88,23 @@
         skygge: {type: "raster", tiles: [abs(t.dybde ? `geo/terreng/${st.id}/relieff/${d ? "mork" : "lys"}/` : `geo/terreng/${st.id}/skygge/`) + "{z}/{x}/{y}.png"],
           tileSize: 256, minzoom: t.minzoom, maxzoom: t.maxzoom, bounds: t.bounds},
         figur: {type: "geojson", data: figur()},
+        ...havKilder(t, d, abs),
       },
       sky: {"sky-color": c.hav, "horizon-color": c.hav, "fog-color": c.hav, "sky-horizon-blend": 0.6, "horizon-fog-blend": 0.8, "fog-ground-blend": 0.75, "atmosphere-blend": 0},
       terrain: {source: "dem", exaggeration: OVERDRIV},
       layers: [
         {id: "hav", type: "background", paint: {"background-color": c.hav}},
+        // havbunnen ut til havet (bare etter «Havet»): skyggerelieff, grunt i --data og tynne kurver, land i landfargen
+        ...(st.havPa && t.hav ? [{id: "havbunn", type: "raster", source: "havbunn", paint: {"raster-fade-duration": 0}}] : []),
         {id: "kyst", type: "line", source: "hoy", "source-layer": "kyst", layout: {"line-join": "round", "line-cap": "round"}, paint: {"line-color": c.kyst, "line-width": ["interpolate", ["linear"], ["zoom"], 9, 3, 13, 9]}},
         {id: "kjerne", type: "fill", source: "lav", "source-layer": "kjerne", paint: {"fill-color": c.land}},
         {id: "land", type: "fill", source: "hoy", "source-layer": "land", paint: {"fill-color": c.land}},
         // relieffet (og havbunnen, se kilden): grunt vann i --data i trinn mot dypt, kurvene i blekk (papir i mørketid)
         {id: "relieff", type: "raster", source: "skygge", paint: {"raster-fade-duration": 0, "raster-opacity": d && !t.dybde ? 0.9 : 1, "raster-brightness-max": d && !t.dybde ? 0.45 : 1}},
         // med havbunnen er kilen svakere (0,3), så dybdetrinnene under synes; kanten og frontene viser den fortsatt
+        // strålene (modell, ikke målinger): tynne blekklinjer, under kilen og merket
+        ...(st.stralerPa && t.hav ? [{id: "straler", type: "line", source: "straler", layout: {"line-join": "round", "line-cap": "round"},
+          paint: {"line-color": c.blekk, "line-opacity": d ? 0.3 : 0.35, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.5, 12, 1.4]}}] : []),
         {id: "kile", type: "fill", source: "figur", filter: ["==", ["get", "k"], "kile"], paint: {"fill-color": c.fyll, "fill-opacity": t.dybde ? 0.3 : 0.5}},
         {id: "kile-kant", type: "line", source: "figur", filter: ["==", ["get", "k"], "kile"], paint: {"line-color": c.blekk, "line-width": 1.2, "line-dasharray": [3, 3]}},
         {id: "fronter", type: "line", source: "figur", filter: ["==", ["get", "k"], "front"], layout: {"line-cap": "round"}, paint: {"line-color": c.blekk, "line-width": 2, "line-opacity": 0.75}},
@@ -110,6 +119,49 @@
           "circle-pitch-alignment": "viewport", "circle-pitch-scale": "viewport"}},
       ],
     };
+  }
+
+  function havKilder(t, d, abs){
+    if(!t.hav) return {};
+    const o = {}, mappe = abs(`geo/terreng/${st.id}/hav/`), [v, s, ø, n] = t.hav.bounds;
+    if(st.havPa) o.havbunn = {type: "image", url: mappe + (d ? "mork.png" : "lys.png"), coordinates: [[v, n], [ø, n], [ø, s], [v, s]]};
+    if(st.stralerPa) o.straler = {type: "geojson", data: mappe + t.hav.straler};
+    return o;
+  }
+  // «Havet»: kameraet over havet sørvest for spoten, mot land (strålene går samme vei); «Stranda»: tilbake til sluttbildet
+  function havMot(s){
+    const w = st && st.el ? st.el.clientWidth : 390;
+    return {center: ut(s.spot.lat, s.spot.lon, 225, w >= 700 ? 60000 : 75000), zoom: w >= 700 ? 7.7 : 6.75, pitch: 50, bearing: 40};
+  }
+  function velgHav(pa){
+    if(!st || !st.map || !TERRENG[st.id].hav || !!st.havPa === pa) return;
+    const map = st.map, t = TERRENG[st.id];
+    st.havPa = pa;
+    st.el.classList.toggle("hav", pa);
+    knapper();
+    if(pa){
+      map.setMaxBounds(null); map.setMinZoom(6);
+      map.setStyle(style(), {diff: true});
+      const m = havMot(st.spot);
+      reduced() ? map.jumpTo(m) : map.flyTo({...m, duration: 2600});
+    } else {
+      const m = mot(st.spot), ferdig = ()=>{ if(st && st.map === map && !st.havPa){ map.setMinZoom(10); map.setMaxBounds([[t.fin[0], t.fin[1]], [t.fin[2], t.fin[3]]]); } };
+      if(reduced()){ map.jumpTo(m); ferdig(); } else { map.flyTo({...m, duration: 2200}); map.once("moveend", ferdig); }
+    }
+  }
+  function velgStraler(pa){
+    if(!st || !st.map || !TERRENG[st.id].hav) return;
+    st.stralerPa = pa; knapper();
+    st.map.setStyle(style(), {diff: true});
+    const f = st.el.querySelector(".t3d-stralertekst");
+    if(f) f.hidden = !pa;
+  }
+  function knapper(){
+    if(!st) return;
+    for(const b of st.el.querySelectorAll(".t3d-valg button")){
+      const v = b.dataset.v;
+      b.setAttribute("aria-pressed", String(v === "straler" ? !!st.stralerPa : (v === "hav") === !!st.havPa));
+    }
   }
 
   /* ---------- figuren: kile, svellpil, fronter og merket som GeoJSON ---------- */
@@ -164,6 +216,13 @@
       return {el, ll: m.ll};
     });
     map.getContainer().appendChild(lag);
+    // bredden måles på nytt når merkelappen endrer størrelse (skrifta lastes, større tekst), ellers kan en lapp som er blitt
+    // bredere, stå halvveis utenfor kanten (spotsidetesten med 200 % tekst, 15.12.2026)
+    if(typeof ResizeObserver === "function"){
+      const ro = new ResizeObserver(()=>{ if(!st || !st.merker) return; for(const m of st.merker) m.w = 0; plasser(); });
+      for(const m of st.merker) ro.observe(m.el);
+      map.once("remove", ()=> ro.disconnect());
+    }
     map.on("move", plasser); map.on("resize", plasser);
     plasser();
   }
@@ -301,10 +360,24 @@
     el.className = "t3d-fig";
     const t = S(), dyp = !!TERRENG[s.id].dybde, esc = (x)=> String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     const tegn = dyp ? tegnforklaring(s, TERRENG[s.id].dybde) : "";
-    el.innerHTML = `<div class="t3d-kart" role="img" aria-label="${esc(dyp ? t.ariaDybde(s.name) : t.aria(s.name))}"></div>${tegn}
-      <figcaption class="kredit">Høydemodell <a href="https://hoydedata.no" target="_blank" rel="noopener">© Kartverket</a> (DTM 10&nbsp;m, CC BY 4.0)${dyp ? ` · Dybdedata <a href="https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a" target="_blank" rel="noopener">© Kartverket</a> (CC BY 4.0)` : ""} · Kyst <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></figcaption>`;
+    const hav = !!TERRENG[s.id].hav;
+    const valg = hav ? `<div class="chips t3d-valg" role="group" aria-label="${esc(t.valgAria)}">
+        <button type="button" data-v="strand" aria-pressed="true">${esc(t.valgStrand)}</button>
+        <button type="button" data-v="hav" aria-pressed="false">${esc(t.valgHav)}</button>
+        <button type="button" data-v="straler" aria-pressed="false">${esc(t.valgStraler)}</button></div>` : "";
+    const havTegn = hav ? `<ul class="t3d-tegn t3d-havtegn">
+        <li><span class="t3d-farge hav" aria-hidden="true"></span>${esc(t.havbunn)}</li>
+        <li><span class="t3d-strek straale" aria-hidden="true"></span>${esc(t.straler)}</li></ul>
+      <p class="sub t3d-havgrovt">${esc(t.havGrovt)}</p>
+      <p class="sub t3d-stralertekst" hidden>${esc(t.stralerModell)}</p>` : "";
+    el.innerHTML = `${valg}<div class="t3d-kart" role="img" aria-label="${esc(dyp ? t.ariaDybde(s.name) : t.aria(s.name))}"></div>${tegn}${havTegn}
+      <figcaption class="kredit">Høydemodell <a href="https://hoydedata.no" target="_blank" rel="noopener">© Kartverket</a> (DTM 10&nbsp;m, CC BY 4.0)${dyp ? ` · Dybdedata <a href="https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a" target="_blank" rel="noopener">© Kartverket</a> (CC BY 4.0)` : ""}${hav ? ` · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry Consortium</a> (2024): EMODnet Digital Bathymetry (DTM), CC BY 4.0` : ""} · Kyst <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></figcaption>`;
     plass.appendChild(el);
-    st = {id: s.id, el, map: null, spot: s, h, inn: false, synlig: false, t0: performance.now(), merker: null};
+    st = {id: s.id, el, map: null, spot: s, h, inn: false, synlig: false, t0: performance.now(), merker: null, havPa: false, stralerPa: false};
+    for(const b of el.querySelectorAll(".t3d-valg button")) b.addEventListener("click", ()=>{
+      const v = b.dataset.v;
+      if(v === "straler") velgStraler(!st.stralerPa); else velgHav(v === "hav");
+    });
     observer();
   }
   function observer(){
@@ -329,5 +402,5 @@
     const src = st.map && st.map.getSource("figur");
     if(src) src.setData(figur());
   }
-  window.Terreng3d = {har, plassHtml, mount, oppdater, fjern, _vippInn: (paNytt)=>{ if(paNytt && st) st.inn = false; vippInn(); }};
+  window.Terreng3d = {har, plassHtml, mount, oppdater, fjern, velgHav, velgStraler, _vippInn: (paNytt)=>{ if(paNytt && st) st.inn = false; vippInn(); }};
 })();

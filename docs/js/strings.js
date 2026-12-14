@@ -277,7 +277,18 @@
       bwIdag: (m, d) => `BarentsWatch-punktet i dag: ${m}\u00a0m ut, ca. ${d}\u00a0m dypt`,
       bwMulig: (m, d) => `Mulig nytt punkt: ${m}\u00a0m ut, ca. ${d}\u00a0m dypt (ikke i bruk)`,
       // den ærlige linja (bestillingen): dataene er grove og viser ikke sandbanker eller rev
-      grovt: "Dybdene er grove: målt i punkter ca. 50\u00a0m fra hverandre. Sandbanker og rev synes ikke.",
+      // S93 bestemte ordlyden (13.12.2026)
+      grovt: "Dybdene er grove: vist i punkter ca. 50\u00a0m fra hverandre (målt 2007). Små sandbanker og rev synes ikke.",
+      // havet ut til åpent hav og strålene (svar.md 14.12.2026 kl. 22.35, R2; PROTOTYPE, venter på Theodors ja).
+      // Strålene: privat/kontor/observasjoner/stralefolging-2026-12-15.md (84 av 106 viste stråler stopper mot land, 22 går ut av området, ingen når bukta)
+      valgAria: "Vis i kartet",
+      valgStrand: "Stranda",
+      valgHav: "Havet",
+      valgStraler: "Strålene",
+      havbunn: "Havbunnen: skygge og kurver ved 50, 100, 200, 500, 1000 og 2000\u00a0m",
+      straler: "Strålene: 14\u00a0s svell fra 225° (sørvest), modell",
+      havGrovt: "Havet utenfor er grovere: EMODnet med ca. 115\u00a0m mellom punktene, og Kartverkets rutenett på 50\u00a0m nærmere land.",
+      stralerModell: "Strålene er en modell, ikke målinger: lineær bølgeteori over havbunnen, uten diffraksjon. I modellen når ingen av dem Unstad. Bølger som bøyer seg rundt nes og øyer, er ikke med, så noe kan likevel komme inn.",
     },
 
     /* advarsler i vanlig språk (én linje, forklaring ved trykk) */
