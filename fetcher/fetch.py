@@ -1062,9 +1062,10 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
 
 
 def _bw_row(v):
-    """[høyde, retning (fra), periode, maks] for én rå BarentsWatch-time. Mangler: None, aldri 0."""
+    """[høyde, retning (fra), topperiode, maks, kilde, fil] for én rå BarentsWatch-time. Perioden er BarentsWatch sin
+    TOPPERIODE (totalPeakPeriod), ikke GFS sin middelperiode - derfor feltnavnet periode_topp. Mangler: None, aldri 0."""
     v = v or {}
-    return [v.get("height"), v.get("dir"), v.get("period"), v.get("max_height")]
+    return [v.get("height"), v.get("dir"), v.get("period"), v.get("max_height"), v.get("source"), v.get("file_source")]
 
 
 def bw_deep_log(spot, bw_used, bw_raw_shadow, bw_raw_deep, bw_fallback=False):
@@ -1074,21 +1075,28 @@ def bw_deep_log(spot, bw_used, bw_raw_shadow, bw_raw_deep, bw_fallback=False):
     pts = {"i_bruk": {**(spot.get("barentswatch_point_near" if bw_fallback else "barentswatch_point") or {})}, "skygge": {**(spot.get("barentswatch_point_shadow") or {})},
            **{k: dict(v) for k, v in BW_DEEP_POINTS.get(spot.get("id"), {}).items()}}
     series = {"i_bruk": bw_used or {}, "skygge": bw_raw_shadow or {}, **{k: bw_raw_deep.get(k) or {} for k in BW_DEEP_POINTS.get(spot.get("id"), {})}}
-    return {"felt": ["hoyde", "retning_fra", "periode", "maks"], "punkter": pts,
+    return {"felt": ["hoyde", "retning_fra", "periode_topp", "maks", "source", "file_source"], "punkter": pts,
             "timer": {k: {t: _bw_row(v) for t, v in sorted(ser.items())} for k, ser in series.items()}}
 
 
 def write_bw_deep_log(now, spots, out_dir=None):
     """S89 d: fjerner sidekanalen fra spotene (så forecast.json er byte-identisk med bryteren av og på) og
-    skriver data/bw_deep_points/<kjøring>.json når minst én spot har en logg. Returnerer stien eller None."""
+    skriver data/bw_deep_points/<kjøring>.json når minst én spot har en logg. Returnerer stien eller None.
+    Sidekanalen fjernes ALLTID; en skrivefeil gir en feil-rad i kilderapporten og stopper aldri varselet
+    (fysikk-kontrolløren 15.12.2026, samme prinsipp som WW3-lageret)."""
     logs = {s["id"]: s.pop(BW_DEEP_KEY) for s in spots if BW_DEEP_KEY in s}
     if not logs:
         return None
-    d = out_dir or BW_DEEP_DIR
-    d.mkdir(parents=True, exist_ok=True)
-    p = d / f"{longrange.run_key(now)}.json"
-    p.write_text(json.dumps({"issued": now.isoformat(), "spots": logs}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
-    return p
+    try:
+        d = out_dir or BW_DEEP_DIR
+        d.mkdir(parents=True, exist_ok=True)
+        p = d / f"{longrange.run_key(now)}.json"
+        p.write_text(json.dumps({"issued": now.isoformat(), "spots": logs}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        return p
+    except Exception as e:  # noqa: BLE001 - ren logging, aldri en grunn til å stoppe varselet
+        print(f"  BarentsWatch dype punkter: loggen ble ikke skrevet (varselet går videre): {str(e)[:160]}")
+        REPORT.append(("alle", "BarentsWatch dype punkter (S89 d)", "feil", str(e)[:120]))
+        return None
 
 
 HEALTH_MIN_HOURS = 48  # færre timer enn dette for en spot er et tegn på at kildene sviktet

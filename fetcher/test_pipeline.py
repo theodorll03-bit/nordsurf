@@ -875,19 +875,22 @@ _res9g = {}
 try:
     sources.barentswatch_point = bw_deep_mock
     os.environ["NORDSURF_NOW"] = _now9g.isoformat()
-    for flag in (False, True):
+    for flag in (False, True, "skrivefeil"):
         d9 = Path(tempfile.mkdtemp())
         fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED = d9 / "forecast.json", d9 / "bw_calibration.json", d9 / "exposure.json"
         notify.STATE, fetch.ARCHIVE_DIR, fetch.LEDGER = d9 / "notified.json", d9 / "forecast_archive", d9 / "forecast_accuracy.json"
         fetch.BW_DEEP_DIR = d9 / "bw_deep_points"
-        fetch.BW_DEEP_POINTS_LOG = flag
+        fetch.BW_DEEP_POINTS_LOG = bool(flag)
+        if flag == "skrivefeil":   # en fil der mappa skulle vært: mkdir/skriving feiler med OSError
+            fetch.BW_DEEP_DIR.write_text("ikke en mappe", encoding="utf-8")
         _calls9g.clear()
         fetch.REPORT.clear()
         fetch.main()
         _pub9g.write(json.loads(fetch.OUT.read_text(encoding="utf-8")), d9 / "pub")
         files = {p.relative_to(d9).as_posix(): p.read_bytes() for p in d9.rglob("*.json")
                  if not p.relative_to(d9).as_posix().startswith(("bw_deep_points/", "notified", "forecast_accuracy"))}
-        _res9g[flag] = {"files": files, "calls": list(_calls9g), "deep": sorted((d9 / "bw_deep_points").glob("*.json")),
+        _res9g[flag] = {"files": files, "calls": list(_calls9g),
+                        "deep": sorted((d9 / "bw_deep_points").glob("*.json")) if (d9 / "bw_deep_points").is_dir() else [],
                         "report": [r for r in fetch.REPORT if "dypt punkt" in r[1] or "dype punkter" in r[1]]}
 finally:
     (sources.barentswatch_point, fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED, notify.STATE,
@@ -913,11 +916,16 @@ _u9g = _log9g["spots"]["unstad"]
 assert set(_u9g["timer"]) == {"i_bruk", "skygge", "15m", "20m"} and _u9g["punkter"]["15m"]["dybde_m"] == 15.0 and _u9g["punkter"]["20m"]["dybde_m"] == 20.3
 _t0, _t3 = sources.hour_key(_now9g), sources.hour_key(_now9g + dt.timedelta(hours=3))
 assert _u9g["timer"]["15m"][_t0][0] == 2.4 and _u9g["timer"]["20m"][_t0][0] == 2.6 and _u9g["timer"]["i_bruk"][_t0][0] == 0.8
-assert _u9g["timer"]["20m"][_t3] == [None, None, None, None], ("manglende tall skal være None, aldri 0", _u9g["timer"]["20m"][_t3])
+assert _u9g["felt"][2] == "periode_topp" and len(_u9g["felt"]) == 6
+assert _u9g["timer"]["20m"][_t3] == [None] * 6, ("manglende tall skal være None, aldri 0", _u9g["timer"]["20m"][_t3])
+# skrivefeil i loggen (fysikk-kontrolløren 15.12.2026): varselet skrives likevel, byte-likt, med en feil-rad
+err9 = _res9g["skrivefeil"]
+assert sorted(err9["files"]) == sorted(off9["files"]) and not [k for k in off9["files"] if off9["files"][k] != err9["files"][k]], "skrivefeil i loggen endret varselet"
+assert not err9["deep"] and [r[2] for r in err9["report"] if r[1] == "BarentsWatch dype punkter (S89 d)"] == ["feil"], err9["report"]
 assert len(_u9g["timer"]["15m"]) == 4, "bare rå timer, ikke interpolerte"
 assert len(on9["report"]) == 3, on9["report"]   # to kall-rader + én rad om fila
 print(f"9g: dype punkter (S89 d): av/på gir byte-like forecast.json, arkiv og publiserte filer ({len(off9['files'])} filer), "
-      f"+2 BarentsWatch-kall og én loggfil bare med bryteren på, manglende høyde None - OK")
+      f"+2 BarentsWatch-kall og én loggfil bare med bryteren på, manglende høyde None, skrivefeil stopper ikke varselet - OK")
 
 # ---------- 10: ROADMAP oppgave B - langtid 16 dager med sikkerhet ----------
 import longrange
