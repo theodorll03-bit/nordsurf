@@ -48,6 +48,22 @@ REPORT = []  # kilderapport, vises i Actions
 # CLAUDE.md). Gjelder både den lærte kurven og transferen normaliseringen gir
 # (transfer_source «eksponering»). Testlabens grunnlinje følger denne bryteren.
 EXPOSURE_LEARNED_IN_RATING = False
+# S89 d (svar.md 14.12.2026 kl. 22.35, R1): ekstra BarentsWatch-punkter på 15 og 20 m dyp rett ut fra
+# Unstads facing (294,8°), bare LOGGING, så S89 (flytte punktet?) kan avgjøres med en tidsserie. AV som
+# standard. Påvirker ALDRI ratingen, kalibreringen, docs/ eller forecast.json: tallene skrives bare til
+# data/bw_deep_points/<kjøring>.json (ikke publisert). Koordinatene er snittpunktene i
+# data/bw_point_search/result.json (BarentsWatch hadde tall i 18 av 18 timer 15.-17.10.2026); dybden er
+# Kartverkets loddskudd (IDW), se privat/kontor/observasjoner/dybde-unstad-punkt-2026-12-13.md.
+# Koster to BarentsWatch-kall per kjøring (tools/kallregnskap.py teller dem når bryteren er på).
+BW_DEEP_POINTS_LOG = False
+BW_DEEP_POINTS = {
+    "unstad": {
+        "15m": {"lat": 68.273009, "lon": 13.55876, "dybde_m": 15.0, "m_fra_spot": 1000},
+        "20m": {"lat": 68.274147, "lon": 13.552152, "dybde_m": 20.3, "m_fra_spot": 1300},
+    },
+}
+BW_DEEP_DIR = ROOT / "data" / "bw_deep_points"   # overstyres av test_pipeline.py (tmp)
+BW_DEEP_KEY = "_bw_deep_log"   # sidekanal i spot-dicten fra build_spot() til finish(), fjernes før forecast.json
 EXPOSURE_REPORT = []  # del B per spot: lært vs geometri per retning, med antall par (kilderapporten)
 # Advarsler om at retningskonvensjonen mot BarentsWatch kan ha blitt feil
 # igjen (se build_spot()) - vises ØVERST i kilderapporten, ikke i selve
@@ -628,6 +644,13 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
         ps = spot["barentswatch_point_shadow"]
         bw_raw_shadow = safe(name, "BarentsWatch (skyggepunkt)", sources.barentswatch_point, ps["lat"], ps["lon"])
 
+    # S89 d: dype punkter, bare logging (se BW_DEEP_POINTS_LOG). Rå timer, ikke interpolert.
+    bw_raw_deep = {}
+    if BW_DEEP_POINTS_LOG:
+        for label, pd in BW_DEEP_POINTS.get(spot.get("id"), {}).items():
+            bw_raw_deep[label] = safe(name, f"BarentsWatch (dypt punkt {label}, bare logging)",
+                                      sources.barentswatch_point, pd["lat"], pd["lon"]) or {}
+
     bw_fallback = not bw_raw and bool(bw_raw_near)
     bw_used = bw_raw_near if bw_fallback else bw_raw
     if bw_fallback:
@@ -1031,8 +1054,41 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
             for b in range(36)
         ] if exposure_smoothed is not None else None),
     }
-    return {**public, "hours": hours, "tide_events": tides, "bw_until": bw_until,
-            "calibration": calibration, "light_days": light_days}
+    out = {**public, "hours": hours, "tide_events": tides, "bw_until": bw_until,
+           "calibration": calibration, "light_days": light_days}
+    if BW_DEEP_POINTS_LOG and spot.get("id") in BW_DEEP_POINTS:
+        out[BW_DEEP_KEY] = bw_deep_log(spot, bw_used, bw_raw_shadow, bw_raw_deep, bw_fallback)
+    return out
+
+
+def _bw_row(v):
+    """[høyde, retning (fra), periode, maks] for én rå BarentsWatch-time. Mangler: None, aldri 0."""
+    v = v or {}
+    return [v.get("height"), v.get("dir"), v.get("period"), v.get("max_height")]
+
+
+def bw_deep_log(spot, bw_used, bw_raw_shadow, bw_raw_deep, bw_fallback=False):
+    """S89 d: én spot sin logg for kjøringen - de dype punktene og, til sammenligning, punktet i bruk og
+    skyggepunktet (de er allerede hentet, ingen ekstra kall). Bare rå timer (ikke interpolerte). Et punkt
+    uten svar gir en tom timeliste, aldri 0."""
+    pts = {"i_bruk": {**(spot.get("barentswatch_point_near" if bw_fallback else "barentswatch_point") or {})}, "skygge": {**(spot.get("barentswatch_point_shadow") or {})},
+           **{k: dict(v) for k, v in BW_DEEP_POINTS.get(spot.get("id"), {}).items()}}
+    series = {"i_bruk": bw_used or {}, "skygge": bw_raw_shadow or {}, **{k: bw_raw_deep.get(k) or {} for k in BW_DEEP_POINTS.get(spot.get("id"), {})}}
+    return {"felt": ["hoyde", "retning_fra", "periode", "maks"], "punkter": pts,
+            "timer": {k: {t: _bw_row(v) for t, v in sorted(ser.items())} for k, ser in series.items()}}
+
+
+def write_bw_deep_log(now, spots, out_dir=None):
+    """S89 d: fjerner sidekanalen fra spotene (så forecast.json er byte-identisk med bryteren av og på) og
+    skriver data/bw_deep_points/<kjøring>.json når minst én spot har en logg. Returnerer stien eller None."""
+    logs = {s["id"]: s.pop(BW_DEEP_KEY) for s in spots if BW_DEEP_KEY in s}
+    if not logs:
+        return None
+    d = out_dir or BW_DEEP_DIR
+    d.mkdir(parents=True, exist_ok=True)
+    p = d / f"{longrange.run_key(now)}.json"
+    p.write_text(json.dumps({"issued": now.isoformat(), "spots": logs}, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return p
 
 
 HEALTH_MIN_HOURS = 48  # færre timer enn dette for en spot er et tegn på at kildene sviktet
@@ -1244,6 +1300,9 @@ def build_spots(ctx, subset):
 
 def finish(ctx, spots):
     now = ctx["now"]
+    deep = write_bw_deep_log(now, spots)   # S89 d: FØR forecast.json - sidekanalen skal aldri dit
+    if deep:
+        REPORT.append(("alle", "BarentsWatch dype punkter (S89 d)", "ok", f"logget til {deep.name}, brukes ikke i ratingen"))
     forecast = {"generated": now.isoformat(), "spots": spots,
                 "notify": {k: v for k, v in notify.load_settings().items() if not k.startswith("_")}}
     OUT.parent.mkdir(parents=True, exist_ok=True)
