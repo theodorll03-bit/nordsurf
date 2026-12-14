@@ -1218,7 +1218,7 @@ html{scroll-padding-top:max(env(safe-area-inset-top,0px), var(--ny-h))}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .t3d .maplibregl-ctrl-icon{filter:invert(1)}}
 :root[data-theme="dark"] .t3d .maplibregl-ctrl-icon{filter:invert(1)}
 /* havet ut til åpent hav og strålene (15.12.2026, tools/lag_havdybde.py) */
-.t3d-valg{padding-top:0}
+.t3d-valg{padding-top:0;flex-wrap:wrap;overflow-x:visible}   /* knappene brytes til ny linje på smal skjerm med stor tekst, i stedet for å rulle ut av skjermen */
 .t3d-fig.hav .t3d-merker{display:none}   /* merkelappene på kurvene ved Unstad hører til nærbildet */
 .t3d-farge.hav{background:linear-gradient(90deg,color-mix(in srgb,var(--data) 40%,transparent),color-mix(in srgb,var(--ink) 18%,transparent) 55%,transparent)}
 .t3d-strek.straale{border-top:1px solid var(--ink);opacity:.55}

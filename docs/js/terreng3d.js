@@ -34,7 +34,7 @@
       dybde: {
         bw: [{t: "idag", ll: [13.575278, 68.270164], m: 250, d: 4}, {t: "mulig", ll: [13.565367, 68.271871], m: 700, d: 11}],
         merker: [{d: 5, ll: [13.56899, 68.2691]}, {d: 10, ll: [13.56179, 68.26903]}, {d: 20, ll: [13.5404, 68.26881]}]},
-      // havet ut til åpent hav (tools/lag_havdybde.py, 15.12.2026): EMODnet og Kartverkets 50 m-rutenett som ett bilde i Web Mercator,
+      // havet ut til åpent hav (tools/lag_havdybde.py, 15.12.2026; EMODnet-dekningen emodnet__mean er DTM 2024 ifølge metadataene cf51df64): EMODnet og Kartverkets 50 m-rutenett som ett bilde i Web Mercator,
       // og strålene fra strålefølgingen (14 s fra 225°, hver 15. stråle). Lastes først når «Havet» eller «Strålene» velges.
       hav: {bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
   };
@@ -371,7 +371,7 @@
       <p class="sub t3d-havgrovt">${esc(t.havGrovt)}</p>
       <p class="sub t3d-stralertekst" hidden>${esc(t.stralerModell)}</p>` : "";
     el.innerHTML = `${valg}<div class="t3d-kart" role="img" aria-label="${esc(dyp ? t.ariaDybde(s.name) : t.aria(s.name))}"></div>${tegn}${havTegn}
-      <figcaption class="kredit">Høydemodell <a href="https://hoydedata.no" target="_blank" rel="noopener">© Kartverket</a> (DTM 10&nbsp;m, CC BY 4.0)${dyp ? ` · Dybdedata <a href="https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a" target="_blank" rel="noopener">© Kartverket</a> (CC BY 4.0)` : ""}${hav ? ` · <a href="https://emodnet.ec.europa.eu/en/bathymetry" target="_blank" rel="noopener">EMODnet Bathymetry Consortium</a> (2024): EMODnet Digital Bathymetry (DTM), CC BY 4.0` : ""} · Kyst <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></figcaption>`;
+      <figcaption class="kredit">Høydemodell <a href="https://hoydedata.no" target="_blank" rel="noopener">© Kartverket</a> (DTM 10&nbsp;m, CC BY 4.0)${dyp ? ` · Dybdedata <a href="https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a" target="_blank" rel="noopener">© Kartverket</a> (CC BY 4.0)` : ""}${hav ? ` og <a href="https://kartkatalog.geonorge.no/metadata/67a3a191-49cc-45bc-baf0-eaaf7c513549" target="_blank" rel="noopener">50 m-rutenett © Kartverket</a> (CC BY 4.0) · EMODnet Bathymetry Consortium (2024): EMODnet Digital Bathymetry (DTM 2024), <a href="https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1" target="_blank" rel="noopener" title="doi:10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1">DOI</a>, CC BY 4.0` : ""} · Kyst <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></figcaption>`;
     plass.appendChild(el);
     st = {id: s.id, el, map: null, spot: s, h, inn: false, synlig: false, t0: performance.now(), merker: null, havPa: false, stralerPa: false};
     for(const b of el.querySelectorAll(".t3d-valg button")) b.addEventListener("click", ()=>{
