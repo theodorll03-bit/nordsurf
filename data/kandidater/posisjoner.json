@@ -2342,13 +2342,13 @@
   },
   "solastranden": {
    "spot": {
-    "lat": 58.8774,
-    "lon": 5.5898
+    "lat": 58.878807,
+    "lon": 5.599523
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2391,7 +2391,13 @@
      "sikkerhet": "B",
      "flyttet_m": 582
     }
-   ]
+   ],
+   "startpunkt": {
+    "lat": 58.8774,
+    "lon": 5.5898
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "point-seldom": {
    "spot": {
@@ -2438,13 +2444,13 @@
   },
   "hellesto": {
    "spot": {
-    "lat": 58.8429,
-    "lon": 5.5571
+    "lat": 58.842481,
+    "lon": 5.559369
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2469,7 +2475,13 @@
      "sikkerhet": "B",
      "flyttet_m": 139
     }
-   ]
+   ],
+   "startpunkt": {
+    "lat": 58.8429,
+    "lon": 5.5571
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "byberg": {
    "spot": {
@@ -2513,10 +2525,10 @@
     "lat": 58.8135,
     "lon": 5.5427
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "C",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2565,7 +2577,13 @@
      "sikkerhet": "B",
      "flyttet_m": 0
     }
-   ]
+   ],
+   "startpunkt": {
+    "lat": 58.8135,
+    "lon": 5.5427
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent. Sele er en point ved steinplatået nord på Selestranden; lavere sikkerhet."
   },
   "bore-elvemunning": {
    "spot": {
@@ -2594,13 +2612,13 @@
   },
   "bore": {
    "spot": {
-    "lat": 58.7992,
-    "lon": 5.5459
+    "lat": 58.799577,
+    "lon": 5.546591
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2631,7 +2649,13 @@
      "sikkerhet": "B",
      "flyttet_m": 58
     }
-   ]
+   ],
+   "startpunkt": {
+    "lat": 58.7992,
+    "lon": 5.5459
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "toveisbukta": {
    "spot": {
@@ -2881,13 +2905,13 @@
   },
   "brusand": {
    "spot": {
-    "lat": 58.5285,
-    "lon": 5.7695
+    "lat": 58.528347,
+    "lon": 5.769204
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2918,7 +2942,13 @@
      "sikkerhet": "B",
      "flyttet_m": 24
     }
-   ]
+   ],
+   "startpunkt": {
+    "lat": 58.5285,
+    "lon": 5.7695
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "ognasanden": {
    "spot": {

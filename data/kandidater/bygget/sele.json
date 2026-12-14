@@ -9,17 +9,17 @@
    "lat": 58.8135,
    "lon": 5.5427
   },
-  "facing": 232.1,
+  "facing": 250.0,
   "swell_window": [
    205,
    324
   ],
   "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[205, 324]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
   "offshore_wind": [
-   7,
-   97
+   25,
+   115
   ],
-  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "_offshore_vind": "spotansvarlig 15.12.2026: motsatt av ny facing 250° ±45°, ubekreftet",
   "offshore": {
    "lat": 58.8031,
    "lon": 5.3355
@@ -37,10 +37,18 @@
    "factor": "0.91",
    "obsname": "Sirevåg"
   },
-  "ideal_height": null,
-  "max_height": null,
+  "ideal_height": [
+   0.8,
+   2.0
+  ],
+  "max_height": 3.5,
   "kilde": "liste 15.10 + spotfabrikken",
-  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json"
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+  "_rettet": {
+   "facing": "spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): point (steinplatå/rev i nordenden av Selestranden, rett sør for Sele havn), facing satt fra bølgeretningen BarentsWatch gir ved breaket 100-600 m ut (facing 232,1 + 18-20°, ca. 250), lavere sikkerhet, ubekreftet. Fabrikkens 232,1 var kystnormalen i hjørnet ved moloen.",
+   "offshore_wind": "spotansvarlig 15.12.2026: motsatt av ny facing 250° ±45°, ubekreftet",
+   "barentswatch_point": "beholdt ved ny facing (600 m ut langs 232,1, 9,3 m dyp, retning ca. 250° ved punktet). Snittet langs 250 tas med find_bw_point.yml etter push."
+  }
  },
  "snitt": [
   {
@@ -141,7 +149,7 @@
   }
  ],
  "flagg": [
-  "ideal_height/max_height: Theodor må sette (ikke beachbreak)"
+  "point: facing fra bølgeretningen ved BarentsWatch-punktet (250), lavere sikkerhet"
  ],
  "bygget": "2026-12-14T22:24+00:00",
  "bygget_fra": {

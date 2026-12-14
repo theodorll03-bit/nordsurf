@@ -7,8 +7,9 @@ Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter
 - **Utelatt:** spotene i Jærstrendene fuglefredningsområde (surfeforbud 1.10-31.3: Orre, Pigsty, Kvassheim, Refsnes, Point Perfect, Reve m.fl.) og Byberg (samme strand som Hellestø).
 - **Geometri:** spotfabrikken fra posisjonsforslag (sikkerhet B, ikke flyfoto). BarentsWatch har tall ved alle fem (NORCE «jaren2x2v»). Snittet er hentet gjennom BarentsWatch sin offentlige side fordi grenen ikke var pushet (`data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json`), punktet valgt med `tools/velg_bw_punkt.py` (500-800 m ut, 8,2-9,3 m dyp).
 - **Kallbudsjett:** Open-Meteo 814 → 966 vektede kall per døgn (10 % av 10 000), verste minutt 121 (20 % av 600). BarentsWatch 45 → 50 per kjøring.
-- **Usikkert:** Sele kan være en pointbreak (facing er strandnormalen); Solastrandens BarentsWatch-punkt ligger der Hs fortsatt stiger utover; i reserven (uten BarentsWatch) får Bore, Hellestø og Sele like tall i 65-77 % av timene (samme GFS-celle, full eksponering).
-- **Gjenstår:** spotansvarlig, fysikk-kontrolløren, push og PR (hovedøkta). Kjør gjerne find_bw_point.yml med kandidatene etter push.
+- **Usikkert:** Seles BarentsWatch-snitt langs 250 mangler; Solastrandens BarentsWatch-punkt ligger der Hs fortsatt stiger utover; i reserven (uten BarentsWatch) får Bore, Hellestø og Sele like tall i 65-77 % av timene (samme GFS-celle, full eksponering).
+- **Spotansvarlig og fysikk-kontrolløren (15.12):** posisjonene er godkjent (`data/kandidater/bygget/jaeren-gjennomgang.csv`). Rettet: Sele er en point med facing 250 og fralandsvind [25, 115] (lavere sikkerhet), Bores smale sektor [328, 332] er fjernet, og Solastrandens havpunkt er flyttet til 58.86, 5.36. Det gamle punktet traff GFS-noden 59.0/5.5 i le av Kvitsøy (GFS-total 1,0 m mot standardmodellens 2,5 m). Nå er noden 58.75/5.25, med 2,02 mot 1,7 m 15.12 kl. 12Z.
+- **Gjenstår:** push og PR (hovedøkta). Etter push: find_bw_point.yml med `kandidater=bore,hellesto,sele,brusand,solastranden` (Sele langs 250) og tools/velg_bw_punkt.py på nytt.
 
 ## Natta 9.–10.12.2026: oppsummering (svar.md 09.12 kl. 21.30, 21.35 og 21.40)
 - **PR-er, ingen flettet:** 75 (kastgulvet, med Frost-tallene), 76 (designfase 5, S71 b) og 77 (denne: WW3 ved hver kjøring, fasiten og de rettede datoene). Alle har grønn CI.

@@ -21,10 +21,10 @@
   ],
   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
   "offshore": {
-   "lat": 58.893,
-   "lon": 5.3927
+   "lat": 58.86,
+   "lon": 5.36
   },
-  "_havpunkt": "Langs midten av vinduet (277.5°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "_havpunkt": "Flyttet spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv) og fysikk-kontrolløren 15.12.2026 fra 58.893, 5.3927: Open-Meteo svarte der med GFS-noden 59.0/5.5 i le av Kvitsøy (svell 0,60 m mot 1,54 m i noden de andre bruker, GFS-total 1,0 m mot standardmodellens 2,5 m). Nytt punkt ca. 14 km ut mot 255°, Open-Meteo svarer med noden 58.75/5.25 (samme som Hellestø). Sjekket 15.12 kl. 12Z: GFS-total 2,02 m, standardmodellen 1,7 m (node 58.875/5.375).",
   "barentswatch_point": {
    "lat": 58.88175,
    "lon": 5.586821
@@ -43,7 +43,10 @@
   ],
   "max_height": 3.5,
   "kilde": "liste 15.10 + spotfabrikken",
-  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json"
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+  "_rettet": {
+   "offshore": "spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): havpunktet flyttet til en GFS-node i åpent hav"
+  }
  },
  "snitt": [
   {
