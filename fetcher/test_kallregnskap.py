@@ -13,7 +13,7 @@ import kallregnskap as k  # noqa: E402
 
 cfg = json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))
 enabled = [s for s in cfg["spots"] if s.get("enabled")]
-base = k.regnskap(enabled)
+base = k.regnskap(enabled, bw_deep=k.bw_deep_points())
 for r in (base, k.scaled(base, 30)):
     u = k.utnyttelse(r)
     over = {g: f"{v:.0%}" for g, v in u.items() if v > 0.5}
@@ -33,4 +33,17 @@ n_wind = len(sources._wind_params([0], [0])["hourly"].split(","))
 assert (n_gfs, n_std, n_wind) == (k.OM_MARINE_VARS_GFS, k.OM_MARINE_VARS, k.OM_WIND_VARS), (n_gfs, n_std, n_wind)
 assert sources._marine_params([0], [0], None)["forecast_days"] == k.OM_DAYS
 print(f"Regnskapet teller det henteren ber om: GFS {n_gfs}, standardmodellen {n_std} og vind {n_wind} variabler, {k.OM_DAYS} dager - OK")
+# S89 d (14.12.2026): de dype BarentsWatch-punktene for Unstad koster ett kall hver per kjøring når bryteren er
+# på, og ingenting når den er av. Open-Meteo, met.no og Kartverket rører de ikke.
+import fetch  # noqa: E402
+off = k.regnskap(enabled)
+on = k.regnskap(enabled, bw_deep=fetch.BW_DEEP_POINTS)
+n_deep = sum(len(v) for sid, v in fetch.BW_DEEP_POINTS.items() if any(s["id"] == sid for s in enabled))
+assert n_deep == 2 and on["BarentsWatch"] == off["BarentsWatch"] + n_deep, (off["BarentsWatch"], on["BarentsWatch"], n_deep)
+assert {g: on[g] for g in ("Open-Meteo", "met.no", "Kartverket")} == {g: off[g] for g in ("Open-Meteo", "met.no", "Kartverket")}
+assert k.utnyttelse(on) == k.utnyttelse(off)
+assert base["BarentsWatch"] == (on if fetch.BW_DEEP_POINTS_LOG else off)["BarentsWatch"], "regnskapet skal følge bryteren"
+print(f"Dype punkter (S89 d): BarentsWatch {off['BarentsWatch']} → {on['BarentsWatch']} kall per kjøring "
+      f"({off['BarentsWatch'] * k.RUNS_PER_DAY} → {on['BarentsWatch'] * k.RUNS_PER_DAY} per døgn), bryteren "
+      f"{'på' if fetch.BW_DEEP_POINTS_LOG else 'av'}; Open-Meteo uendret - OK")
 print("Alle tester ok")
