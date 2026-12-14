@@ -1679,10 +1679,10 @@
       },
       "_havpunkt": "Langs midten av vinduet (264.5°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
       "barentswatch_point": {
-        "lat": 58.810167,
-        "lon": 5.534487
+        "lat": 58.811644,
+        "lon": 5.532919
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json), regelen fra 15.10: snitt 600m@232.1, 600 m ut, dybde 9,3 m, Hs 1,90 m kl. 2026-12-15T18:00Z.",
+      "_barentswatch": "Snitt langs ny facing 250 (data/bw_point_search/result_2026-12-14T2257_kandidater.json, find_bw_point.yml med API-et), valgt med tools/velg_bw_punkt.py etter regelen fra 15.10: snitt 600m@250.0, 600 m ut, dybde 9,3 m. Erstatter punktet langs 232,1 fra nettsidesnittet.",
       "ideal_height": [
         0.8,
         2.0
