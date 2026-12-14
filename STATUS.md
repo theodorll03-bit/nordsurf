@@ -1,5 +1,15 @@
 # Nordsurf: status
 
+## Jæren: fem nye foreløpige spots, 15.12.2026 (punkt 4 i svar.md 14.12 kl. 22.35)
+Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter.
+- **Spots:** Bore, Hellestø, Sele (Klepp/Sola), Solastranden (Sola) og Brusand (Hå), `status: forelopig`, ny region «Jæren» (order 7). S48-taket gjelder dem (test 49: 18 → 23 spots). Standardhøyder, standard fralandsvind (facing ±45°), ingen lokalkunnskap, ingen restriksjoner.
+- **Kilder:** åpne sider (Norges Surfeforbund, Region Stavanger/Fjord Norway, Stavanger kommune, FINN reise, Kartverkets stedsnavn), ingen varseltjenester.
+- **Utelatt:** spotene i Jærstrendene fuglefredningsområde (surfeforbud 1.10-31.3: Orre, Pigsty, Kvassheim, Refsnes, Point Perfect, Reve m.fl.) og Byberg (samme strand som Hellestø).
+- **Geometri:** spotfabrikken fra posisjonsforslag (sikkerhet B, ikke flyfoto). BarentsWatch har tall ved alle fem (NORCE «jaren2x2v»). Snittet er hentet gjennom BarentsWatch sin offentlige side fordi grenen ikke var pushet (`data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json`), punktet valgt med `tools/velg_bw_punkt.py` (500-800 m ut, 8,2-9,3 m dyp).
+- **Kallbudsjett:** Open-Meteo 814 → 966 vektede kall per døgn (10 % av 10 000), verste minutt 121 (20 % av 600). BarentsWatch 45 → 50 per kjøring.
+- **Usikkert:** Sele kan være en pointbreak (facing er strandnormalen); Solastrandens BarentsWatch-punkt ligger der Hs fortsatt stiger utover; i reserven (uten BarentsWatch) får Bore, Hellestø og Sele like tall i 65-77 % av timene (samme GFS-celle, full eksponering).
+- **Gjenstår:** spotansvarlig, fysikk-kontrolløren, push og PR (hovedøkta). Kjør gjerne find_bw_point.yml med kandidatene etter push.
+
 ## Natta 9.–10.12.2026: oppsummering (svar.md 09.12 kl. 21.30, 21.35 og 21.40)
 - **PR-er, ingen flettet:** 75 (kastgulvet, med Frost-tallene), 76 (designfase 5, S71 b) og 77 (denne: WW3 ved hver kjøring, fasiten og de rettede datoene). Alle har grønn CI.
 - **Frost:** SN85470 var Kongsmarka, ikke Eggum, og har ingen vindmåling. 15 stasjoner med vind og kast er hentet (`data/frost-vind`). Modellkast delt på målt kast er 1,06 i median, ved Unstad 1,14–1,35.

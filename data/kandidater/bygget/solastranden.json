@@ -1,0 +1,154 @@
+{
+ "spot": {
+  "id": "solastranden",
+  "name": "Solastranden",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Jæren",
+  "spot": {
+   "lat": 58.878807,
+   "lon": 5.599523
+  },
+  "facing": 294.0,
+  "swell_window": [
+   254,
+   301
+  ],
+  "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[254, 301]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   69,
+   159
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 58.893,
+   "lon": 5.3927
+  },
+  "_havpunkt": "Langs midten av vinduet (277.5°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.88175,
+   "lon": 5.586821
+  },
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json), regelen fra 15.10: snitt 800m@294.0, 800 m ut, dybde 8,3 m, Hs 0,88 m kl. 2026-12-16T03:00Z.",
+  "tidevann": {
+   "name": "Ølberg",
+   "code": "OLB",
+   "delay": "0",
+   "factor": "1.00",
+   "obsname": "Sirevåg"
+  },
+  "ideal_height": [
+   0.8,
+   2.0
+  ],
+  "max_height": 3.5,
+  "kilde": "liste 15.10 + spotfabrikken",
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json"
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.878807,
+   "lon": 5.599523,
+   "dybde_m": -0.2
+  },
+  {
+   "m": 100,
+   "lat": 58.879175,
+   "lon": 5.597935,
+   "dybde_m": 1.0
+  },
+  {
+   "m": 200,
+   "lat": 58.879543,
+   "lon": 5.596347,
+   "dybde_m": 2.9
+  },
+  {
+   "m": 300,
+   "lat": 58.879911,
+   "lon": 5.59476,
+   "dybde_m": 4.0
+  },
+  {
+   "m": 400,
+   "lat": 58.880278,
+   "lon": 5.593172,
+   "dybde_m": 6.5
+  },
+  {
+   "m": 500,
+   "lat": 58.880646,
+   "lon": 5.591584,
+   "dybde_m": 6.2
+  },
+  {
+   "m": 600,
+   "lat": 58.881014,
+   "lon": 5.589996,
+   "dybde_m": 5.8
+  },
+  {
+   "m": 700,
+   "lat": 58.881382,
+   "lon": 5.588408,
+   "dybde_m": 7.9
+  },
+  {
+   "m": 800,
+   "lat": 58.88175,
+   "lon": 5.586821,
+   "dybde_m": 8.3
+  },
+  {
+   "m": 900,
+   "lat": 58.882118,
+   "lon": 5.585233,
+   "dybde_m": 9.1
+  },
+  {
+   "m": 1000,
+   "lat": 58.882486,
+   "lon": 5.583645,
+   "dybde_m": 10.6
+  },
+  {
+   "m": 1100,
+   "lat": 58.882853,
+   "lon": 5.582057,
+   "dybde_m": 12.6
+  },
+  {
+   "m": 1200,
+   "lat": 58.883221,
+   "lon": 5.58047,
+   "dybde_m": 13.7
+  },
+  {
+   "m": 1300,
+   "lat": 58.883589,
+   "lon": 5.578882,
+   "dybde_m": 24.7
+  },
+  {
+   "m": 1400,
+   "lat": 58.883957,
+   "lon": 5.577294,
+   "dybde_m": 25.8
+  },
+  {
+   "m": 1500,
+   "lat": 58.884325,
+   "lon": 5.575706,
+   "dybde_m": 24.7
+  }
+ ],
+ "flagg": [],
+ "bygget": "2026-12-14T22:24+00:00",
+ "bygget_fra": {
+  "kilde": "claude-jaeren-2026-12-15",
+  "sikkerhet": "B",
+  "lat": 58.878807,
+  "lon": 5.599523
+ }
+}

@@ -3642,9 +3642,10 @@ print(f"48: Ersfjordstranda vender 290° med fralandsvind 65-155° - vindordet e
 from rating import unconfirmed_cap_applies, UNCONFIRMED_MAX_STARS
 assert UNCONFIRMED_MAX_STARS == 3
 # 49.1 hvem taket gjelder: de 18 nye spotene som er på i appen, og ingen andre som er på. Breivikeidet har observasjon.
+# 15.12.2026 (region/jaeren): de fem nye Jæren-spotene er foreløpige uten observasjon, så taket gjelder dem også (23).
 tak49 = sorted(i for i, sp in spots.items() if sp.get("status") != "hemmelig" and sp.get("enabled") and unconfirmed_cap_applies(sp, "svell_ute"))
-assert tak49 == ["berlevag-sandfjorden", "bleik", "bovaer", "bunes", "ducks", "eggum", "haukland", "horseid", "hoyvika", "kvalnes", "kvalvika", "persfjord",
-                 "seines", "skagsanden", "stave", "the-frog", "utakleiv", "vikten"], tak49
+assert tak49 == ["berlevag-sandfjorden", "bleik", "bore", "bovaer", "brusand", "bunes", "ducks", "eggum", "haukland", "hellesto", "horseid", "hoyvika",
+                 "kvalnes", "kvalvika", "persfjord", "seines", "sele", "skagsanden", "solastranden", "stave", "the-frog", "utakleiv", "vikten"], tak49
 GAMLE49 = ("grotfjord", "tromvik", "ersfjordstranda", "russelv", "lenangsoyra", "steinkrossa", "unstad", "farstadsanden")
 for i49 in GAMLE49 + ("breivikeidet",):
     for kilde49 in ("svell_ute", "metno_korrigert", "barentswatch", None):
