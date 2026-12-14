@@ -1,6 +1,6 @@
-# Skyggemodus for BarentsWatch-punktene - 2026-12-09 14:59 UTC
+# Skyggemodus for BarentsWatch-punktene - 2026-12-14 23:28 UTC
 
-112 kjøringer i arkivet. Skyggeverdier finnes fra 15.10.2026 (kjøringer uten dem telles ikke).
+122 kjøringer i arkivet. Skyggeverdier finnes fra 15.10.2026 (kjøringer uten dem telles ikke).
 
 ## 1. Surfehøyde fra dagens punkt mot skyggepunktet (alle arkiverte timer der i bruk kom fra BarentsWatch)
 
@@ -8,15 +8,15 @@ Små dager: skyggen under 1,5 m surf; store: 1,5 m og over (forholdet mellom pun
 
 | Spot | timer | i bruk flatt, skygge ikke | små dager: median skygge/i bruk (n) | store dager: median (n) | skygge ≥ 1 stjerne mer | uten prior, store dager (Unstad) |
 |---|---|---|---|---|---|---|
-| grotfjord | 6429 | 3 | 0,99 (903) | 1,01 (3) | 0 | – |
-| tromvik | 6429 | 111 | 1,15 (232) | – (0) | 69 | – |
-| ersfjordstranda | 6429 | 163 | 1,06 (355) | 1,06 (6) | 66 | – |
-| russelv | 6429 | 331 | 1,00 (632) | – (0) | 63 | – |
-| lenangsoyra | 6429 | 9 | 1,00 (313) | – (0) | 2 | – |
-| steinkrossa | 6270 | 43 | 0,00 (2057) | 1,02 (9) | 20 | – |
-| unstad | 6441 | 810 | 1,21 (272) | 2,21 (5048) | 2139 | 0,69 × skygge (5547) |
-| farstadsanden (rollene snudd: skyggen er nålen i brytesonen) | 6441 | 0 | 0,78 (2771) | 0,85 (845) | 93 | – |
-| breivikeidet | 6429 | 0 | 1,00 (182) | – (0) | 0 | – |
+| grotfjord | 7055 | 0 | 0,99 (646) | 1,00 (38) | 0 | – |
+| tromvik | 5326 | 104 | 1,14 (245) | – (0) | 62 | – |
+| ersfjordstranda | 6947 | 162 | 1,06 (439) | 1,06 (6) | 71 | – |
+| russelv | 6947 | 188 | 0,96 (310) | – (0) | 68 | – |
+| lenangsoyra | 6947 | 9 | 0,00 (100) | – (0) | 2 | – |
+| steinkrossa | 6776 | 13 | 0,00 (1376) | 0,74 (7) | 13 | – |
+| unstad | 6953 | 880 | 1,16 (848) | 2,23 (4646) | 1862 | 0,69 × skygge (5055) |
+| farstadsanden (rollene snudd: skyggen er nålen i brytesonen) | 6959 | 0 | 0,78 (3238) | 0,85 (1195) | 137 | – |
+| breivikeidet | 5326 | 0 | – (0) | – (0) | 0 | – |
 
 ## 2. Mot logger og benchmarks (siste kjøring før tidspunktet)
 
