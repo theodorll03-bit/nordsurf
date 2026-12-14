@@ -369,7 +369,8 @@ def fig_rays(grids, spot, out, cases):
                 ax.tick_params(labelsize=7)
         fig.suptitle(("Unstad, " + ("bukta" if zoom else "oversikt") + ": stråler fra dypt vann (≥ 300 m, ≥ 50 km ut). "
                       "Mørk = levende eller ut av kartet, oransje = stoppet mot land/grunt (< 0,5 m). "
-                      "Dybde: Kartverket og EMODnet (CC BY 4.0)"), fontsize=10)
+                      "Dybde: Kartverket og EMODnet (CC BY 4.0)\nKr i titlene er fra én figurkjøring med bare Unstads mål, uglattet; "
+                      "i skyggede retninger avgjøres tallet av få stråler og av oppsettet (225°/14 s: 0,00 her, 0,13-0,15 i hovedkjøringen)"), fontsize=9)
         fig.tight_layout()
         fig.savefig(out / fname, dpi=110)
         plt.close(fig)

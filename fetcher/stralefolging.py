@@ -291,9 +291,11 @@ def _dtm50_points():
     return np.vstack(pts) if pts else np.zeros((0, 3))
 
 
-# Domenet (lokale meter). Grovt: hele området EMODnet-flisene dekker, 200 m. Fint: 25 m rundt de fem spotene.
+# Domenet (lokale meter). Grovt: hele området EMODnet-flisene dekker, 200 m. NAER_INTERP: modellens EGEN lineære
+# interpolasjon til 25 m rundt de fem spotene, laget her av Kartverkets åpne punkt/kurver (ca. 50 m mellom), det åpne
+# 50 m-rutenettet og EMODnet. Det er IKKE Kartverkets graderte 25 m-rutenett (det er verken hentet eller brukt).
 COARSE = dict(x0=-200_000.0, y0=-185_000.0, x1=118_000.0, y1=162_000.0, dx=200.0)
-FINE = dict(x0=-15_000.0, y0=-12_000.0, x1=12_000.0, y1=18_000.0, dx=25.0)
+NAER_INTERP = dict(x0=-15_000.0, y0=-12_000.0, x1=12_000.0, y1=18_000.0, dx=25.0)
 
 
 def build(args=None):
@@ -313,7 +315,7 @@ def build(args=None):
     h_coarse = (-elev).astype(np.float32)
     print(f"grovt {h_coarse.shape}, {time.time() - t0:.0f} s", flush=True)
 
-    # fint rutenett: Kartverket (sjøkart-punkt og -kurver, 50 m-rutenettet) + EMODnet der Kartverket mangler
+    # nærområdet (egen interpolasjon, 25 m): Kartverket (sjøkart-punkt og -kurver, 50 m-rutenettet) + EMODnet der Kartverket mangler
     sj = []
     for p in [RAA_UNSTAD / "sjokart_Dybdepunkt_unstad_25833.gml"] + sorted((RAA_LOFOTEN / "sjokart").glob("sjokart_Dybdepunkt_*.gml")):
         sj.append(_gml_points(p))
@@ -321,7 +323,7 @@ def build(args=None):
         sj.append(_gml_curves(p))
     sj = np.vstack(sj)
     dtm = _dtm50_points()
-    f = FINE
+    f = NAER_INTERP
     pad = 1500.0
 
     def to_local(arr):
@@ -389,7 +391,7 @@ def build(args=None):
     src = (~far_from(np.column_stack([FX.ravel(), FY.ravel()]), kv, 75.0)).reshape(FX.shape)
     BATHY_NPZ.parent.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(BATHY_NPZ, h_coarse=h_coarse, coarse=np.array([c["x0"], c["y0"], c["dx"]]),
-                        h_fine=h_fine, fine=np.array([f["x0"], f["y0"], f["dx"]]), fine_src_kartverket=src)
+                        h_naer_interp=h_fine, naer_interp=np.array([f["x0"], f["y0"], f["dx"]]), naer_interp_kilde_kartverket=src)
     print(f"lagret {BATHY_NPZ} ({BATHY_NPZ.stat().st_size / 1e6:.1f} MB), {time.time() - t0:.0f} s")
 
 
@@ -426,8 +428,8 @@ class Field:
 def load_bathy(path=BATHY_NPZ):
     d = np.load(path)
     c = d["coarse"]
-    f = d["fine"]
-    return [Grid(c[0], c[1], c[2], d["h_coarse"]), Grid(f[0], f[1], f[2], d["h_fine"])]
+    f = d["naer_interp"]
+    return [Grid(c[0], c[1], c[2], d["h_coarse"]), Grid(f[0], f[1], f[2], d["h_naer_interp"])]
 
 
 # ------------------------------------------------------------------ mål (segmenter)
@@ -714,7 +716,7 @@ def run_one(grids, spots, theta_from, T, b0_dense=3.0, max_rays=24000, keep_ever
            "korridor_m": width, "mal": {}}
     if width == 0:
         for tg in tgs:
-            res["mal"][tg.name] = {"n": 0, "Kr": 0.0, "Ks": None, "K": 0.0, "andel": 0.0, "h": None,
+            res["mal"][tg.name] = {"n": 0, "Kr": 0.0, "Ks": None, "K": None, "andel": 0.0, "h": None,
                                    "retning_ved_mal": None}
         return res
     us2 = np.concatenate([np.arange(a, b, b0) for a, b in ivs])
