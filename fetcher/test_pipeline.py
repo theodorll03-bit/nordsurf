@@ -1787,3 +1787,23 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# 20. S98 b: strålefølgingen i kilderapporten står bak en bryter som er AV; tabellen gir None (aldri 0) utenfor modellen
+import stralefolging_kandidat as _sk20  # noqa: E402
+assert fetch.STRALEFOLGING_I_KILDERAPPORT is False and fetch.STRALEFOLGING_REPORT == []
+_tab20 = {"perioder": [8, 10], "spots": {"x": {"290": {"8": 0.8, "10": 1.0}, "295": {"8": None, "10": 0.6}}}}
+assert abs(_sk20.eksponering("x", 290, 9, _tab20) - 0.9) < 1e-9
+assert abs(_sk20.eksponering("x", 292.5, 10, _tab20) - 0.8) < 1e-9
+assert _sk20.eksponering("x", 292.5, 9, _tab20) is None          # et hjørne mangler
+assert _sk20.eksponering("x", 290, 7, _tab20) is None             # periode utenfor modellen
+assert _sk20.eksponering("x", 100, 9, _tab20) is None             # retning utenfor 180-30
+assert _sk20.eksponering("x", None, 9, _tab20) is None and _sk20.eksponering("y", 290, 9, _tab20) is None
+_t20 = _sk20.last()
+assert _t20 and {"unstad", "utakleiv", "eggum", "vikten", "haukland"} <= set(_t20["spots"]), "data/stralefolging/kandidat_reserve.json mangler"
+fetch.STRALEFOLGING_REPORT.append({"spot": "X", "id": "x", "window": [253, 335], "rows": [
+    {"t": "2026-12-17T12:00Z", "day": 3, "zone": "reserve", "swell": 2.0, "dir": 100, "period": 9.0, "e_now": 0.5, "e_ray": None,
+     "hs_now": 0.6, "hs_ray": None, "height": 0.6, "height_source": "svell_ute"}]})
+_txt20 = fetch.stralefolging_report_text()
+assert "| 0,50 | – | 0,60 | – |" in _txt20, _txt20
+fetch.STRALEFOLGING_REPORT.clear()
+print("20: strålefølgingen i kilderapporten er av som standard, og manglende verdier er None («–»), aldri 0 - OK")

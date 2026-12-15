@@ -61,6 +61,12 @@ LOW_ADJUSTMENT_WARNINGS = []
 # 05.10.2026, Theodors rettelse (Farstadsanden - se STATUS.md): sikring mot
 # at et BarentsWatch-punkt ligger i le - se bw_point_in_lee_warning().
 BW_LEE_WARNINGS = []
+# S98 b (svar.md 15.12.2026 kl. 07.40): strålefølgingens eksponering (fetcher/stralefolging_kandidat.py) som
+# KANDIDAT for reserven fra dag 3, vist i kilderapporten ved siden av eksponeringen reserven bruker i dag, for
+# Unstad og naboene modellen dekker. AV som standard (skal vises i fire uker når den slås på). Bare kilderapporten
+# endres med bryteren på: timene, ratingen og forecast.json leser aldri dette. Slås på med NORDSURF_STRALEFOLGING=1.
+STRALEFOLGING_I_KILDERAPPORT = os.environ.get("NORDSURF_STRALEFOLGING", "0") == "1"
+STRALEFOLGING_REPORT = []  # én oppføring per dekket spot (kilderapporten)
 
 
 def pick(*vals):
@@ -444,6 +450,66 @@ def exposure_report_text():
                      f"{f2(r['learned_kort'])} | {r['pairs_kort']} ({r['days_kort']}) |")
         L.append("")
     L.append("Lært = median av bw_height·svellandel/svell_ute i bøtta, delt på transferen fra referansebøttene (fri sikt i geometrien); «–» = færre enn 6 par over 2 døgn, eller ingen referansebøtter å normalisere mot. Par fra retninger med en nær, bred hindring (blocked_by_near_obstacle) tas aldri med.")
+    return "\n".join(L)
+
+
+def stralefolging_report(name, spot, hours):
+    """S98 b: strålefølgingen som kandidat for reserven fra dag 3, ved siden av eksponeringen reserven bruker i dag
+    (rate() sitt «directness», samme retning og periode ute). Leser bare timene, endrer dem aldri. Spots modellen
+    ikke dekker, og spots med status «hemmelig» (kilderapporten havner i Actions), hoppes over."""
+    import stralefolging_kandidat as sk
+    if spot.get("status") == HEMMELIG or not sk.dekket(spot["id"]):
+        return
+    rows = []
+    for h in hours:
+        if (h.get("day") or 0) < sk.DAG_FRA:
+            continue
+        sw, d, T = h.get("swell_offshore"), h.get("dir_offshore"), h.get("period")
+        e_now, tr = h.get("directness"), h.get("transfer")
+        e_ray = sk.eksponering(spot["id"], d, T)
+        hs = lambda e: None if (sw is None or tr is None or e is None) else sw * tr * e
+        rows.append({"t": h["t"], "day": h.get("day"), "zone": h.get("zone"), "swell": sw, "dir": d, "period": T,
+                     "e_now": e_now, "e_ray": e_ray, "hs_now": hs(e_now), "hs_ray": hs(e_ray), "height": h.get("height"),
+                     "height_source": h.get("height_source")})
+    STRALEFOLGING_REPORT.append({"spot": name, "id": spot["id"], "window": spot.get("swell_window"), "rows": rows})
+
+
+def _median(v):
+    v = sorted(v)
+    if not v:
+        return None
+    n = len(v)
+    return v[n // 2] if n % 2 else 0.5 * (v[n // 2 - 1] + v[n // 2])
+
+
+def stralefolging_report_text(kl=12):
+    """Markdown for kilderapporten: én rad per dag kl. 12Z (dag 3 og utover) og en oppsummering over alle timer."""
+    if not STRALEFOLGING_REPORT:
+        return ""
+    f2 = lambda v: "–" if v is None else f"{v:.2f}".replace(".", ",")
+    f0 = lambda v: "–" if v is None else f"{v:.0f}"
+    f1 = lambda v: "–" if v is None else f"{v:.1f}".replace(".", ",")
+    L = ["### Strålefølging som kandidat for reserven fra dag 3 (S98 b) - vises bare, IKKE i ratingen", "",
+         "Eksponering strålefølging = K ved 10 m dyp langs facing / K ved GFS-punktet (Kartverket 50 m og EMODnet, "
+         "glattet over ±10°), i svellets retning og middelperiode ute. «I dag» = eksponeringen reserven bruker nå. "
+         "Hs = svell ute × transfer × eksponering (uten tak og andre regler). «–» = mangler (retning utenfor 180-30°, "
+         "periode utenfor 8-16 s, eller ingen svelldata).", ""]
+    for e in STRALEFOLGING_REPORT:
+        rows = e["rows"]
+        both = [r for r in rows if r["e_now"] is not None and r["e_ray"] is not None and r["e_now"] > 0]
+        rel = _median([r["e_ray"] / r["e_now"] for r in both])
+        n_ray = sum(1 for r in rows if r["e_ray"] is not None)
+        L.append(f"**{e['spot']}** - vindu {e['window']}, {len(rows)} timer fra dag 3, strålefølging har tall i {n_ray}; "
+                 f"median strålefølging / i dag {f2(rel)} ({len(both)} timer med begge)")
+        L += ["", "| Tid (UTC) | Dag | Sone | Svell ute (GFS) | Eksponering i dag | Strålefølging | Hs i dag | Hs strålefølging | Hs i varselet |",
+              "|---|---|---|---|---|---|---|---|---|"]
+        for r in rows:
+            if not r["t"].endswith(f"T{kl:02d}:00Z"):
+                continue
+            L.append(f"| {r['t'][:13].replace('T', ' ')}Z | {r['day']} | {r['zone'] or '–'} | {f2(r['swell'])} m fra {f0(r['dir'])}°, "
+                     f"{f1(r['period'])} s | {f2(r['e_now'])} | {f2(r['e_ray'])} | {f2(r['hs_now'])} | {f2(r['hs_ray'])} | "
+                     f"{f2(r['height'])} ({r['height_source'] or '–'}) |")
+        L.append("")
     return "\n".join(L)
 
 
@@ -972,6 +1038,8 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
     merged_exposure_pairs = exposure_learn.merge_pairs(exposure_pairs_existing, new_exposure_pairs, now)
     exposure_shadow_report(name, spot, le, exposure_smoothed, exposure_pairs_existing, new_exposure_pairs, pair_stats, transfer_value)
     exposure_learned_data[spot["id"]] = merged_exposure_pairs
+    if STRALEFOLGING_I_KILDERAPPORT:
+        stralefolging_report(name, spot, hours)
     exposure_override_suggestions = exposure_learn.override_removal_suggestions(
         spot.get("exposure_override"), learned_kort, learned_lang)
 
@@ -1186,6 +1254,9 @@ def write_report():
     expo = exposure_report_text()
     if expo:
         text += "\n\n" + expo
+    stral = stralefolging_report_text() if STRALEFOLGING_I_KILDERAPPORT else ""
+    if stral:
+        text += "\n\n" + stral
     all_warnings = CONVENTION_WARNINGS + LOW_ADJUSTMENT_WARNINGS + BW_LEE_WARNINGS
     if all_warnings:
         text = "\n".join(f"**{w}**" for w in all_warnings) + "\n\n" + text
@@ -1364,7 +1435,9 @@ def region_job(name, from_dir, out_dir):
            "exposure_learned": {i: ctx["exposure_learned_data"][i] for i in ids if i in ctx["exposure_learned_data"]},
            # loggene hentes i hver jobb - linja om dem står én gang (fra samlejobben)
            "report": [r for r in REPORT if r[1] != "Loggene dine (GitHub)"], "exposure_report": EXPOSURE_REPORT, "convention": CONVENTION_WARNINGS,
-           "low_adjustment": LOW_ADJUSTMENT_WARNINGS, "bw_lee": BW_LEE_WARNINGS}
+           "low_adjustment": LOW_ADJUSTMENT_WARNINGS, "bw_lee": BW_LEE_WARNINGS,
+           # S98 b: bare med bryteren på, så regionfila er som før når den er av
+           **({"stralefolging_report": STRALEFOLGING_REPORT} if STRALEFOLGING_I_KILDERAPPORT else {})}
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     p = Path(out_dir) / f"region-{region_slug(name)}.json"
     p.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
@@ -1391,6 +1464,7 @@ def samle(regions_dir, from_dir):
         CONVENTION_WARNINGS.extend(r["convention"])
         LOW_ADJUSTMENT_WARNINGS.extend(r["low_adjustment"])
         BW_LEE_WARNINGS.extend(r["bw_lee"])
+        STRALEFOLGING_REPORT.extend(r.get("stralefolging_report", []))
     # hemmelige spots: hentes her (aldri i en artifact) - eget Open-Meteo-kall for punktene deres
     hemmelige = [s for s in ctx["enabled"] if s.get("status") == HEMMELIG]
     if hemmelige:

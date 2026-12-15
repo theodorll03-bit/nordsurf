@@ -71,5 +71,21 @@ assert vb.choose_strict([row(0, 1.0, None), row(100, 1.05, None), row(200, 1.06,
 assert vb.choose_strict([row(0, 1.0, 9.0), row(100, None, 10.0)]) is None                                  # neste Hs ukjent
 assert vb.choose_strict([row(0, 1.0, 4.0), row(100, 1.5, 9.0), row(200, 1.55, 12.0), row(300, 1.56, 14.0)])["dist"] == 100
 assert vb.in_window(350, [315, 16]) and not vb.in_window(270, [315, 16]) and vb.in_window(10, [[5, 15], [349, 356]])
+# 9. S98 d: strålefølgingsverktøyet sier tydelig fra når dybdedata mangler, og nekter de graderte 5 m- og 25 m-rutenettene
+import stralefolging_spot as ss  # noqa: E402
+for navn in ("NHS-D2625_50M_E25833.tif", "emodnet_mean_lat66.5_67.3_lon8.5_10.5.tif", "Basisdata_NHS-D2625_Celle_25833_SjoTerrengmodellerDTM50_TIFF.zip"):
+    assert not ss.FORBUDT.search(navn), navn
+for navn in ("dtm25_lofoten.tif", "NHS-D2625_25M_E25833.tif", "dtm5.tif", "SjoTerrengmodellerDTM25_TIFF.zip", "unstad_5m.tif"):
+    assert ss.FORBUDT.search(navn), navn
+with tempfile.TemporaryDirectory() as _d9:
+    _env9 = {**__import__("os").environ, "NORDSURF_PRIVAT": _d9}
+    _cmd9 = [sys.executable, str(ROOT / "tools" / "stralefolging_spot.py"), "--sjekk-data", "--lat", "68.1", "--lon", "13.3"]
+    r = subprocess.run(_cmd9, capture_output=True, text=True, timeout=30, env=_env9)
+    assert r.returncode == 2 and "Mangler dybdedata" in r.stderr, r
+    (Path(_d9) / "geodata" / "dybde" / "test" / "raa").mkdir(parents=True)
+    (Path(_d9) / "geodata" / "dybde" / "test" / "raa" / "NHS-D2625_25M_E25833.tif").write_bytes(b"")
+    r = subprocess.run(_cmd9, capture_output=True, text=True, timeout=30, env=_env9)
+    assert r.returncode == 2 and "5 m eller 25 m" in r.stderr, r
+print("Strålefølgingsverktøyet: manglende dybdedata og 5/25 m-rutenett gir tydelig feil (kode 2) - OK")
 print("Spotfabrikken: godkjent av Theodor/Claude (delegert)/spotansvarlig kreves, posisjon må stemme, snitt og høyder kreves, flagg krever --overstyr, spots.json urørt ved innsetting - OK")
 print("Alle tester ok")
