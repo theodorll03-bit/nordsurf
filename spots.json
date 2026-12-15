@@ -6,7 +6,8 @@
     {"name": "Vesterålen", "order": 3},
     {"name": "Lofoten", "order": 4},
     {"name": "Salten", "order": 5},
-    {"name": "Møre og Romsdal", "order": 6}
+    {"name": "Møre og Romsdal", "order": 6},
+    {"name": "Jæren", "order": 7}
   ],
   "_regions": "15.10.2026 (Tillegg 2): regionnavn og rekkefølge for Hjem/Utforsk/søk - ingen hardkodede lister i JS. Hver spot har «region» (og valgfritt «aliases» for søk). Kartutsnittet per region regnes av publish.py: rammen rundt spotene i regionen pluss margin.",
   "spots": [
@@ -1561,6 +1562,233 @@
       },
       "area": "Tromsø",
       "forelopig_fra": "2026-11-12"
+    },
+    {
+      "id": "bore",
+      "name": "Bore",
+      "enabled": true,
+      "status": "forelopig",
+      "region": "Jæren",
+      "spot": {
+        "lat": 58.799577,
+        "lon": 5.546591
+      },
+      "facing": 274.4,
+      "swell_window": [
+        215,
+        325
+      ],
+      "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[215, 325], [328, 332]]. [328, 332] er utelatt (spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv)): 5° bred, et hull mellom skjærene og land i GSHHS, samme behandling som Seines. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "offshore_wind": [
+        49,
+        139
+      ],
+      "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+      "offshore": {
+        "lat": 58.7996,
+        "lon": 5.3385
+      },
+      "_havpunkt": "Langs midten av vinduet (270.0°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "barentswatch_point": {
+        "lat": 58.799993,
+        "lon": 5.536217
+      },
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json), regelen fra 15.10: snitt 600m@274.4, 600 m ut, dybde 9,1 m, Hs 1,99 m kl. 2026-12-15T18:00Z.",
+      "ideal_height": [
+        0.8,
+        2.0
+      ],
+      "max_height": 3.5,
+      "kilde": "liste 15.10 + spotfabrikken",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+      "_ideal_height": "standard for strand, ubekreftet",
+      "area": "Klepp",
+      "forelopig_fra": "2026-12-15",
+      "_venter": "Posisjon og geometri gått gjennom av spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv). BarentsWatch-snittet er hentet én gang fra BarentsWatch sin offentlige side 14.12.2026; kjøres på nytt med find_bw_point.yml etter push.",
+      "_rettet": {
+        "swell_window": "spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): den smale sektoren [328, 332] fjernet"
+      }
+    },
+    {
+      "id": "hellesto",
+      "name": "Hellestø",
+      "enabled": true,
+      "status": "forelopig",
+      "region": "Jæren",
+      "spot": {
+        "lat": 58.842481,
+        "lon": 5.559369
+      },
+      "facing": 283.3,
+      "swell_window": [
+        207,
+        313
+      ],
+      "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[207, 313]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "offshore_wind": [
+        58,
+        148
+      ],
+      "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+      "offshore": {
+        "lat": 58.8236,
+        "lon": 5.3542
+      },
+      "_havpunkt": "Langs midten av vinduet (260.0°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "barentswatch_point": {
+        "lat": 58.843521,
+        "lon": 5.550921
+      },
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json), regelen fra 15.10: snitt 500m@283.3, 500 m ut, dybde 8,9 m, Hs 1,62 m kl. 2026-12-15T18:00Z.",
+      "ideal_height": [
+        0.8,
+        2.0
+      ],
+      "max_height": 3.5,
+      "kilde": "liste 15.10 + spotfabrikken",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+      "_ideal_height": "standard for strand, ubekreftet",
+      "area": "Sola",
+      "forelopig_fra": "2026-12-15",
+      "_venter": "Posisjon og geometri gått gjennom av spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv). BarentsWatch-snittet er hentet én gang fra BarentsWatch sin offentlige side 14.12.2026; kjøres på nytt med find_bw_point.yml etter push."
+    },
+    {
+      "id": "sele",
+      "name": "Sele",
+      "enabled": true,
+      "status": "forelopig",
+      "region": "Jæren",
+      "spot": {
+        "lat": 58.8135,
+        "lon": 5.5427
+      },
+      "facing": 250.0,
+      "swell_window": [
+        205,
+        324
+      ],
+      "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[205, 324]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "offshore_wind": [
+        25,
+        115
+      ],
+      "_offshore_vind": "spotansvarlig 15.12.2026: motsatt av ny facing 250° ±45°, ubekreftet",
+      "offshore": {
+        "lat": 58.8031,
+        "lon": 5.3355
+      },
+      "_havpunkt": "Langs midten av vinduet (264.5°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "barentswatch_point": {
+        "lat": 58.811644,
+        "lon": 5.532919
+      },
+      "_barentswatch": "Snitt langs ny facing 250 (data/bw_point_search/result_2026-12-14T2257_kandidater.json, find_bw_point.yml med API-et), valgt med tools/velg_bw_punkt.py etter regelen fra 15.10: snitt 600m@250.0, 600 m ut, dybde 9,3 m. Erstatter punktet langs 232,1 fra nettsidesnittet.",
+      "ideal_height": [
+        0.8,
+        2.0
+      ],
+      "max_height": 3.5,
+      "kilde": "liste 15.10 + spotfabrikken",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+      "_ideal_height": "standard, ubekreftet: point, ingen kilde sier noe om størrelse",
+      "area": "Klepp",
+      "forelopig_fra": "2026-12-15",
+      "_venter": "Posisjon og geometri gått gjennom av spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv). BarentsWatch-snittet er hentet én gang fra BarentsWatch sin offentlige side 14.12.2026; kjøres på nytt med find_bw_point.yml etter push.",
+      "_rettet": {
+        "facing": "spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): point (steinplatå/rev i nordenden av Selestranden, rett sør for Sele havn), facing satt fra bølgeretningen BarentsWatch gir ved breaket 100-600 m ut (facing 232,1 + 18-20°, ca. 250), lavere sikkerhet, ubekreftet. Fabrikkens 232,1 var kystnormalen i hjørnet ved moloen.",
+        "offshore_wind": "spotansvarlig 15.12.2026: motsatt av ny facing 250° ±45°, ubekreftet",
+        "barentswatch_point": "beholdt ved ny facing (600 m ut langs 232,1, 9,3 m dyp, retning ca. 250° ved punktet). Snittet langs 250 tas med find_bw_point.yml etter push."
+      },
+      "_type": "point, lavere sikkerhet (spotansvarlig 15.12.2026)"
+    },
+    {
+      "id": "brusand",
+      "name": "Brusand",
+      "enabled": true,
+      "status": "forelopig",
+      "region": "Jæren",
+      "spot": {
+        "lat": 58.528347,
+        "lon": 5.769204
+      },
+      "facing": 213.2,
+      "swell_window": [
+        175,
+        279
+      ],
+      "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[175, 279]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "offshore_wind": [
+        348,
+        78
+      ],
+      "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+      "offshore": {
+        "lat": 58.4543,
+        "lon": 5.6182
+      },
+      "_havpunkt": "Langs midten av vinduet (227.0°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "barentswatch_point": {
+        "lat": 58.52305,
+        "lon": 5.762609
+      },
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json), regelen fra 15.10: snitt 700m@213.2, 700 m ut, dybde 8,2 m, Hs 2,01 m kl. 2026-12-16T12:00Z.",
+      "ideal_height": [
+        0.8,
+        2.0
+      ],
+      "max_height": 3.5,
+      "kilde": "liste 15.10 + spotfabrikken",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+      "_ideal_height": "standard for strand, ubekreftet",
+      "area": "Hå",
+      "forelopig_fra": "2026-12-15",
+      "_venter": "Posisjon og geometri gått gjennom av spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv). BarentsWatch-snittet er hentet én gang fra BarentsWatch sin offentlige side 14.12.2026; kjøres på nytt med find_bw_point.yml etter push."
+    },
+    {
+      "id": "solastranden",
+      "name": "Solastranden",
+      "enabled": true,
+      "status": "forelopig",
+      "region": "Jæren",
+      "spot": {
+        "lat": 58.878807,
+        "lon": 5.599523
+      },
+      "facing": 294.0,
+      "swell_window": [
+        254,
+        301
+      ],
+      "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[254, 301]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "offshore_wind": [
+        69,
+        159
+      ],
+      "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+      "offshore": {
+        "lat": 58.86,
+        "lon": 5.36
+      },
+      "_havpunkt": "Flyttet spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv) og fysikk-kontrolløren 15.12.2026 fra 58.893, 5.3927: Open-Meteo svarte der med GFS-noden 59.0/5.5 i le av Kvitsøy (svell 0,60 m mot 1,54 m i noden de andre bruker, GFS-total 1,0 m mot standardmodellens 2,5 m). Nytt punkt ca. 14 km ut mot 255°, Open-Meteo svarer med noden 58.75/5.25 (samme som Hellestø). Sjekket 15.12 kl. 12Z: GFS-total 2,02 m, standardmodellen 1,7 m (node 58.875/5.375).",
+      "barentswatch_point": {
+        "lat": 58.88175,
+        "lon": 5.586821
+      },
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json), regelen fra 15.10: snitt 800m@294.0, 800 m ut, dybde 8,3 m, Hs 0,88 m kl. 2026-12-16T03:00Z.",
+      "ideal_height": [
+        0.8,
+        2.0
+      ],
+      "max_height": 3.5,
+      "kilde": "liste 15.10 + spotfabrikken",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+      "_ideal_height": "standard for strand, ubekreftet",
+      "area": "Sola",
+      "forelopig_fra": "2026-12-15",
+      "_venter": "Posisjon og geometri gått gjennom av spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv). BarentsWatch-snittet er hentet én gang fra BarentsWatch sin offentlige side 14.12.2026; kjøres på nytt med find_bw_point.yml etter push.",
+      "_rettet": {
+        "offshore": "spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): havpunktet flyttet til en GFS-node i åpent hav"
+      }
     }
   ]
 }
