@@ -309,7 +309,8 @@ def kjor(a):
                          "K10_havpunkt": None if (k10 is None or kg is None or kg <= 0) else _r(k10 / kg),
                          "K_bw": _r(g("bw", "K")),
                          "dypt_ved_start": next((r["dypt_ved_start"] for r in runs if r["retning"] == d and r["periode"] == T), None),
-                         "startlinje_dekket": (d, T) not in udekket})
+                         "startlinje_dekket": (d, T) not in udekket,
+                         "faa_straler10": bool(g("h10", "faa_straler")), "faa_straler4": bool(g("h4", "faa_straler"))})
     res = {"_om": "Strålefølging for en ny spot (tools/stralefolging_spot.py, S98 d). Bare til å se på. K = H/H0 mot dypt vann, "
                   "glattet over retning (sigma 10 grader). None = mangler. Dybde: Kartverket 50 m og EMODnet (CC BY 4.0).",
            "spot": spot, "dybde": str(raa), "dyp_mal_m_ut": {f"{int(d)}m": (None if p is None else round(p[2])) for d, p in dyp.items()},
@@ -340,6 +341,9 @@ def startlinje_udekket(tiles, lat, lon, dirs, R=None, halv=130_000.0):
     return ut
 
 
+FAA_STRALER = "<0,2 (få stråler)"
+
+
 def _merket(r, nokkel):
     v = r[nokkel]
     return v is not None and (v > 1.0 or r.get("dypt_ved_start") is False or r.get("startlinje_dekket") is False)
@@ -351,20 +355,24 @@ def _r(v):
 
 def tekst(res):
     f = lambda v: "–" if v is None else f"{v:.2f}".replace(".", ",")
+    # kontrolløren 15.12 runde 2: få stråler i skygge betyr «nesten stengt» (K under ca. 0,2), ikke «ukjent»
+    fs = lambda v, faa: FAA_STRALER if (v is None and faa) else f(v)
     per = res["perioder"]
     nokkel = "K10_havpunkt" if any(r["K10_havpunkt"] is not None for r in res["rader"]) else "K10"
-    navn = {"K10_havpunkt": "K ved 10 m / K ved havpunktet (eksponering mot svellet reserven leser)",
+    navn = {"K10_havpunkt": "K ved 10 m / K ved havpunktet (ikke normalisert: ikke gang med transfer, det teller grunningen to ganger)",
             "K10": "K ved 10 m (mot dypt vann)"}[nokkel]
     by = {(r["retning"], r["periode"]): r for r in res["rader"]}
     L = [f"Strålefølging for {res['spot']['id']} (facing {res['spot']['facing']}°): {navn}, og andelen som når 4 m (brytesona)", "",
          "| Retning | " + " | ".join(f"{T} s" for T in per) + " | andel 4 m (" + ", ".join(f"{T}" for T in per) + " s) |",
          "|---|" + "---|" * len(per) + "---|"]
     for d in res["retninger"]:
-        L.append(f"| {d}° | " + " | ".join(f(by[(d, T)][nokkel]) + ("*" if _merket(by[(d, T)], nokkel) else "") for T in per)
-            + " | " + " / ".join(f(by[(d, T)]["andel4"]) for T in per) + " |")
+        L.append(f"| {d}° | " + " | ".join(fs(by[(d, T)][nokkel], by[(d, T)].get("faa_straler10"))
+                                          + ("*" if _merket(by[(d, T)], nokkel) else "") for T in per)
+            + " | " + " / ".join(fs(by[(d, T)]["andel4"], by[(d, T)].get("faa_straler4")) for T in per) + " |")
     L += ["", "«*» = ikke til å stole på: over 1 (kaustikk, strålene samles i et fokus, ikke mer svell), eller startlinja lå "
-          "ikke på minst 300 m dyp eller utenfor EMODnet-dataene. «–» = mangler: ingen eller færre enn "
-          "5 stråler nådde målet (ikke det samme som 0 energi, for diffraksjon er ikke med). Glattet over ±10°.",
+          "ikke på minst 300 m dyp eller utenfor EMODnet-dataene. «<0,2 (få stråler)» = færre enn 5 stråler nådde målet: "
+          "nesten stengt (K under ca. 0,2), men tallet er tellestøy. «–» = mangler (ingen stråler, tom korridor eller ingen "
+          "data; ikke det samme som 0 energi, for diffraksjon er ikke med). Glattet over ±10°.",
           "Dybdedata © Kartverket (CC BY 4.0). EMODnet Digital Bathymetry (DTM), CC BY 4.0."]
     return "\n".join(L)
 

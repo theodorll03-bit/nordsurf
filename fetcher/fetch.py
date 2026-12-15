@@ -462,6 +462,11 @@ def stralefolging_report(name, spot, hours):
     if spot.get("status") == HEMMELIG or not sk.dekket(spot["id"]):
         return
     window = spot.get("swell_window")
+    if not sk.har_referanse(spot["id"]):
+        # kontrolløren 15.12 runde 2: uten fri-sikt-referanse fra del C blir f_ref feil (Haukland 0,23-0,33) -> ingen tall
+        STRALEFOLGING_REPORT.append({"spot": name, "id": spot["id"], "window": window, "ref": None, "rows": [],
+                                     "mangler_ref": True})
+        return
     rows = []
     for h in hours:
         if (h.get("day") or 0) < sk.DAG_FRA:
@@ -502,8 +507,15 @@ def stralefolging_report_text(kl=12):
          "og dybdekurver (© Kartverket, CC BY 4.0) og EMODnet, glattet over ±10°. «I dag» = eksponeringen reserven bruker nå. "
          "Hs = svell ute × transfer × eksponering (uten tak og andre regler). «–» = mangler (periode utenfor 8-16 s, "
          "for få stråler, ingen svelldata) eller ikke til å stole på (se merknaden). Nord (340-30°) vises aldri: modellen "
-         "har ingen diffraksjon og gir ca. 2× det som er målt ved Unstads skyggepunkt.", ""]
+         "har ingen diffraksjon og gir ca. 2× det som er målt ved Unstads skyggepunkt. Normalisert PER PERIODE, så kandidaten "
+         "viser ikke at langt svell grunner mer enn kort mot kysten (som eksponeringen i dag). Tall bare for spots med "
+         "referanse fra geometrien (del C), og aldri når referansen er under 0,8. USIKKERT NÆR LAND: bare det å ta ut "
+         "sjøkartets dybdepunkter flyttet SV (Unstad 240-250°, 12 s) med 0,2, like mye som avviket vi vil måle. Avvikene i "
+         "SV skal ikke tolkes før de fire ukene mot BarentsWatch er gått.", ""]
     for e in STRALEFOLGING_REPORT:
+        if e.get("mangler_ref"):
+            L += [f"**{e['spot']}** - referanse mangler (del C ikke bygget), ingen tall", ""]
+            continue
         rows = e["rows"]
         med = []
         for sec in ("SV", "V-NV", "N"):

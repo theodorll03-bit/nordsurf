@@ -33,6 +33,24 @@ def dekket(spot_id, tab=None):
     return bool(tab) and spot_id in tab.get("spots", {})
 
 
+F_REF_MIN = 0.8      # kontrolløren 15.12 runde 2: under dette er referansen ikke fri sikt, og perioden gir ingen tall
+
+
+def har_referanse(spot_id, tab=None):
+    """Sann bare når referanseretningene er fri sikt fra del C (geometrien). Uten det gir kandidaten ingen tall."""
+    tab = tab if tab is not None else last()
+    ref = ((tab or {}).get("referanse") or {}).get(spot_id) or {}
+    return bool(ref.get("del_c"))
+
+
+def _f_ref_ok(spot_id, periode, tab):
+    ref = ((tab or {}).get("referanse") or {}).get(spot_id)
+    if ref is None:          # syntetiske tabeller uten referanse (testene): ingen sperre her, har_referanse() styrer visningen
+        return True
+    v = (ref.get("f_ref") or {}).get(str(periode))
+    return v is not None and v >= F_REF_MIN
+
+
 def eksponering(spot_id, retning, periode, tab=None):
     """Bilineær interpolasjon i retning og periode. None når noe mangler (se modulens docstring)."""
     tab = tab if tab is not None else last()
@@ -58,7 +76,7 @@ def eksponering(spot_id, retning, periode, tab=None):
         for pi, wp in ((p0, 1 - tp), (p1, tp)):
             if wd * wp == 0:
                 continue
-            v = rows.get(key, {}).get(str(pi))
+            v = rows.get(key, {}).get(str(pi)) if _f_ref_ok(spot_id, pi, tab) else None
             if v is None:
                 return None
             tot += v * wd * wp

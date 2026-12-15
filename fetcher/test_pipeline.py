@@ -1803,6 +1803,22 @@ assert _t20 and {"unstad", "utakleiv", "eggum", "vikten", "haukland"} <= set(_t2
 # kontrolløren 15.12, punkt 2 og 3: bygd uten sjøkartets dybdepunkter, og normalisert mot referanseretningene (fri sikt)
 assert _t20.get("modell_bathy") == "bathy_uten_punkter.npz" and "Uten dybdepunktene" in _t20["dybde"], _t20.get("modell_bathy")
 assert _t20["referanse"]["unstad"]["retninger"] and all(v is None or v > 0 for v in _t20["referanse"]["unstad"]["f_ref"].values())
+# runde 2, A: tall bare med referanse fra del C (i dag bare Unstad), og aldri når f_ref er under 0,8
+assert _sk20.har_referanse("unstad", _t20) and not any(_sk20.har_referanse(s, _t20) for s in ("utakleiv", "eggum", "vikten", "haukland"))
+assert all(v is None for s in ("utakleiv", "eggum", "vikten", "haukland") for p in _t20["spots"][s].values() for v in p.values())
+assert _sk20.eksponering("unstad", 290, 10, _t20) is not None
+_tab20b = {"perioder": [8, 10], "spots": {"z": {"290": {"8": 0.9, "10": 0.9}}},
+           "referanse": {"z": {"del_c": True, "f_ref": {"8": 0.79, "10": 0.95}}}}
+assert _sk20.eksponering("z", 290, 10, _tab20b) == 0.9 and _sk20.eksponering("z", 290, 8, _tab20b) is None
+assert _sk20.eksponering("z", 290, 9, _tab20b) is None           # et hjørne har f_ref under 0,8
+_tab20b["referanse"]["z"]["del_c"] = False
+assert not _sk20.har_referanse("z", _tab20b)
+_fake20 = {"id": "haukland", "status": "forelopig", "swell_window": [252, 276]}
+fetch.stralefolging_report("Haukland", _fake20, [{"t": "2026-12-17T12:00Z", "day": 3, "swell_offshore": 2.0,
+                                                  "dir_offshore": 264, "period": 10.0, "directness": 0.5, "transfer": 0.6}])
+assert fetch.STRALEFOLGING_REPORT[-1].get("mangler_ref") and fetch.STRALEFOLGING_REPORT[-1]["rows"] == []
+assert "referanse mangler (del C ikke bygget), ingen tall" in fetch.stralefolging_report_text()
+fetch.STRALEFOLGING_REPORT.clear()
 fetch.STRALEFOLGING_REPORT.append({"spot": "X", "id": "x", "window": [253, 335], "rows": [
     {"t": "2026-12-17T12:00Z", "day": 3, "zone": "reserve", "swell": 2.0, "dir": 100, "period": 9.0, "sector": None,
      "note": "utenfor svellvinduet: ingen diffraksjon i modellen", "e_now": 0.5, "e_ray": None,
@@ -1817,6 +1833,7 @@ assert "utenfor" in _sk20.merknad(230, [253, 335], _t20) and _sk20.merknad(290, 
 assert _sk20.merknad(300, [[5, 15], [280, 320]], _t20) is None and _sk20.sektor(225) == "SV" and _sk20.sektor(10) == "N"
 _txt20 = fetch.stralefolging_report_text()
 assert "ikke mer svell" in _txt20 and "MIDDELperiode" in _txt20 and "utenfor svellvinduet" in _txt20
+assert "PER PERIODE" in _txt20 and "USIKKERT NÆR LAND" in _txt20 and "fire ukene mot BarentsWatch" in _txt20
 assert "| 0,50 | – | 0,60 | – |" in _txt20, _txt20
 # medianen per sektor, bare timer innenfor vinduet uten merknad: V-NV 1,20 (1 t), nord og SV uten tall
 assert "V-NV 1,20 (1 t)" in _txt20 and "N – (0 t)" in _txt20 and "SV – (0 t)" in _txt20, _txt20

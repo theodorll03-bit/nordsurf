@@ -31,6 +31,7 @@ MODELL = ROOT / "data" / "stralefolging" / "eksponering_uten_punkter.json.gz"
 MAL = "h10"
 REF_MIN_GEOMETRI = 0.95   # referanseretninger: geometrisk eksponering (del C) minst så høy (fri sikt)
 REF_HALV = 15             # uten del C: retninger innen +-15 grader av midten av svellvinduet
+F_REF_MIN = 0.8           # kontrolløren 15.12 runde 2: f_ref under dette er ikke fri sikt -> ingen tall for perioden
 # Kjent avvik: nord gir 2x det som er målt ved Unstads skyggepunkt (rapporten 15.12), og diffraksjon mangler.
 # samme som AVVIK_STANDARD i fetcher/stralefolging_kandidat.py (samme modulnavn, kan ikke importeres herfra)
 AVVIK = {"fra": 340, "til": 30, "grunn": "nord: ingen diffraksjon i modellen, og den gir ca. 2× det som er målt ved Unstads skyggepunkt"}
@@ -41,12 +42,12 @@ def _ref_dirs(sid, dirs, spot, base):
     if sm:
         ref = [d for d in dirs if sm[d % 360] >= REF_MIN_GEOMETRI]
         if ref:
-            return ref, f"geometrisk eksponering (del C) minst {REF_MIN_GEOMETRI}"
+            return ref, f"geometrisk eksponering (del C) minst {REF_MIN_GEOMETRI}", True
     w = spot.get("swell_window")
     a, b = (w[0], w[1]) if w and not isinstance(w[0], list) else (w[0][0], w[-1][1])
     mid = (a + ((b - a) % 360) / 2) % 360
     ref = [d for d in dirs if abs(((d - mid + 180) % 360) - 180) <= REF_HALV]
-    return ref, f"innen ±{REF_HALV}° av midten av svellvinduet ({mid:.0f}°), del C mangler"
+    return ref, f"innen ±{REF_HALV}° av midten av svellvinduet ({mid:.0f}°), del C mangler", False
 
 
 def raa_forhold(st, sid, r, T):
@@ -68,9 +69,9 @@ def lag(model_path=MODELL):
            "modell": Path(model_path).name, "modell_bathy": d.get("bathy"), "modell_laget": d.get("laget"),
            "dybde": "Kartverket 50 m-rutenett og dybdekurver (Sjøkart - Dybdedata), Dybdedata © Kartverket (CC BY 4.0); EMODnet Bathymetry (CC BY 4.0). Uten dybdepunktene.",
            "sigma_grader": sr.SPREDNING_SIGMA, "perioder": d["perioder"], "retninger": d["retninger"], "mal": MAL,
-           "avvik": AVVIK, "spots": {}, "referanse": {}}
+           "avvik": AVVIK, "f_ref_min": F_REF_MIN, "spots": {}, "referanse": {}}
     for sid in d["spots"]:
-        ref, hvordan = _ref_dirs(sid, d["retninger"], spots[sid], base)
+        ref, hvordan, del_c = _ref_dirs(sid, d["retninger"], spots[sid], base)
         f_ref = {}
         for T in d["perioder"]:
             v = sorted(x for x in (raa_forhold(st, sid, r, T) for r in ref) if x is not None)
@@ -80,10 +81,11 @@ def lag(model_path=MODELL):
             per = {}
             for T in d["perioder"]:
                 f, fr = raa_forhold(st, sid, r, T), f_ref[str(T)]
-                per[str(T)] = None if (f is None or not fr) else round(f / fr, 3)
+                ok = del_c and fr is not None and fr >= F_REF_MIN      # ingen tall uten fri-sikt-referanse
+                per[str(T)] = None if (f is None or not ok) else round(f / fr, 3)
             rows[str(r)] = per
         out["spots"][sid] = rows
-        out["referanse"][sid] = {"retninger": ref, "hvordan": hvordan, "f_ref": f_ref}
+        out["referanse"][sid] = {"retninger": ref, "hvordan": hvordan, "del_c": del_c, "f_ref": f_ref}
     return out
 
 

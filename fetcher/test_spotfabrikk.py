@@ -96,6 +96,11 @@ _txt9 = ss.tekst(_res9)
 assert "| 250° | 0,40* |" in _txt9 and "| 270° | 1,20* |" in _txt9 and "| 290° | 0,80 |" in _txt9 and "| 310° | – |" in _txt9, _txt9
 assert "«*»" in _txt9 and "kaustikk" in _txt9 and "© Kartverket (CC BY 4.0)" in _txt9
 assert ss._merket({**_rad9(290, 10, 0.8), "startlinje_dekket": False}, "K10")
+# runde 2, D: få stråler vises som «<0,2 (få stråler)», ikke «–»; K10/havpunkt sier «ikke gang med transfer»
+_res9["rader"][3]["faa_straler10"] = True
+assert "| 310° | <0,2 (få stråler) |" in ss.tekst(_res9), ss.tekst(_res9)
+_res9["rader"][2]["K10_havpunkt"] = 0.8
+assert "ikke gang med transfer" in ss.tekst(_res9)
 print("Strålefølgingsverktøyet: manglende dybdedata og 5/25 m-rutenett gir tydelig feil (kode 2), kaustikker og grunn startlinje merkes «*» - OK")
 print("Spotfabrikken: godkjent av Theodor/Claude (delegert)/spotansvarlig kreves, posisjon må stemme, snitt og høyder kreves, flagg krever --overstyr, spots.json urørt ved innsetting - OK")
 print("Alle tester ok")
