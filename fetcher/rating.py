@@ -1602,8 +1602,17 @@ def _north_edge_parts(speed, wind_dir, spot, gust, energy_swell_kj, share):
     src = off if share >= 0.5 else old   # samme regel som ordet i wind_type()
     # "north_edge": andelen og main sin egen vurdering (vindtype, effektiv vind, demping fra svellet) for det femte
     # poenget og forklaringen (fysikk-kontrolløren 15.12.2026, punkt 3a og 3b). Finnes bare med bryteren på.
+    # Andelen som vises: i dagens sektor (Unstad 70-80°) er main sin egen straff alt en glidning mot vinden utenfor
+    # (_offshore_edge_blend(), andel f utenfor), så den faktiske fralandsandelen er share + (1 - share) × (1 - f)
+    # (fysikk-kontrolløren 15.12.2026, runde 2: 75° viste 70 %, faktisk ca. 85 %).
+    in_main = in_sector(wind_dir, base["offshore_wind"])
+    shown = share
+    if in_main:
+        edge = _offshore_edge_blend(speed, gust, wind_dir, base, energy_swell_kj)
+        shown = share + (1.0 - share) * (1.0 - (edge[0] if edge is not None else 0.0))
     return {"eff": src["eff"], "kind": src["kind"], "raw": pen, "damp": 1.0, "pen": pen,
-            "north_edge": {"share": share, "kind": old["kind"], "eff": old["eff"], "damp": old["damp"]}}
+            "north_edge": {"share": share, "shown": shown, "in_main": in_main, "kind": old["kind"], "eff": old["eff"],
+                           "damp": old["damp"]}}
 
 
 def _calm_ms_hour(spot, wt, wind_dir):
@@ -2014,8 +2023,13 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         off_calm = _calm_ms_hour(spot, wt, wind_dir) if wt == "offshore" and calm_local is None else None
         if ne is not None:
             # S97 b: teksten følger den blandede straffen, ikke ordet alene (fysikk-kontrolløren 15.12.2026, punkt 3b)
-            gusttxt += (f" (lokal regel, Lofoten Surfsenter: vind fra N til ØNØ teller {round(ne['share'] * 100)} % "
-                        "som fralands)")
+            if ne["in_main"]:
+                # 70-80°: main sin kantglidning, mildnet av regelen
+                gusttxt += (" (nær kanten av fralandssektoren, mildnet av lokal regel fra Lofoten Surfsenter: teller "
+                            f"{round(ne['shown'] * 100)} % som fralands)")
+            else:
+                gusttxt += (f" (lokal regel, Lofoten Surfsenter: vind fra N til ØNØ teller {round(ne['shown'] * 100)} % "
+                            "som fralands)")
         elif off_calm is not None and _offshore_edge_blend(wind_speed, gust, wind_dir, spot, energy_swell_kj) is not None:
             # fysikk-kontrolløren 08.12.2026: nær kanten av sektoren teller vinden delvis som vinden rett utenfor
             gusttxt += " (nær kanten av fralandssektoren, teller delvis som vinden utenfor)"

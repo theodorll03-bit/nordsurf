@@ -4092,6 +4092,17 @@ try:
         assert "teller først fra" not in vl[0] and "nær kanten av fralandssektoren" not in vl[0], vl
         assert "Lofoten Surfsenter" in vl[0] and "dempet av" in vl[0], vl
         assert "wind_calm_ms" not in r, (d, r.get("wind_calm_ms"))
+    # 55.10 (runde 2) 70-80° er main sin kantglidning, mildnet av regelen: teksten sier det, og andelen er den faktiske.
+    # Ved 75° er main halvveis (f = 0,5), så andelen er 0,7 + 0,3 × 0,5 = 85 %, og straffen = (1 - 0,85) × straffen ved 69°
+    # uten regelen (fralands er 0 under 14 m/s)
+    r = rate(dict(H54, wind_dir=75.0, wind_speed=11.0, gust=16.0), dict(U55, transfer=0.6, surf_factor=1.0, surf_factor_source="standard"))
+    vl = [l for l in r["breakdown"] if l.startswith("Vind ")]
+    assert "nær kanten av fralandssektoren" in vl[0] and "85 % som fralands" in vl[0] and "N til ØNØ" not in vl[0], vl
+    _ne = _r55.wind_penalty_parts(11.0, 75.0, U55, 16.0, 3000.0)["north_edge"]
+    assert abs(_ne["shown"] - 0.85) < 1e-9 and _ne["in_main"]
+    _p69 = _r55.wind_penalty(11.0, 69.0, U55_uten, 16.0, 3000.0)
+    assert abs(_r55.wind_penalty(11.0, 75.0, U55, 16.0, 3000.0) - (1 - _ne["shown"]) * _p69) < 1e-9
+    assert _r55.wind_penalty_parts(11.0, 55.0, U55, 16.0, 3000.0)["north_edge"]["shown"] == _r55._north_edge_share(55.0, U55)
     # utenfor kanten (inne i dagens sektor) er teksten som før
     r = rate(dict(H54, wind_dir=120.0, wind_speed=11.0, gust=16.0), dict(U55, transfer=0.6, surf_factor=1.0, surf_factor_source="standard"))
     assert any("teller først fra 14 m/s" in l for l in r["breakdown"] if l.startswith("Vind ")) and r.get("wind_calm_ms") == 14
