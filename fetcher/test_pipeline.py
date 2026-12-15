@@ -1800,16 +1800,25 @@ assert _sk20.eksponering("x", 100, 9, _tab20) is None             # retning uten
 assert _sk20.eksponering("x", None, 9, _tab20) is None and _sk20.eksponering("y", 290, 9, _tab20) is None
 _t20 = _sk20.last()
 assert _t20 and {"unstad", "utakleiv", "eggum", "vikten", "haukland"} <= set(_t20["spots"]), "data/stralefolging/kandidat_reserve.json mangler"
+# kontrolløren 15.12, punkt 2 og 3: bygd uten sjøkartets dybdepunkter, og normalisert mot referanseretningene (fri sikt)
+assert _t20.get("modell_bathy") == "bathy_uten_punkter.npz" and "Uten dybdepunktene" in _t20["dybde"], _t20.get("modell_bathy")
+assert _t20["referanse"]["unstad"]["retninger"] and all(v is None or v > 0 for v in _t20["referanse"]["unstad"]["f_ref"].values())
 fetch.STRALEFOLGING_REPORT.append({"spot": "X", "id": "x", "window": [253, 335], "rows": [
     {"t": "2026-12-17T12:00Z", "day": 3, "zone": "reserve", "swell": 2.0, "dir": 100, "period": 9.0, "sector": None,
      "note": "utenfor svellvinduet: ingen diffraksjon i modellen", "e_now": 0.5, "e_ray": None,
-     "hs_now": 0.6, "hs_ray": None, "height": 0.6, "height_source": "svell_ute"}]})
+     "hs_now": 0.6, "hs_ray": None, "height": 0.6, "height_source": "svell_ute"},
+    {"t": "2026-12-17T13:00Z", "day": 3, "zone": "reserve", "swell": 2.0, "dir": 290, "period": 10.0, "sector": "V-NV",
+     "note": None, "e_now": 0.5, "e_ray": 0.6, "hs_now": 0.6, "hs_ray": 0.72, "height": 0.6, "height_source": "svell_ute"},
+    {"t": "2026-12-17T14:00Z", "day": 3, "zone": "reserve", "swell": 2.0, "dir": 350, "period": 10.0, "sector": "N",
+     "note": "nord: ...", "e_now": 0.1, "e_ray": None, "hs_now": 0.1, "hs_ray": None, "height": 0.1, "height_source": "svell_ute"}]})
 # nord og retninger utenfor vinduet får ingen verdi, bare en merknad (kontrolløren 15.12, punkt 1)
 assert "nord" in _sk20.merknad(350, [253, 335], _t20) and "nord" in _sk20.merknad(20, [345, 30], _t20)
 assert "utenfor" in _sk20.merknad(230, [253, 335], _t20) and _sk20.merknad(290, [253, 335], _t20) is None
 assert _sk20.merknad(300, [[5, 15], [280, 320]], _t20) is None and _sk20.sektor(225) == "SV" and _sk20.sektor(10) == "N"
 _txt20 = fetch.stralefolging_report_text()
-assert "ikke svell" in _txt20 and "MIDDELperiode" in _txt20 and "utenfor svellvinduet" in _txt20
+assert "ikke mer svell" in _txt20 and "MIDDELperiode" in _txt20 and "utenfor svellvinduet" in _txt20
 assert "| 0,50 | – | 0,60 | – |" in _txt20, _txt20
+# medianen per sektor, bare timer innenfor vinduet uten merknad: V-NV 1,20 (1 t), nord og SV uten tall
+assert "V-NV 1,20 (1 t)" in _txt20 and "N – (0 t)" in _txt20 and "SV – (0 t)" in _txt20, _txt20
 fetch.STRALEFOLGING_REPORT.clear()
 print("20: strålefølgingen i kilderapporten er av som standard, og manglende verdier er None («–»), aldri 0 - OK")

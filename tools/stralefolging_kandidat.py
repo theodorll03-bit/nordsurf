@@ -32,6 +32,7 @@ MAL = "h10"
 REF_MIN_GEOMETRI = 0.95   # referanseretninger: geometrisk eksponering (del C) minst så høy (fri sikt)
 REF_HALV = 15             # uten del C: retninger innen +-15 grader av midten av svellvinduet
 # Kjent avvik: nord gir 2x det som er målt ved Unstads skyggepunkt (rapporten 15.12), og diffraksjon mangler.
+# samme som AVVIK_STANDARD i fetcher/stralefolging_kandidat.py (samme modulnavn, kan ikke importeres herfra)
 AVVIK = {"fra": 340, "til": 30, "grunn": "nord: ingen diffraksjon i modellen, og den gir ca. 2× det som er målt ved Unstads skyggepunkt"}
 
 
@@ -87,7 +88,7 @@ def lag(model_path=MODELL):
 
 
 def main():
-    out = lag()
+    out = lag(sys.argv[1]) if len(sys.argv) > 1 else lag()
     UT.parent.mkdir(parents=True, exist_ok=True)
     UT.write_text(json.dumps(out, ensure_ascii=False, indent=0) + "\n", encoding="utf-8")
     n = sum(1 for s in out["spots"].values() for p in s.values() for v in p.values() if v is not None)

@@ -65,6 +65,7 @@ def eksponering(spot_id, retning, periode, tab=None):
     return tot
 
 
+AVVIK_STANDARD = {"fra": 340, "til": 30, "grunn": "nord: ingen diffraksjon i modellen, og den gir ca. 2× det som er målt ved Unstads skyggepunkt"}
 SEKTORER = (("SV", 200, 259), ("V-NV", 260, 319), ("N", 320, 39))
 
 
@@ -89,7 +90,7 @@ def merknad(retning, window, tab=None):
     tab = tab if tab is not None else last()
     if retning is None:
         return None
-    av = (tab or {}).get("avvik")
+    av = (tab or {}).get("avvik") or AVVIK_STANDARD      # også en eldre tabell uten feltet får nord-merknaden
     if av and _mellom(retning, av["fra"], av["til"]):
         return av["grunn"]
     if not i_vinduet(retning, window):

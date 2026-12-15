@@ -280,9 +280,6 @@ def kjor(a):
         print(f"{d:.0f} m dyp langs facing: " + (f"{p[2]:.0f} m ut" if p else "ikke funnet innen 5 km (målet mangler)"))
     dirs = retninger(a.retninger, a.facing)
     per = [int(x) for x in a.perioder.split(",")]
-    udekket = startlinje_udekket(tiles, a.lat, a.lon, dirs)
-    if udekket:
-        print(f"merk: EMODnet dekker ikke hele startlinja (50 km ut, ±130 km bred) for {udekket}: merket «*»")
     jobs = []
     k = max(1, math.ceil(len(dirs) / 4))
     for T in per:
@@ -292,6 +289,11 @@ def kjor(a):
     with Pool(a.prosesser) as pool:
         runs = [r for part in pool.map(_jobb, jobs) for r in part]
     print(f"{len(runs)} kjøringer på {time.time() - t0:.0f} s", flush=True)
+    # dekningssjekken etter kjøringen: med den avstanden startlinja faktisk fikk (R_m), langs hele lengden
+    udekket = {(r["retning"], r["periode"]) for r in runs
+               if startlinje_udekket(tiles, a.lat, a.lon, [r["retning"]], R=r.get("R_m"))}
+    if udekket:
+        print(f"merk: EMODnet dekker ikke hele startlinja (±130 km bred) for {sorted(udekket)}: merket «*»")
     tab = {}
     for r in runs:
         for name, v in r["mal"].items():
@@ -307,7 +309,7 @@ def kjor(a):
                          "K10_havpunkt": None if (k10 is None or kg is None or kg <= 0) else _r(k10 / kg),
                          "K_bw": _r(g("bw", "K")),
                          "dypt_ved_start": next((r["dypt_ved_start"] for r in runs if r["retning"] == d and r["periode"] == T), None),
-                         "startlinje_dekket": d not in udekket})
+                         "startlinje_dekket": (d, T) not in udekket})
     res = {"_om": "Strålefølging for en ny spot (tools/stralefolging_spot.py, S98 d). Bare til å se på. K = H/H0 mot dypt vann, "
                   "glattet over retning (sigma 10 grader). None = mangler. Dybde: Kartverket 50 m og EMODnet (CC BY 4.0).",
            "spot": spot, "dybde": str(raa), "dyp_mal_m_ut": {f"{int(d)}m": (None if p is None else round(p[2])) for d, p in dyp.items()},
@@ -329,8 +331,9 @@ def startlinje_udekket(tiles, lat, lon, dirs, R=None, halv=130_000.0):
     for d in dirs:
         t = math.radians(d)
         ux, uy = math.sin(t), math.cos(t)
-        xs = [R * ux - uy * u for u in (-halv, 0.0, halv)]
-        ys = [R * uy + ux * u for u in (-halv, 0.0, halv)]
+        us = [-halv + k * halv / 10 for k in range(21)]          # hele lengden, hver 13. km
+        xs = [R * ux - uy * u for u in us]
+        ys = [R * uy + ux * u for u in us]
         lo, la = sf.xy_to_ll(xs, ys)
         if any(not (bottom <= b <= top and left <= c <= right) for c, b in zip(lo, la)):
             ut.append(d)

@@ -792,7 +792,7 @@ def kjor(args):
     periods = [int(p) for p in args.perioder.split(",")] if args.perioder else PERIODER
     dirs = [int(d) for d in args.retninger.split(",")] if args.retninger else RETNINGER
     jobs = []
-    chunk = max(1, len(dirs) // 3)
+    chunk = max(1, len(dirs) // max(3, args.prosesser))      # flere, mindre jobber: jevnere last
     for T in periods:
         for i in range(0, len(dirs), chunk):
             jobs.append((T, dirs[i:i + chunk], ids, str(args.bathy or BATHY_NPZ)))

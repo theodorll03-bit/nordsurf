@@ -86,6 +86,16 @@ with tempfile.TemporaryDirectory() as _d9:
     (Path(_d9) / "geodata" / "dybde" / "test" / "raa" / "NHS-D2625_25M_E25833.tif").write_bytes(b"")
     r = subprocess.run(_cmd9, capture_output=True, text=True, timeout=30, env=_env9)
     assert r.returncode == 2 and "5 m eller 25 m" in r.stderr, r
-print("Strålefølgingsverktøyet: manglende dybdedata og 5/25 m-rutenett gir tydelig feil (kode 2) - OK")
+# kontrolløren 15.12, punkt 4 og 5: kaustikk (over 1), grunn eller udekket startlinje merkes «*», mangler er «–», aldri 0,00
+_rad9 = lambda d, T, k, dypt=True, dekket=True: {"retning": d, "periode": T, "K10": k, "K4": None, "andel4": None,
+                                                 "K10_havpunkt": None, "K_bw": None, "dypt_ved_start": dypt, "startlinje_dekket": dekket}
+_res9 = {"spot": {"id": "x", "facing": 290}, "perioder": [10], "retninger": [250, 270, 290, 310],
+         "rader": [_rad9(250, 10, 0.4, dypt=False), _rad9(270, 10, 1.2), _rad9(290, 10, 0.8), _rad9(310, 10, None),
+                   ]}
+_txt9 = ss.tekst(_res9)
+assert "| 250° | 0,40* |" in _txt9 and "| 270° | 1,20* |" in _txt9 and "| 290° | 0,80 |" in _txt9 and "| 310° | – |" in _txt9, _txt9
+assert "«*»" in _txt9 and "kaustikk" in _txt9 and "© Kartverket (CC BY 4.0)" in _txt9
+assert ss._merket({**_rad9(290, 10, 0.8), "startlinje_dekket": False}, "K10")
+print("Strålefølgingsverktøyet: manglende dybdedata og 5/25 m-rutenett gir tydelig feil (kode 2), kaustikker og grunn startlinje merkes «*» - OK")
 print("Spotfabrikken: godkjent av Theodor/Claude (delegert)/spotansvarlig kreves, posisjon må stemme, snitt og høyder kreves, flagg krever --overstyr, spots.json urørt ved innsetting - OK")
 print("Alle tester ok")
