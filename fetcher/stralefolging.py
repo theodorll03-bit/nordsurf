@@ -45,6 +45,10 @@ DYBDE = MAIN_ROOT / "privat" / "dybde"
 RAA_LOFOTEN = DYBDE / "lofoten" / "raa"
 RAA_UNSTAD = DYBDE / "unstad" / "raa"
 BATHY_NPZ = DYBDE / "lofoten" / "bearbeidet" / "bathy.npz"
+# S98 (kontrolløren 15.12, svar.md linje 174): uten sjøkartets dybdePUNKTER (ikke godkjent eksplisitt) - bare 50 m-rutenettet,
+# dybdekurvene («Sjøkart - Dybdedata», CC BY 4.0, godkjent) og EMODnet. Den gamle bathy.npz (med punktene) står urørt.
+BATHY_UTEN_PUNKTER_NPZ = DYBDE / "lofoten" / "bearbeidet" / "bathy_uten_punkter.npz"
+N_MIN_STRALER = 5        # færre stråler enn dette over et mål: Kr er støy, gis som None (ikke 0)
 UT_JSON = ROOT / "data" / "stralefolging" / "eksponering.json.gz"
 
 G = 9.81
@@ -316,9 +320,12 @@ def build(args=None):
     print(f"grovt {h_coarse.shape}, {time.time() - t0:.0f} s", flush=True)
 
     # nærområdet (egen interpolasjon, 25 m): Kartverket (sjøkart-punkt og -kurver, 50 m-rutenettet) + EMODnet der Kartverket mangler
+    med_punkter = not getattr(args, "uten_punkter", False)
+    ut_npz = BATHY_NPZ if med_punkter else BATHY_UTEN_PUNKTER_NPZ
     sj = []
-    for p in [RAA_UNSTAD / "sjokart_Dybdepunkt_unstad_25833.gml"] + sorted((RAA_LOFOTEN / "sjokart").glob("sjokart_Dybdepunkt_*.gml")):
-        sj.append(_gml_points(p))
+    if med_punkter:
+        for p in [RAA_UNSTAD / "sjokart_Dybdepunkt_unstad_25833.gml"] + sorted((RAA_LOFOTEN / "sjokart").glob("sjokart_Dybdepunkt_*.gml")):
+            sj.append(_gml_points(p))
     for p in [RAA_UNSTAD / "sjokart_Dybdekurve_unstad_25833.gml"] + sorted((RAA_LOFOTEN / "sjokart").glob("sjokart_Dybdekurve_*.gml")):
         sj.append(_gml_curves(p))
     sj = np.vstack(sj)
@@ -389,10 +396,10 @@ def build(args=None):
     h_fine = np.where(np.isfinite(h_fine), w * h_fine + (1 - w) * hc, hc).astype(np.float32)
     # kilde per fin celle (for rapporten): 1 = Kartverket innen 75 m, 0 = EMODnet
     src = (~far_from(np.column_stack([FX.ravel(), FY.ravel()]), kv, 75.0)).reshape(FX.shape)
-    BATHY_NPZ.parent.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(BATHY_NPZ, h_coarse=h_coarse, coarse=np.array([c["x0"], c["y0"], c["dx"]]),
+    ut_npz.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(ut_npz, h_coarse=h_coarse, coarse=np.array([c["x0"], c["y0"], c["dx"]]),
                         h_naer_interp=h_fine, naer_interp=np.array([f["x0"], f["y0"], f["dx"]]), naer_interp_kilde_kartverket=src)
-    print(f"lagret {BATHY_NPZ} ({BATHY_NPZ.stat().st_size / 1e6:.1f} MB), {time.time() - t0:.0f} s")
+    print(f"lagret {ut_npz} ({ut_npz.stat().st_size / 1e6:.1f} MB, sjøkartpunkter {'med' if med_punkter else 'uten'}), {time.time() - t0:.0f} s")
 
 
 # ------------------------------------------------------------------ felt for strålefølgingen
@@ -710,18 +717,22 @@ def run_one(grids, spots, theta_from, T, b0_dense=3.0, max_rays=24000, keep_ever
         if np.nanmin(hs_now) >= DEEP_MIN_M or not np.all(np.isfinite(hs_next)):
             break
         R += 10_000.0
-    width = sum(b - a for a, b in ivs)
+    width = sum(b - a for a, b in ivs) if ivs else 0
     b0 = max(b0_dense, width / max_rays) if width > 0 else b0_dense
     res = {"retning": theta_from, "periode": T, "R_m": R, "dypt_ved_start": deep_ok, "b0_m": b0,
            "korridor_m": width, "mal": {}}
     if width == 0:
         for tg in tgs:
-            res["mal"][tg.name] = {"n": 0, "Kr": 0.0, "Ks": None, "K": None, "andel": 0.0, "h": None,
-                                   "retning_ved_mal": None}
+            res["mal"][tg.name] = {"n": 0, "Kr": None, "Ks": None, "K": None, "andel": None, "h": None,
+                                   "retning_ved_mal": None, "tom_korridor": True}
         return res
     us2 = np.concatenate([np.arange(a, b, b0) for a, b in ivs])
     xs, ys, ph = launch_line(theta_from, ref, R, us2)
     h_start = grids[0].sample(xs, ys)
+    # kontrolløren 15.12: flagget settes ETTER at startlinja er flyttet ut, og gjelder hele den tette startlinja
+    # (også punkt utenfor dybdedataene, nan)
+    res["dypt_ved_start"] = bool(np.all(np.isfinite(h_start)) and np.min(h_start) >= DEEP_MIN_M)
+    res["R_m"] = R
     keep = list(range(0, len(us2), keep_every)) if keep_every else None
     r2 = trace(field, xs, ys, ph, tgs, keep_paths=keep)
     for tg in tgs:
@@ -740,6 +751,12 @@ def run_one(grids, spots, theta_from, T, b0_dense=3.0, max_rays=24000, keep_ever
             shallow = float(np.mean(h_start[[h[0] for h in hl]] < DEEP_MIN_M))
         else:
             mdir, shallow = None, None
+        if len(hl) < N_MIN_STRALER:
+            # få stråler: tallet er tellestøy (kaustikk eller skygge). None, aldri 0 (kontrolløren 15.12, punkt 5)
+            res["mal"][tg.name] = {"n": len(hl), "Kr": None, "Ks": None if Ks is None else round(Ks, 4), "K": None,
+                                   "andel": None, "h": None if not np.isfinite(hc) else round(float(hc), 2),
+                                   "retning_ved_mal": None, "faa_straler": True}
+            continue
         res["mal"][tg.name] = {"n": len(hl), "Kr": round(Kr, 4), "Ks": None if Ks is None else round(Ks, 4),
                                "K": None if Ks is None else round(Ks * Kr, 4),
                                "andel": None if andel is None else round(float(andel), 4),
@@ -754,8 +771,8 @@ def run_one(grids, spots, theta_from, T, b0_dense=3.0, max_rays=24000, keep_ever
 
 
 def _worker(job):
-    T, dirs, spot_ids = job
-    grids = load_bathy()
+    T, dirs, spot_ids, bathy = job
+    grids = load_bathy(bathy)
     spots = load_spots(spot_ids)
     field = Field(grids, T)
     out = []
@@ -778,7 +795,7 @@ def kjor(args):
     chunk = max(1, len(dirs) // 3)
     for T in periods:
         for i in range(0, len(dirs), chunk):
-            jobs.append((T, dirs[i:i + chunk], ids))
+            jobs.append((T, dirs[i:i + chunk], ids, str(args.bathy or BATHY_NPZ)))
     t0 = time.time()
     with Pool(args.prosesser) as pool:
         parts = pool.map(_worker, jobs)
@@ -789,7 +806,8 @@ def kjor(args):
                   "(BarentsWatch-punktet), :skygge, :h4/:h10 (4 og 10 m dyp langs facing), :ww3 og :gfs (punktene "
                   "ute, 2 km segment). Dybde: Kartverket (CC BY 4.0) og EMODnet Bathymetry (CC BY 4.0).",
            "laget": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()), "spots": ids, "perioder": periods,
-           "retninger": dirs, "sek_totalt": round(time.time() - t0), "kjoringer": runs}
+           "retninger": dirs, "sek_totalt": round(time.time() - t0), "bathy": Path(args.bathy or BATHY_NPZ).name,
+           "n_min_straler": N_MIN_STRALER, "kjoringer": runs}
     ut = Path(args.ut) if args.ut else UT_JSON
     ut.parent.mkdir(parents=True, exist_ok=True)
     import gzip
@@ -820,8 +838,10 @@ def baner(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("bygg")
+    bg = sub.add_parser("bygg")
+    bg.add_argument("--uten-punkter", action="store_true", help="uten sjøkartets dybdepunkter (-> bathy_uten_punkter.npz)")
     k = sub.add_parser("kjor")
+    k.add_argument("--bathy", help="dybdefil (npz); standard bathy.npz")
     k.add_argument("--spots")
     k.add_argument("--perioder")
     k.add_argument("--retninger")

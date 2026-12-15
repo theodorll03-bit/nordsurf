@@ -64,7 +64,7 @@ def smooth_table(tab, sigma=SPREDNING_SIGMA):
                 ansum = 0.0
                 for d2 in dirs:
                     v = tab.get((n, d2, T))
-                    if v is None:
+                    if v is None or v.get("Kr") is None:      # tom korridor eller få stråler: None, ikke 0
                         continue
                     w = math.exp(-0.5 * ((lin[d2] - lin[d]) / sigma) ** 2)
                     if w < 1e-3:
@@ -77,6 +77,9 @@ def smooth_table(tab, sigma=SPREDNING_SIGMA):
                         ansum += w
                 v0 = tab.get((n, d, T))
                 if v0 is None or wsum == 0:
+                    continue
+                if v0.get("Kr") is None:                      # selve retningen mangler: forblir None
+                    out[(n, d, T)] = {**v0, "Kr_raa": None, "Kr": None, "K": None, "andel": None, "fluks": None}
                     continue
                 kr = math.sqrt(kr2 / wsum)
                 out[(n, d, T)] = {**v0, "Kr_raa": v0["Kr"], "Kr": kr,

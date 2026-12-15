@@ -9,9 +9,11 @@ vann som når 10 m og 4 m dyp foran stranda, per retning og periode:
 - andel4 = andelen av strålene som når 4 m-linja (brytesona), mot en åpen, rett kyst
 - K10/havpunkt = K10 delt på K ved havpunktet (der reserven leser svellet), bare når --havpunkt er gitt
 
-Dybdedata (ALDRI i git): bare Kartverkets 50 m-rutenett (dtm50/tiff/*.tif) og EMODnet Bathymetry DTM
-(emodnet_*.tif). Rutenettene på 5 m og 25 m innenfor 12 nm er gradert og brukes aldri: verktøyet nekter å kjøre
-hvis det finner slike filer i datamappa. Andre filer (f.eks. sjøkartpunkter) leses ikke.
+Dybdedata (ALDRI i git): bare Kartverkets 50 m-rutenett (dtm50/tiff/*.tif), dybdekurvene fra «Sjøkart - Dybdedata»
+(sjokart/*Dybdekurve*.gml, godkjent av Theodor, svar.md) og EMODnet Bathymetry DTM (emodnet_*.tif).
+Dybdedata © Kartverket (CC BY 4.0). EMODnet Digital Bathymetry (DTM), CC BY 4.0.
+Rutenettene på 5 m og 25 m innenfor 12 nm er gradert og brukes aldri: verktøyet nekter å kjøre hvis det finner slike
+filer i datamappa. Sjøkartets dybdePUNKTER leses ikke (ikke godkjent, spørsmål til Theodor).
 Mappa er privat/geodata/dybde/<region>/raa/ (sett NORDSURF_PRIVAT hvis privat/ ligger et annet sted); verktøyet ser
 også i privat/dybde/<region>/raa/, der Lofoten-dataene fra 14.12 ligger. Fins ingen data som dekker spoten, sier det
 det tydelig og avslutter med kode 2.
@@ -87,10 +89,14 @@ def finn_data(lat, lon, dybde=None):
                 if sc is None or abs(sc - 50.0) > 0.5:
                     _feil(f"{t} har {sc} m mellom punktene, ikke 50 m. Bare Kartverkets 50 m-rutenett er lov.")
             merk = []
-            andre = [p.name for p in raa.iterdir() if p.is_dir() and p.name not in ("dtm50",)]
+            kurver = sorted((raa / "sjokart").glob("*Dybdekurve*.gml")) if (raa / "sjokart").is_dir() else []
+            punkter = sorted((raa / "sjokart").glob("*Dybdepunkt*.gml")) if (raa / "sjokart").is_dir() else []
+            if punkter:
+                merk.append(f"leser ikke {len(punkter)} filer med sjøkartets dybdepunkter (ikke godkjent, spørsmål til Theodor)")
+            andre = [p.name for p in raa.iterdir() if p.is_dir() and p.name not in ("dtm50", "sjokart")]
             if andre:
-                merk.append(f"leser ikke {', '.join(andre)} (bare Kartverket 50 m og EMODnet brukes)")
-            return raa, tiles, dtm, merk
+                merk.append(f"leser ikke {', '.join(andre)}")
+            return raa, tiles, dtm, kurver, merk
     hvor = "\n  ".join(sett) if sett else "\n  ".join(str(b) for b in SOK) + "  (finnes ikke)"
     _feil(f"Mangler dybdedata for ({lat:.4f}, {lon:.4f}). Verktøyet trenger EMODnet Bathymetry DTM (emodnet_*.tif) som "
           f"dekker minst {DEKNING_M / 1000:.0f} km rundt spoten, og helst Kartverkets 50 m-rutenett (dtm50/tiff/*.tif), "
@@ -167,7 +173,7 @@ def sett_projeksjon(lon, lat):
     sf.REF_LL = (float(lon), float(lat))
 
 
-def bygg_dybde(lat, lon, raa, tiles, dtm_tiles, ut):
+def bygg_dybde(lat, lon, raa, tiles, dtm_tiles, kurver, ut):
     """Grovt (EMODnet, 200 m) og fint rutenett (Kartverket 50 m + EMODnet, egen lineær interpolasjon til 25 m)."""
     import numpy as np
     import matplotlib.tri as mtri
@@ -194,6 +200,14 @@ def bygg_dybde(lat, lon, raa, tiles, dtm_tiles, ut):
         dtm = np.column_stack([x, y, dtm[:, 2]])
         inn = (np.abs(dtm[:, 0]) < FIN_HALV_M + pad) & (np.abs(dtm[:, 1]) < FIN_HALV_M + pad)
         dtm = dtm[inn]
+    kv = np.zeros((0, 3))
+    if kurver:
+        kv = np.vstack([sf._gml_curves(k) for k in kurver])
+        x, y = sf.utm_to_xy(kv[:, 0], kv[:, 1])
+        kv = np.column_stack([x, y, kv[:, 2]])
+        kv = kv[(np.abs(kv[:, 0]) < FIN_HALV_M + pad) & (np.abs(kv[:, 1]) < FIN_HALV_M + pad)]
+        dtm = dtm[_far_from(dtm, kv, 60.0)] if len(dtm) else dtm      # samme kilde: ikke to verdier tett i tett
+    dtm = np.vstack([dtm.reshape(-1, 3), kv])
     ex = np.arange(-FIN_HALV_M - pad, FIN_HALV_M + pad + 1, 100.0)
     EX, EY = np.meshgrid(ex, ex)
     lo, la = sf.xy_to_ll(EX.ravel(), EY.ravel())
@@ -216,8 +230,8 @@ def bygg_dybde(lat, lon, raa, tiles, dtm_tiles, ut):
     np.savez_compressed(ut, h_coarse=h_coarse, coarse=np.array([-GROV_HALV_M, -GROV_HALV_M, GROV_DX]),
                         h_naer_interp=h_fine, naer_interp=np.array([-FIN_HALV_M, -FIN_HALV_M, FIN_DX]),
                         senter=np.array([lon, lat]), kartverket_andel=np.array([kv_andel]))
-    print(f"dybde bygget: {ut} ({ut.stat().st_size / 1e6:.1f} MB, Kartverket 50 m dekker {kv_andel:.0%} av nærområdet, "
-          f"{len(dtm)} punkt; {time.time() - t0:.0f} s)", flush=True)
+    print(f"dybde bygget: {ut} ({ut.stat().st_size / 1e6:.1f} MB, Kartverket (50 m og dybdekurver, {len(kv)} kurvepunkt) "
+          f"dekker {kv_andel:.0%} av nærområdet, {len(dtm)} punkt; {time.time() - t0:.0f} s)", flush=True)
 
 
 # ------------------------------------------------------------------ strålefølgingen
@@ -247,14 +261,14 @@ def kjor(a):
     import stralefolging as sf
     import stralefolging_rapport as sr
     from multiprocessing import Pool
-    raa, tiles, dtm, merk = finn_data(a.lat, a.lon, a.dybde)
+    raa, tiles, dtm, kurver, merk = finn_data(a.lat, a.lon, a.dybde)
     for m in merk:
         print(f"merk: {m}")
     if not dtm:
         print("merk: Kartverkets 50 m-rutenett mangler i mappa, bare EMODnet (ca. 115 m) brukes nær spoten")
-    npz = raa.parent / "bearbeidet" / f"spot_{a.lat:.5f}_{a.lon:.5f}.npz"
+    npz = raa.parent / "bearbeidet" / f"spot_{a.lat:.5f}_{a.lon:.5f}_v2.npz"
     if a.ny_dybde or not npz.exists():
-        bygg_dybde(a.lat, a.lon, raa, tiles, dtm, npz)
+        bygg_dybde(a.lat, a.lon, raa, tiles, dtm, kurver, npz)
     sett_projeksjon(a.lon, a.lat)
     spot = {"id": a.navn, "facing": a.facing, "spot": {"lat": a.lat, "lon": a.lon}, "shadow": None, "ww3": None,
             "bw": ({"lat": a.bw[0], "lon": a.bw[1]} if a.bw else None),
@@ -266,6 +280,9 @@ def kjor(a):
         print(f"{d:.0f} m dyp langs facing: " + (f"{p[2]:.0f} m ut" if p else "ikke funnet innen 5 km (målet mangler)"))
     dirs = retninger(a.retninger, a.facing)
     per = [int(x) for x in a.perioder.split(",")]
+    udekket = startlinje_udekket(tiles, a.lat, a.lon, dirs)
+    if udekket:
+        print(f"merk: EMODnet dekker ikke hele startlinja (50 km ut, ±130 km bred) for {udekket}: merket «*»")
     jobs = []
     k = max(1, math.ceil(len(dirs) / 4))
     for T in per:
@@ -289,7 +306,8 @@ def kjor(a):
             rows.append({"retning": d, "periode": T, "K10": _r(k10), "K4": _r(g("h4", "K")), "andel4": _r(g("h4", "andel")),
                          "K10_havpunkt": None if (k10 is None or kg is None or kg <= 0) else _r(k10 / kg),
                          "K_bw": _r(g("bw", "K")),
-                         "dypt_ved_start": next((r["dypt_ved_start"] for r in runs if r["retning"] == d and r["periode"] == T), None)})
+                         "dypt_ved_start": next((r["dypt_ved_start"] for r in runs if r["retning"] == d and r["periode"] == T), None),
+                         "startlinje_dekket": d not in udekket})
     res = {"_om": "Strålefølging for en ny spot (tools/stralefolging_spot.py, S98 d). Bare til å se på. K = H/H0 mot dypt vann, "
                   "glattet over retning (sigma 10 grader). None = mangler. Dybde: Kartverket 50 m og EMODnet (CC BY 4.0).",
            "spot": spot, "dybde": str(raa), "dyp_mal_m_ut": {f"{int(d)}m": (None if p is None else round(p[2])) for d, p in dyp.items()},
@@ -299,6 +317,29 @@ def kjor(a):
         print(f"skrev {a.ut}")
     print(tekst(res))
     return res
+
+
+def startlinje_udekket(tiles, lat, lon, dirs, R=None, halv=130_000.0):
+    """Retningene der startlinja (R_MIN_M ut fra spoten, +-halv bred) går utenfor EMODnet-flisene. Kontrolløren 15.12:
+    utenfor dataene blir startlinja liggende grunt eller tom uten tydelig feil."""
+    import stralefolging as sf
+    top, left, bottom, right = _emodnet_bbox(tiles)
+    R = R or sf.R_MIN_M
+    ut = []
+    for d in dirs:
+        t = math.radians(d)
+        ux, uy = math.sin(t), math.cos(t)
+        xs = [R * ux - uy * u for u in (-halv, 0.0, halv)]
+        ys = [R * uy + ux * u for u in (-halv, 0.0, halv)]
+        lo, la = sf.xy_to_ll(xs, ys)
+        if any(not (bottom <= b <= top and left <= c <= right) for c, b in zip(lo, la)):
+            ut.append(d)
+    return ut
+
+
+def _merket(r, nokkel):
+    v = r[nokkel]
+    return v is not None and (v > 1.0 or r.get("dypt_ved_start") is False or r.get("startlinje_dekket") is False)
 
 
 def _r(v):
@@ -316,8 +357,12 @@ def tekst(res):
          "| Retning | " + " | ".join(f"{T} s" for T in per) + " | andel 4 m (" + ", ".join(f"{T}" for T in per) + " s) |",
          "|---|" + "---|" * len(per) + "---|"]
     for d in res["retninger"]:
-        L.append(f"| {d}° | " + " | ".join(f(by[(d, T)][nokkel]) for T in per) + " | "
-                 + " / ".join(f(by[(d, T)]["andel4"]) for T in per) + " |")
+        L.append(f"| {d}° | " + " | ".join(f(by[(d, T)][nokkel]) + ("*" if _merket(by[(d, T)], nokkel) else "") for T in per)
+            + " | " + " / ".join(f(by[(d, T)]["andel4"]) for T in per) + " |")
+    L += ["", "«*» = ikke til å stole på: over 1 (kaustikk, strålene samles i et fokus, ikke mer svell), eller startlinja lå "
+          "ikke på minst 300 m dyp eller utenfor EMODnet-dataene. «–» = mangler: ingen eller færre enn "
+          "5 stråler nådde målet (ikke det samme som 0 energi, for diffraksjon er ikke med). Glattet over ±10°.",
+          "Dybdedata © Kartverket (CC BY 4.0). EMODnet Digital Bathymetry (DTM), CC BY 4.0."]
     return "\n".join(L)
 
 
@@ -348,8 +393,9 @@ def main(argv=None):
     pair = lambda s: tuple(float(x) for x in s.split(",")) if s else None
     a.havpunkt, a.bw = pair(a.havpunkt), pair(a.bw)
     if a.sjekk_data:
-        raa, tiles, dtm, merk = finn_data(a.lat, a.lon, a.dybde)
-        print(f"ok: {raa}: {len(tiles)} EMODnet-fliser, {len(dtm)} Kartverket 50 m-fliser" + "".join(f"; {m}" for m in merk))
+        raa, tiles, dtm, kurver, merk = finn_data(a.lat, a.lon, a.dybde)
+        print(f"ok: {raa}: {len(tiles)} EMODnet-fliser, {len(dtm)} Kartverket 50 m-fliser, {len(kurver)} filer med dybdekurver"
+              + "".join(f"; {m}" for m in merk))
         return 0
     if a.facing is None:
         ap.error("--facing (eller --kandidat) kreves")

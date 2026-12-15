@@ -63,3 +63,35 @@ def eksponering(spot_id, retning, periode, tab=None):
                 return None
             tot += v * wd * wp
     return tot
+
+
+SEKTORER = (("SV", 200, 259), ("V-NV", 260, 319), ("N", 320, 39))
+
+
+def _mellom(d, a, b):
+    return (d - a) % 360 <= (b - a) % 360
+
+
+def i_vinduet(d, window):
+    """swell_window som [fra, til] (kan gå over nord) eller liste av slike."""
+    if d is None or not window:
+        return False
+    par = window if isinstance(window[0], (list, tuple)) else [window]
+    return any(_mellom(d, a, b) for a, b in par)
+
+
+def sektor(d):
+    return None if d is None else next(n for n, a, b in SEKTORER if _mellom(d, a, b))
+
+
+def merknad(retning, window, tab=None):
+    """Grunnen til at kandidaten ikke skal leses for denne retningen, eller None. Kontrolløren 15.12, punkt 1."""
+    tab = tab if tab is not None else last()
+    if retning is None:
+        return None
+    av = (tab or {}).get("avvik")
+    if av and _mellom(retning, av["fra"], av["til"]):
+        return av["grunn"]
+    if not i_vinduet(retning, window):
+        return "utenfor svellvinduet: ingen diffraksjon i modellen"
+    return None

@@ -455,23 +455,28 @@ def exposure_report_text():
 
 def stralefolging_report(name, spot, hours):
     """S98 b: strålefølgingen som kandidat for reserven fra dag 3, ved siden av eksponeringen reserven bruker i dag
-    (rate() sitt «directness», samme retning og periode ute). Leser bare timene, endrer dem aldri. Spots modellen
-    ikke dekker, og spots med status «hemmelig» (kilderapporten havner i Actions), hoppes over."""
+    (rate() sitt «directness», samme retning og middelperiode ute). Leser bare timene, endrer dem aldri. Spots modellen
+    ikke dekker, og spots med status «hemmelig» (kilderapporten havner i Actions), hoppes over. Retninger med kjent
+    avvik (nord) og utenfor vinduet får ingen verdi, bare en merknad (kontrolløren 15.12)."""
     import stralefolging_kandidat as sk
     if spot.get("status") == HEMMELIG or not sk.dekket(spot["id"]):
         return
+    window = spot.get("swell_window")
     rows = []
     for h in hours:
         if (h.get("day") or 0) < sk.DAG_FRA:
             continue
         sw, d, T = h.get("swell_offshore"), h.get("dir_offshore"), h.get("period")
         e_now, tr = h.get("directness"), h.get("transfer")
-        e_ray = sk.eksponering(spot["id"], d, T)
+        why = sk.merknad(d, window)
+        e_ray = None if why else sk.eksponering(spot["id"], d, T)
         hs = lambda e: None if (sw is None or tr is None or e is None) else sw * tr * e
         rows.append({"t": h["t"], "day": h.get("day"), "zone": h.get("zone"), "swell": sw, "dir": d, "period": T,
+                     "sector": sk.sektor(d), "note": why,
                      "e_now": e_now, "e_ray": e_ray, "hs_now": hs(e_now), "hs_ray": hs(e_ray), "height": h.get("height"),
                      "height_source": h.get("height_source")})
-    STRALEFOLGING_REPORT.append({"spot": name, "id": spot["id"], "window": spot.get("swell_window"), "rows": rows})
+    ref = (sk.last() or {}).get("referanse", {}).get(spot["id"], {})
+    STRALEFOLGING_REPORT.append({"spot": name, "id": spot["id"], "window": window, "ref": ref.get("retninger"), "rows": rows})
 
 
 def _median(v):
@@ -483,32 +488,39 @@ def _median(v):
 
 
 def stralefolging_report_text(kl=12):
-    """Markdown for kilderapporten: én rad per dag kl. 12Z (dag 3 og utover) og en oppsummering over alle timer."""
+    """Markdown for kilderapporten: én rad per dag kl. 12Z (dag 3 og utover) og medianen per sektor innenfor vinduet."""
     if not STRALEFOLGING_REPORT:
         return ""
     f2 = lambda v: "–" if v is None else f"{v:.2f}".replace(".", ",")
     f0 = lambda v: "–" if v is None else f"{v:.0f}"
     f1 = lambda v: "–" if v is None else f"{v:.1f}".replace(".", ",")
     L = ["### Strålefølging som kandidat for reserven fra dag 3 (S98 b) - vises bare, IKKE i ratingen", "",
-         "Eksponering strålefølging = K ved 10 m dyp langs facing / K ved GFS-punktet (Kartverket 50 m og EMODnet, "
-         "glattet over ±10°), i svellets retning og middelperiode ute. «I dag» = eksponeringen reserven bruker nå. "
-         "Hs = svell ute × transfer × eksponering (uten tak og andre regler). «–» = mangler (retning utenfor 180-30°, "
-         "periode utenfor 8-16 s, eller ingen svelldata).", ""]
+         "Strålefølging = K ved 10 m dyp langs facing / K ved GFS-punktet, delt på det samme forholdet i referanseretningene "
+         "(fri sikt, der transferen er lært), så grunningen inn til kysten ikke telles to ganger. Over 1 betyr fokusering "
+         "(bølgene samles), ikke mer svell. Slått opp med svellets MIDDELperiode ute (som eksponeringen i dag; brytningen "
+         "styres egentlig av toppperioden, ca. 1,25 × lenger, så kandidaten bryter litt for lite). Dybde: Kartverket 50 m "
+         "og dybdekurver (© Kartverket, CC BY 4.0) og EMODnet, glattet over ±10°. «I dag» = eksponeringen reserven bruker nå. "
+         "Hs = svell ute × transfer × eksponering (uten tak og andre regler). «–» = mangler (periode utenfor 8-16 s, "
+         "for få stråler, ingen svelldata) eller ikke til å stole på (se merknaden). Nord (340-30°) vises aldri: modellen "
+         "har ingen diffraksjon og gir ca. 2× det som er målt ved Unstads skyggepunkt.", ""]
     for e in STRALEFOLGING_REPORT:
         rows = e["rows"]
-        both = [r for r in rows if r["e_now"] is not None and r["e_ray"] is not None and r["e_now"] > 0]
-        rel = _median([r["e_ray"] / r["e_now"] for r in both])
+        med = []
+        for sec in ("SV", "V-NV", "N"):
+            both = [r for r in rows if r["sector"] == sec and r["note"] is None and r["e_now"] is not None
+                    and r["e_ray"] is not None and r["e_now"] > 0]
+            med.append(f"{sec} {f2(_median([r['e_ray'] / r['e_now'] for r in both]))} ({len(both)} t)")
         n_ray = sum(1 for r in rows if r["e_ray"] is not None)
-        L.append(f"**{e['spot']}** - vindu {e['window']}, {len(rows)} timer fra dag 3, strålefølging har tall i {n_ray}; "
-                 f"median strålefølging / i dag {f2(rel)} ({len(both)} timer med begge)")
-        L += ["", "| Tid (UTC) | Dag | Sone | Svell ute (GFS) | Eksponering i dag | Strålefølging | Hs i dag | Hs strålefølging | Hs i varselet |",
-              "|---|---|---|---|---|---|---|---|---|"]
+        L.append(f"**{e['spot']}** - vindu {e['window']}, referanseretninger {e.get('ref')}, {len(rows)} timer fra dag 3, "
+                 f"strålefølging har tall i {n_ray}; median strålefølging / i dag innenfor vinduet: " + ", ".join(med))
+        L += ["", "| Tid (UTC) | Dag | Sone | Svell ute (GFS) | Eksponering i dag | Strålefølging | Hs i dag | Hs strålefølging | Hs i varselet | Merknad |",
+              "|---|---|---|---|---|---|---|---|---|---|"]
         for r in rows:
             if not r["t"].endswith(f"T{kl:02d}:00Z"):
                 continue
             L.append(f"| {r['t'][:13].replace('T', ' ')}Z | {r['day']} | {r['zone'] or '–'} | {f2(r['swell'])} m fra {f0(r['dir'])}°, "
                      f"{f1(r['period'])} s | {f2(r['e_now'])} | {f2(r['e_ray'])} | {f2(r['hs_now'])} | {f2(r['hs_ray'])} | "
-                     f"{f2(r['height'])} ({r['height_source'] or '–'}) |")
+                     f"{f2(r['height'])} ({r['height_source'] or '–'}) | {r.get('note') or ''} |")
         L.append("")
     return "\n".join(L)
 
