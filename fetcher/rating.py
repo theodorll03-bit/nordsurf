@@ -1324,6 +1324,11 @@ def wind_type(wind_dir, spot):
         return None
     if in_sector(wind_dir, spot["offshore_wind"]):
         return "offshore"
+    edge = _north_edge_share(wind_dir, spot)
+    if edge is not None and edge >= 0.5:
+        # S97 b (bryteren NORTH_WIND_EDGE_ON, AV): ordet følger straffen. «Fralands» bare der fralandsstraffen veier
+        # minst halvparten (vekten ganget med glidningen); ellers som før (fysikk-kontrolløren 15.12.2026, punkt 6).
+        return "offshore"
     facing = spot.get("facing")
     if facing is None:
         return "onshore"  # ukjent facing: anta verste fall, samme filosofi som andre steder
@@ -1539,6 +1544,60 @@ def _offshore_edge_blend(speed, gust, wind_dir, spot, energy_swell_kj):
     return 1.0 - d / float(deg), npen
 
 
+# S97 b (svar.md 15.12.2026 kl. 07.40): myk kant for vind fra N til ØNØ, lokalkunnskap fra Lofoten Surfsenter
+# (spots.json "north_wind_edge", bare Unstad). AV til Theodor har sett før/etter-tabellen. Med bryteren av er
+# rate() som før for alle spots (test_rating.py, og sammenligningen over arkivet i rapporten
+# privat/kontor/observasjoner/unstad-nordvind-2026-12-15.md).
+NORTH_WIND_EDGE_ON = False
+
+
+def north_wind_edge(spot):
+    """Regelen "north_wind_edge" fra spots.json når bryteren er på og spoten har den, ellers None."""
+    if not NORTH_WIND_EDGE_ON:
+        return None
+    rule = (spot or {}).get("north_wind_edge")
+    if not rule or not spot.get("offshore_wind") or rule.get("soft_deg") is None:
+        return None
+    return rule
+
+
+def _north_edge_share(wind_dir, spot):
+    """Hvor mye fralandsstraffen veier i den myke kanten (0-1), eller None utenfor kanten / uten regelen.
+
+    Kanten er "soft_deg" [lo, hi] (Unstad [0, 70]; hi er starten på dagens offshore_wind). Glidningen g går lineært
+    fra 0 ved lo til 1 ved hi, og andelen er weight × g: weight demper effekten, ikke kanten selv (weight 0 gir
+    dagens straff, weight 1 hele fralandsstraffen ved hi). Fra hi og "offshore_edge_deg" grader inn i sektoren
+    (Unstad 70-80°) er g = 1: der glir dagens straff allerede mot vinden rett utenfor (_offshore_edge_blend()),
+    mens fralandsstraffen med den utvidede sektoren ikke har noen kant der. Ved hi + offshore_edge_deg er de to
+    like, så straffen er sammenhengende i begge ender."""
+    rule = north_wind_edge(spot)
+    if rule is None or wind_dir is None:
+        return None
+    lo, hi = float(rule["soft_deg"][0]), float(rule["soft_deg"][1])
+    span = (hi - lo) % 360
+    if span <= 0:
+        return None
+    lw = local_wind(spot)
+    inside = float(lw.get("offshore_edge_deg") or 0) if lw else 0.0
+    d = (wind_dir - lo) % 360
+    if d >= span + inside:
+        return None
+    w = min(1.0, max(0.0, float(rule.get("weight", 1.0))))
+    return w * min(1.0, d / span)
+
+
+def _north_edge_parts(speed, wind_dir, spot, gust, energy_swell_kj, share):
+    """wind_penalty_parts() i den myke kanten: dagens straff + andelen × (fralandsstraff − dagens straff).
+    Fralandsstraffen er den spoten ville fått med offshore_wind utvidet til soft_deg[0] (Unstad [0, 232])."""
+    base = {k: v for k, v in spot.items() if k != "north_wind_edge"}
+    lo = spot["north_wind_edge"]["soft_deg"][0]
+    old = wind_penalty_parts(speed, wind_dir, base, gust, energy_swell_kj)
+    off = wind_penalty_parts(speed, wind_dir, dict(base, offshore_wind=[lo, base["offshore_wind"][1]]), gust, energy_swell_kj)
+    pen = old["pen"] + share * (off["pen"] - old["pen"])
+    src = off if share >= 0.5 else old   # samme regel som ordet i wind_type()
+    return {"eff": src["eff"], "kind": src["kind"], "raw": pen, "damp": 1.0, "pen": pen}
+
+
 def wind_penalty(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
     """Vindstraff i stjerner (float, avrundes først i rate()). Ukjent vind: 1
     (ikke full pott). Ukjent retning: verste fall (onshore). Samme tall som wind_penalty_parts()["pen"]."""
@@ -1553,6 +1612,9 @@ def wind_penalty_parts(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
     glir straffen mot vinden utenfor (offshore_edge_deg, _offshore_edge_blend())."""
     if speed is None:
         return {"eff": None, "kind": wind_type(wind_dir, spot), "raw": 1.0, "damp": 1.0, "pen": 1.0}
+    share = _north_edge_share(wind_dir, spot)   # S97 b (bryteren NORTH_WIND_EDGE_ON, AV)
+    if share is not None:
+        return _north_edge_parts(speed, wind_dir, spot, gust, energy_swell_kj, share)
     kind = wind_type(wind_dir, spot) or "onshore"
     eff = speed if (kind == "offshore" and _offshore_calm(spot) is not None) else _wind_eff(speed, gust, spot)
     raw = _wind_raw_dir(eff, kind, spot, wind_dir, speed)
