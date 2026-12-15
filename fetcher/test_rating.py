@@ -4001,6 +4001,7 @@ print(f"54: kastgulvet {_r54.GUST_FLOOR_FACTOR} - Farstadsanden 10.12 kl. 14Z (4
 import rating as _r55
 U55 = spots["unstad"]
 R55 = U55["north_wind_edge"]
+assert "_kommentar" not in R55 and "Lofoten Surfsenter" in U55["_north_wind_edge"]
 assert R55["soft_deg"] == [0, 70] and R55["weight"] == 0.7 and "Lofoten Surfsenter" in R55["source"] and "Instagram" in R55["source"]
 assert R55["soft_deg"][1] == U55["offshore_wind"][0], "kanten må slutte der dagens fralandssektor begynner"
 assert sorted(i for i, sp in spots.items() if sp.get("north_wind_edge")) == ["unstad"], "regelen gjelder bare Unstad"
@@ -4072,6 +4073,28 @@ try:
     assert _r55.wind_penalty_parts(14.0, 30.0, U55, 20.0, 3000.0)["kind"] == "side"
     # 55.7 ukjent vind er fortsatt ukjent (1 poeng), ukjent retning gir ingen kant
     assert _r55.wind_penalty(None, 30.0, U55) == 1.0 and _r55._north_edge_share(None, U55) is None
+    # 55.8 (fysikk-kontrolløren 15.12.2026, 3a) kanten åpner ikke for det femte poenget: 55° gir det samme som 45°
+    # (vindtypen uten kanten, sidevind), ved 6 m/s med kast 8 og svak vind
+    for ws, g in ((6.0, 8.0), (2.0, 3.0), (9.0, 12.0)):
+        f55 = {}
+        for d in (45.0, 55.0, 65.0):
+            h = {"wind_speed": ws, "wind_dir": d, "gust": g, "tide": {"state": "lav"}}
+            f55[d] = _r55.five_star_losses(h, U55, _r55.wind_penalty_parts(ws, d, U55, g, 3000.0), 0.0, 0.0, 0.0)
+        assert f55[55.0] == f55[45.0] == f55[65.0], (ws, g, f55)
+    _h558 = {"wind_speed": 6.0, "wind_dir": 55.0, "gust": 8.0, "tide": {"state": "lav"}}
+    assert _r55.five_star_losses(_h558, U55, _r55.wind_penalty_parts(6.0, 55.0, U55, 8.0, 3000.0), 0.0, 0.0, 0.0) == "wind"
+    # 55.9 (3b) forklaringen følger den blandede straffen: ikke «teller først fra 14 m/s» eller «nær kanten av
+    # fralandssektoren» i 0-70°, men regelen med kilden; dempingen fra svellet står når main sin del er dempet
+    for d, ws, g in ((55.0, 11.0, 16.0), (65.0, 11.0, 16.0), (30.0, 12.0, 17.0), (69.0, 15.0, 20.0)):
+        r = rate(dict(H54, wind_dir=d, wind_speed=ws, gust=g), dict(U55, transfer=0.6, surf_factor=1.0, surf_factor_source="standard"))
+        vl = [l for l in r["breakdown"] if l.startswith("Vind ")]
+        assert len(vl) == 1, r["breakdown"]
+        assert "teller først fra" not in vl[0] and "nær kanten av fralandssektoren" not in vl[0], vl
+        assert "Lofoten Surfsenter" in vl[0] and "dempet av" in vl[0], vl
+        assert "wind_calm_ms" not in r, (d, r.get("wind_calm_ms"))
+    # utenfor kanten (inne i dagens sektor) er teksten som før
+    r = rate(dict(H54, wind_dir=120.0, wind_speed=11.0, gust=16.0), dict(U55, transfer=0.6, surf_factor=1.0, surf_factor_source="standard"))
+    assert any("teller først fra 14 m/s" in l for l in r["breakdown"] if l.startswith("Vind ")) and r.get("wind_calm_ms") == 14
 finally:
     _r55.NORTH_WIND_EDGE_ON = _on55
 print("55: S97 b - myk kant for vind fra N til ØNØ på Unstad (weight 0,7), bryteren AV gir main, kontinuerlig ved 0° og 70°, "
