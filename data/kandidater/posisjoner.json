@@ -2342,13 +2342,13 @@
   },
   "solastranden": {
    "spot": {
-    "lat": 58.8774,
-    "lon": 5.5898
+    "lat": 58.878807,
+    "lon": 5.599523
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2381,7 +2381,23 @@
      "lon": 5.61654
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.878807,
+     "lon": 5.599523,
+     "satt_av": "claude-jaeren-2026-12-15",
+     "begrunnelse": "Solastranden, ca. 2,3 km sandstrand innerst i Solavika som vender V-NV. Listepinnen sto i sørhjørnet av vika ved Trælen på 2 m dyp; flyttet 582 m til midt på strandas sjøkant i OSM, 100 m ut (tools/koordinatjakt.py). Hovedtoppen er ukjent. Ikke sett på flyfoto.",
+     "dato": "2026-12-14",
+     "sikkerhet": "B",
+     "flyttet_m": 582
+    }
+   ],
+   "startpunkt": {
+    "lat": 58.8774,
+    "lon": 5.5898
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "point-seldom": {
    "spot": {
@@ -2428,13 +2444,13 @@
   },
   "hellesto": {
    "spot": {
-    "lat": 58.8429,
-    "lon": 5.5571
+    "lat": 58.842481,
+    "lon": 5.559369
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2449,7 +2465,23 @@
      "lon": 5.55869
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.842481,
+     "lon": 5.559369,
+     "satt_av": "claude-jaeren-2026-12-15",
+     "begrunnelse": "Hellestøstranden/Skarasanden, sandstrand som vender V mellom Hellestø i nord og Byberg i sør. Listepinnen sto ca. 270 m ut på 4-5 m dyp; flyttet til 100 m fra vannkanten på samme breddegrad (tools/koordinatjakt.py, nærmeste vannkant). Hovedtoppen er ukjent. Ikke sett på flyfoto.",
+     "dato": "2026-12-14",
+     "sikkerhet": "B",
+     "flyttet_m": 139
+    }
+   ],
+   "startpunkt": {
+    "lat": 58.8429,
+    "lon": 5.5571
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "byberg": {
    "spot": {
@@ -2493,10 +2525,10 @@
     "lat": 58.8135,
     "lon": 5.5427
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "C",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2535,7 +2567,23 @@
      "lon": 5.55189
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.8135,
+     "lon": 5.5427,
+     "satt_av": "claude-jaeren-2026-12-15",
+     "begrunnelse": "Selestranda (Kartverket: Strand i sjø), sandstrand som vender VSV mellom Sele havn i nord og elveosen ved Elvenes i sør. Listepinnen står ca. 130 m ut fra vannkanten midt på stranda og er beholdt. Lista kaller Sele en pointbreak, men det er ikke klart om bølgen går ved moloen/steinene i nord eller langs stranda; koordinatjakt flyttet den 800 m til Elvenes (feil: det er Bore-osen). Ikke sett på flyfoto.",
+     "dato": "2026-12-14",
+     "sikkerhet": "B",
+     "flyttet_m": 0
+    }
+   ],
+   "startpunkt": {
+    "lat": 58.8135,
+    "lon": 5.5427
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent. Sele er en point ved steinplatået nord på Selestranden; lavere sikkerhet."
   },
   "bore-elvemunning": {
    "spot": {
@@ -2564,13 +2612,13 @@
   },
   "bore": {
    "spot": {
-    "lat": 58.7992,
-    "lon": 5.5459
+    "lat": 58.799577,
+    "lon": 5.546591
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2591,7 +2639,23 @@
      "lon": 5.57803
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.799577,
+     "lon": 5.546591,
+     "satt_av": "claude-jaeren-2026-12-15",
+     "begrunnelse": "Boresanden, ca. 3 km lang sandstrand som vender V. Midt på strandas sjøkant i OSM-strandpolygonet, 100 m ut (tools/koordinatjakt.py). Kartverkets topokart viser sandgrunne (1,5-3 m) langs hele stranda. Hovedtoppen er ukjent. Ikke sett på flyfoto.",
+     "dato": "2026-12-14",
+     "sikkerhet": "B",
+     "flyttet_m": 58
+    }
+   ],
+   "startpunkt": {
+    "lat": 58.7992,
+    "lon": 5.5459
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "toveisbukta": {
    "spot": {
@@ -2841,13 +2905,13 @@
   },
   "brusand": {
    "spot": {
-    "lat": 58.5285,
-    "lon": 5.7695
+    "lat": 58.528347,
+    "lon": 5.769204
    },
-   "sikkerhet": "ikke sjekket",
-   "satt_av": "liste",
-   "metode": "listepinne",
-   "dato": "2026-10-16",
+   "sikkerhet": "B",
+   "satt_av": "spotansvarlig (agent, Theodor 10.11.2026)",
+   "metode": "godkjent forslag (flyfoto)",
+   "dato": "2026-12-15",
    "alternativer": [
     {
      "kilde": "stedsnavn",
@@ -2868,7 +2932,23 @@
      "lon": 5.74365
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.528347,
+     "lon": 5.769204,
+     "satt_av": "claude-jaeren-2026-12-15",
+     "begrunnelse": "Brusanden (Kartverket: Strand i sjø), ca. 2 km sandstrand som vender SV. Listepinnen sto ca. 75 m ut i sørøstre del; flyttet 24 m til 100 m fra vannkanten. Hovedtoppen er ukjent. Ikke sett på flyfoto.",
+     "dato": "2026-12-14",
+     "sikkerhet": "B",
+     "flyttet_m": 24
+    }
+   ],
+   "startpunkt": {
+    "lat": 58.5285,
+    "lon": 5.7695
+   },
+   "vurdering": "godkjent",
+   "begrunnelse": "Spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): posisjonen godkjent."
   },
   "ognasanden": {
    "spot": {
