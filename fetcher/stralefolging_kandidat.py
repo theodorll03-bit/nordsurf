@@ -37,10 +37,23 @@ F_REF_MIN = 0.8      # kontrolløren 15.12 runde 2: under dette er referansen ik
 
 
 def har_referanse(spot_id, tab=None):
-    """Sann bare når referanseretningene er fri sikt fra del C (geometrien). Uten det gir kandidaten ingen tall."""
+    """Sann bare når referanseretningene er fri sikt fra del C (geometrien), og minst én periode har f_ref minst
+    F_REF_MIN. Uten det gir kandidaten ingen tall (R2 16.12: Haukland har del C, men ingen retning med fri sikt)."""
+    return mangler_referanse(spot_id, tab) is None
+
+
+def mangler_referanse(spot_id, tab=None):
+    """None når spoten har referanse, ellers en kort grunn til kilderapporten."""
     tab = tab if tab is not None else last()
     ref = ((tab or {}).get("referanse") or {}).get(spot_id) or {}
-    return bool(ref.get("del_c"))
+    if not ref.get("del_c"):
+        return "referanse mangler (del C ikke bygget), ingen tall"
+    f_ref = ref.get("f_ref")
+    if f_ref is not None and not any(v is not None and v >= F_REF_MIN for v in f_ref.values()):
+        if not ref.get("retninger"):
+            return "referanse mangler (ingen retning med fri sikt i del C), ingen tall"
+        return f"referanse mangler (f_ref under {F_REF_MIN} i alle perioder), ingen tall"
+    return None
 
 
 def _f_ref_ok(spot_id, periode, tab):

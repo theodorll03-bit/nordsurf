@@ -28,6 +28,7 @@ import stralefolging_rapport as sr  # noqa: E402
 UT = ROOT / "data" / "stralefolging" / "kandidat_reserve.json"
 # Kontrolløren 15.12: bygd fra kjøringen UTEN sjøkartets dybdepunkter (50 m-rutenettet, dybdekurvene og EMODnet).
 MODELL = ROOT / "data" / "stralefolging" / "eksponering_uten_punkter.json.gz"
+DEL_C_NABOER = ROOT / "data" / "stralefolging" / "del_c_naboer.json"
 MAL = "h10"
 REF_MIN_GEOMETRI = 0.95   # referanseretninger: geometrisk eksponering (del C) minst så høy (fri sikt)
 REF_HALV = 15             # uten del C: retninger innen +-15 grader av midten av svellvinduet
@@ -43,6 +44,9 @@ def _ref_dirs(sid, dirs, spot, base):
         ref = [d for d in dirs if sm[d % 360] >= REF_MIN_GEOMETRI]
         if ref:
             return ref, f"geometrisk eksponering (del C) minst {REF_MIN_GEOMETRI}", True
+        # R2 16.12: del C finnes, men ingen retning har fri sikt (Haukland, høyst 0,83). Da finnes ingen referanse,
+        # og reserven ±15 grader skal IKKE brukes (den ga Haukland f_ref 0,23-0,33). Tom liste -> f_ref None -> ingen tall.
+        return [], f"del C finnes, men ingen retning har geometrisk eksponering minst {REF_MIN_GEOMETRI} (høyst {max(sm):.2f})", True
     w = spot.get("swell_window")
     a, b = (w[0], w[1]) if w and not isinstance(w[0], list) else (w[0][0], w[-1][1])
     mid = (a + ((b - a) % 360) / 2) % 360
@@ -61,6 +65,12 @@ def lag(model_path=MODELL):
     st = sr.smooth_table(tab)
     spots = {s["id"]: s for s in json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))["spots"]}
     base = json.loads((ROOT / "data" / "exposure_baseline.json").read_text(encoding="utf-8"))
+    # R2 16.12: del C for Lofoten-naboene ligger i en egen fil (tools/stralefolging_del_c.py), ikke i
+    # exposure_baseline.json, fordi ratingen leser den. exposure_baseline.json går foran hvis begge har spoten.
+    naboer = DEL_C_NABOER if DEL_C_NABOER.exists() else None
+    if naboer:
+        for sid, v in json.loads(naboer.read_text(encoding="utf-8"))["spots"].items():
+            base.setdefault(sid, v)
     out = {"_om": ("Strålefølgingens eksponering som kandidat for reserven (S98 b). eksponering(d,T) = f(d,T) / f_ref(T), der "
                    "f = K(10 m dyp langs facing) / K(GFS-punktet), glattet over retning (sigma 10 grader), og f_ref er medianen av f "
                    "i referanseretningene (fri sikt, der transferen er lært), så grunningen fra GFS-punktet inn til kysten ikke "

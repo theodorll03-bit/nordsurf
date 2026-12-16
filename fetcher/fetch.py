@@ -465,7 +465,7 @@ def stralefolging_report(name, spot, hours):
     if not sk.har_referanse(spot["id"]):
         # kontrolløren 15.12 runde 2: uten fri-sikt-referanse fra del C blir f_ref feil (Haukland 0,23-0,33) -> ingen tall
         STRALEFOLGING_REPORT.append({"spot": name, "id": spot["id"], "window": window, "ref": None, "rows": [],
-                                     "mangler_ref": True})
+                                     "mangler_ref": True, "grunn": sk.mangler_referanse(spot["id"])})
         return
     rows = []
     for h in hours:
@@ -514,7 +514,7 @@ def stralefolging_report_text(kl=12):
          "SV skal ikke tolkes før de fire ukene mot BarentsWatch er gått.", ""]
     for e in STRALEFOLGING_REPORT:
         if e.get("mangler_ref"):
-            L += [f"**{e['spot']}** - referanse mangler (del C ikke bygget), ingen tall", ""]
+            L += [f"**{e['spot']}** - {e.get('grunn') or 'referanse mangler (del C ikke bygget), ingen tall'}", ""]
             continue
         rows = e["rows"]
         med = []
