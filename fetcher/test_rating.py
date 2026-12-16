@@ -3986,7 +3986,11 @@ for v54, g54 in ((4.0, 18.0), (8.0, 22.0), (13.0, 26.0)):
 for d54 in (100.0, 150.0, 200.0, 215.0):
     assert _r54.wind_penalty(4.0, d54, U54, 18.0, 1000.0) == 0, d54
 assert abs(_r54.wind_penalty(4.0, 228.0, U54, 18.0, 1000.0) - 0.81) < 0.02, _r54.wind_penalty(4.0, 228.0, U54, 18.0, 1000.0)
-assert abs(_r54.wind_penalty(4.0, 75.0, U54, 18.0, 1000.0) - 0.55) < 0.02, _r54.wind_penalty(4.0, 75.0, U54, 18.0, 1000.0)
+# Fra 16.12.2026 (S103 b, NORTH_WIND_EDGE_ON på) ligger 75° også i den myke nordkanten (andel 0,7 under 10 m/s middelvind):
+# main sin glidning låses uten regelen, og med regelen er straffen 0,3 × 0,55 (test 55).
+U54_uten_nord = {k: v for k, v in U54.items() if k != "north_wind_edge"}
+assert abs(_r54.wind_penalty(4.0, 75.0, U54_uten_nord, 18.0, 1000.0) - 0.55) < 0.02, _r54.wind_penalty(4.0, 75.0, U54_uten_nord, 18.0, 1000.0)
+assert abs(_r54.wind_penalty(4.0, 75.0, U54, 18.0, 1000.0) - 0.3 * _r54.wind_penalty(4.0, 75.0, U54_uten_nord, 18.0, 1000.0)) < 1e-9
 # 54.3c (fysikk-kontrolløren) det femte poenget krever effektiv vind under 3 m/s utenom fralands: med gulvet betyr det også
 # kast under ca. 4,6 m/s (3 / 0,65). 1 m/s med kast 4,5 er fortsatt under, 1 m/s med kast 5 ikke (før: kast opp til 7,7).
 assert _r54.effective_wind(1.0, 4.5) < _r54.FIVE_STAR_CALM_MS <= _r54.effective_wind(1.0, 5.0)
@@ -3996,7 +4000,7 @@ assert f"GUST_FLOOR_FACTOR = {_r54.GUST_FLOOR_FACTOR}" in _app54 and "GUST_FLOOR
 print(f"54: kastgulvet {_r54.GUST_FLOOR_FACTOR} - Farstadsanden 10.12 kl. 14Z (4 m/s, kast 18) gir {r54['stars']} (før 3), "
       "lav vind og lave kast uendret, Breivikeidet og Unstads fralandsvind uendret - OK")
 
-# ---------- 55. S97 b (svar.md 15.12.2026 kl. 07.40): myk kant for vind fra N til ØNØ på Unstad, bak NORTH_WIND_EDGE_ON (AV) ----------
+# ---------- 55. S97 b (svar.md 15.12.2026 kl. 07.40): myk kant for vind fra N til ØNØ på Unstad, bryteren NORTH_WIND_EDGE_ON PÅ fra 16.12 (S103 b) ----------
 # Lokalkunnskap fra Lofoten Surfsenter (Instagram, ca. begynnelsen av november 2026, skjermbilde 14.12.2026), weight 0,7.
 # I 0-70° glir straffen fra dagens ved 0° til fralandsstraffen ved 70°; straffen = dagens + weight × g × (fralands − dagens).
 import rating as _r55
@@ -4008,7 +4012,7 @@ assert R55["max_mean_ms"] == 10 and R55["fade_ms"] == 2, R55
 assert R55["soft_deg"] == [0, 70] and R55["weight"] == 0.7 and "Lofoten Surfsenter" in R55["source"] and "Instagram" in R55["source"]
 assert R55["soft_deg"][1] == U55["offshore_wind"][0], "kanten må slutte der dagens fralandssektor begynner"
 assert sorted(i for i, sp in spots.items() if sp.get("north_wind_edge")) == ["unstad"], "regelen gjelder bare Unstad"
-assert _r55.NORTH_WIND_EDGE_ON is False, "bryteren skal stå AV til Theodor har sett før/etter-tabellen"
+assert _r55.NORTH_WIND_EDGE_ON is True, "bryteren er PÅ (svar 16.12.2026 kl. 14.20, S103 b)"
 U55_uten = {k: v for k, v in U55.items() if k != "north_wind_edge"}
 _G55 = [(s, g) for s in (3.0, 6.5, 9.0, 11.0, 14.0, 17.0, 22.0) for g in (None, 11.0, 16.0, 20.0, 27.0)]
 _E55 = (None, 800.0, 3000.0, 20000.0)

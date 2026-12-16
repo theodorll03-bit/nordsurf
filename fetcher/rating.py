@@ -1550,10 +1550,11 @@ def _offshore_edge_blend(speed, gust, wind_dir, spot, energy_swell_kj):
 
 
 # S97 b (svar.md 15.12.2026 kl. 07.40): myk kant for vind fra N til ØNØ, lokalkunnskap fra Lofoten Surfsenter
-# (spots.json "north_wind_edge", bare Unstad). AV til Theodor har sett før/etter-tabellen. Med bryteren av er
-# rate() som før for alle spots (test_rating.py, og sammenligningen over arkivet i rapporten
-# privat/kontor/observasjoner/unstad-nordvind-2026-12-15.md).
-NORTH_WIND_EDGE_ON = False
+# (spots.json "north_wind_edge", bare Unstad). PÅ fra 16.12.2026 (svar kl. 14.20, S103 b), med grensa 10 m/s
+# middelvind som glir ut til 12 m/s (_north_edge_speed_factor()); fra 12 m/s er alt som uten regelen. Med bryteren
+# av er rate() som før for alle spots (test 55.1, og sammenligningen over arkivet i rapporten
+# privat/kontor/observasjoner/unstad-nordvind-2026-12-15.md, del 16.12).
+NORTH_WIND_EDGE_ON = True
 
 
 def north_wind_edge(spot):
