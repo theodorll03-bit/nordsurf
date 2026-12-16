@@ -1,5 +1,39 @@
 # Nordsurf: status
 
+## Unstad: myk kant for vind fra N til ØNØ opp til 10 m/s middelvind, 16.12.2026 (S97 b og S103 b)
+Gren `regel/unstad-nordvind`, PR til Theodor (han fletter). docs/ er ikke rørt.
+- **Hva:** lokalkunnskap fra Lofoten Surfsenter (Instagram, ca. begynnelsen av november 2026) sier at vind fra N til ØNØ også er fralands på Unstad. Den står i `north_wind_edge` i spots.json med `weight` 0,7. I 0–70° glir straffen fra dagens straff ved 0° mot fralandsstraffen ved 70°: straffen = dagens + 0,7 × g × h × (fralands − dagens).
+- **Grensen (S103 b, svar 16.12 kl. 14.20):** `max_mean_ms` 10 og `fade_ms` 2. h er 1 opp til 10 m/s **middelvind**, glir lineært til 0 ved 12 m/s, og fra 12 m/s er straffen, ordet og teksten nøyaktig som før. Ukjent middelvind betyr at regelen ikke gjelder. Glidningen er valgt fordi en brå grense ville gitt et sprang på opptil 0,56 poeng for 0,01 m/s.
+- **Ordet:** «fralands» står bare der 0,7 × g × h ≥ 0,5, det vil si fra 50° og under ca. 10,6 m/s. Det femte poenget og grensen på 14 m/s i teksten bruker fortsatt vurderingen uten kanten.
+- **Bryteren:** `rating.NORTH_WIND_EDGE_ON = True`.
+
+**Før og etter, bryteren på mot main (origin/main 252884b):**
+
+| Hva | Timer | Endrede stjerner |
+|---|---|---|
+| Bryteren av, alle spots, hele svaret | 58 176 spot-timer i 31 kjøringer | 0 forskjeller |
+| Arkivet, Unstad | 2 160 (170 med vind fra 0–80°) | 0 (84 timer får «fralands» for «sidevind», 50–69°, høyst 9 m/s) |
+| Fasiten main | 43 | 0 (eksakt 25, ±1 36) |
+| Fasiten `data/fasit-10-13` | 53 | 0 (eksakt 27, ±1 42) |
+| Varselet 16.12 kl. 11Z, neste 48 t | 48 (ingen vind fra 0–80°) | 0 |
+
+Regnet med fasit-timen 12.12 kl. 08Z og bare vinden byttet:
+- 10/14 m/s i 45–70° går fra 3 til 4 stjerner.
+- 11/16 m/s ved 75° går fra 3 til 4.
+- 14/20 og 17/24 m/s er som main overalt.
+
+**Fysikk-kontrolløren (runde 1–3):** godkjent med merknader.
+- Formelen er regnet for hånd, og ingenting telles dobbelt mot `offshore_calm_ms` (fralandsstraffen er 0 under 14 m/s).
+- Alle kall som rater en time sender med middelvinden.
+- **Merknaden om kast:** grensen ser bare på middelvinden. Med sterke kast kan en regnet time flytte 2 stjerner: 65° med 10/25 m/s gir 0 → 2, og 66° med 10/20 og 69° med 9,5/22 gir 1 → 2. Ingen ekte time treffes.
+- Rapport: `privat/kontor/observasjoner/unstad-nordvind-2026-12-15.md` og `kontrollor-unstad-nordvind-2026-12-15.md`.
+
+**Tester:** test 55 er ny og utvidet (bryteren av gir main, kontinuitet ved 0°, 70°, 80°, 10 m/s og 12 m/s, og main fra 12 m/s). Test 54.3b låser main sin 0,55 ved 75° uten regelen, og 0,3 × 0,55 med den. Alle testene i CLAUDE.md og test.yml er grønne, også nettlesertestene.
+
+**Gjenstår:**
+- Kartet, skiva og fralandsraden i docs/ tegner ikke kanten i 0–70°, og «Hvorfor» nevner ikke regelen.
+- En mulig kastgrense (h = 0 fra kast 18–20 m/s, eller grensen lest på den effektive vinden) er Theodors valg senere. Ta det opp igjen den første dagen med NØ-vind og svell.
+
 ## Jæren: fem nye foreløpige spots, 15.12.2026 (punkt 4 i svar.md 14.12 kl. 22.35)
 Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter.
 - **Spots:** Bore, Hellestø, Sele (Klepp/Sola), Solastranden (Sola) og Brusand (Hå), `status: forelopig`, ny region «Jæren» (order 7). S48-taket gjelder dem (test 49: 18 → 23 spots). Standardhøyder, standard fralandsvind (facing ±45°), ingen lokalkunnskap, ingen restriksjoner.
