@@ -27,6 +27,20 @@
   ],
   "hentet": "2026-11-16"
  },
+ "bore": {
+  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
+  "aar": 2025,
+  "lisens": "CC BY 4.0",
+  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
+  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
+  "utsnitt": [
+   5.49752,
+   58.78038,
+   5.59567,
+   58.81877
+  ],
+  "hentet": "2026-12-14"
+ },
  "bovaer": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
   "aar": 2025,
@@ -54,6 +68,20 @@
    69.68727
   ],
   "hentet": "2026-11-21"
+ },
+ "brusand": {
+  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
+  "aar": 2025,
+  "lisens": "CC BY 4.0",
+  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
+  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
+  "utsnitt": [
+   5.72051,
+   58.50915,
+   5.8179,
+   58.54754
+  ],
+  "hentet": "2026-12-14"
  },
  "bunes": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
@@ -152,6 +180,20 @@
    68.21671
   ],
   "hentet": "2026-11-16"
+ },
+ "hellesto": {
+  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
+  "aar": 2025,
+  "lisens": "CC BY 4.0",
+  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
+  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
+  "utsnitt": [
+   5.51023,
+   58.82329,
+   5.6085,
+   58.86168
+  ],
+  "hentet": "2026-12-14"
  },
  "horseid": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
@@ -265,6 +307,20 @@
   ],
   "hentet": "2026-11-16"
  },
+ "sele": {
+  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
+  "aar": 2025,
+  "lisens": "CC BY 4.0",
+  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
+  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
+  "utsnitt": [
+   5.49361,
+   58.7943,
+   5.59179,
+   58.8327
+  ],
+  "hentet": "2026-12-14"
+ },
  "skagsanden": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
   "aar": 2025,
@@ -278,6 +334,20 @@
    68.12628
   ],
   "hentet": "2026-11-16"
+ },
+ "solastranden": {
+  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
+  "aar": 2025,
+  "lisens": "CC BY 4.0",
+  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
+  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
+  "utsnitt": [
+   5.55034,
+   58.85961,
+   5.64871,
+   58.898
+  ],
+  "hentet": "2026-12-14"
  },
  "stave": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",

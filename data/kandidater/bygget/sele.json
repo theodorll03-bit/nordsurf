@@ -1,0 +1,161 @@
+{
+ "spot": {
+  "id": "sele",
+  "name": "Sele",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Jæren",
+  "spot": {
+   "lat": 58.8135,
+   "lon": 5.5427
+  },
+  "facing": 250.0,
+  "swell_window": [
+   205,
+   324
+  ],
+  "_vindu": "Spotfabrikken 2026-12-14: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[205, 324]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   25,
+   115
+  ],
+  "_offshore_vind": "spotansvarlig 15.12.2026: motsatt av ny facing 250° ±45°, ubekreftet",
+  "offshore": {
+   "lat": 58.8031,
+   "lon": 5.3355
+  },
+  "_havpunkt": "Langs midten av vinduet (264.5°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.810167,
+   "lon": 5.534487
+  },
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json), regelen fra 15.10: snitt 600m@232.1, 600 m ut, dybde 9,3 m, Hs 1,90 m kl. 2026-12-15T18:00Z.",
+  "tidevann": {
+   "name": "Ølberg",
+   "code": "OLB",
+   "delay": "0",
+   "factor": "0.91",
+   "obsname": "Sirevåg"
+  },
+  "ideal_height": [
+   0.8,
+   2.0
+  ],
+  "max_height": 3.5,
+  "kilde": "liste 15.10 + spotfabrikken",
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-14T2227_kandidater_nettside.json",
+  "_rettet": {
+   "facing": "spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): point (steinplatå/rev i nordenden av Selestranden, rett sør for Sele havn), facing satt fra bølgeretningen BarentsWatch gir ved breaket 100-600 m ut (facing 232,1 + 18-20°, ca. 250), lavere sikkerhet, ubekreftet. Fabrikkens 232,1 var kystnormalen i hjørnet ved moloen.",
+   "offshore_wind": "spotansvarlig 15.12.2026: motsatt av ny facing 250° ±45°, ubekreftet",
+   "barentswatch_point": "beholdt ved ny facing (600 m ut langs 232,1, 9,3 m dyp, retning ca. 250° ved punktet). Snittet langs 250 tas med find_bw_point.yml etter push."
+  }
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.8135,
+   "lon": 5.5427,
+   "dybde_m": -0.0
+  },
+  {
+   "m": 100,
+   "lat": 58.812944,
+   "lon": 5.541331,
+   "dybde_m": 0.4
+  },
+  {
+   "m": 200,
+   "lat": 58.812389,
+   "lon": 5.539962,
+   "dybde_m": 2.2
+  },
+  {
+   "m": 300,
+   "lat": 58.811833,
+   "lon": 5.538593,
+   "dybde_m": 3.5
+  },
+  {
+   "m": 400,
+   "lat": 58.811278,
+   "lon": 5.537224,
+   "dybde_m": 6.8
+  },
+  {
+   "m": 500,
+   "lat": 58.810722,
+   "lon": 5.535856,
+   "dybde_m": 7.8
+  },
+  {
+   "m": 600,
+   "lat": 58.810167,
+   "lon": 5.534487,
+   "dybde_m": 9.3
+  },
+  {
+   "m": 700,
+   "lat": 58.809611,
+   "lon": 5.533118,
+   "dybde_m": 11.0
+  },
+  {
+   "m": 800,
+   "lat": 58.809056,
+   "lon": 5.531749,
+   "dybde_m": 12.4
+  },
+  {
+   "m": 900,
+   "lat": 58.8085,
+   "lon": 5.53038,
+   "dybde_m": 13.4
+  },
+  {
+   "m": 1000,
+   "lat": 58.807944,
+   "lon": 5.529011,
+   "dybde_m": 15.5
+  },
+  {
+   "m": 1100,
+   "lat": 58.807389,
+   "lon": 5.527642,
+   "dybde_m": 16.3
+  },
+  {
+   "m": 1200,
+   "lat": 58.806833,
+   "lon": 5.526273,
+   "dybde_m": 17.4
+  },
+  {
+   "m": 1300,
+   "lat": 58.806278,
+   "lon": 5.524905,
+   "dybde_m": 18.4
+  },
+  {
+   "m": 1400,
+   "lat": 58.805722,
+   "lon": 5.523536,
+   "dybde_m": 19.3
+  },
+  {
+   "m": 1500,
+   "lat": 58.805167,
+   "lon": 5.522167,
+   "dybde_m": 20.1
+  }
+ ],
+ "flagg": [
+  "point: facing fra bølgeretningen ved BarentsWatch-punktet (250), lavere sikkerhet"
+ ],
+ "bygget": "2026-12-14T22:24+00:00",
+ "bygget_fra": {
+  "kilde": "claude-jaeren-2026-12-15",
+  "sikkerhet": "B",
+  "lat": 58.8135,
+  "lon": 5.5427
+ }
+}
