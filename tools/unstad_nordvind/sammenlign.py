@@ -7,7 +7,11 @@ Rapport: privat/kontor/observasjoner/unstad-nordvind-2026-12-15.md. Leser bare f
     (miljøvariabel UNSTAD_NORDVIND_VARSEL peker på forecast.json)
   - fasiten: fetcher/treffrapport.py med data/observasjoner (main), og grenen data/fasit-10-13 (worktree
     .worktrees/fasit-1013, miljøvariabel UNSTAD_NORDVIND_FASIT), som i analysen svell-sv
-  - rating.py fra main (git show main:fetcher/rating.py) for å vise at bryteren av gir main
+  - rating.py fra main (git show $UNSTAD_NORDVIND_MAIN:fetcher/rating.py, standard origin/main) for å vise at
+    bryteren av gir main
+16.12.2026 (S103 b): bryteren står PÅ i rating.py og kanten har grensa 10 m/s middelvind (glir ut til 12). «Av» i
+tabellene er bryteren slått av i koden, og del 1 viser at det er main, felt for felt. Dagens varsel 16.12:
+    gh run download 49783990854 -n varsel -D privat/kontor/observasjoner/unstad-nordvind-data/varsel-2026-12-16T11
 
 Kjør fra roten av worktreet:  python3 tools/unstad_nordvind/sammenlign.py > ut.md"""
 import datetime as dt
@@ -34,6 +38,7 @@ import treffrapport  # noqa: E402
 NORDSURF = ROOT.parents[1] if ROOT.parent.name == ".worktrees" else ROOT
 VARSEL = Path(os.environ.get("UNSTAD_NORDVIND_VARSEL",
                              NORDSURF / "privat/kontor/observasjoner/unstad-nordvind-data/varsel-2026-12-15T05/forecast.json"))
+MAIN_REF = os.environ.get("UNSTAD_NORDVIND_MAIN", "origin/main")
 FASIT_WT = Path(os.environ.get("UNSTAD_NORDVIND_FASIT", NORDSURF / ".worktrees/fasit-1013"))
 
 
@@ -50,11 +55,11 @@ def fmt(v, d=1):
 
 
 def main_rating():
-    src = subprocess.run(["git", "-C", str(ROOT), "show", "main:fetcher/rating.py"], capture_output=True, text=True,
+    src = subprocess.run(["git", "-C", str(ROOT), "show", f"{MAIN_REF}:fetcher/rating.py"], capture_output=True, text=True,
                          check=True, timeout=30).stdout
     mod = types.ModuleType("rating_main")
-    mod.__file__ = "main:fetcher/rating.py"
-    exec(compile(src, "main:fetcher/rating.py", "exec"), mod.__dict__)
+    mod.__file__ = f"{MAIN_REF}:fetcher/rating.py"
+    exec(compile(src, f"{MAIN_REF}:fetcher/rating.py", "exec"), mod.__dict__)
     return mod
 
 
@@ -263,11 +268,11 @@ def del_syntetisk():
     del a, rows
     spot = spot_setup("unstad")
     print("Fasit-timen 12.12 kl. 08Z (grenen data/fasit-10-13), svellet holdt likt. Stjerner av / på, og ordet med bryteren på.\n")
-    print("| vind fra | 8/12 m/s | 11/16 m/s | 14/20 m/s | 17/24 m/s |")
-    print("|---|---|---|---|---|")
+    print("| vind fra | 8/12 m/s | 10/14 m/s | 11/16 m/s | 14/20 m/s | 17/24 m/s |")
+    print("|---|---|---|---|---|---|")
     for wd in (350, 0, 10, 20, 35, 45, 50, 60, 69, 70, 75, 80):
         cells = []
-        for ws, g in ((8, 12), (11, 16), (14, 20), (17, 24)):
+        for ws, g in ((8, 12), (10, 14), (11, 16), (14, 20), (17, 24)):
             h = dict(base_h, wind_dir=float(wd), wind_speed=float(ws), gust=float(g))
             with Switch(False):
                 x = rate_safe(rating, h, spot)
@@ -278,11 +283,11 @@ def del_syntetisk():
         print(f"| {wd}° | " + " | ".join(cells) + " |")
     print()
     print("Straffen alene (rating.wind_penalty, 3000 kJ), av / på:\n")
-    print("| vind fra | 11/16 m/s | 14/20 m/s | 17/24 m/s |")
-    print("|---|---|---|---|")
+    print("| vind fra | 10/14 m/s | 11/16 m/s | 14/20 m/s | 17/24 m/s |")
+    print("|---|---|---|---|---|")
     for wd in (359.9, 0, 10, 20, 35, 49.9, 50, 60, 69.9, 70, 75, 79.9, 80):
         cells = []
-        for ws, g in ((11, 16), (14, 20), (17, 24)):
+        for ws, g in ((10, 14), (11, 16), (14, 20), (17, 24)):
             with Switch(False):
                 x = rating.wind_penalty(ws, wd, spot, g, 3000.0)
             with Switch(True):
@@ -293,7 +298,9 @@ def del_syntetisk():
 
 
 def main():
-    print(f"<!-- generert av tools/unstad_nordvind/sammenlign.py, rating.NORTH_WIND_EDGE_ON i fila: {rating.NORTH_WIND_EDGE_ON} -->\n")
+    print(f"<!-- generert av tools/unstad_nordvind/sammenlign.py, rating.NORTH_WIND_EDGE_ON i fila: {rating.NORTH_WIND_EDGE_ON}, "
+          f"main = {MAIN_REF} ({subprocess.run(['git', '-C', str(ROOT), 'rev-parse', '--short', MAIN_REF], capture_output=True, text=True, timeout=30).stdout.strip()}), "
+          f"varsel = {VARSEL} -->\n")
     runs = load_runs()
     del_main(runs, main_rating())
     del_arkiv(runs)
