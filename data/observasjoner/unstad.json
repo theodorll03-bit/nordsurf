@@ -1,5 +1,5 @@
 {
-  "_om": "Fasiten for Unstad som data (svar.md 09.12.2026 kl. 21.30, oppgave 4). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Storytider: klokka i skjermbildet (EXIF) minus storyens alder; Instagram runder ned, så «1 t» betyr 1:00-1:59 og gir et vindu på en time. Størrelser står bare der de er sagt (Theodor kan ikke anslå dem, svar.md 21.30). stjerner: {min, max}, null der ingen stjerner er sagt; max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. Størrelsesord er regnet om med calibrate.SIZE_M (brysthøy 1,3, hodehøy 1,8, over hodet 2,4). fasit false: posten er med som referanse og telles aldri som treff eller bom. Leses av fetcher/treffrapport.py. Grunnlag: privat/kontor/observasjoner/unstad-lag-2026-12-09/RAPPORT_tider.md, svar.md 09.12 kl. 14.15, 14.45 og 21.30. Fra bilde (13.12.2026): hoyde_m med fra_bilde true er et anslag fra et bilde, ikke sagt; treffrapporten teller det for seg og ingen test bruker det. hoyde_fra_bilde er flatehøyde målt i et bilde (ikke surfehøyde) og telles aldri. timer [] betyr klokkeslett ukjent: posten teller ikke. merke «nordsvell»: grunnlag for S74.",
+  "_om": "Fasiten for Unstad som data (svar.md 09.12.2026 kl. 21.30, oppgave 4). Én post per observasjon. Tider i UTC. «timer» er varseltimene (UTC, hele timer) som sammenlignes med observasjonen. Storytider: klokka i skjermbildet (EXIF) minus storyens alder; Instagram runder ned, så «1 t» betyr 1:00-1:59 og gir et vindu på en time. Størrelser står bare der de er sagt (Theodor kan ikke anslå dem, svar.md 21.30). stjerner: {min, max}, null der ingen stjerner er sagt; max null betyr «minst». hoyde_m: {min, max} i meter (surfehøyde), null der ingen størrelse er sagt. Størrelsesord er regnet om med calibrate.SIZE_M (brysthøy 1,3, hodehøy 1,8, over hodet 2,4). fasit false: posten er med som referanse og telles aldri som treff eller bom. Leses av fetcher/treffrapport.py. Grunnlag: privat/kontor/observasjoner/unstad-lag-2026-12-09/RAPPORT_tider.md, svar.md 09.12 kl. 14.15, 14.45 og 21.30. Fra bilde (13.12.2026): hoyde_m med fra_bilde true er et anslag fra et bilde, ikke sagt; treffrapporten teller det for seg og ingen test bruker det. hoyde_fra_bilde er flatehøyde målt i et bilde (ikke surfehøyde) og telles aldri. timer [] betyr klokkeslett ukjent: posten teller ikke. merke «nordsvell»: grunnlag for S74. ikke_flatt true (16.12.2026): kilden viser at det ikke var flatt, men ingen stjerner er gitt; posten teller ikke i treffene eller R2. Story med ukjent filmetid og kjent postetid: timene er timen før posting og timen med posting.",
   "spot": "unstad",
   "observasjoner": [
     {
@@ -269,6 +269,36 @@
       "hoyde_m": null,
       "stjerner": {"min": 1, "max": 1},
       "usikkerhet": "Ingen målestokk og ingen surfere i bildet, så høyden er None.",
+      "fasit": true,
+      "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-15",
+      "dato": "2026-12-15",
+      "tidsvindu_utc": {"fra": "2026-12-15T09:51Z", "til": "2026-12-15T09:52Z", "hva": "story lagt ut («10 min» gammel kl. 10.02Z); når den ble filmet er ukjent"},
+      "timer": ["2026-12-15T08:00Z", "2026-12-15T09:00Z"],
+      "kilde": "Lofoten Surfsenters story («Morning report»), svar.md 16.12 kl. 14.20",
+      "sagt": "«Morning report», filmet fra bilen. Linjer ute og bølger som brekker på yttersida: ikke flatt. Størrelse og kvalitet kan ikke leses ut.",
+      "storrelse_sagt": null,
+      "hoyde_m": null,
+      "stjerner": null,
+      "ikke_flatt": true,
+      "usikkerhet": "Ingen stjerner (Theodor har ikke gitt noen) og ingen høyde: posten teller ikke i treffene eller i R2, men viser at det ikke var flatt. Filmingen er ukjent; timene er timen før posting og timen med posting (som 22.11), ikke et kjent klokkeslett.",
+      "fasit": true,
+      "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-16",
+      "dato": "2026-12-16",
+      "tidsvindu_utc": {"fra": "2026-12-16T12:48Z", "til": "2026-12-16T12:49Z", "hva": "story lagt ut («14 min» gammel kl. 13.03Z); når den ble filmet er ukjent, men det var i lyset"},
+      "timer": ["2026-12-16T11:00Z", "2026-12-16T12:00Z"],
+      "kilde": "Lofoten Surfsenters story («Wipeout award») og Theodor, svar.md 16.12 kl. 14.20",
+      "sagt": "«Wipeout award». Store, hule bølger; en surfer faller fra toppen av leppa. Theodor 16.12 kl. 14.07: «4 stjerner ja». Om størrelsen: «Appen sier 1,9-2,1? Det er ganske mye større enn det…»",
+      "storrelse_sagt": "minst dobbelt over hodet (fra bilde, blind måling)",
+      "hoyde_m": null,
+      "hoyde_fra_bilde": {"min": 4.0, "max": 7.0, "hva": "flatehøyde målt blindt i bildet (surferen og horisonten som målestokk), én bølge, trolig en av de største. Det er ikke surfehøyden appen viser. Det sikre er ordet «minst dobbelt over hodet».", "fra_bilde": true, "svaert_usikker": true, "malinger": [{"hvem": "blind måling", "min": 4.0, "max": 7.0, "sentralt": {"min": 5.0, "max": 5.0}, "fil": "privat/kontor/observasjoner/unstad-2026-12-16-wipeout-maling-blind.md"}]},
+      "stjerner": {"min": 4, "max": 4},
+      "usikkerhet": "Stjernene er Theodors. Høyden er None: tallet 4-7 m er fra bilde, telles aldri og brukes ikke i noen test. Theodor sier appens 1,9-2,1 m er klart for lite. Filmingen er ukjent (bare at det var i lyset); timene er timen før posting og timen med posting (som 22.11), ikke et kjent klokkeslett.",
       "fasit": true,
       "fast_observasjon": false
     }
