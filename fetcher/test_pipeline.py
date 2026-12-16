@@ -1808,7 +1808,19 @@ assert _t20["referanse"]["unstad"]["retninger"] and all(v is None or v > 0 for v
 # med fri sikt i del C (høyst 0,82) og får fortsatt ingen tall.
 assert all(_sk20.har_referanse(s, _t20) for s in ("unstad", "utakleiv", "eggum", "vikten")) and not _sk20.har_referanse("haukland", _t20)
 assert _t20["referanse"]["haukland"]["del_c"] and _t20["referanse"]["haukland"]["retninger"] == []
-assert "ingen retning med fri sikt" in _sk20.mangler_referanse("haukland", _t20)
+assert "smal åpning, ca. 251–265°, for smal til referanse" in _sk20.mangler_referanse("haukland", _t20)
+# runde 4 (16.12): referansen er fri sikt OG innen ±30° av facing; sperren på det uavrundede tallet; kaustikker over 1,2
+_fac20 = {s["id"]: s["facing"] for s in json.loads((fetch.ROOT / "spots.json").read_text(encoding="utf-8"))["spots"]}
+for _s20 in ("unstad", "utakleiv", "eggum", "vikten"):
+    assert all(abs(((r - _fac20[_s20] + 180) % 360) - 180) <= 30 for r in _t20["referanse"][_s20]["retninger"]), _s20
+assert _t20["referanse"]["utakleiv"]["f_ref_ok"]["8"] is False                  # 0,79996 < 0,8, selv om f_ref viser 0,8
+assert all(v is None or v <= 1.2 for s in _t20["spots"].values() for p in s.values() for v in p.values())
+_k20 = [(s, r, p) for s, kk in _t20["kaustikk"].items() for r, pp in kk.items() for p in pp]
+assert _k20 and all(_t20["spots"][s][r][p] is None for s, r, p in _k20)
+_s20, _r20, _p20 = _k20[0]
+assert _sk20.kaustikk(_s20, int(_r20), int(_p20), _t20) and _sk20.eksponering(_s20, int(_r20), int(_p20), _t20) is None
+_tab20c = {"perioder": [8, 10], "spots": {"z": {}}, "referanse": {"z": {"del_c": True, "retninger": [290]}}}
+assert _sk20.mangler_referanse("z", _tab20c) == "referanse mangler (f_ref ikke regnet ut i tabellen), ingen tall"
 assert all(v is None for p in _t20["spots"]["haukland"].values() for v in p.values())
 for _s20 in ("unstad", "utakleiv", "eggum", "vikten"):
     _fr20 = _t20["referanse"][_s20]["f_ref"]
@@ -1829,7 +1841,7 @@ _fake20 = {"id": "haukland", "status": "forelopig", "swell_window": [252, 276]}
 fetch.stralefolging_report("Haukland", _fake20, [{"t": "2026-12-17T12:00Z", "day": 3, "swell_offshore": 2.0,
                                                   "dir_offshore": 264, "period": 10.0, "directness": 0.5, "transfer": 0.6}])
 assert fetch.STRALEFOLGING_REPORT[-1].get("mangler_ref") and fetch.STRALEFOLGING_REPORT[-1]["rows"] == []
-assert "referanse mangler (ingen retning med fri sikt i del C), ingen tall" in fetch.stralefolging_report_text()
+assert "referanse mangler (smal åpning, ca. 251–265°, for smal til referanse), ingen tall" in fetch.stralefolging_report_text()
 fetch.STRALEFOLGING_REPORT.clear()
 fetch.STRALEFOLGING_REPORT.append({"spot": "X", "id": "x", "window": [253, 335], "rows": [
     {"t": "2026-12-17T12:00Z", "day": 3, "zone": "reserve", "swell": 2.0, "dir": 100, "period": 9.0, "sector": None,

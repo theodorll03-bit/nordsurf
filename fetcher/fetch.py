@@ -475,6 +475,9 @@ def stralefolging_report(name, spot, hours):
         e_now, tr = h.get("directness"), h.get("transfer")
         why = sk.merknad(d, window)
         e_ray = None if why else sk.eksponering(spot["id"], d, T)
+        if e_ray is None and not why and sk.kaustikk(spot["id"], d, T):
+            # kontrolløren 16.12 runde 4, punkt 4: over 1,2 er en kaustikk, ikke robust -> ingen tall, men grunnen vises
+            why = "kaustikk, usikker (strålefølgingen over 1,2 her: fokusering som ikke er robust)"
         hs = lambda e: None if (sw is None or tr is None or e is None) else sw * tr * e
         rows.append({"t": h["t"], "day": h.get("day"), "zone": h.get("zone"), "swell": sw, "dir": d, "period": T,
                      "sector": sk.sektor(d), "note": why,
@@ -506,7 +509,7 @@ def stralefolging_report_text(kl=12):
          "styres egentlig av toppperioden, ca. 1,25 × lenger, så kandidaten bryter litt for lite). Dybde: Kartverket 50 m "
          "og dybdekurver (© Kartverket, CC BY 4.0) og EMODnet, glattet over ±10°. «I dag» = eksponeringen reserven bruker nå. "
          "Hs = svell ute × transfer × eksponering (uten tak og andre regler). «–» = mangler (periode utenfor 8-16 s, "
-         "for få stråler, ingen svelldata) eller ikke til å stole på (se merknaden). Nord (340-30°) vises aldri: modellen "
+         "for få stråler, ingen svelldata) eller ikke til å stole på (se merknaden, f.eks. «kaustikk, usikker» der tabellen er over 1,2). Nord (340-30°) vises aldri: modellen "
          "har ingen diffraksjon og gir ca. 2× det som er målt ved Unstads skyggepunkt. Normalisert PER PERIODE, så kandidaten "
          "viser ikke at langt svell grunner mer enn kort mot kysten (som eksponeringen i dag). Tall bare for spots med "
          "referanse fra geometrien (del C), og aldri når referansen er under 0,8. USIKKERT NÆR LAND: bare det å ta ut "

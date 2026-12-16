@@ -48,20 +48,34 @@ def mangler_referanse(spot_id, tab=None):
     ref = ((tab or {}).get("referanse") or {}).get(spot_id) or {}
     if not ref.get("del_c"):
         return "referanse mangler (del C ikke bygget), ingen tall"
+    if not ref.get("retninger"):
+        smal = ref.get("smal_apning")
+        if smal:   # kontrolløren 16.12 runde 4, punkt 2 (Haukland)
+            return (f"referanse mangler (smal åpning, ca. {smal['fra']}–{smal['til']}°, for smal til referanse), ingen tall")
+        return "referanse mangler (ingen retning med fri sikt nær facing i del C), ingen tall"
     f_ref = ref.get("f_ref")
-    if f_ref is not None and not any(v is not None and v >= F_REF_MIN for v in f_ref.values()):
-        if not ref.get("retninger"):
-            return "referanse mangler (ingen retning med fri sikt i del C), ingen tall"
+    if f_ref is None:        # kontrolløren 16.12 runde 4, punkt 5: grunnen skal vises, ikke bare «–»
+        return "referanse mangler (f_ref ikke regnet ut i tabellen), ingen tall"
+    if not any(_ok(ref, p) for p in f_ref):
         return f"referanse mangler (f_ref under {F_REF_MIN} i alle perioder), ingen tall"
     return None
+
+
+def _ok(ref, periode):
+    """Sperren F_REF_MIN. Tabellen har f_ref_ok regnet av det uavrundede tallet (kontrolløren 16.12 runde 4, punkt 5);
+    eldre og syntetiske tabeller uten feltet sammenligner f_ref."""
+    ok = (ref.get("f_ref_ok") or {}).get(str(periode))
+    if ok is not None:
+        return bool(ok)
+    v = (ref.get("f_ref") or {}).get(str(periode))
+    return v is not None and v >= F_REF_MIN
 
 
 def _f_ref_ok(spot_id, periode, tab):
     ref = ((tab or {}).get("referanse") or {}).get(spot_id)
     if ref is None:          # syntetiske tabeller uten referanse (testene): ingen sperre her, har_referanse() styrer visningen
         return True
-    v = (ref.get("f_ref") or {}).get(str(periode))
-    return v is not None and v >= F_REF_MIN
+    return _ok(ref, periode)
 
 
 def eksponering(spot_id, retning, periode, tab=None):
@@ -72,7 +86,35 @@ def eksponering(spot_id, retning, periode, tab=None):
     per = sorted(tab["perioder"])
     if periode < per[0] or periode > per[-1]:
         return None
-    rows = tab["spots"][spot_id]
+    h = _hjorner(tab, retning, periode)
+    if h is None:                            # retning utenfor 180-30 grader
+        return None
+    tot = 0.0
+    for key, pi, w in h:
+        v = tab["spots"][spot_id].get(key, {}).get(str(pi)) if _f_ref_ok(spot_id, pi, tab) else None
+        if v is None:
+            return None
+        tot += v * w
+    return tot
+
+
+def kaustikk(spot_id, retning, periode, tab=None):
+    """Sann når et hjørne i interpolasjonen er over KAUSTIKK_OVER (1,2) og derfor står som None i tabellen
+    (kontrolløren 16.12 runde 4, punkt 4). Kilderapporten viser da «kaustikk, usikker», ikke et stille «–»."""
+    tab = tab if tab is not None else last()
+    if not tab or retning is None or periode is None:
+        return False
+    k = (tab.get("kaustikk") or {}).get(spot_id) or {}
+    per = sorted(tab["perioder"])
+    if not k or periode < per[0] or periode > per[-1]:
+        return False
+    h = _hjorner(tab, retning, periode) or []
+    return any(str(pi) in k.get(key, {}) for key, pi, w in h)
+
+
+def _hjorner(tab, retning, periode):
+    """(retningsnøkkel, periode, vekt) for hjørnene med vekt over 0 i den bilineære interpolasjonen."""
+    per = sorted(tab["perioder"])
     d = retning % 360
     dd = d if d >= 180 else d + 360          # 180..390 (= 30 grader)
     if dd < 180 or dd > 390:
@@ -83,17 +125,13 @@ def eksponering(spot_id, retning, periode, tab=None):
     i = max(0, min(len(per) - 2, next((k for k in range(len(per) - 1) if per[k] <= periode <= per[k + 1]), 0)))
     p0, p1 = per[i], per[i + 1]
     tp = (periode - p0) / (p1 - p0)
-    tot = 0.0
+    out = []
     for di, wd in ((d0, 1 - td), (d1, td)):
         key = str(di % 360 if di % 360 else 360)
         for pi, wp in ((p0, 1 - tp), (p1, tp)):
-            if wd * wp == 0:
-                continue
-            v = rows.get(key, {}).get(str(pi)) if _f_ref_ok(spot_id, pi, tab) else None
-            if v is None:
-                return None
-            tot += v * wd * wp
-    return tot
+            if wd * wp:
+                out.append((key, pi, wd * wp))
+    return out
 
 
 AVVIK_STANDARD = {"fra": 340, "til": 30, "grunn": "nord: ingen diffraksjon i modellen, og den gir ca. 2× det som er målt ved Unstads skyggepunkt"}

@@ -33,6 +33,11 @@ MAL = "h10"
 REF_MIN_GEOMETRI = 0.95   # referanseretninger: geometrisk eksponering (del C) minst så høy (fri sikt)
 REF_HALV = 15             # uten del C: retninger innen +-15 grader av midten av svellvinduet
 F_REF_MIN = 0.8           # kontrolløren 15.12 runde 2: f_ref under dette er ikke fri sikt -> ingen tall for perioden
+REF_FACING_HALV = 30      # kontrolløren 16.12 runde 4, punkt 3: referanse = fri sikt OG innen +-30 grader av facing
+KAUSTIKK_OVER = 1.2       # kontrolløren 16.12 runde 4, punkt 4: over dette er tallet en kaustikk og ikke robust -> None + merke
+# Kontrolløren 16.12 runde 4, punkt 2: åpninger del C ser, men som er for smale til å nå 0,95 etter glatting.
+SMAL_APNING = {"haukland": {"fra": 251, "til": 265, "kilde": "Kartverket 50 m (GSHHS sier 251-277°, men det er en holme ved "
+                                                             "266-272° og land 0,55-1,1 km unna fra 274°)"}}
 # Kjent avvik: nord gir 2x det som er målt ved Unstads skyggepunkt (rapporten 15.12), og diffraksjon mangler.
 # samme som AVVIK_STANDARD i fetcher/stralefolging_kandidat.py (samme modulnavn, kan ikke importeres herfra)
 AVVIK = {"fra": 340, "til": 30, "grunn": "nord: ingen diffraksjon i modellen, og den gir ca. 2× det som er målt ved Unstads skyggepunkt"}
@@ -41,12 +46,13 @@ AVVIK = {"fra": 340, "til": 30, "grunn": "nord: ingen diffraksjon i modellen, og
 def _ref_dirs(sid, dirs, spot, base):
     sm = (base.get(sid) or {}).get("smoothed")
     if sm:
-        ref = [d for d in dirs if sm[d % 360] >= REF_MIN_GEOMETRI]
+        fac = spot["facing"]
+        ref = [d for d in dirs if sm[d % 360] >= REF_MIN_GEOMETRI and abs(((d - fac + 180) % 360) - 180) <= REF_FACING_HALV]
         if ref:
-            return ref, f"geometrisk eksponering (del C) minst {REF_MIN_GEOMETRI}", True
-        # R2 16.12: del C finnes, men ingen retning har fri sikt (Haukland, høyst 0,83). Da finnes ingen referanse,
-        # og reserven ±15 grader skal IKKE brukes (den ga Haukland f_ref 0,23-0,33). Tom liste -> f_ref None -> ingen tall.
-        return [], f"del C finnes, men ingen retning har geometrisk eksponering minst {REF_MIN_GEOMETRI} (høyst {max(sm):.2f})", True
+            return ref, f"geometrisk eksponering (del C) minst {REF_MIN_GEOMETRI} og innen ±{REF_FACING_HALV}° av facing", True
+        # R2 16.12: del C finnes, men ingen retning har fri sikt nær facing (Haukland, høyst 0,82: smal åpning). Da finnes
+        # ingen referanse, og reserven ±15 grader skal IKKE brukes (den ga Haukland f_ref 0,23-0,33). Tom liste -> ingen tall.
+        return [], f"del C finnes, men ingen retning innen ±{REF_FACING_HALV}° av facing har geometrisk eksponering minst {REF_MIN_GEOMETRI} (høyst {max(sm):.2f})", True
     w = spot.get("swell_window")
     a, b = (w[0], w[1]) if w and not isinstance(w[0], list) else (w[0][0], w[-1][1])
     mid = (a + ((b - a) % 360) / 2) % 360
@@ -79,23 +85,32 @@ def lag(model_path=MODELL):
            "modell": Path(model_path).name, "modell_bathy": d.get("bathy"), "modell_laget": d.get("laget"),
            "dybde": "Kartverket 50 m-rutenett og dybdekurver (Sjøkart - Dybdedata), Dybdedata © Kartverket (CC BY 4.0); EMODnet Bathymetry (CC BY 4.0). Uten dybdepunktene.",
            "sigma_grader": sr.SPREDNING_SIGMA, "perioder": d["perioder"], "retninger": d["retninger"], "mal": MAL,
-           "avvik": AVVIK, "f_ref_min": F_REF_MIN, "spots": {}, "referanse": {}}
+           "avvik": AVVIK, "f_ref_min": F_REF_MIN, "kaustikk_over": KAUSTIKK_OVER, "spots": {}, "referanse": {}, "kaustikk": {}}
     for sid in d["spots"]:
         ref, hvordan, del_c = _ref_dirs(sid, d["retninger"], spots[sid], base)
-        f_ref = {}
+        f_raa, f_ref, f_ok = {}, {}, {}
         for T in d["perioder"]:
             v = sorted(x for x in (raa_forhold(st, sid, r, T) for r in ref) if x is not None)
-            f_ref[str(T)] = None if not v else round(v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2]), 3)
-        rows = {}
+            fr = None if not v else (v[len(v) // 2] if len(v) % 2 else 0.5 * (v[len(v) // 2 - 1] + v[len(v) // 2]))
+            f_raa[str(T)] = fr
+            f_ref[str(T)] = None if fr is None else round(fr, 3)
+            # kontrolløren 16.12 runde 4, punkt 5: sperren sammenligner det UAVRUNDEDE tallet (Utakleiv 8 s: 0,79996)
+            f_ok[str(T)] = bool(del_c and fr is not None and fr >= F_REF_MIN)
+        rows, kaust = {}, {}
         for r in d["retninger"]:
             per = {}
             for T in d["perioder"]:
-                f, fr = raa_forhold(st, sid, r, T), f_ref[str(T)]
-                ok = del_c and fr is not None and fr >= F_REF_MIN      # ingen tall uten fri-sikt-referanse
-                per[str(T)] = None if (f is None or not ok) else round(f / fr, 3)
+                f, fr = raa_forhold(st, sid, r, T), f_raa[str(T)]
+                val = None if (f is None or not f_ok[str(T)]) else f / fr   # ingen tall uten fri-sikt-referanse
+                if val is not None and val > KAUSTIKK_OVER:
+                    kaust.setdefault(str(r), {})[str(T)] = round(val, 3)    # vises som «kaustikk, usikker», aldri som tall
+                    val = None
+                per[str(T)] = None if val is None else round(val, 3)
             rows[str(r)] = per
         out["spots"][sid] = rows
-        out["referanse"][sid] = {"retninger": ref, "hvordan": hvordan, "del_c": del_c, "f_ref": f_ref}
+        out["kaustikk"][sid] = kaust
+        out["referanse"][sid] = {"retninger": ref, "hvordan": hvordan, "del_c": del_c, "f_ref": f_ref, "f_ref_ok": f_ok,
+                                 "smal_apning": SMAL_APNING.get(sid) if not ref else None}
     return out
 
 
