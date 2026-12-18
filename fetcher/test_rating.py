@@ -4230,4 +4230,51 @@ for _h in h_0310 + [_h56, _h56p]:
         assert _rate56(_hh, U16, True)["stars"] <= _rate56(_hh, U16, False)["stars"]
 print("56: S111 a - BarentsWatch-høyde uten periode: bryteren AV gir main, PÅ kapper 4 til 3 med grunn i «Hvorfor», "
       "aldri reserven eller andelshøyden i fjordene, løfter aldri - OK")
+# ---------- 57. S110 b (svar.md 18.12.2026 kl. 12.10, S108): lang sjø når GFS sitt svellfelt er tomt, bak bryteren
+# LONG_SEA_GFS_EMPTY (AV). Ekte time: Unstad 18.12 kl. 09Z i kjøringen kl. 02Z (data/backtest/inputs/2026-12-18T02.json.gz).
+# GFS la hele sjøen i vindsjø-delen (2,82 m, 11,25 s, 237°), svellet er standardmodellens (1,4 m, 7,95 s, 275°). ----------
+import rating as _r57
+assert _r57.LONG_SEA_GFS_EMPTY is False, "S110: bryteren skal stå AV til Theodor sier ja"
+_h57 = {"bw_dir": 295.0, "bw_height": 0.71, "bw_height_max": 1.349, "bw_interpolated": False, "bw_period": 9.504,
+        "bw_period_real_max_3h": 9.504, "daylight": True, "dir_offshore": 275, "gust": 17.1, "height_offshore": 3.3,
+        "height_spot_model": 2.2, "light": "skumring", "period": 7.95, "secondary_swell_dir": 257,
+        "secondary_swell_height": 0.46, "secondary_swell_period": 9.25, "swell_model": "standard", "swell_offshore": 1.4,
+        "tide": {"cm": 139, "level": 0.38, "rising": False, "state": "middels"}, "total_dir_offshore": 248,
+        "total_height_offshore": 2.82, "total_model": "gfs", "total_period_offshore": 11.25, "turn": 13.2,
+        "wind_dir": 201.0, "wind_source": "metno", "wind_speed": 10.2, "wind_wave_dir_offshore": 237,
+        "wind_wave_height_offshore": 2.82, "wind_wave_period_offshore": 11.25}
+def _rate57(h, sp, on):
+    _r57.LONG_SEA_GFS_EMPTY = on
+    try:
+        return rate(dict(h), sp), _r57.long_sea(dict(h), sp)
+    finally:
+        _r57.LONG_SEA_GFS_EMPTY = False
+U57 = spots["unstad"]
+(_a57, _la57), (_b57, _lb57) = _rate57(_h57, U57, False), _rate57(_h57, U57, True)
+# 57.1: av = main (standardmodellens svell, 0 poeng), på = lang sjø fra GFS alene, usikker, høyst 3
+assert _la57 is None and "long_sea" not in _a57 and _a57["stars"] == 0, _a57["stars"]
+assert _lb57 is not None and _lb57["_long_sea_gfs_empty"] is True
+assert (_lb57["swell_offshore"], _lb57["period"], _lb57["dir_offshore"], _lb57["height_offshore"]) == (2.82, 11.25, 237, 2.82)
+assert _lb57["swell_peak_period"] is None                      # GFS har aldri toppperioden
+assert _b57["stars"] == 3 and _b57["uncertain"] is True, _b57["stars"]
+assert _b57["long_sea"]["gfs_swell"] == {"swell_offshore": None, "period": None, "dir_offshore": None}   # mangler, aldri 0
+assert any("GFS sitt svellfelt var tomt" in l for l in _b57["breakdown"]), _b57["breakdown"]
+# 57.2: standardmodellens svell blandes aldri inn: samme svar uansett hva svellet i timen er
+_h57x = dict(_h57, swell_offshore=0.3, period=5.0, dir_offshore=180)
+assert _rate57(_h57x, U57, True)[1] == _lb57
+# 57.3: vindsjø-delen må fylle GFS sin totalhøyde (minst LONG_SEA_GFS_EMPTY_FILL)
+assert _r57.LONG_SEA_GFS_EMPTY_FILL == 0.95
+assert _rate57(dict(_h57, wind_wave_height_offshore=2.82 * 0.94), U57, True)[1] is None
+assert _rate57(dict(_h57, wind_wave_height_offshore=2.82 * 0.96), U57, True)[1] is not None
+# 57.4: sperrene fra S40 gjelder uendret: kort vindsjø, totalen fra standardmodellen, ingen BarentsWatch, andre spots,
+# kort periode ved punktet i ±3 timer, og en glattet time
+for _over in ({"wind_wave_period_offshore": 8.9}, {"total_model": "standard"}, {"bw_height": None},
+              {"bw_period_real_max_3h": 6.9}, {"swell_despiked": True}, {"swell_model": "total_fallback"}):
+    assert _rate57(dict(_h57, **_over), U57, True)[1] is None, _over
+assert _rate57(_h57, spots["farstadsanden"], True)[1] is None
+# 57.5: en vanlig GFS-time er urørt av bryteren
+_h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offshore=250, wind_wave_height_offshore=2.5)
+assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
+print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
+      "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
 print("Alle tester ok")

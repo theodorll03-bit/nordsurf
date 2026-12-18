@@ -23,6 +23,19 @@ Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ik
 - **Fysikk-kontrolløren (18.12): godkjent med merknader.** Punkt 7 er rettet: «Hvorfor» har nå en linje også når ingenting ble kappet. Punkt 4: når kildene er uenige, går taket på 1 foran. Feltet settes, men linja vises ikke. Punkt 8: er timen usikker av flere grunner, nevner kappelinja bare perioden. Punkt 10: kappingen 4 → 3 er bare vist i en syntetisk time, siden ekte data ikke har noen ennå.
 - **Gjenstår:** Theodor avgjør om bryteren skal slås på. Treffene er få (0,5 %), så spørsmålet trenger ikke stilles på nytt av den grunnen.
 
+### S110 b: lang sjø når GFS sitt svellfelt er tomt (bryteren AV)
+- **Hva:** `rating.LONG_SEA_GFS_EMPTY = False` og `LONG_SEA_GFS_EMPTY_FILL = 0.95`. Med bryteren på gjelder `long_sea()` (S40, bare Unstad) også timer der henteren tok standardmodellens svell fordi GFS svarte 0/0/0 (`swell_model` «standard»), når totalen er GFS sin (`total_model` «gfs») og GFS sin vindsjø-del er minst 0,95 × GFS sin totalhøyde. Høyde, retning og periode kommer da bare fra GFS sin vindsjø-del. Standardmodellens svell legges aldri til, og GFS sitt svell står som mangler (`long_sea.gfs_swell` er None, aldri 0). Alle sperrene fra S40 gjelder uendret. Timen er usikker (høyst 3). «Hvorfor» legger til «(GFS sitt svellfelt var tomt, alt er fra GFS sin vindsjø-del)».
+- **Hvorfor (S108):** Unstad 18.12 kl. 09–16Z. GFS la hele sjøen (2,5–3,5 m, 230–240°, 10–11 s) i vindsjø-delen. Henteren tok standardmodellens 1,4 m med 8 s, svellandelen ble 42 %, og timen ga 0–1 poeng mens BarentsWatch viste 0,71–0,86 m med 8,7–9,5 s.
+- **Før og etter** (`UNSTAD_NORDVIND_VARSEL=<mappe>/forecast.json python3 tools/lang_sjo_gfs_tom_tabell.py`, 33 kjøringer: arkivet og varselet 18.12 kl. 05Z):
+  - Andre spots: 0 endret.
+  - Unstad: 371 timer har tomt GFS-svell og GFS-total, 302 av dem med BarentsWatch. 181 timer er endret. Stjernene endret seg slik: +0 i 124 timer, +1 i 42, +2 i 5 og +3 i 10. Ingen timer gikk ned.
+  - **Opp 2 eller mer (15 timer, alle ved modellbyttet 17.–18.12):** kjøringen 17.12 kl. 02Z: 18.12 kl. 10Z 1 → 3. Kjøringen 18.12 kl. 02Z: kl. 08Z 1 → 3, kl. 09–13Z 0 → 3, kl. 14Z 1 → 3. Varselet 18.12 kl. 05Z: kl. 09–13Z 0 → 3, kl. 14–15Z 1 → 3.
+  - De blåste dagene 3.12 og 5.–7.12 (lyse timer kl. 08–13Z, kjøringen kl. 02Z samme dag): høyst 1 i alle, uendret.
+  - Fasiten (44 timer): 0 endret.
+- **Test:** 57 i `test_rating.py`, med den ekte timen 18.12 kl. 09Z.
+- **Fysikk-kontrolløren (18.12): godkjent med merknader.** Grensa er strammet fra 0,9 til 0,95 (punkt 3). Den har ikke slått til i dataene, fordi vindsjø-delen er lik totalen i alle 371 timene. Kl. 09Z gir Hs 0,71 m og sett ca. 1,6 m, omtrent som 21.11. Det svakeste leddet er at retningen 237° er 16° utenfor vinduet (eksponering 0,10), så det er BarentsWatch-bekreftelsen (295°) som bærer timen. Det samme gjelder fralandsvinden på 10–12,7 m/s med kast 17+, som tar ingenting under 14 m/s (Theodors regel). `coast_chop()` og `bw_swell_dominates()` leser fortsatt den rå timen, og det er konservativt. `swell_model` «standard» kan også komme av at GFS svarer None. Grensa dekker det.
+- **Gjenstår:** Theodor avgjør om bryteren skal slås på, helst etter en observasjon fra en slik time (S95 a står).
+
 ## Unstad nordkant: også en grense på kastene, 18.12.2026 (S106 b)
 Samme gren og PR (81). docs/ er ikke rørt.
 - **Hva (svar 18.12 kl. 08.30, S106 b):** kanten glir nå også ut med KASTENE: full virkning til og med 18 m/s kast, lineært ned til ingen ved 20 m/s (`max_gust_ms` 18, `gust_fade_ms` 2 i `north_wind_edge`). Den ganges med glidningen på middelvinden (10–12 m/s), så begge grensene gjelder. Mangler kastene, gjelder regelen ikke (som på main). De regnes aldri som 0.
