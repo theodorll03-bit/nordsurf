@@ -8,6 +8,7 @@ fetch.WW3_ENABLED = False
 from rating import DEFAULT_TRANSFER, breaking_height
 
 real_openmeteo_marine = sources.openmeteo_marine  # før noe under mokker den ut
+real_barentswatch_point = sources.barentswatch_point  # S107: lesingen testes i seksjon 20
 
 
 def _solve_h_for_hb(target, period):
@@ -1787,3 +1788,58 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# ---------- 20: S107 (18.12.2026) - BarentsWatch-periode 0 er «mangler», ikke 0 s ----------
+# Solastranden 18.12.2026 kl. 12Z: totalPeakPeriod 0,0 i en ekte modelltime. Skal bli None i lesingen
+# (sources.barentswatch_point), FØR bw_interpolate(), så nabotimene ikke trekkes mot 0. Høyden står urørt
+# (S102 a: 0,0 m er NORCEs egen verdi). Fornuftssjekken teller nullene i rådata.
+_bw20_now = now9
+_bw20_rows = [  # (timer frem, høyde, periode) - 0 (heltall) og 0.0 (flyttall) skal begge bli None
+    (0, 0.71, 6.5), (3, 0.39, 0), (6, 0.0, 0.0), (9, 0.16, 1.5)]
+class _Resp20:
+    status_code = 200
+    text = ""
+    def raise_for_status(self):
+        pass
+    def json(self):
+        return [{"forecastTime": (_bw20_now + dt.timedelta(hours=i)).isoformat().replace("+00:00", "Z"),
+                 "totalSignificantWaveHeight": h, "totalMeanWaveDirection": 120.0, "totalPeakPeriod": p,
+                 "expectedMaximumWaveHeight": h * 1.8} for i, h, p in _bw20_rows]
+_saved20 = (sources.barentswatch_point, sources.requests.get, sources._bw_token, os.environ.get("BW_POINT_URL"))
+sources.barentswatch_point = real_barentswatch_point
+sources.requests.get = lambda *a, **k: _Resp20()
+sources._bw_token = "test-token"
+os.environ["BW_POINT_URL"] = "https://example.invalid/point?x={lon}&y={lat}"
+try:
+    _raw20 = real_barentswatch_point(69.0, 18.0)
+    _k20 = [sources.hour_key(_bw20_now + dt.timedelta(hours=i)) for i in range(10)]
+    assert [_raw20[_k20[i]]["period"] for i in (0, 3, 6, 9)] == [6.5, None, None, 1.5], _raw20
+    assert [_raw20[_k20[i]]["period_zero_raw"] for i in (0, 3, 6, 9)] == [False, True, True, False]
+    assert _raw20[_k20[6]]["height"] == 0.0 and type(_raw20[_k20[6]]["height"]) is float, "høyde 0,0 står urørt (S102 a)"
+    assert _raw20[_k20[3]]["height"] == 0.39
+    _int20 = sources.bw_interpolate(_raw20)
+    # nabotimene trekkes ikke mot 0: perioden mangler (None) der ett av endepunktene mangler, høyden interpoleres som før
+    assert [_int20[_k20[i]]["period"] for i in range(1, 9)] == [None] * 8, [_int20[_k20[i]]["period"] for i in range(10)]
+    assert abs(_int20[_k20[1]]["height"] - (0.71 + (0.39 - 0.71) / 3)) < 1e-9 and abs(_int20[_k20[5]]["height"] - 0.13) < 1e-9
+    assert sources.bw_real_period_max(_int20, _k20[4]) is None and sources.bw_real_period_max(_int20, _k20[2]) == 6.5
+    # hele henteren: bw_period None (aldri 0) i timene, høyde 0,0 urørt, og fornuftssjekken teller to modelltimer
+    fetch.REPORT.clear()
+    _g20 = fetch.build_spot(json.loads(json.dumps(next(s for s in spots_cfg if s["id"] == "grotfjord"))), now9, {}, {},
+                            "test-run-20", exposure_baseline_real, {})
+    _h20 = {h["t"]: h for h in _g20["hours"]}
+    assert _h20[_k20[0]]["bw_period"] == 6.5 and _h20[_k20[9]]["bw_period"] == 1.5
+    assert all(_h20[_k20[i]]["bw_period"] is None for i in range(1, 9)), [_h20[_k20[i]]["bw_period"] for i in range(10)]
+    assert not any(h.get("bw_period") == 0 for h in _g20["hours"])
+    assert _h20[_k20[6]]["bw_height"] == 0.0 and _h20[_k20[6]]["bw_interpolated"] is False
+    _san20 = [r for r in fetch.REPORT if r[1] == "Fornuftssjekk (manglende data)"]
+    assert len(_san20) == 1 and _san20[0][2] == "feil", _san20
+    assert "BarentsWatch-periode 0 i rådata (satt til mangler): 2 modelltimer" in _san20[0][3], _san20
+    assert _k20[3] in _san20[0][3] and _k20[6] in _san20[0][3] and "Periode ute nøyaktig 0: BarentsWatch 0" in _san20[0][3], _san20
+finally:
+    sources.barentswatch_point, sources.requests.get, sources._bw_token = _saved20[:3]
+    if _saved20[3] is None:
+        os.environ.pop("BW_POINT_URL", None)
+    else:
+        os.environ["BW_POINT_URL"] = _saved20[3]
+    fetch.REPORT.clear()
+print("20: BarentsWatch-periode 0 og 0.0 blir None før interpoleringen (nabotimene None, ikke trukket mot 0), høyde 0,0 urørt, fornuftssjekken teller 2 modelltimer i rådata - OK")

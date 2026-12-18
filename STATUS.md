@@ -1,5 +1,14 @@
 # Nordsurf: status
 
+## S107: BarentsWatch-periode 0 blir «mangler», 18.12.2026 (stedfortrederens ja)
+Gren `fiks/bw-periode-null` fra main. Ikke pushet. rating.py, spots.json og docs/ er ikke rørt.
+- **Hva:** `sources.barentswatch_point()` gjør en toppperiode på 0 (0 eller 0.0) til `None` i lesingen, før `bw_interpolate()`. Nabotimene blir da `None` (ett endepunkt mangler), ikke trukket mot 0. Høyden fra samme time står urørt (S102 a: 0,0 m er NORCEs egen verdi). Rådataene får merket `period_zero_raw`.
+- **Hvorfor:** Solastranden hadde `bw_period` 0,0 i modelltimen 18.12 kl. 12Z (kjøringen kl. 05Z) og 19.12 kl. 03, 09 og 12Z (kjøringen 17.12 kl. 02Z). En periode på 0 s finnes ikke.
+- **Fornuftssjekken:** «Periode nøyaktig 0» telte svellperioden UTE (`period`, GFS) per sone, aldri `bw_period`, derfor «BarentsWatch 0». Raden heter nå «Periode ute nøyaktig 0», og en ny del teller «BarentsWatch-periode 0 i rådata (satt til mangler): N modelltimer (tidspunkter)» fra rådataene i bruk, før de ble None. Treff gir status «feil», som de andre tellingene.
+- **Før og etter** (`python3 tools/bw_periode_null_tabell.py <varsel>/forecast.json data/backtest/inputs/2026-12-17T02.json.gz data/backtest/inputs/2026-12-16T02.json.gz`, rådata satt sammen igjen fra varselets modelltimer, se docstringen): varselet 18.12 kl. 05Z: Solastranden 10-14Z, `bw_period` 4,33/2,17/0,0/0,5/1,0 → mangler, maks ±3 t uendret (6,5/1,5), stjerner 0 → 0, surfehøyde 0,00 → 0,00 (flat, 10Z treffer ikke); «før» stemmer med det publiserte i 5 av 5 timer. Inndata-bildet 17.12: Solastranden 19.12 kl. 01-12Z, 11 timer, 0 → 0. Inndata-bildet 16.12: Berlevåg 16.12 kl. 16-20Z og Solastranden 18.12 kl. 07-11Z, 10 timer, 0 → 0. Ingen time får flere eller færre stjerner.
+- **Tester:** seksjon 20 i `fetcher/test_pipeline.py` (0 og 0.0 gir None, nabotimene None, høyde 0,0 urørt, hele henteren uten `bw_period` 0, fornuftssjekken teller 2 modelltimer).
+- **Gjenstår:** fysikk-kontrolløren (hovedøkta), push og PR.
+
 ## Jæren: fem nye foreløpige spots, 15.12.2026 (punkt 4 i svar.md 14.12 kl. 22.35)
 Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter.
 - **Spots:** Bore, Hellestø, Sele (Klepp/Sola), Solastranden (Sola) og Brusand (Hå), `status: forelopig`, ny region «Jæren» (order 7). S48-taket gjelder dem (test 49: 18 → 23 spots). Standardhøyder, standard fralandsvind (facing ±45°), ingen lokalkunnskap, ingen restriksjoner.
