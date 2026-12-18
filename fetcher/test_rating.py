@@ -4185,4 +4185,96 @@ finally:
 print("55: S97 b - myk kant for vind fra N til ØNØ på Unstad (weight 0,7), bryteren AV gir main, kontinuerlig ved 0° og 70°, "
       "weight 0 gir dagens straff; S103 b - bare opp til 10 m/s middelvind, glir ut til 12, derfra main; S106 b - og bare opp til 18 m/s kast, glir ut til 20 - OK")
 
+# ---------- 56. S111 a (svar.md 18.12.2026 kl. 12.10): BarentsWatch-høyde uten periode ved punktet merkes usikker
+# (høyst 3 poeng), bak bryteren BW_PERIOD_MISSING_UNCERTAIN (AV). Gjelder ikke andelshøyden i fjordene eller reserven.
+# Regelen kan bare kappe, aldri løfte. ----------
+import rating as _r56
+assert _r56.BW_PERIOD_MISSING_UNCERTAIN is False, "S111: bryteren skal stå AV til Theodor sier ja"
+def _rate56(h, sp, on):
+    _r56.BW_PERIOD_MISSING_UNCERTAIN = on
+    try:
+        return rate(dict(h), sp)
+    finally:
+        _r56.BW_PERIOD_MISSING_UNCERTAIN = False
+# 56.1: 26.09-timen (4 poeng med periode 15 s) uten periode ved punktet: av = som main, på = usikker og høyst 3
+_h56 = {"bw_height": 0.9, "bw_dir": U16["facing"], "bw_period": None, "dir_offshore": 300,
+        "swell_offshore": 3.48, "height_offshore": 3.48, "period": 15, "wind_speed": 3.0,
+        "wind_dir": sum(U16["offshore_wind"]) // 2}
+_off56, _on56 = _rate56(_h56, U16, False), _rate56(_h56, U16, True)
+assert _off56["height_source"] == "barentswatch" and _off56["stars"] == 4 and not _off56["uncertain"], _off56["stars"]
+assert "bw_period_missing" not in _off56
+assert _on56["stars"] == 3 and _on56["uncertain"] and _on56["bw_period_missing"] is True, _on56["stars"]
+assert any(l == "Usikkert varsel: kappet fra 4 til maks 3 stjerner (BarentsWatch mangler perioden ved punktet)"
+           for l in _on56["breakdown"]), _on56["breakdown"]
+assert _on56["surf_height"] == _off56["surf_height"]          # bare kappingen, høyden er urørt
+# 56.1b: en lav time (under 4 poeng) uten periode: ingen kapping, men «Hvorfor» sier hvorfor timen er usikker
+_lav56 = dict(_h56, bw_height=0.45, swell_offshore=1.2, height_offshore=1.2, period=10)
+_lo_off, _lo_on = _rate56(_lav56, U16, False), _rate56(_lav56, U16, True)
+assert _lo_on["stars"] == _lo_off["stars"] <= 3 and _lo_on["uncertain"] and _lo_on["bw_period_missing"], (_lo_off["stars"], _lo_on["stars"])
+assert "Usikkert varsel: BarentsWatch mangler perioden ved punktet (høyst 3 stjerner)" in _lo_on["breakdown"], _lo_on["breakdown"]
+assert not any(l.startswith("Usikkert varsel") for l in _lo_off["breakdown"])
+# 56.2: med periode ved punktet gjør bryteren ingenting
+_h56p = dict(_h56, bw_period=15.0)
+assert _rate56(_h56p, U16, True) == _rate56(_h56p, U16, False)
+# 56.3: reserven (ingen BarentsWatch-høyde) og andelshøyden i fjordene treffes ikke
+_res56 = dict(_h56, bw_height=None, bw_dir=None)
+assert _rate56(_res56, U16, True) == _rate56(_res56, U16, False)
+for _t, _h in bre_1711.items():
+    _hf = dict(_h, bw_period=None)
+    _a, _b = _rate56(_hf, B34, False), _rate56(_hf, B34, True)
+    assert _a == _b and "bw_period_missing" not in _b, _t
+# 56.4: regelen løfter aldri: for alle timene over (03.10 og 26.09 med og uten periode) er på <= av
+for _h in h_0310 + [_h56, _h56p]:
+    for _pp in (_h.get("bw_period"), None):
+        _hh = dict(_h, bw_period=_pp)
+        assert _rate56(_hh, U16, True)["stars"] <= _rate56(_hh, U16, False)["stars"]
+print("56: S111 a - BarentsWatch-høyde uten periode: bryteren AV gir main, PÅ kapper 4 til 3 med grunn i «Hvorfor», "
+      "aldri reserven eller andelshøyden i fjordene, løfter aldri - OK")
+# ---------- 57. S110 b (svar.md 18.12.2026 kl. 12.10, S108): lang sjø når GFS sitt svellfelt er tomt, bak bryteren
+# LONG_SEA_GFS_EMPTY (AV). Ekte time: Unstad 18.12 kl. 09Z i kjøringen kl. 02Z (data/backtest/inputs/2026-12-18T02.json.gz).
+# GFS la hele sjøen i vindsjø-delen (2,82 m, 11,25 s, 237°), svellet er standardmodellens (1,4 m, 7,95 s, 275°). ----------
+import rating as _r57
+assert _r57.LONG_SEA_GFS_EMPTY is False, "S110: bryteren skal stå AV til Theodor sier ja"
+_h57 = {"bw_dir": 295.0, "bw_height": 0.71, "bw_height_max": 1.349, "bw_interpolated": False, "bw_period": 9.504,
+        "bw_period_real_max_3h": 9.504, "daylight": True, "dir_offshore": 275, "gust": 17.1, "height_offshore": 3.3,
+        "height_spot_model": 2.2, "light": "skumring", "period": 7.95, "secondary_swell_dir": 257,
+        "secondary_swell_height": 0.46, "secondary_swell_period": 9.25, "swell_model": "standard", "swell_offshore": 1.4,
+        "tide": {"cm": 139, "level": 0.38, "rising": False, "state": "middels"}, "total_dir_offshore": 248,
+        "total_height_offshore": 2.82, "total_model": "gfs", "total_period_offshore": 11.25, "turn": 13.2,
+        "wind_dir": 201.0, "wind_source": "metno", "wind_speed": 10.2, "wind_wave_dir_offshore": 237,
+        "wind_wave_height_offshore": 2.82, "wind_wave_period_offshore": 11.25}
+def _rate57(h, sp, on):
+    _r57.LONG_SEA_GFS_EMPTY = on
+    try:
+        return rate(dict(h), sp), _r57.long_sea(dict(h), sp)
+    finally:
+        _r57.LONG_SEA_GFS_EMPTY = False
+U57 = spots["unstad"]
+(_a57, _la57), (_b57, _lb57) = _rate57(_h57, U57, False), _rate57(_h57, U57, True)
+# 57.1: av = main (standardmodellens svell, 0 poeng), på = lang sjø fra GFS alene, usikker, høyst 3
+assert _la57 is None and "long_sea" not in _a57 and _a57["stars"] == 0, _a57["stars"]
+assert _lb57 is not None and _lb57["_long_sea_gfs_empty"] is True
+assert (_lb57["swell_offshore"], _lb57["period"], _lb57["dir_offshore"], _lb57["height_offshore"]) == (2.82, 11.25, 237, 2.82)
+assert _lb57["swell_peak_period"] is None                      # GFS har aldri toppperioden
+assert _b57["stars"] == 3 and _b57["uncertain"] is True, _b57["stars"]
+assert _b57["long_sea"]["gfs_swell"] == {"swell_offshore": None, "period": None, "dir_offshore": None}   # mangler, aldri 0
+assert any("GFS sitt svellfelt var tomt" in l for l in _b57["breakdown"]), _b57["breakdown"]
+# 57.2: standardmodellens svell blandes aldri inn: samme svar uansett hva svellet i timen er
+_h57x = dict(_h57, swell_offshore=0.3, period=5.0, dir_offshore=180)
+assert _rate57(_h57x, U57, True)[1] == _lb57
+# 57.3: vindsjø-delen må fylle GFS sin totalhøyde (minst LONG_SEA_GFS_EMPTY_FILL)
+assert _r57.LONG_SEA_GFS_EMPTY_FILL == 0.95
+assert _rate57(dict(_h57, wind_wave_height_offshore=2.82 * 0.94), U57, True)[1] is None
+assert _rate57(dict(_h57, wind_wave_height_offshore=2.82 * 0.96), U57, True)[1] is not None
+# 57.4: sperrene fra S40 gjelder uendret: kort vindsjø, totalen fra standardmodellen, ingen BarentsWatch, andre spots,
+# kort periode ved punktet i ±3 timer, og en glattet time
+for _over in ({"wind_wave_period_offshore": 8.9}, {"total_model": "standard"}, {"bw_height": None},
+              {"bw_period_real_max_3h": 6.9}, {"swell_despiked": True}, {"swell_model": "total_fallback"}):
+    assert _rate57(dict(_h57, **_over), U57, True)[1] is None, _over
+assert _rate57(_h57, spots["farstadsanden"], True)[1] is None
+# 57.5: en vanlig GFS-time er urørt av bryteren
+_h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offshore=250, wind_wave_height_offshore=2.5)
+assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
+print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
+      "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
 print("Alle tester ok")

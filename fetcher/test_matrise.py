@@ -79,6 +79,7 @@ def fresh(tmp):
     fetch.EXPOSURE_LEARNED = tmp / "exposure.json"
     fetch.LEDGER = tmp / "forecast_accuracy.json"
     fetch.ARCHIVE_DIR = tmp / "forecast_archive"
+    fetch.BW_DEEP_DIR = tmp / "bw_deep_points"   # S99 a: loggingen er på, og testene skal aldri skrive til data/
     notify.STATE = tmp / "notified.json"
 
 
