@@ -169,7 +169,7 @@ def regel_felt(inn, spot):
     return {"svellretning_ute": inn.get("dir_offshore"),
             "tidevann": tide.get("state"),
             "energi_svell_kj": round(energy_kj(sv, e_per)) if sv is not None and e_per is not None else None,
-            "vindtype": wind_type(inn["wind_dir"], spot) if inn.get("wind_dir") is not None else None,
+            "vindtype": wind_type(inn["wind_dir"], spot, inn.get("wind_speed"), inn.get("gust")) if inn.get("wind_dir") is not None else None,
             "yr_hoyde_m": inn.get("height_spot_model")}
 
 
