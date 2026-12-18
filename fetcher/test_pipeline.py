@@ -853,6 +853,81 @@ with tempfile.TemporaryDirectory() as _tmp9f:
     assert len(_row) == 6 and _row[2] is not None and _row[5] in (0, 1, None), _row
 print(f"9f: skyggerating ({len(sh_rated)} timer, surfehøyde/stjerner fra skyggepunktet med egen retning/periode, None uten), Unstad uten prior = med/1,45 ({len(u_rated)} timer), arkivraden har 6 elementer - OK")
 
+# ---------- 9g: S89 d (14.12.2026) - dype BarentsWatch-punkter foran Unstad, bare logging bak en bryter (AV).
+# Med bryteren av og på skal forecast.json, arkivet og de publiserte filene (oversikt + detaljfiler) være
+# byte for byte like; de to ekstra kallene og loggfila finnes bare med bryteren på. Mangler: None, aldri 0. ----------
+import publish as _pub9g
+assert fetch.BW_DEEP_POINTS_LOG is False, "bryteren for de dype punktene skal stå AV på main (S89 d)"
+_deep9g = fetch.BW_DEEP_POINTS["unstad"]
+_d15, _d20 = (_deep9g["15m"]["lat"], _deep9g["15m"]["lon"]), (_deep9g["20m"]["lat"], _deep9g["20m"]["lon"])
+_calls9g = []
+_now9g = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+def bw_deep_mock(la, lo):
+    _calls9g.append((round(la, 6), round(lo, 6)))
+    base_h = {_d15: 2.4, _d20: 2.6}.get((round(la, 6), round(lo, 6)), 0.8)
+    out = {sources.hour_key(_now9g + dt.timedelta(hours=i)): {"height": base_h, "dir": 295.0, "period": 12.0, "max_height": base_h * 1.9}
+           for i in (0, 3, 6, 9)}
+    if (round(la, 6), round(lo, 6)) == _d20:   # 20 m-punktet mangler høyde i én time: skal bli None, aldri 0
+        out[sources.hour_key(_now9g + dt.timedelta(hours=3))] = {"height": None, "dir": None, "period": None}
+    return out
+_saved9g = (sources.barentswatch_point, fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED, notify.STATE,
+            fetch.ARCHIVE_DIR, fetch.LEDGER, fetch.BW_DEEP_DIR, os.environ.get("NORDSURF_NOW"))
+_res9g = {}
+try:
+    sources.barentswatch_point = bw_deep_mock
+    os.environ["NORDSURF_NOW"] = _now9g.isoformat()
+    for flag in (False, True, "skrivefeil"):
+        d9 = Path(tempfile.mkdtemp())
+        fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED = d9 / "forecast.json", d9 / "bw_calibration.json", d9 / "exposure.json"
+        notify.STATE, fetch.ARCHIVE_DIR, fetch.LEDGER = d9 / "notified.json", d9 / "forecast_archive", d9 / "forecast_accuracy.json"
+        fetch.BW_DEEP_DIR = d9 / "bw_deep_points"
+        fetch.BW_DEEP_POINTS_LOG = bool(flag)
+        if flag == "skrivefeil":   # en fil der mappa skulle vært: mkdir/skriving feiler med OSError
+            fetch.BW_DEEP_DIR.write_text("ikke en mappe", encoding="utf-8")
+        _calls9g.clear()
+        fetch.REPORT.clear()
+        fetch.main()
+        _pub9g.write(json.loads(fetch.OUT.read_text(encoding="utf-8")), d9 / "pub")
+        files = {p.relative_to(d9).as_posix(): p.read_bytes() for p in d9.rglob("*.json")
+                 if not p.relative_to(d9).as_posix().startswith(("bw_deep_points/", "notified", "forecast_accuracy"))}
+        _res9g[flag] = {"files": files, "calls": list(_calls9g),
+                        "deep": sorted((d9 / "bw_deep_points").glob("*.json")) if (d9 / "bw_deep_points").is_dir() else [],
+                        "report": [r for r in fetch.REPORT if "dypt punkt" in r[1] or "dype punkter" in r[1]]}
+finally:
+    (sources.barentswatch_point, fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED, notify.STATE,
+     fetch.ARCHIVE_DIR, fetch.LEDGER, fetch.BW_DEEP_DIR, _now_env9g) = _saved9g
+    fetch.BW_DEEP_POINTS_LOG = False
+    if _now_env9g is None:
+        os.environ.pop("NORDSURF_NOW", None)
+    else:
+        os.environ["NORDSURF_NOW"] = _now_env9g
+    fetch.REPORT.clear()
+off9, on9 = _res9g[False], _res9g[True]
+assert sorted(off9["files"]) == sorted(on9["files"]) and "forecast.json" in off9["files"] and "pub/oversikt.json" in off9["files"] \
+    and "pub/spots/unstad.json" in off9["files"] and any(k.startswith("forecast_archive/") for k in off9["files"]), sorted(off9["files"])
+_diff9g = [k for k in off9["files"] if off9["files"][k] != on9["files"][k]]
+assert not _diff9g, f"bryteren for dype punkter endret publiserte filer/arkiv: {_diff9g}"
+assert fetch.BW_DEEP_KEY.encode() not in on9["files"]["forecast.json"], "sidekanalen havnet i forecast.json"
+assert _d15 not in off9["calls"] and _d20 not in off9["calls"] and not off9["deep"] and not off9["report"], "bryteren av: ingen ekstra kall, ingen loggfil"
+assert on9["calls"].count(_d15) == 1 and on9["calls"].count(_d20) == 1 and len(on9["calls"]) == len(off9["calls"]) + 2, (len(off9["calls"]), len(on9["calls"]))
+assert len(on9["deep"]) == 1, on9["deep"]
+_log9g = json.loads(on9["deep"][0].read_text(encoding="utf-8"))
+assert list(_log9g["spots"]) == ["unstad"], list(_log9g["spots"])   # bare Unstad, ingen andre spots får en logg
+_u9g = _log9g["spots"]["unstad"]
+assert set(_u9g["timer"]) == {"i_bruk", "skygge", "15m", "20m"} and _u9g["punkter"]["15m"]["dybde_m"] == 15.0 and _u9g["punkter"]["20m"]["dybde_m"] == 20.3
+_t0, _t3 = sources.hour_key(_now9g), sources.hour_key(_now9g + dt.timedelta(hours=3))
+assert _u9g["timer"]["15m"][_t0][0] == 2.4 and _u9g["timer"]["20m"][_t0][0] == 2.6 and _u9g["timer"]["i_bruk"][_t0][0] == 0.8
+assert _u9g["felt"][2] == "periode_topp" and len(_u9g["felt"]) == 6
+assert _u9g["timer"]["20m"][_t3] == [None] * 6, ("manglende tall skal være None, aldri 0", _u9g["timer"]["20m"][_t3])
+# skrivefeil i loggen (fysikk-kontrolløren 15.12.2026): varselet skrives likevel, byte-likt, med en feil-rad
+err9 = _res9g["skrivefeil"]
+assert sorted(err9["files"]) == sorted(off9["files"]) and not [k for k in off9["files"] if off9["files"][k] != err9["files"][k]], "skrivefeil i loggen endret varselet"
+assert not err9["deep"] and [r[2] for r in err9["report"] if r[1] == "BarentsWatch dype punkter (S89 d)"] == ["feil"], err9["report"]
+assert len(_u9g["timer"]["15m"]) == 4, "bare rå timer, ikke interpolerte"
+assert len(on9["report"]) == 3, on9["report"]   # to kall-rader + én rad om fila
+print(f"9g: dype punkter (S89 d): av/på gir byte-like forecast.json, arkiv og publiserte filer ({len(off9['files'])} filer), "
+      f"+2 BarentsWatch-kall og én loggfil bare med bryteren på, manglende høyde None, skrivefeil stopper ikke varselet - OK")
+
 # ---------- 10: ROADMAP oppgave B - langtid 16 dager med sikkerhet ----------
 import longrange
 

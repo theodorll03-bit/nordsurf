@@ -213,6 +213,7 @@ jobs:
           git add data/forecast_accuracy.json 2>/dev/null || true
           git add -A data/backtest/inputs 2>/dev/null || true
           git add -A data/ww3/runs 2>/dev/null || true   # oppgave 3 (09.12.2026): WW3 alle partisjoner, én .json.gz per utstedelse
+          git add -A data/bw_deep_points 2>/dev/null || true   # S89 d: dype BarentsWatch-punkter, bare når fetch.BW_DEEP_POINTS_LOG er på
           git diff --cached --quiet || git commit -m "Nytt varsel (læringsdata)"
           git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push
@@ -297,6 +298,7 @@ jobs:
           git add data/forecast_accuracy.json 2>/dev/null || true
           git add -A data/backtest/inputs 2>/dev/null || true
           git add -A data/ww3/runs 2>/dev/null || true   # oppgave 3 (09.12.2026): WW3 alle partisjoner, én .json.gz per utstedelse
+          git add -A data/bw_deep_points 2>/dev/null || true   # S89 d: dype BarentsWatch-punkter, bare når fetch.BW_DEEP_POINTS_LOG er på
           git diff --cached --quiet || git commit -m "Nytt varsel (læringsdata)"
           git pull --rebase origin "${GITHUB_REF_NAME}" || true
           git push

@@ -381,7 +381,7 @@ def bw_swell_dominates(hour, spot):
     if speed is None:
         return False
     if speed >= BW_SWELL_STRONG_ONSHORE_MS:
-        wt = wind_type(hour.get("wind_dir"), spot)
+        wt = wind_type(hour.get("wind_dir"), spot, speed, hour.get("gust"))
         if wt is None or wt in ("onshore", "sideonshore"):
             return False
     return True
@@ -821,7 +821,7 @@ def gap_blocked_by_wind(hour, spot):
         return False
     speed = hour.get("wind_speed")
     return (speed is not None and speed >= blown_out_wind_ms(spot)
-            and wind_type(hour.get("wind_dir"), spot) in ("onshore", "sideonshore", None))
+            and wind_type(hour.get("wind_dir"), spot, speed, hour.get("gust")) in ("onshore", "sideonshore", None))
 
 
 def gap_floor(hour, spot):
@@ -1230,7 +1230,12 @@ def five_star_swell_gate(hour, spot, *, source, bw_detail, surf_height, period, 
 
 
 def five_star_losses(hour, spot, wind_parts, local_wind_raw, tide_pen, local_tide_raw):
-    """Del B: hva som holder den femte stjernen tilbake - «wind», «tide» eller None."""
+    """Del B: hva som holder den femte stjernen tilbake - «wind», «tide» eller None.
+    I den myke nordkanten (S97 b, bryteren NORTH_WIND_EDGE_ON) avgjør vindtypen UTEN kanten, ikke ordet «fralands»:
+    kanten skal ikke åpne for det femte poenget (fysikk-kontrolløren 15.12.2026, punkt 3a)."""
+    ne = wind_parts.get("north_edge")
+    if ne is not None:
+        wind_parts = dict(wind_parts, kind=ne["kind"], eff=ne["eff"])
     if (hour.get("wind_speed") is None or hour.get("wind_dir") is None or wind_parts["pen"] > 0 or local_wind_raw > 0
             or not (wind_parts["kind"] == "offshore" or (wind_parts["eff"] is not None and wind_parts["eff"] < FIVE_STAR_CALM_MS))):
         return "wind"
@@ -1290,7 +1295,7 @@ def direction_score(d, spot, source=None):
 
 # ---------- Vind ----------
 
-def wind_type(wind_dir, spot):
+def wind_type(wind_dir, spot, speed=None, gust=None):
     """06.10.2026, Theodors rettelse (andre runde - Unstad sin utvidede
     offshore_wind [70,232] gjorde en tidligere versjon av denne funksjonen
     (kant-avstand til SEKTOREN for hele firedelingen) mildere for NV-vind
@@ -1323,6 +1328,11 @@ def wind_type(wind_dir, spot):
     if wind_dir is None:
         return None
     if in_sector(wind_dir, spot["offshore_wind"]):
+        return "offshore"
+    edge = _north_edge_share(wind_dir, spot, speed, gust)   # middelvinden (S103 b, 10-12 m/s) og kastene (S106 b, 18-20 m/s)
+    if edge is not None and edge >= 0.5:
+        # S97 b (bryteren NORTH_WIND_EDGE_ON, AV): ordet følger straffen. «Fralands» bare der fralandsstraffen veier
+        # minst halvparten (vekten ganget med glidningen); ellers som før (fysikk-kontrolløren 15.12.2026, punkt 6).
         return "offshore"
     facing = spot.get("facing")
     if facing is None:
@@ -1524,7 +1534,7 @@ def _offshore_edge_blend(speed, gust, wind_dir, spot, energy_swell_kj):
     lw = local_wind(spot)
     deg = lw.get("offshore_edge_deg") if lw else None
     sector = spot.get("offshore_wind")
-    if not deg or wind_dir is None or not sector or wind_type(wind_dir, spot) != "offshore":
+    if not deg or wind_dir is None or not sector or wind_type(wind_dir, spot, speed, gust) != "offshore":
         return None
     lo, hi = float(sector[0]), float(sector[1])
     d_lo, d_hi = angle_diff(wind_dir, lo), angle_diff(wind_dir, hi)
@@ -1532,11 +1542,126 @@ def _offshore_edge_blend(speed, gust, wind_dir, spot, energy_swell_kj):
     if d >= float(deg):
         return None
     ndir = (edge + step) % 360
-    nkind = wind_type(ndir, spot) or "onshore"
+    nkind = wind_type(ndir, spot, speed, gust) or "onshore"
     npen = _wind_raw_dir(_wind_eff(speed, gust, spot), nkind, spot, ndir, speed)
     if nkind != "offshore":
         npen *= swell_damping(energy_swell_kj)
     return 1.0 - d / float(deg), npen
+
+
+# S97 b (svar.md 15.12.2026 kl. 07.40): myk kant for vind fra N til ØNØ, lokalkunnskap fra Lofoten Surfsenter
+# (spots.json "north_wind_edge", bare Unstad). PÅ fra 16.12.2026 (svar kl. 14.20, S103 b), med grensa 10 m/s
+# middelvind som glir ut til 12 m/s (_north_edge_speed_factor()); fra 12 m/s er alt som uten regelen. Med bryteren
+# av er rate() som før for alle spots (test 55.1, og sammenligningen over arkivet i rapporten
+# privat/kontor/observasjoner/unstad-nordvind-2026-12-15.md, del 16.12).
+NORTH_WIND_EDGE_ON = True
+
+
+def north_wind_edge(spot):
+    """Regelen "north_wind_edge" fra spots.json når bryteren er på og spoten har den, ellers None."""
+    if not NORTH_WIND_EDGE_ON:
+        return None
+    rule = (spot or {}).get("north_wind_edge")
+    if not rule or not spot.get("offshore_wind") or rule.get("soft_deg") is None:
+        return None
+    return rule
+
+
+def _north_edge_speed_factor(rule, speed, gust=None):
+    """S103 b (svar 16.12.2026 kl. 14.20): kanten gjelder bare opp til ca. 10 m/s MIDDELVIND (ikke kast), fordi sterk
+    vind fra N til ØNØ aldri er observert. h = 1 til og med "max_mean_ms" (Unstad 10), glir lineært til 0 ved
+    max_mean_ms + "fade_ms" (Unstad 12), og er 0 over det: da er straffen, ordet og teksten som uten regelen (main).
+    Glidningen hindrer et sprang i straffen ved grensa (samme grep som kantglidningene ellers). Ukjent middelvind: 0
+    (vi vet ikke om vinden er under grensa). Uten "max_mean_ms" i regelen: 1 (ingen grense).
+    S106 b (svar 18.12.2026 kl. 08.30): h ganges i tillegg med samme slags glidning på KASTENE, "max_gust_ms" (Unstad
+    18) til "max_gust_ms" + "gust_fade_ms" (Unstad 20), fordi kilden bare har sett kast på 11-13 m/s fra den kanten.
+    Ukjente kast gir 0 når regelen har en kastgrense (regelen gjelder ikke, som på main; kastene regnes aldri som 0)."""
+    return (_edge_fade(rule.get("max_mean_ms"), rule.get("fade_ms"), speed)
+            * _edge_fade(rule.get("max_gust_ms"), rule.get("gust_fade_ms"), gust))
+
+
+def _edge_fade(lim, fade, value):
+    """1 til og med lim, lineært til 0 ved lim + fade, 0 over. Ingen grense (lim None): 1. Ukjent verdi med grense: 0."""
+    if lim is None:
+        return 1.0
+    if value is None:
+        return 0.0
+    fade = float(fade or 0.0)
+    if value <= lim:
+        return 1.0
+    if fade <= 0 or value >= lim + fade:
+        return 0.0
+    return 1.0 - (value - lim) / fade
+
+
+def _north_edge_share(wind_dir, spot, speed=None, gust=None):
+    """Hvor mye fralandsstraffen veier i den myke kanten (0-1), eller None utenfor kanten / uten regelen / over
+    fartsgrensa (_north_edge_speed_factor(): andelen ganges med h, og h = 0 gir None, altså main). speed er
+    middelvinden; ukjent middelvind gir None når regelen har en grense.
+
+    Kanten er "soft_deg" [lo, hi] (Unstad [0, 70]; hi er starten på dagens offshore_wind). Glidningen g går lineært
+    fra 0 ved lo til 1 ved hi, og andelen er weight × g: weight demper effekten, ikke kanten selv (weight 0 gir
+    dagens straff, weight 1 hele fralandsstraffen ved hi). Fra hi og "offshore_edge_deg" grader inn i sektoren
+    (Unstad 70-80°) er g = 1: der glir dagens straff allerede mot vinden rett utenfor (_offshore_edge_blend()),
+    mens fralandsstraffen med den utvidede sektoren ikke har noen kant der. Ved hi + offshore_edge_deg er de to
+    like, så straffen er sammenhengende i begge ender."""
+    rule = north_wind_edge(spot)
+    if rule is None or wind_dir is None:
+        return None
+    lo, hi = float(rule["soft_deg"][0]), float(rule["soft_deg"][1])
+    span = (hi - lo) % 360
+    if span <= 0:
+        return None
+    lw = local_wind(spot)
+    inside = float(lw.get("offshore_edge_deg") or 0) if lw else 0.0
+    d = (wind_dir - lo) % 360
+    if d >= span + inside:
+        return None
+    h = _north_edge_speed_factor(rule, speed, gust)
+    if h <= 0.0:
+        return None
+    w = min(1.0, max(0.0, float(rule.get("weight", 1.0))))
+    return w * min(1.0, d / span) * h
+
+
+def _north_edge_parts(speed, wind_dir, spot, gust, energy_swell_kj, share):
+    """wind_penalty_parts() i den myke kanten: dagens straff + andelen × (fralandsstraff − dagens straff).
+    Fralandsstraffen er den spoten ville fått med offshore_wind utvidet til soft_deg[0] (Unstad [0, 232])."""
+    base = {k: v for k, v in spot.items() if k != "north_wind_edge"}
+    lo = spot["north_wind_edge"]["soft_deg"][0]
+    old = wind_penalty_parts(speed, wind_dir, base, gust, energy_swell_kj)
+    off = wind_penalty_parts(speed, wind_dir, dict(base, offshore_wind=[lo, base["offshore_wind"][1]]), gust, energy_swell_kj)
+    pen = old["pen"] + share * (off["pen"] - old["pen"])
+    src = off if share >= 0.5 else old   # samme regel som ordet i wind_type()
+    # "north_edge": andelen og main sin egen vurdering (vindtype, effektiv vind, demping fra svellet) for det femte
+    # poenget og forklaringen (fysikk-kontrolløren 15.12.2026, punkt 3a og 3b). Finnes bare med bryteren på.
+    # Andelen som vises: i dagens sektor (Unstad 70-80°) er main sin egen straff alt en glidning mot vinden utenfor
+    # (_offshore_edge_blend(), andel f utenfor), så den faktiske fralandsandelen er share + (1 - share) × (1 - f)
+    # (fysikk-kontrolløren 15.12.2026, runde 2: 75° viste 70 %, faktisk ca. 85 %).
+    in_main = in_sector(wind_dir, base["offshore_wind"])
+    shown = share
+    if in_main:
+        edge = _offshore_edge_blend(speed, gust, wind_dir, base, energy_swell_kj)
+        shown = share + (1.0 - share) * (1.0 - (edge[0] if edge is not None else 0.0))
+    return {"eff": src["eff"], "kind": src["kind"], "raw": pen, "damp": 1.0, "pen": pen,
+            "north_edge": {"share": share, "shown": shown, "in_main": in_main, "kind": old["kind"], "eff": old["eff"],
+                           "damp": old["damp"],
+                           # S103 b: fartsfaktoren h (1 til og med max_mean_ms, 0 fra max_mean_ms + fade_ms)
+                           "h": _north_edge_speed_factor(spot["north_wind_edge"], speed, gust),
+                           "h_mean": _edge_fade(spot["north_wind_edge"].get("max_mean_ms"), spot["north_wind_edge"].get("fade_ms"), speed),
+                           "max_mean_ms": spot["north_wind_edge"].get("max_mean_ms"),
+                           "max_gust_ms": spot["north_wind_edge"].get("max_gust_ms")}}
+
+
+def _calm_ms_hour(spot, wt, wind_dir, speed, gust=None):
+    """wind_calm_ms() for timen. I den myke nordkanten utenfor dagens fralandssektor (Unstad 0-70°) gjelder grensa
+    for fralandsvind (14 m/s) ikke: straffen der er en blanding, ikke ren fralands, så teksten og ordene bruker
+    grensene for vindtypen uten kanten (fysikk-kontrolløren 15.12.2026, punkt 3b). Med bryteren av: som før."""
+    if (wt == "offshore" and _north_edge_share(wind_dir, spot, speed, gust) is not None
+            and not in_sector(wind_dir, spot["offshore_wind"])):
+        base = {k: v for k, v in spot.items() if k != "north_wind_edge"}
+        return wind_calm_ms(base, wind_type(wind_dir, base))
+    return wind_calm_ms(spot, wt)
 
 
 def wind_penalty(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
@@ -1553,7 +1678,10 @@ def wind_penalty_parts(speed, wind_dir, spot, gust=None, energy_swell_kj=None):
     glir straffen mot vinden utenfor (offshore_edge_deg, _offshore_edge_blend())."""
     if speed is None:
         return {"eff": None, "kind": wind_type(wind_dir, spot), "raw": 1.0, "damp": 1.0, "pen": 1.0}
-    kind = wind_type(wind_dir, spot) or "onshore"
+    share = _north_edge_share(wind_dir, spot, speed, gust)   # S97 b / S103 b / S106 b (bryteren NORTH_WIND_EDGE_ON)
+    if share is not None:
+        return _north_edge_parts(speed, wind_dir, spot, gust, energy_swell_kj, share)
+    kind = wind_type(wind_dir, spot, speed, gust) or "onshore"
     eff = speed if (kind == "offshore" and _offshore_calm(spot) is not None) else _wind_eff(speed, gust, spot)
     raw = _wind_raw_dir(eff, kind, spot, wind_dir, speed)
     damp = swell_damping(energy_swell_kj) if kind != "offshore" else 1.0
@@ -1864,7 +1992,7 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
             # vindstyrken, nevnes den ikke. is_blown_out() krever low_hs, og da er potensialet 0 og vinden har ingenting
             # å ta: i dag er det derfor styrken som avgjør, og wind_took_points står som sikring hvis den regelen endres.
             # Bare tekst, ingen poeng eller høyder.
-            strong_wind = blown_out_wind_strong(wind_speed, gust, wt, wind_calm_ms(spot, wt)) is True
+            strong_wind = blown_out_wind_strong(wind_speed, gust, wt, _calm_ms_hour(spot, wt, wind_dir, wind_speed, gust)) is True
             cause = "mye vindsjø og sterk vind" if (wind_took_points and wind_speed is not None) or strong_wind else "mye vindsjø"
             items.append(f"Surfehøyde: blåst ut, {cause}, ikke surfbart "
                          f"(BarentsWatch {_fmt_m(hour['bw_height'])} totalt ved punktet)")
@@ -1922,21 +2050,43 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         if calm_local is not None and wind_speed < calm_local:
             gusttxt += f" (vinden teller først fra {calm_local:.0f} m/s middelvind her)"
         damptxt = ""
-        if wpp["damp"] < 0.999:
+        ne = wpp.get("north_edge")   # S97 b (bryteren på): dempingen fra svellet i main sin del av straffen
+        if (ne["damp"] if ne is not None else wpp["damp"]) < 0.999:
             damptxt = ", dempet av " + ("svært kraftig" if (energy_swell_kj or 0) >= 10000 else "kraftig") + " svell"
         if fjord_wind_block:
             # bw_tillit (23.11.2026): vinden tar gap-grensa bort for en fjord-spot, og timen får 0 (se rate())
             damptxt += f", vinden teller først fra {blown_out_wind_ms(spot):.0f} m/s her"
         elif wp is not None and wpp["pen"] < wp - 1e-9:
             damptxt += ", lokal regel strengere"
-        off_calm = wind_calm_ms(spot, wt) if wt == "offshore" and calm_local is None else None
-        if off_calm is not None and _offshore_edge_blend(wind_speed, gust, wind_dir, spot, energy_swell_kj) is not None:
+        off_calm = _calm_ms_hour(spot, wt, wind_dir, wind_speed, gust) if wt == "offshore" and calm_local is None else None
+        if ne is not None:
+            # S97 b: teksten følger den blandede straffen, ikke ordet alene (fysikk-kontrolløren 15.12.2026, punkt 3b)
+            # S103 b: over max_mean_ms middelvind avtar regelen (h < 1), og teksten sier det
+            # S106 b: eller over max_gust_ms kast (h ganges med begge glidningene)
+            fade_txt = ""
+            if ne["h"] < 1.0:
+                by_mean = ne["max_mean_ms"] is not None and ne["h_mean"] < 1.0
+                by_gust = ne["max_gust_ms"] is not None and ne["h"] < ne["h_mean"] - 1e-12
+                if by_mean and by_gust:   # fysikk-kontrolløren 18.12.2026, punkt 6: begge grensene demper
+                    fade_txt = f", avtar over {ne['max_mean_ms']:.0f} m/s middelvind og {ne['max_gust_ms']:.0f} m/s i kastene"
+                elif by_mean:
+                    fade_txt = f", avtar over {ne['max_mean_ms']:.0f} m/s middelvind"
+                elif by_gust:
+                    fade_txt = f", avtar over {ne['max_gust_ms']:.0f} m/s i kastene"
+            if ne["in_main"]:
+                # 70-80°: main sin kantglidning, mildnet av regelen
+                gusttxt += (" (nær kanten av fralandssektoren, mildnet av lokal regel fra Lofoten Surfsenter: teller "
+                            f"{round(ne['shown'] * 100)} % som fralands{fade_txt})")
+            else:
+                gusttxt += (f" (lokal regel, Lofoten Surfsenter: vind fra N til ØNØ teller {round(ne['shown'] * 100)} % "
+                            f"som fralands{fade_txt})")
+        elif off_calm is not None and _offshore_edge_blend(wind_speed, gust, wind_dir, spot, energy_swell_kj) is not None:
             # fysikk-kontrolløren 08.12.2026: nær kanten av sektoren teller vinden delvis som vinden rett utenfor
             gusttxt += " (nær kanten av fralandssektoren, teller delvis som vinden utenfor)"
         elif off_calm is not None and wind_speed < off_calm:
             # 08.12.2026 (Unstad, offshore_calm_ms): fralandsvind tar ingenting under grensa
             gusttxt += f" (fralandsvind teller først fra {off_calm:.0f} m/s middelvind her)"
-        items.append(f"Vind {wind_ms_text(wind_speed, wind_calm_ms(spot, wt))} m/s {label}{gusttxt}{damptxt}: {_fmt_penalty(wp)}")
+        items.append(f"Vind {wind_ms_text(wind_speed, _calm_ms_hour(spot, wt, wind_dir, wind_speed, gust))} m/s {label}{gusttxt}{damptxt}: {_fmt_penalty(wp)}")
     if tide_level_line:
         # 22.11.2026: spoten har en myk regel på vannstanden (tide_level_penalty()) - da er «tåler alt» feil.
         # 24.11.2026 (fysikk-kontrolløren, vilkår 2): det samme for en spot med lokal regel på flo og fjære
@@ -2034,8 +2184,8 @@ def is_blown_out(hour, spot, source, bw_detail, low_hs):
     if bw is None or bw < BLOWN_OUT_MIN_BW_HEIGHT:
         return False
     share_low = bw_detail["swell_share"] < BLOWN_OUT_SHARE_MAX
-    wt = wind_type(hour.get("wind_dir"), spot)
     speed = hour.get("wind_speed")
+    wt = wind_type(hour.get("wind_dir"), spot, speed, hour.get("gust"))
     # 23.11.2026 (S27, se local_wind()): en spot med egen vindkurve er ikke blåst ut AV VINDEN under grensa
     # (blown_out_wind_ms()). Lav svellandel (share_low) gjelder som før: den er GFS sin deling av sjøen ute i
     # svell og vindsjø (swell_share()), ikke vinden på stranda (fysikk-kontrolløren 23.11.2026).
@@ -2700,7 +2850,7 @@ def rate(hour, spot, _long_sea=True):
             potential = 5
 
     wind_speed, wind_dir, gust = hour.get("wind_speed"), hour.get("wind_dir"), hour.get("gust")
-    wt = wind_type(wind_dir, spot)
+    wt = wind_type(wind_dir, spot, wind_speed, gust)
     # 15.10.2026 (Theodors regler 1-4): vindstraffen er en glatt kurve (float), dempet av
     # svellets energi, kastene teller høyst 2 m/s, og en strengere LOKAL vindregel
     # erstatter den generelle (max), legges ikke oppå. Alle fradrag summeres som
@@ -2812,7 +2962,7 @@ def rate(hour, spot, _long_sea=True):
         "zero_losses": zero_losses,
         "wind_type": wt,
         # spotens egen vindgrense (bare spots med egen vindkurve) - se wind_calm_ms(). Bare tekst og visning.
-        **({"wind_calm_ms": wind_calm_ms(spot, wt)} if wind_calm_ms(spot, wt) is not None else {}),
+        **({"wind_calm_ms": _calm_ms_hour(spot, wt, wind_dir, wind_speed, gust)} if _calm_ms_hour(spot, wt, wind_dir, wind_speed, gust) is not None else {}),
         "height": None if h is None else round(h, 2),
         "height_source": source,
         # Surfehøyde (der bølgene brekker) og settene - se breaking_height().
