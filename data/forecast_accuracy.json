@@ -1,688 +1,688 @@
 {
- "last_scored_until": "2026-12-18T05:00:00+00:00",
+ "last_scored_until": "2026-12-18T08:00:00+00:00",
  "scored_logs": [],
  "spots": {
   "grotfjord": {
    "1": {
-    "n": 5192,
-    "hits": 5171,
+    "n": 5216,
+    "hits": 5195,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5472,
+    "n": 5559,
+    "hits": 5500,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 5033,
+    "n": 5183,
+    "hits": 5059,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 4569,
+    "n": 4720,
+    "hits": 4593,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 4157,
+    "n": 4330,
+    "hits": 4184,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 3958,
+    "n": 4082,
+    "hits": 3983,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 3686,
+    "n": 3781,
+    "hits": 3713,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 510,
+    "n": 543,
+    "hits": 519,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 500,
+    "n": 527,
+    "hits": 510,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 442,
+    "n": 487,
+    "hits": 452,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 432,
-    "hits": 390,
+    "n": 443,
+    "hits": 401,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 352,
+    "n": 409,
+    "hits": 360,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 373,
-    "hits": 326,
+    "n": 381,
+    "hits": 334,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 352,
-    "hits": 310,
+    "n": 361,
+    "hits": 319,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 324,
-    "hits": 296,
+    "n": 333,
+    "hits": 305,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 112,
-    "hits": 107,
+    "n": 114,
+    "hits": 109,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "tromvik": {
    "1": {
-    "n": 5192,
-    "hits": 5184,
+    "n": 5216,
+    "hits": 5208,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5517,
+    "n": 5559,
+    "hits": 5545,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 5058,
+    "n": 5183,
+    "hits": 5084,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 4577,
+    "n": 4720,
+    "hits": 4601,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 4199,
+    "n": 4330,
+    "hits": 4223,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 3956,
+    "n": 4082,
+    "hits": 3981,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 3712,
+    "n": 3781,
+    "hits": 3739,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 512,
+    "n": 543,
+    "hits": 521,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 479,
+    "n": 527,
+    "hits": 489,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 465,
+    "n": 487,
+    "hits": 475,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 432,
-    "hits": 418,
+    "n": 443,
+    "hits": 429,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 384,
+    "n": 409,
+    "hits": 392,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 373,
-    "hits": 344,
+    "n": 381,
+    "hits": 352,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 352,
-    "hits": 329,
+    "n": 361,
+    "hits": 336,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 324,
-    "hits": 293,
+    "n": 333,
+    "hits": 302,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 112,
-    "hits": 104,
+    "n": 114,
+    "hits": 106,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "ersfjordstranda": {
    "1": {
-    "n": 5192,
-    "hits": 5186,
+    "n": 5216,
+    "hits": 5210,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5506,
+    "n": 5559,
+    "hits": 5534,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 5087,
+    "n": 5183,
+    "hits": 5113,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 4552,
+    "n": 4720,
+    "hits": 4576,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 4113,
+    "n": 4330,
+    "hits": 4140,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 3942,
+    "n": 4082,
+    "hits": 3967,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 3670,
+    "n": 3781,
+    "hits": 3697,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 512,
+    "n": 543,
+    "hits": 521,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 504,
+    "n": 527,
+    "hits": 514,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 458,
+    "n": 487,
+    "hits": 468,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 432,
-    "hits": 411,
+    "n": 443,
+    "hits": 422,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 365,
+    "n": 409,
+    "hits": 373,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 373,
-    "hits": 338,
+    "n": 381,
+    "hits": 346,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 352,
-    "hits": 329,
+    "n": 361,
+    "hits": 338,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 324,
-    "hits": 317,
+    "n": 333,
+    "hits": 326,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 112,
-    "hits": 110,
+    "n": 114,
+    "hits": 112,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "russelv": {
    "1": {
-    "n": 5192,
-    "hits": 5192,
+    "n": 5216,
+    "hits": 5216,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5530,
+    "n": 5559,
+    "hits": 5558,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 5144,
+    "n": 5183,
+    "hits": 5170,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 4633,
+    "n": 4720,
+    "hits": 4657,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 4299,
+    "n": 4330,
+    "hits": 4326,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 4047,
+    "n": 4082,
+    "hits": 4072,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 3749,
+    "n": 3781,
+    "hits": 3776,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 533,
+    "n": 543,
+    "hits": 542,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 517,
+    "n": 527,
+    "hits": 527,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 475,
+    "n": 487,
+    "hits": 485,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 432,
-    "hits": 429,
+    "n": 443,
+    "hits": 440,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 395,
+    "n": 409,
+    "hits": 403,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 373,
-    "hits": 372,
+    "n": 381,
+    "hits": 380,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 352,
-    "hits": 344,
+    "n": 361,
+    "hits": 353,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 324,
-    "hits": 319,
+    "n": 333,
+    "hits": 327,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 112,
-    "hits": 107,
+    "n": 114,
+    "hits": 109,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "lenangsoyra": {
    "1": {
-    "n": 5192,
-    "hits": 5189,
+    "n": 5216,
+    "hits": 5213,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5524,
+    "n": 5559,
+    "hits": 5552,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 5143,
+    "n": 5183,
+    "hits": 5169,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 4675,
+    "n": 4720,
+    "hits": 4699,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 4292,
+    "n": 4330,
+    "hits": 4319,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 4042,
+    "n": 4082,
+    "hits": 4067,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 3750,
+    "n": 3781,
+    "hits": 3777,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 532,
+    "n": 543,
+    "hits": 541,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 517,
+    "n": 527,
+    "hits": 527,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 475,
+    "n": 487,
+    "hits": 485,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 432,
-    "hits": 425,
+    "n": 443,
+    "hits": 436,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 391,
+    "n": 409,
+    "hits": 399,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 373,
-    "hits": 363,
+    "n": 381,
+    "hits": 371,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 352,
-    "hits": 328,
+    "n": 361,
+    "hits": 337,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 324,
-    "hits": 313,
+    "n": 333,
+    "hits": 321,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 112,
-    "hits": 108,
+    "n": 114,
+    "hits": 110,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "steinkrossa": {
    "1": {
-    "n": 5192,
-    "hits": 5145,
+    "n": 5216,
+    "hits": 5169,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5460,
+    "n": 5559,
+    "hits": 5488,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 5032,
+    "n": 5183,
+    "hits": 5058,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 4614,
+    "n": 4720,
+    "hits": 4638,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 4188,
+    "n": 4330,
+    "hits": 4215,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 3925,
+    "n": 4082,
+    "hits": 3950,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 3643,
+    "n": 3781,
+    "hits": 3670,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 518,
+    "n": 543,
+    "hits": 527,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 481,
+    "n": 527,
+    "hits": 491,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 451,
+    "n": 487,
+    "hits": 460,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 432,
-    "hits": 418,
+    "n": 443,
+    "hits": 426,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 377,
+    "n": 409,
+    "hits": 383,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 373,
-    "hits": 334,
+    "n": 381,
+    "hits": 342,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 352,
-    "hits": 326,
+    "n": 361,
+    "hits": 333,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 324,
-    "hits": 307,
+    "n": 333,
+    "hits": 316,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 112,
-    "hits": 109,
+    "n": 114,
+    "hits": 111,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "unstad": {
    "1": {
-    "n": 5192,
-    "hits": 4881,
+    "n": 5216,
+    "hits": 4896,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5000,
+    "n": 5559,
+    "hits": 5005,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 4342,
+    "n": 5183,
+    "hits": 4356,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 3772,
+    "n": 4720,
+    "hits": 3796,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 3251,
+    "n": 4330,
+    "hits": 3270,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 2976,
+    "n": 4082,
+    "hits": 2995,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 2541,
+    "n": 3781,
+    "hits": 2562,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 366,
+    "n": 543,
+    "hits": 372,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 255,
+    "n": 527,
+    "hits": 263,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 251,
+    "n": 487,
+    "hits": 261,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 429,
-    "hits": 246,
+    "n": 440,
+    "hits": 257,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 397,
-    "hits": 228,
+    "n": 405,
+    "hits": 231,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 369,
-    "hits": 220,
+    "n": 377,
+    "hits": 227,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 348,
-    "hits": 183,
+    "n": 357,
+    "hits": 192,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 320,
-    "hits": 155,
+    "n": 329,
+    "hits": 161,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 108,
+    "n": 110,
     "hits": 65,
     "n_logs": 0,
     "hits_logs": 0
@@ -690,685 +690,685 @@
   },
   "farstadsanden": {
    "1": {
-    "n": 5192,
-    "hits": 5132,
+    "n": 5216,
+    "hits": 5156,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 5531,
-    "hits": 5391,
+    "n": 5559,
+    "hits": 5419,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 5157,
-    "hits": 4949,
+    "n": 5183,
+    "hits": 4975,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 4696,
-    "hits": 4367,
+    "n": 4720,
+    "hits": 4391,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 4303,
-    "hits": 4030,
+    "n": 4330,
+    "hits": 4057,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 4057,
-    "hits": 3724,
+    "n": 4082,
+    "hits": 3749,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3754,
-    "hits": 3526,
+    "n": 3781,
+    "hits": 3553,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 534,
-    "hits": 485,
+    "n": 543,
+    "hits": 494,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 517,
-    "hits": 465,
+    "n": 527,
+    "hits": 473,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 477,
-    "hits": 426,
+    "n": 487,
+    "hits": 434,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 436,
-    "hits": 382,
+    "n": 447,
+    "hits": 393,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 405,
-    "hits": 363,
+    "n": 413,
+    "hits": 371,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 377,
-    "hits": 335,
+    "n": 385,
+    "hits": 343,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 356,
-    "hits": 316,
+    "n": 365,
+    "hits": 325,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 328,
-    "hits": 308,
+    "n": 337,
+    "hits": 315,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 112,
-    "hits": 106,
+    "n": 114,
+    "hits": 108,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "bleik": {
    "1": {
-    "n": 3722,
-    "hits": 3651,
+    "n": 3746,
+    "hits": 3675,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3814,
+    "n": 4050,
+    "hits": 3842,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3578,
+    "n": 3876,
+    "hits": 3601,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 3379,
+    "n": 3609,
+    "hits": 3393,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 3187,
+    "n": 3403,
+    "hits": 3205,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 3077,
+    "n": 3354,
+    "hits": 3101,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2716,
+    "n": 3246,
+    "hits": 2735,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 424,
+    "n": 512,
+    "hits": 429,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 416,
+    "n": 511,
+    "hits": 422,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 353,
+    "n": 476,
+    "hits": 361,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 365,
+    "n": 444,
+    "hits": 370,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 347,
+    "n": 409,
+    "hits": 355,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 328,
+    "n": 383,
+    "hits": 336,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 305,
+    "n": 363,
+    "hits": 312,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 266,
+    "n": 334,
+    "hits": 275,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 92,
+    "n": 111,
+    "hits": 94,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "bunes": {
    "1": {
-    "n": 3722,
-    "hits": 3653,
+    "n": 3746,
+    "hits": 3677,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3935,
+    "n": 4050,
+    "hits": 3963,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3676,
+    "n": 3876,
+    "hits": 3702,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 3419,
+    "n": 3609,
+    "hits": 3443,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 3191,
+    "n": 3403,
+    "hits": 3218,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 3138,
+    "n": 3354,
+    "hits": 3163,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 3041,
+    "n": 3246,
+    "hits": 3068,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 471,
+    "n": 512,
+    "hits": 480,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 468,
+    "n": 511,
+    "hits": 478,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 413,
+    "n": 476,
+    "hits": 423,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 406,
+    "n": 444,
+    "hits": 417,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 368,
+    "n": 409,
+    "hits": 374,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 341,
+    "n": 383,
+    "hits": 349,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 324,
+    "n": 363,
+    "hits": 333,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 298,
+    "n": 334,
+    "hits": 306,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 89,
+    "n": 111,
+    "hits": 91,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "ducks": {
    "1": {
-    "n": 3722,
-    "hits": 3634,
+    "n": 3746,
+    "hits": 3658,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3909,
+    "n": 4050,
+    "hits": 3937,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3395,
+    "n": 3876,
+    "hits": 3421,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 3087,
+    "n": 3609,
+    "hits": 3094,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2849,
+    "n": 3403,
+    "hits": 2864,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2701,
+    "n": 3354,
+    "hits": 2711,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2709,
+    "n": 3246,
+    "hits": 2719,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 393,
+    "n": 512,
+    "hits": 399,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 379,
+    "n": 511,
+    "hits": 385,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 336,
+    "n": 476,
+    "hits": 342,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 350,
+    "n": 444,
+    "hits": 359,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 336,
+    "n": 409,
+    "hits": 341,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 327,
+    "n": 383,
+    "hits": 331,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 294,
+    "n": 363,
+    "hits": 301,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 240,
+    "n": 334,
+    "hits": 246,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 85,
+    "n": 111,
+    "hits": 87,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "eggum": {
    "1": {
-    "n": 3722,
-    "hits": 3648,
+    "n": 3746,
+    "hits": 3669,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3809,
+    "n": 4050,
+    "hits": 3832,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3531,
+    "n": 3876,
+    "hits": 3555,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 3188,
+    "n": 3609,
+    "hits": 3212,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2969,
+    "n": 3403,
+    "hits": 2996,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2999,
+    "n": 3354,
+    "hits": 3024,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2783,
+    "n": 3246,
+    "hits": 2810,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 431,
+    "n": 512,
+    "hits": 440,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 354,
+    "n": 511,
+    "hits": 364,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 306,
+    "n": 476,
+    "hits": 316,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 337,
+    "n": 444,
+    "hits": 348,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 302,
+    "n": 409,
+    "hits": 310,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 302,
+    "n": 383,
+    "hits": 310,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 284,
+    "n": 363,
+    "hits": 293,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 255,
+    "n": 334,
+    "hits": 264,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 81,
+    "n": 111,
+    "hits": 83,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "haukland": {
    "1": {
-    "n": 3722,
-    "hits": 3524,
+    "n": 3746,
+    "hits": 3545,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3723,
+    "n": 4050,
+    "hits": 3741,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3203,
+    "n": 3876,
+    "hits": 3221,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 2794,
+    "n": 3609,
+    "hits": 2810,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2548,
+    "n": 3403,
+    "hits": 2566,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2478,
+    "n": 3354,
+    "hits": 2492,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2384,
+    "n": 3246,
+    "hits": 2408,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 347,
+    "n": 512,
+    "hits": 354,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 349,
+    "n": 511,
+    "hits": 355,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 289,
+    "n": 476,
+    "hits": 299,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 307,
+    "n": 444,
+    "hits": 318,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 270,
+    "n": 409,
+    "hits": 276,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 250,
+    "n": 383,
+    "hits": 257,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 229,
+    "n": 363,
+    "hits": 236,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 216,
+    "n": 334,
+    "hits": 225,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 84,
+    "n": 111,
+    "hits": 86,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "horseid": {
    "1": {
-    "n": 3722,
-    "hits": 3559,
+    "n": 3746,
+    "hits": 3566,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3782,
+    "n": 4050,
+    "hits": 3784,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3134,
+    "n": 3876,
+    "hits": 3137,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
+    "n": 3609,
     "hits": 2682,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
+    "n": 3403,
     "hits": 2465,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
+    "n": 3354,
     "hits": 2430,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
+    "n": 3246,
     "hits": 2409,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
+    "n": 512,
     "hits": 364,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
+    "n": 511,
     "hits": 371,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
+    "n": 476,
     "hits": 349,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
+    "n": 444,
     "hits": 342,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
+    "n": 409,
     "hits": 287,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
+    "n": 383,
     "hits": 250,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
+    "n": 363,
     "hits": 241,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 244,
+    "n": 334,
+    "hits": 245,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
+    "n": 111,
     "hits": 80,
     "n_logs": 0,
     "hits_logs": 0
@@ -1376,293 +1376,293 @@
   },
   "hoyvika": {
    "1": {
-    "n": 3722,
-    "hits": 3672,
+    "n": 3746,
+    "hits": 3696,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3904,
+    "n": 4050,
+    "hits": 3932,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3715,
+    "n": 3876,
+    "hits": 3740,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 3307,
+    "n": 3609,
+    "hits": 3323,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2953,
+    "n": 3403,
+    "hits": 2969,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2805,
+    "n": 3354,
+    "hits": 2824,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2581,
+    "n": 3246,
+    "hits": 2596,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 409,
+    "n": 512,
+    "hits": 413,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 392,
+    "n": 511,
+    "hits": 399,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 289,
+    "n": 476,
+    "hits": 297,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 351,
+    "n": 444,
+    "hits": 352,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 327,
+    "n": 409,
+    "hits": 335,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 306,
+    "n": 383,
+    "hits": 312,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 276,
+    "n": 363,
+    "hits": 283,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 243,
+    "n": 334,
+    "hits": 252,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 77,
+    "n": 111,
+    "hits": 79,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "kvalnes": {
    "1": {
-    "n": 3722,
-    "hits": 3697,
+    "n": 3746,
+    "hits": 3721,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3934,
+    "n": 4050,
+    "hits": 3962,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3654,
+    "n": 3876,
+    "hits": 3680,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 3277,
+    "n": 3609,
+    "hits": 3301,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 3119,
+    "n": 3403,
+    "hits": 3144,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 3103,
+    "n": 3354,
+    "hits": 3128,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2895,
+    "n": 3246,
+    "hits": 2922,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 448,
+    "n": 512,
+    "hits": 456,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 444,
+    "n": 511,
+    "hits": 450,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 416,
+    "n": 476,
+    "hits": 425,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 387,
+    "n": 444,
+    "hits": 398,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 354,
+    "n": 409,
+    "hits": 357,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 342,
+    "n": 383,
+    "hits": 350,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 297,
+    "n": 363,
+    "hits": 306,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 266,
+    "n": 334,
+    "hits": 275,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 108,
+    "n": 111,
+    "hits": 110,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "kvalvika": {
    "1": {
-    "n": 3722,
-    "hits": 3656,
+    "n": 3746,
+    "hits": 3673,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3875,
+    "n": 4050,
+    "hits": 3893,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3197,
+    "n": 3876,
+    "hits": 3210,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 2698,
+    "n": 3609,
+    "hits": 2706,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2558,
+    "n": 3403,
+    "hits": 2567,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2544,
+    "n": 3354,
+    "hits": 2552,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2487,
+    "n": 3246,
+    "hits": 2498,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
+    "n": 512,
     "hits": 392,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 399,
+    "n": 511,
+    "hits": 401,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 365,
+    "n": 476,
+    "hits": 367,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
+    "n": 444,
     "hits": 353,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 327,
+    "n": 409,
+    "hits": 329,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
+    "n": 383,
     "hits": 312,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 268,
+    "n": 363,
+    "hits": 273,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
+    "n": 334,
     "hits": 240,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
+    "n": 111,
     "hits": 80,
     "n_logs": 0,
     "hits_logs": 0
@@ -1670,391 +1670,391 @@
   },
   "skagsanden": {
    "1": {
-    "n": 3722,
-    "hits": 3582,
+    "n": 3746,
+    "hits": 3593,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3783,
+    "n": 4050,
+    "hits": 3789,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 2956,
+    "n": 3876,
+    "hits": 2961,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
+    "n": 3609,
     "hits": 2494,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2367,
+    "n": 3403,
+    "hits": 2370,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2316,
+    "n": 3354,
+    "hits": 2319,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2161,
+    "n": 3246,
+    "hits": 2162,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 356,
+    "n": 512,
+    "hits": 357,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 358,
+    "n": 511,
+    "hits": 360,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 347,
+    "n": 476,
+    "hits": 349,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
+    "n": 444,
     "hits": 328,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
+    "n": 409,
     "hits": 280,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
+    "n": 383,
     "hits": 258,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 211,
+    "n": 363,
+    "hits": 214,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 215,
+    "n": 334,
+    "hits": 216,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 84,
+    "n": 111,
+    "hits": 86,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "stave": {
    "1": {
-    "n": 3722,
-    "hits": 3686,
+    "n": 3746,
+    "hits": 3710,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3945,
+    "n": 4050,
+    "hits": 3973,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3758,
+    "n": 3876,
+    "hits": 3784,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 3428,
+    "n": 3609,
+    "hits": 3448,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 3126,
+    "n": 3403,
+    "hits": 3144,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 3006,
+    "n": 3354,
+    "hits": 3029,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2716,
+    "n": 3246,
+    "hits": 2731,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 411,
+    "n": 512,
+    "hits": 416,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 397,
+    "n": 511,
+    "hits": 404,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 297,
+    "n": 476,
+    "hits": 305,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 345,
+    "n": 444,
+    "hits": 346,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 328,
+    "n": 409,
+    "hits": 336,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 313,
+    "n": 383,
+    "hits": 319,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 270,
+    "n": 363,
+    "hits": 277,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 242,
+    "n": 334,
+    "hits": 251,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 81,
+    "n": 111,
+    "hits": 83,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "the-frog": {
    "1": {
-    "n": 3722,
-    "hits": 3621,
+    "n": 3746,
+    "hits": 3644,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3827,
+    "n": 4050,
+    "hits": 3855,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3432,
+    "n": 3876,
+    "hits": 3452,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 2982,
+    "n": 3609,
+    "hits": 2984,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2771,
+    "n": 3403,
+    "hits": 2781,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2770,
+    "n": 3354,
+    "hits": 2771,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2477,
+    "n": 3246,
+    "hits": 2479,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 386,
+    "n": 512,
+    "hits": 388,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 328,
+    "n": 511,
+    "hits": 332,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 243,
+    "n": 476,
+    "hits": 244,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
+    "n": 444,
     "hits": 283,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 254,
+    "n": 409,
+    "hits": 261,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 248,
+    "n": 383,
+    "hits": 252,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 220,
+    "n": 363,
+    "hits": 225,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 207,
+    "n": 334,
+    "hits": 215,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 69,
+    "n": 111,
+    "hits": 71,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "utakleiv": {
    "1": {
-    "n": 3722,
-    "hits": 3624,
+    "n": 3746,
+    "hits": 3640,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3829,
+    "n": 4050,
+    "hits": 3836,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3456,
+    "n": 3876,
+    "hits": 3469,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
-    "hits": 2964,
+    "n": 3609,
+    "hits": 2980,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2642,
+    "n": 3403,
+    "hits": 2659,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2635,
+    "n": 3354,
+    "hits": 2654,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2486,
+    "n": 3246,
+    "hits": 2492,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 403,
+    "n": 512,
+    "hits": 407,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 317,
+    "n": 511,
+    "hits": 325,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 268,
+    "n": 476,
+    "hits": 274,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 288,
+    "n": 444,
+    "hits": 297,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 256,
+    "n": 409,
+    "hits": 259,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 267,
+    "n": 383,
+    "hits": 271,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 233,
+    "n": 363,
+    "hits": 238,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
+    "n": 334,
     "hits": 204,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
+    "n": 111,
     "hits": 67,
     "n_logs": 0,
     "hits_logs": 0
@@ -2062,688 +2062,688 @@
   },
   "vikten": {
    "1": {
-    "n": 3722,
-    "hits": 3628,
+    "n": 3746,
+    "hits": 3646,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 4022,
-    "hits": 3868,
+    "n": 4050,
+    "hits": 3894,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3850,
-    "hits": 3432,
+    "n": 3876,
+    "hits": 3441,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3585,
+    "n": 3609,
     "hits": 2995,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3376,
-    "hits": 2798,
+    "n": 3403,
+    "hits": 2806,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3329,
-    "hits": 2682,
+    "n": 3354,
+    "hits": 2696,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3219,
-    "hits": 2497,
+    "n": 3246,
+    "hits": 2516,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 503,
-    "hits": 407,
+    "n": 512,
+    "hits": 413,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 501,
-    "hits": 382,
+    "n": 511,
+    "hits": 388,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 466,
-    "hits": 319,
+    "n": 476,
+    "hits": 327,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 433,
-    "hits": 338,
+    "n": 444,
+    "hits": 340,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 401,
-    "hits": 328,
+    "n": 409,
+    "hits": 330,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 375,
-    "hits": 306,
+    "n": 383,
+    "hits": 308,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 354,
-    "hits": 269,
+    "n": 363,
+    "hits": 275,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 325,
-    "hits": 230,
+    "n": 334,
+    "hits": 231,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 109,
-    "hits": 79,
+    "n": 111,
+    "hits": 81,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "bovaer": {
    "1": {
-    "n": 3604,
-    "hits": 3520,
+    "n": 3628,
+    "hits": 3544,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 3877,
-    "hits": 3541,
+    "n": 3905,
+    "hits": 3569,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3688,
-    "hits": 2906,
+    "n": 3714,
+    "hits": 2932,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3411,
-    "hits": 2499,
+    "n": 3435,
+    "hits": 2523,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3202,
-    "hits": 2167,
+    "n": 3229,
+    "hits": 2194,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3152,
-    "hits": 2122,
+    "n": 3177,
+    "hits": 2147,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3048,
-    "hits": 2238,
+    "n": 3075,
+    "hits": 2265,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 484,
-    "hits": 363,
+    "n": 493,
+    "hits": 372,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 475,
-    "hits": 349,
+    "n": 485,
+    "hits": 357,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 435,
-    "hits": 270,
+    "n": 445,
+    "hits": 279,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 394,
-    "hits": 263,
+    "n": 405,
+    "hits": 273,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 360,
-    "hits": 250,
-    "n_logs": 0,
-    "hits_logs": 0
-   },
-   "13": {
-    "n": 334,
+    "n": 368,
     "hits": 253,
     "n_logs": 0,
     "hits_logs": 0
    },
+   "13": {
+    "n": 342,
+    "hits": 258,
+    "n_logs": 0,
+    "hits_logs": 0
+   },
    "14": {
-    "n": 312,
-    "hits": 233,
+    "n": 321,
+    "hits": 242,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 289,
-    "hits": 179,
+    "n": 298,
+    "hits": 187,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 99,
-    "hits": 70,
+    "n": 101,
+    "hits": 72,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "berlevag-sandfjorden": {
    "1": {
-    "n": 3604,
-    "hits": 3604,
+    "n": 3628,
+    "hits": 3628,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 3877,
-    "hits": 3875,
+    "n": 3905,
+    "hits": 3903,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3688,
-    "hits": 3650,
+    "n": 3714,
+    "hits": 3676,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3411,
-    "hits": 3378,
+    "n": 3435,
+    "hits": 3402,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3202,
-    "hits": 3136,
+    "n": 3229,
+    "hits": 3163,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3152,
-    "hits": 3058,
+    "n": 3177,
+    "hits": 3083,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3048,
-    "hits": 2999,
+    "n": 3075,
+    "hits": 3026,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 484,
-    "hits": 473,
+    "n": 493,
+    "hits": 482,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 475,
-    "hits": 465,
+    "n": 485,
+    "hits": 473,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 435,
-    "hits": 427,
+    "n": 445,
+    "hits": 436,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 390,
-    "hits": 378,
+    "n": 401,
+    "hits": 389,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 356,
-    "hits": 343,
+    "n": 364,
+    "hits": 351,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 330,
-    "hits": 310,
+    "n": 338,
+    "hits": 318,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 308,
-    "hits": 295,
+    "n": 317,
+    "hits": 302,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 285,
-    "hits": 273,
+    "n": 294,
+    "hits": 282,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 98,
-    "hits": 97,
+    "n": 100,
+    "hits": 99,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "persfjord": {
    "1": {
-    "n": 3604,
-    "hits": 3603,
+    "n": 3628,
+    "hits": 3627,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 3877,
-    "hits": 3867,
+    "n": 3905,
+    "hits": 3895,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3688,
-    "hits": 3645,
+    "n": 3714,
+    "hits": 3671,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3411,
-    "hits": 3370,
+    "n": 3435,
+    "hits": 3394,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3202,
-    "hits": 3171,
+    "n": 3229,
+    "hits": 3198,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3152,
-    "hits": 3121,
+    "n": 3177,
+    "hits": 3146,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3048,
-    "hits": 3027,
+    "n": 3075,
+    "hits": 3054,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 484,
-    "hits": 479,
+    "n": 493,
+    "hits": 488,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 475,
-    "hits": 465,
+    "n": 485,
+    "hits": 475,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 435,
-    "hits": 421,
+    "n": 445,
+    "hits": 431,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 394,
-    "hits": 390,
+    "n": 405,
+    "hits": 401,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 360,
-    "hits": 348,
+    "n": 368,
+    "hits": 355,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 334,
-    "hits": 328,
+    "n": 342,
+    "hits": 336,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 312,
-    "hits": 300,
+    "n": 321,
+    "hits": 309,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 289,
-    "hits": 273,
+    "n": 298,
+    "hits": 282,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 99,
-    "hits": 87,
+    "n": 101,
+    "hits": 89,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "seines": {
    "1": {
-    "n": 3604,
-    "hits": 3473,
+    "n": 3628,
+    "hits": 3497,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 3877,
-    "hits": 3669,
+    "n": 3905,
+    "hits": 3697,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3688,
-    "hits": 3235,
+    "n": 3714,
+    "hits": 3250,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3411,
-    "hits": 2920,
+    "n": 3435,
+    "hits": 2944,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3202,
-    "hits": 2752,
+    "n": 3229,
+    "hits": 2779,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3152,
-    "hits": 2527,
+    "n": 3177,
+    "hits": 2552,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3048,
-    "hits": 2300,
+    "n": 3075,
+    "hits": 2327,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 484,
-    "hits": 337,
+    "n": 493,
+    "hits": 346,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 475,
-    "hits": 323,
+    "n": 485,
+    "hits": 331,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 435,
-    "hits": 199,
+    "n": 445,
+    "hits": 202,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 394,
+    "n": 405,
     "hits": 229,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 360,
-    "hits": 225,
+    "n": 368,
+    "hits": 230,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 334,
-    "hits": 204,
+    "n": 342,
+    "hits": 210,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 312,
-    "hits": 201,
+    "n": 321,
+    "hits": 206,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 289,
-    "hits": 183,
+    "n": 298,
+    "hits": 184,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 99,
-    "hits": 63,
+    "n": 101,
+    "hits": 65,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "breivikeidet": {
    "1": {
-    "n": 3597,
-    "hits": 3551,
+    "n": 3621,
+    "hits": 3575,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 3868,
-    "hits": 3778,
+    "n": 3896,
+    "hits": 3806,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 3678,
-    "hits": 3621,
+    "n": 3704,
+    "hits": 3647,
     "n_logs": 0,
     "hits_logs": 0
    },
    "4": {
-    "n": 3399,
-    "hits": 3376,
+    "n": 3423,
+    "hits": 3400,
     "n_logs": 0,
     "hits_logs": 0
    },
    "5": {
-    "n": 3193,
-    "hits": 3145,
+    "n": 3220,
+    "hits": 3172,
     "n_logs": 0,
     "hits_logs": 0
    },
    "6": {
-    "n": 3143,
-    "hits": 3107,
+    "n": 3168,
+    "hits": 3132,
     "n_logs": 0,
     "hits_logs": 0
    },
    "7": {
-    "n": 3040,
-    "hits": 2999,
+    "n": 3067,
+    "hits": 3026,
     "n_logs": 0,
     "hits_logs": 0
    },
    "8": {
-    "n": 482,
-    "hits": 478,
+    "n": 491,
+    "hits": 487,
     "n_logs": 0,
     "hits_logs": 0
    },
    "9": {
-    "n": 471,
-    "hits": 468,
+    "n": 481,
+    "hits": 478,
     "n_logs": 0,
     "hits_logs": 0
    },
    "10": {
-    "n": 433,
-    "hits": 427,
+    "n": 443,
+    "hits": 437,
     "n_logs": 0,
     "hits_logs": 0
    },
    "11": {
-    "n": 390,
-    "hits": 387,
+    "n": 401,
+    "hits": 398,
     "n_logs": 0,
     "hits_logs": 0
    },
    "12": {
-    "n": 358,
-    "hits": 345,
+    "n": 366,
+    "hits": 353,
     "n_logs": 0,
     "hits_logs": 0
    },
    "13": {
-    "n": 333,
-    "hits": 333,
+    "n": 341,
+    "hits": 341,
     "n_logs": 0,
     "hits_logs": 0
    },
    "15": {
-    "n": 288,
-    "hits": 277,
+    "n": 297,
+    "hits": 285,
     "n_logs": 0,
     "hits_logs": 0
    },
    "14": {
-    "n": 311,
-    "hits": 291,
+    "n": 320,
+    "hits": 300,
     "n_logs": 0,
     "hits_logs": 0
    },
    "16": {
-    "n": 99,
-    "hits": 94,
+    "n": 101,
+    "hits": 96,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "bore": {
    "1": {
-    "n": 449,
-    "hits": 429,
+    "n": 473,
+    "hits": 453,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 307,
-    "hits": 269,
+    "n": 335,
+    "hits": 297,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 84,
-    "hits": 77,
+    "n": 110,
+    "hits": 103,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "hellesto": {
    "1": {
-    "n": 449,
-    "hits": 377,
+    "n": 473,
+    "hits": 401,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 307,
-    "hits": 263,
+    "n": 335,
+    "hits": 291,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 84,
-    "hits": 74,
+    "n": 110,
+    "hits": 96,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "sele": {
    "1": {
-    "n": 449,
-    "hits": 407,
+    "n": 473,
+    "hits": 431,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 307,
-    "hits": 275,
+    "n": 335,
+    "hits": 303,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 84,
-    "hits": 84,
+    "n": 110,
+    "hits": 110,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "brusand": {
    "1": {
-    "n": 449,
-    "hits": 430,
+    "n": 473,
+    "hits": 454,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 307,
-    "hits": 296,
+    "n": 335,
+    "hits": 324,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 84,
-    "hits": 84,
+    "n": 110,
+    "hits": 110,
     "n_logs": 0,
     "hits_logs": 0
    }
   },
   "solastranden": {
    "1": {
-    "n": 449,
-    "hits": 448,
+    "n": 473,
+    "hits": 472,
     "n_logs": 0,
     "hits_logs": 0
    },
    "2": {
-    "n": 307,
-    "hits": 307,
+    "n": 335,
+    "hits": 335,
     "n_logs": 0,
     "hits_logs": 0
    },
    "3": {
-    "n": 84,
-    "hits": 84,
+    "n": 110,
+    "hits": 109,
     "n_logs": 0,
     "hits_logs": 0
    }
