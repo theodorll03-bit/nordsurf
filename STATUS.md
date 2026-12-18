@@ -1,5 +1,26 @@
 # Nordsurf: status
 
+## Unstad nordkant: også en grense på kastene, 18.12.2026 (S106 b)
+Samme gren og PR (81). docs/ er ikke rørt.
+- **Hva (svar 18.12 kl. 08.30, S106 b):** kanten glir nå også ut med KASTENE: full virkning til og med 18 m/s kast, lineært ned til ingen ved 20 m/s (`max_gust_ms` 18, `gust_fade_ms` 2 i `north_wind_edge`). Den ganges med glidningen på middelvinden (10–12 m/s), så begge grensene gjelder. Mangler kastene, gjelder regelen ikke (som på main). De regnes aldri som 0.
+- **Hvorfor:** kilden har bare sett kast på 11–13 m/s fra den kanten. Uten grensen kunne 10 m/s med kast 25 fra 65° gå 2 stjerner opp (fysikk-kontrolløren 16.12, runde 3).
+- **Kode:** `rating._north_edge_speed_factor()` ganger `_edge_fade()` for middelvind og kast. `wind_type()`, `_north_edge_share()` og `_calm_ms_hour()` tar kastene med, og alle kall som rater en time sender dem (`rate()`, `bw_swell_dominates()`, `gap_blocked_by_wind()`, `is_blown_out()`, `_offshore_edge_blend()`, `wind_penalty_parts()`, `treffrapport.regel_felt()`). Teksten sier «avtar over 18 m/s i kastene» når det er kastene som demper.
+- **Test:** 55.11 (full til 18, halv ved 19, ingen fra 20, sammenhengende ved 18 og 20, ukjente kast gir main, kontrollørens regnede timer gir main). 55.3–55.6 er tilpasset: uten kast eller med kast fra 20 m/s er alt main.
+
+**Før og etter** (før = `b57aaed`, etter = treet, begge med bryteren på; `tools/unstad_nordvind/kast.py`, utdata i `privat/kontor/observasjoner/unstad-nordvind-data/ut-kast-2026-12-18.md`):
+
+| Hva | Timer | Endrede stjerner |
+|---|---|---|
+| Andre spots, hele svaret | 58 176 spot-timer i 31 kjøringer (arkivet og varselet 18.12 kl. 05Z) | 0 forskjeller |
+| Arkivet og varselet, Unstad | 2 232 (170 med vind fra 0–80°) | 0. 54 timer har noe annet i svaret, mest fordi kastene mangler i de timene (da gjelder regelen ikke). 25 av dem får «sidevind» for «fralands» i 54–69° |
+| Varselet 18.12 kl. 05Z, neste 48 t | ingen endret | 0 |
+
+Regnet med fasittimen 12.12 kl. 08Z (kjøringen kl. 02Z) og bare vinden byttet: 65° 10/25 går fra 3 (før) til 1 (main), 69° 9,5/22 og 66° 10/20 fra 3 til 2 (main), mens 60° 10/14 og 9/18 står på 4.
+
+**Fysikk-kontrolløren (18.12): godkjent med merknader.** Formelen, kallene og ukjente kast (main, aldri 0) er i orden, og ingen fast observasjon er berørt. Teksten nevner nå begge grensene når begge demper («avtar over 10 m/s middelvind og 18 m/s i kastene»). **Skjøten (viktigste merknad):** met.no sin 6-timersdel har ikke kast, så kastene mangler langt fram. Da gjelder ikke kanten der, og samme N-vind kan vise «fralands» dag 2 og «sidevind» dag 3. I varselet 18.12 kl. 05Z mangler kastene for Unstad i 128 av 203 timer, alle etter 48 t (fra 20.12 kl. 13Z). 14 av dem har vind fra 0–80° (6 i skumring, 22.12 kl. 08–13Z, 3,7–3,9 m/s), og ingen av dem får andre stjerner. Dette følger svaret («mangler kastene, gjelder regelen ikke»). Å hente kast fra en annen modell for de timene krever Theodors ja og er lagt fram som S109.
+
+Kjør på nytt: `UNSTAD_NORDVIND_VARSEL=<mappe>/forecast.json python3 tools/unstad_nordvind/kast.py` (varselet: `gh run download 50231052267 -n varsel -D <mappe>`).
+
 ## Unstad: myk kant for vind fra N til ØNØ opp til 10 m/s middelvind, 16.12.2026 (S97 b og S103 b)
 Gren `regel/unstad-nordvind`, PR til Theodor (han fletter). docs/ er ikke rørt.
 - **Hva:** lokalkunnskap fra Lofoten Surfsenter (Instagram, ca. begynnelsen av november 2026) sier at vind fra N til ØNØ også er fralands på Unstad. Den står i `north_wind_edge` i spots.json med `weight` 0,7. I 0–70° glir straffen fra dagens straff ved 0° mot fralandsstraffen ved 70°: straffen = dagens + 0,7 × g × h × (fralands − dagens).

@@ -4009,6 +4009,8 @@ R55 = U55["north_wind_edge"]
 assert "_kommentar" not in R55 and "Lofoten Surfsenter" in U55["_north_wind_edge"]
 # S103 b (svar 16.12.2026 kl. 14.20): kanten gjelder fullt opp til 10 m/s MIDDELVIND og glir ut til 12 m/s; derfra main
 assert R55["max_mean_ms"] == 10 and R55["fade_ms"] == 2, R55
+# S106 b (svar 18.12.2026 kl. 08.30): og fullt opp til 18 m/s i KASTENE, glir ut til 20 m/s; ukjente kast: regelen gjelder ikke
+assert R55["max_gust_ms"] == 18 and R55["gust_fade_ms"] == 2, R55
 assert R55["soft_deg"] == [0, 70] and R55["weight"] == 0.7 and "Lofoten Surfsenter" in R55["source"] and "Instagram" in R55["source"]
 assert R55["soft_deg"][1] == U55["offshore_wind"][0], "kanten må slutte der dagens fralandssektor begynner"
 assert sorted(i for i, sp in spots.items() if sp.get("north_wind_edge")) == ["unstad"], "regelen gjelder bare Unstad"
@@ -4047,7 +4049,7 @@ try:
             assert p55(0.0) == _r55.wind_penalty(s, 0.0, U55_uten, g, e), (s, g, e)   # ved 0° er straffen dagens
             assert abs(p55(69.999) - p55(70.0)) < 0.01, (s, g, e, p55(69.999), p55(70.0))
             assert abs(p55(79.999) - p55(80.0)) < 0.01, (s, g, e)
-            if s >= 12.0:   # S103 b: fra 12 m/s middelvind er straffen nøyaktig main overalt
+            if s >= 12.0 or g is None or g >= 20.0:   # S103 b / S106 b: fra 12 m/s middelvind, fra 20 m/s kast og uten kast er straffen nøyaktig main overalt
                 for d in range(0, 90):
                     assert p55(float(d)) == _r55.wind_penalty(s, float(d), U55_uten, g, e), (s, g, e, d)
             # aldri strengere enn dagens, og aldri mildere enn ren fralands
@@ -4062,7 +4064,7 @@ try:
         for e in _E55:
             for d in range(0, 360, 2):
                 assert _r55.wind_penalty(s, float(d), U55_w0, g, e) == _r55.wind_penalty(s, float(d), U55_uten, g, e), (s, g, e, d)
-            if s <= 10.0:   # over 10 m/s avtar regelen (S103 b), så weight 1 gir ikke hele fralandsstraffen der
+            if s <= 10.0 and g is not None and g <= 18.0:   # over 10 m/s middelvind eller 18 m/s kast avtar regelen (S103 b, S106 b)
                 off70 = _r55.wind_penalty(s, 69.999, dict(U55_uten, offshore_wind=[0, U55["offshore_wind"][1]]), g, e)
                 assert abs(_r55.wind_penalty(s, 69.999, U55_w1, g, e) - off70) < 1e-3, (s, g, e)
     for d in _D55:
@@ -4077,8 +4079,8 @@ try:
             assert _r55.wind_penalty_parts(ws, d, U55, g, 3000.0) == _r55.wind_penalty_parts(ws, d, U55_uten, g, 3000.0)
     p55t = {d: round(_r55.wind_penalty(10.0, d, U55, 14.0, 3000.0), 2) for d in (0.0, 20.0, 50.0, 70.0)}
     assert p55t == {0.0: 1.01, 20.0: 0.63, 50.0: 0.39, 70.0: 0.23}, p55t
-    assert abs(_r55._north_edge_share(70.0, U55, 11.0) - 0.35) < 1e-9 and _r55._north_edge_share(70.0, U55, 10.0) == 0.7
-    assert _r55._north_edge_share(70.0, U55, 12.0) is None and _r55._north_edge_share(55.0, U55, None) is None
+    assert abs(_r55._north_edge_share(70.0, U55, 11.0, 16.0) - 0.35) < 1e-9 and _r55._north_edge_share(70.0, U55, 10.0, 14.0) == 0.7
+    assert _r55._north_edge_share(70.0, U55, 12.0, 17.0) is None and _r55._north_edge_share(55.0, U55, None, 10.0) is None
     # sammenhengende i middelvinden ved 10 og 12 m/s (kastene følger med)
     for d in (20.0, 45.0, 60.0, 70.0, 75.0):
         for e in _E55:
@@ -4093,16 +4095,18 @@ try:
                 assert rate(dict(h55), dict(U53)) == rate(dict(h55), {k: v for k, v in U53.items() if k != "north_wind_edge"}), (wd, ws)
     # 55.6 ordet følger straffen: «fralands» bare der 0,7 × g er minst 0,5 (fra 50°), ellers som i dag
     for ws in (None, 3.0, 8.0, 10.0, 10.5, 11.0, 12.0, 15.0):
-        for d in _D55:
-            share = _r55._north_edge_share(d, U55, ws)
-            if d < 70.0:
-                want = "offshore" if (share is not None and share >= 0.5) else _r55.wind_type(d, U55_uten)
-                assert _r55.wind_type(d, U55, ws) == want, (d, ws, share)
-            else:
-                assert _r55.wind_type(d, U55, ws) == _r55.wind_type(d, U55_uten), d
-    assert _r55.wind_type(49.9, U55, 8.0) == "side" and _r55.wind_type(50.0, U55, 8.0) == "offshore"
-    assert _r55.wind_type(50.0, U55, 11.0) == "side" and _r55.wind_type(60.0, U55, 14.0) == "side"   # over grensa: main
+        for g in ((None,) if ws is None else (None, ws + 4.0, 18.5, 21.0)):
+            for d in _D55:
+                share = _r55._north_edge_share(d, U55, ws, g)
+                if d < 70.0:
+                    want = "offshore" if (share is not None and share >= 0.5) else _r55.wind_type(d, U55_uten)
+                    assert _r55.wind_type(d, U55, ws, g) == want, (d, ws, g, share)
+                else:
+                    assert _r55.wind_type(d, U55, ws, g) == _r55.wind_type(d, U55_uten), d
+    assert _r55.wind_type(49.9, U55, 8.0, 12.0) == "side" and _r55.wind_type(50.0, U55, 8.0, 12.0) == "offshore"
+    assert _r55.wind_type(50.0, U55, 11.0, 15.0) == "side" and _r55.wind_type(60.0, U55, 14.0, 19.0) == "side"   # over grensa: main
     assert _r55.wind_type(60.0, U55) == "side"   # ukjent middelvind: regelen gjelder ikke
+    assert _r55.wind_type(60.0, U55, 8.0) == "side"   # S106 b: ukjente kast: regelen gjelder ikke
     assert _r55.wind_penalty_parts(9.0, 60.0, U55, 13.0, 3000.0)["kind"] == "offshore"
     assert _r55.wind_penalty_parts(9.0, 30.0, U55, 13.0, 3000.0)["kind"] == "side"
     assert _r55.wind_penalty_parts(14.0, 60.0, U55, 20.0, 3000.0)["kind"] == "side"
@@ -4144,16 +4148,41 @@ try:
     assert abs(_ne["shown"] - 0.85) < 1e-9 and _ne["in_main"]
     _p69 = _r55.wind_penalty(9.0, 69.0, U55_uten, 13.0, 3000.0)
     assert abs(_r55.wind_penalty(9.0, 75.0, U55, 13.0, 3000.0) - (1 - _ne["shown"]) * _p69) < 1e-9
-    assert _r55.wind_penalty_parts(11.0, 55.0, U55, 16.0, 3000.0)["north_edge"]["shown"] == _r55._north_edge_share(55.0, U55, 11.0)
+    assert _r55.wind_penalty_parts(11.0, 55.0, U55, 16.0, 3000.0)["north_edge"]["shown"] == _r55._north_edge_share(55.0, U55, 11.0, 16.0)
     # 11 m/s (h = 0,5) ved 75°: andelen 0,35 + 0,65 × 0,5 = 67,5 %, og teksten sier at regelen avtar
     _ne11 = _r55.wind_penalty_parts(11.0, 75.0, U55, 16.0, 3000.0)["north_edge"]
     assert abs(_ne11["shown"] - 0.675) < 1e-9 and _ne11["h"] == 0.5
     # utenfor kanten (inne i dagens sektor) er teksten som før
     r = rate(dict(H54, wind_dir=120.0, wind_speed=11.0, gust=16.0), dict(U55, transfer=0.6, surf_factor=1.0, surf_factor_source="standard"))
     assert any("teller først fra 14 m/s" in l for l in r["breakdown"] if l.startswith("Vind ")) and r.get("wind_calm_ms") == 14
+    # 55.11 (S106 b, svar 18.12.2026 kl. 08.30) kastene: full kant til og med 18 m/s kast, halv ved 19, ingen fra 20 m/s,
+    # i tillegg til grensa på middelvinden. Ukjente kast: regelen gjelder ikke (main), og kastene regnes aldri som 0.
+    assert _r55._north_edge_share(70.0, U55, 9.0, 18.0) == 0.7
+    assert abs(_r55._north_edge_share(70.0, U55, 9.0, 19.0) - 0.35) < 1e-9
+    assert _r55._north_edge_share(70.0, U55, 9.0, 20.0) is None and _r55._north_edge_share(70.0, U55, 9.0, None) is None
+    assert abs(_r55._north_edge_share(70.0, U55, 11.0, 19.0) - 0.7 * 0.5 * 0.5) < 1e-9   # begge glidningene ganges
+    for d in (20.0, 45.0, 60.0, 70.0, 75.0):
+        for e in _E55:
+            for lim in (18.0, 20.0):   # sammenhengende i kastene ved 18 og 20 m/s
+                a, b = (_r55.wind_penalty(9.0, d, U55, v, e) for v in (lim - 1e-6, lim + 1e-6))
+                assert abs(a - b) < 1e-4, (d, e, lim, a, b)
+            assert _r55.wind_penalty_parts(9.0, d, U55, None, e) == _r55.wind_penalty_parts(9.0, d, U55_uten, None, e), (d, e)
+    # kontrollørens regnede timer (runde 3): 65° 10/25, 69° 9,5/22 og 66° 10/20 får nå main sitt svar (før 0 → 2 og 1 → 2)
+    for d, ws, g in ((65.0, 10.0, 25.0), (69.0, 9.5, 22.0), (66.0, 10.0, 20.0), (60.0, 8.8, 20.5)):
+        for h in list(H53) + [H54]:
+            h55 = dict(h, wind_dir=d, wind_speed=ws, gust=g)
+            assert rate(dict(h55), dict(U53)) == rate(dict(h55), {k: v for k, v in U53.items() if k != "north_wind_edge"}), (d, ws, g)
+    # teksten sier at regelen avtar i kastene (9 m/s, kast 19), og ikke i middelvinden
+    r = rate(dict(H54, wind_dir=55.0, wind_speed=9.0, gust=19.0), dict(U55, transfer=0.6, surf_factor=1.0, surf_factor_source="standard"))
+    vl = [l for l in r["breakdown"] if l.startswith("Vind ")]
+    assert "avtar over 18 m/s i kastene" in vl[0] and "middelvind" not in vl[0].split("Lofoten Surfsenter")[1], vl
+    # begge grensene demper (11 m/s, kast 19): teksten nevner begge (fysikk-kontrolløren 18.12.2026, punkt 6)
+    r = rate(dict(H54, wind_dir=55.0, wind_speed=11.0, gust=19.0), dict(U55, transfer=0.6, surf_factor=1.0, surf_factor_source="standard"))
+    vl = [l for l in r["breakdown"] if l.startswith("Vind ")]
+    assert "avtar over 10 m/s middelvind og 18 m/s i kastene" in vl[0], vl
 finally:
     _r55.NORTH_WIND_EDGE_ON = _on55
 print("55: S97 b - myk kant for vind fra N til ØNØ på Unstad (weight 0,7), bryteren AV gir main, kontinuerlig ved 0° og 70°, "
-      "weight 0 gir dagens straff; S103 b - bare opp til 10 m/s middelvind, glir ut til 12, derfra main - OK")
+      "weight 0 gir dagens straff; S103 b - bare opp til 10 m/s middelvind, glir ut til 12, derfra main; S106 b - og bare opp til 18 m/s kast, glir ut til 20 - OK")
 
 print("Alle tester ok")
