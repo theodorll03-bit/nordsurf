@@ -4185,4 +4185,49 @@ finally:
 print("55: S97 b - myk kant for vind fra N til ØNØ på Unstad (weight 0,7), bryteren AV gir main, kontinuerlig ved 0° og 70°, "
       "weight 0 gir dagens straff; S103 b - bare opp til 10 m/s middelvind, glir ut til 12, derfra main; S106 b - og bare opp til 18 m/s kast, glir ut til 20 - OK")
 
+# ---------- 56. S111 a (svar.md 18.12.2026 kl. 12.10): BarentsWatch-høyde uten periode ved punktet merkes usikker
+# (høyst 3 poeng), bak bryteren BW_PERIOD_MISSING_UNCERTAIN (AV). Gjelder ikke andelshøyden i fjordene eller reserven.
+# Regelen kan bare kappe, aldri løfte. ----------
+import rating as _r56
+assert _r56.BW_PERIOD_MISSING_UNCERTAIN is False, "S111: bryteren skal stå AV til Theodor sier ja"
+def _rate56(h, sp, on):
+    _r56.BW_PERIOD_MISSING_UNCERTAIN = on
+    try:
+        return rate(dict(h), sp)
+    finally:
+        _r56.BW_PERIOD_MISSING_UNCERTAIN = False
+# 56.1: 26.09-timen (4 poeng med periode 15 s) uten periode ved punktet: av = som main, på = usikker og høyst 3
+_h56 = {"bw_height": 0.9, "bw_dir": U16["facing"], "bw_period": None, "dir_offshore": 300,
+        "swell_offshore": 3.48, "height_offshore": 3.48, "period": 15, "wind_speed": 3.0,
+        "wind_dir": sum(U16["offshore_wind"]) // 2}
+_off56, _on56 = _rate56(_h56, U16, False), _rate56(_h56, U16, True)
+assert _off56["height_source"] == "barentswatch" and _off56["stars"] == 4 and not _off56["uncertain"], _off56["stars"]
+assert "bw_period_missing" not in _off56
+assert _on56["stars"] == 3 and _on56["uncertain"] and _on56["bw_period_missing"] is True, _on56["stars"]
+assert any(l == "Usikkert varsel: kappet fra 4 til maks 3 stjerner (BarentsWatch mangler perioden ved punktet)"
+           for l in _on56["breakdown"]), _on56["breakdown"]
+assert _on56["surf_height"] == _off56["surf_height"]          # bare kappingen, høyden er urørt
+# 56.1b: en lav time (under 4 poeng) uten periode: ingen kapping, men «Hvorfor» sier hvorfor timen er usikker
+_lav56 = dict(_h56, bw_height=0.45, swell_offshore=1.2, height_offshore=1.2, period=10)
+_lo_off, _lo_on = _rate56(_lav56, U16, False), _rate56(_lav56, U16, True)
+assert _lo_on["stars"] == _lo_off["stars"] <= 3 and _lo_on["uncertain"] and _lo_on["bw_period_missing"], (_lo_off["stars"], _lo_on["stars"])
+assert "Usikkert varsel: BarentsWatch mangler perioden ved punktet (høyst 3 stjerner)" in _lo_on["breakdown"], _lo_on["breakdown"]
+assert not any(l.startswith("Usikkert varsel") for l in _lo_off["breakdown"])
+# 56.2: med periode ved punktet gjør bryteren ingenting
+_h56p = dict(_h56, bw_period=15.0)
+assert _rate56(_h56p, U16, True) == _rate56(_h56p, U16, False)
+# 56.3: reserven (ingen BarentsWatch-høyde) og andelshøyden i fjordene treffes ikke
+_res56 = dict(_h56, bw_height=None, bw_dir=None)
+assert _rate56(_res56, U16, True) == _rate56(_res56, U16, False)
+for _t, _h in bre_1711.items():
+    _hf = dict(_h, bw_period=None)
+    _a, _b = _rate56(_hf, B34, False), _rate56(_hf, B34, True)
+    assert _a == _b and "bw_period_missing" not in _b, _t
+# 56.4: regelen løfter aldri: for alle timene over (03.10 og 26.09 med og uten periode) er på <= av
+for _h in h_0310 + [_h56, _h56p]:
+    for _pp in (_h.get("bw_period"), None):
+        _hh = dict(_h, bw_period=_pp)
+        assert _rate56(_hh, U16, True)["stars"] <= _rate56(_hh, U16, False)["stars"]
+print("56: S111 a - BarentsWatch-høyde uten periode: bryteren AV gir main, PÅ kapper 4 til 3 med grunn i «Hvorfor», "
+      "aldri reserven eller andelshøyden i fjordene, løfter aldri - OK")
 print("Alle tester ok")

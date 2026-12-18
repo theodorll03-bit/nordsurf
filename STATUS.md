@@ -1,5 +1,28 @@
 # Nordsurf: status
 
+## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
+Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
+
+### S99 a: loggingen av de dype BarentsWatch-punktene er på
+- **Hva:** `fetch.BW_DEEP_POINTS_LOG = True`. To kall ekstra per kjøring (BarentsWatch 50 → 52, 416 per døgn, `python3 tools/kallregnskap.py`). Loggen skrives bare til `data/bw_deep_points/`, aldri til ratingen, kalibreringen, forecast.json eller docs/ (test 9g: av og på gir byte-like filer).
+- **Testene:** test_pipeline.py og test_matrise.py skrev loggfila til `data/` når bryteren var på. Nå skriver de til tmp. Det er viktig fordi forecast.yml kjører de raske testene før henteren og committer mappa.
+- **Fysikk-kontrolløren:** godkjent.
+
+### S111 a: BarentsWatch-høyde uten periode merkes usikker (bryteren AV)
+- **Hva:** `rating.BW_PERIOD_MISSING_UNCERTAIN = False` og `rating.bw_period_missing_uncertain()`. Med bryteren på blir en time usikker (høyst 3 poeng) når høyden kommer fra BarentsWatch, punktet har høyde, og toppperioden ved punktet mangler. Det gjelder også der S107 (PR 82) har gjort 0 om til «mangler». Regelen gjelder ikke andelshøyden i fjordene eller reserven. Timen får feltet `bw_period_missing`. «Hvorfor» sier «Usikkert varsel: kappet fra 4 til maks 3 stjerner (BarentsWatch mangler perioden ved punktet)», og uten kapping «Usikkert varsel: BarentsWatch mangler perioden ved punktet (høyst 3 stjerner)».
+- **Hvorfor:** uten perioden er periodefaktoren nøytral (1,0), og krapp sjø kan ikke sees. Appen skal ikke love mer enn den vet (fysikk-kontrollørens hovedmerknad til S107).
+- **Før og etter** (`UNSTAD_NORDVIND_VARSEL=<mappe>/forecast.json python3 tools/usikker_periode_tabell.py`, 33 kjøringer: arkivet og varselet 18.12 kl. 05Z):
+
+| Variant | Treff | Ned | Opp | Mot main i dag |
+|---|---|---|---|---|
+| A, timene som lagret | 0 av 49 950 timer med BW-høyde | 0 | 0 | 0 |
+| B, som etter S107 (0 i ekte modelltime og nabotimene → mangler) | 263 (0,5 %) | 0 | 0 | 0 endret |
+
+  Treff per spot i B: Steinkrøssa 79, Tromvik 59, Berlevåg 48, Breivikeidet 36 (utenfor vinduet eller under 7 s, der spoten er en kyst-spot), Solastranden 26, The Frog 10, Unstad 5. Alle hadde allerede 3 poeng eller færre (høyde 0,16–0,39 m), så ingen ble kappet.
+- **Test:** 56 i `test_rating.py`: av gir main, på kapper 4 til 3 med grunn, en lav time får grunnlinja, perioden til stede, reserven og fjord-andelen treffes ikke, og regelen løfter aldri.
+- **Fysikk-kontrolløren (18.12): godkjent med merknader.** Punkt 7 er rettet: «Hvorfor» har nå en linje også når ingenting ble kappet. Punkt 4: når kildene er uenige, går taket på 1 foran. Feltet settes, men linja vises ikke. Punkt 8: er timen usikker av flere grunner, nevner kappelinja bare perioden. Punkt 10: kappingen 4 → 3 er bare vist i en syntetisk time, siden ekte data ikke har noen ennå.
+- **Gjenstår:** Theodor avgjør om bryteren skal slås på. Treffene er få (0,5 %), så spørsmålet trenger ikke stilles på nytt av den grunnen.
+
 ## Unstad nordkant: også en grense på kastene, 18.12.2026 (S106 b)
 Samme gren og PR (81). docs/ er ikke rørt.
 - **Hva (svar 18.12 kl. 08.30, S106 b):** kanten glir nå også ut med KASTENE: full virkning til og med 18 m/s kast, lineært ned til ingen ved 20 m/s (`max_gust_ms` 18, `gust_fade_ms` 2 i `north_wind_edge`). Den ganges med glidningen på middelvinden (10–12 m/s), så begge grensene gjelder. Mangler kastene, gjelder regelen ikke (som på main). De regnes aldri som 0.
