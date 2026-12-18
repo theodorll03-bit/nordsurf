@@ -11,6 +11,24 @@ Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter
 - **Spotansvarlig og fysikk-kontrolløren (15.12):** posisjonene er godkjent (`data/kandidater/bygget/jaeren-gjennomgang.csv`). Rettet: Sele er en point med facing 250 og fralandsvind [25, 115] (lavere sikkerhet), Bores smale sektor [328, 332] er fjernet, og Solastrandens havpunkt er flyttet til 58.86, 5.36. Det gamle punktet traff GFS-noden 59.0/5.5 i le av Kvitsøy (GFS-total 1,0 m mot standardmodellens 2,5 m). Nå er noden 58.75/5.25, med 2,02 mot 1,7 m 15.12 kl. 12Z.
 - **Gjenstår:** push og PR (hovedøkta). Etter push: find_bw_point.yml med `kandidater=bore,hellesto,sele,brusand,solastranden` (Sele langs 250) og tools/velg_bw_punkt.py på nytt.
 
+## Natta 14.–15.12.2026: analyseverktøy uten virkning på ratingen (svar.md 14.12 kl. 22.35, punkt 3 og R1)
+- **R1, S89 d: logging av BarentsWatch på 15 og 20 m dyp foran Unstad.**
+  - Punktene: 68.273009, 13.558760 (1000 m ut, 15,0 m dyp) og 68.274147, 13.552152 (1300 m ut, 20,3 m dyp), langs facing 294,8°.
+  - Bryteren `BW_DEEP_POINTS_LOG = False` i `fetcher/fetch.py`. Med den på skrives tallene bare til `data/bw_deep_points/<kjøring>.json`. Feiler skrivingen, får kilderapporten en «feil»-rad, og varselet går videre.
+  - Kostnad: 2 BarentsWatch-kall per kjøring (45 → 47).
+  - Test 9g i `test_pipeline.py` viser at varselet, arkivet og de 33 publiserte filene er byte-like med bryteren av, på, og på med skrivefeil.
+  - Fysikk-kontrolløren: godkjent etter én retting (skrivefeilen stoppet varselet).
+- **Punkt 3: dybdemodell med strålefølging (prototype).**
+  - Filene: `fetcher/stralefolging.py`, `fetcher/test_stralefolging.py`, `tools/stralefolging_rapport.py` og `data/stralefolging/eksponering.json.gz`.
+  - Modellen: lineær bølgeteori og strålefølging fra dypt vann (minst 300 m dypt, minst 50 km ut). Perioder 8–16 s. Kjørt for Unstad, Utakleiv, Eggum, Vikten og Haukland.
+  - Ingenting leses av rating, henter eller docs/.
+  - K er `None` der det ikke finnes noen korridor. 0 er et modellresultat og betyr ikke at data mangler.
+  - Dybdedata: Kartverket 50 m-rutenett og dybdepunkter, og EMODnet DTM 2024, alle CC BY 4.0. Rådataene ligger utenfor git. Rutenettene på 5 og 25 m er ikke brukt.
+  - Fysikk-kontrolløren: godkjent etter at ordlyden i rapporten ble rettet.
+  - Hovedfunn: skyggepunktet følger modellen (r 0,78 over sektorene, 0,34 innen V–NV). Modellen forklarer halve dempingen av nordsvell, men ikke platået ved punktet i bruk.
+  - Spørsmålet om bruk er S98.
+- rating.py, spots.json og docs/ er ikke rørt.
+
 ## Natta 9.–10.12.2026: oppsummering (svar.md 09.12 kl. 21.30, 21.35 og 21.40)
 - **PR-er, ingen flettet:** 75 (kastgulvet, med Frost-tallene), 76 (designfase 5, S71 b) og 77 (denne: WW3 ved hver kjøring, fasiten og de rettede datoene). Alle har grønn CI.
 - **Frost:** SN85470 var Kongsmarka, ikke Eggum, og har ingen vindmåling. 15 stasjoner med vind og kast er hentet (`data/frost-vind`). Modellkast delt på målt kast er 1,06 i median, ved Unstad 1,14–1,35.

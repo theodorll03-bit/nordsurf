@@ -11,7 +11,8 @@ Vilkår (lest 16.10.2026):
   13 variabler fra 24.11.2026 (S29 c del 1: vindsjø-delens høyde, retning og periode i samme kall): 1,3 × 16/14 = 1,49.
 - met.no (api.met.no/doc/TermsOfService): ingen tallfestet grense - «ikke overbelast», identifiser deg (User-Agent),
   maks 4 desimaler i koordinatene, respekter Expires; uformelt ca. 20 kall/s før 429.
-- BarentsWatch (bølgevarsel): ingen formelle grenser; NLOD, kreditering i appen («data via BarentsWatch»).
+- BarentsWatch (bølgevarsel): ingen formelle grenser; NLOD, kreditering i appen («data via BarentsWatch»). De dype
+  loggepunktene for Unstad (S89 d, fetch.BW_DEEP_POINTS) telles bare når fetch.BW_DEEP_POINTS_LOG er på.
 - Kartverket (tidevann): ingen dokumentert grense.
 
 Antakelser: én kjøring hver 3. time (regnet som 8 per døgn; fra 10.11.2026 kjører forecast.yml 7 - ikke kl. 00:17 UTC -
@@ -43,8 +44,17 @@ def _key(p):
     return (round(p["lat"], 4), round(p["lon"], 4))
 
 
-def regnskap(spots, jobs=1):
-    """Kall per kjøring per kilde for en liste aktive spots (spots.json-format)."""
+def bw_deep_points():
+    """S89 d: de dype BarentsWatch-punktene henteren logger når fetch.BW_DEEP_POINTS_LOG er på ({} når av)."""
+    import sys
+    sys.path.insert(0, str(ROOT / "fetcher"))
+    import fetch  # noqa: E402
+    return fetch.BW_DEEP_POINTS if fetch.BW_DEEP_POINTS_LOG else {}
+
+
+def regnskap(spots, jobs=1, bw_deep=None):
+    """Kall per kjøring per kilde for en liste aktive spots (spots.json-format). bw_deep: {spot-id: {navn: punkt}}
+    for de dype loggepunktene (S89 d), ett BarentsWatch-kall hver; None/{} = bryteren av."""
     marine = {_key(s["offshore"]) for s in spots} | {_key(s["offshore_longrange"]) for s in spots if s.get("offshore_longrange")}
     wind = {_key(s["spot"]) for s in spots}
     om_points = len(marine) * OM_MARINE_MODELS + len(wind)
@@ -53,6 +63,7 @@ def regnskap(spots, jobs=1):
                    + len(wind) * om_weight(OM_WIND_VARS))
     om_http = OM_MARINE_MODELS * math.ceil(len(marine) / OM_BATCH) + math.ceil(len(wind) / OM_BATCH)
     bw = sum(1 for s in spots for k in ("barentswatch_point", "barentswatch_point_near", "barentswatch_point_shadow") if s.get(k))
+    bw += sum(len((bw_deep or {}).get(s["id"], {})) for s in spots)
     return {
         "spots": len(spots),
         "Open-Meteo": {"http": om_http, "punkt": om_points, "vektet": round(om_weighted, 1)},
@@ -102,9 +113,15 @@ def tabell(rows):
 def main():
     cfg = json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))
     enabled = [s for s in cfg["spots"] if s.get("enabled")]
-    base = regnskap(enabled)
+    deep = bw_deep_points()
+    base = regnskap(enabled, bw_deep=deep)
     rows = [base] + [scaled(base, n) for n in (30, 100, 300) if n != base["spots"]]
     print(tabell(rows))
+    from fetch import BW_DEEP_POINTS
+    on = regnskap(enabled, bw_deep=BW_DEEP_POINTS)
+    print(f"\nBarentsWatch, dype punkter (S89 d, fetch.BW_DEEP_POINTS_LOG {'på' if deep else 'av'}): "
+          f"av {regnskap(enabled)['BarentsWatch']} kall per kjøring ({regnskap(enabled)['BarentsWatch'] * RUNS_PER_DAY} per døgn), "
+          f"på {on['BarentsWatch']} ({on['BarentsWatch'] * RUNS_PER_DAY} per døgn). Open-Meteo, met.no og Kartverket uendret.")
     print(f"\nmet.no: ingen tallfestet grense; S6 kjører høyst 4 regionjobber samtidig (max-parallel), hver sekvensielt "
           f"(ca. 0,6 s per kall) - ca. 4-7 kall/s samlet, under det uformelle taket på ca. {METNO_INFORMAL_PER_S}/s.")
 
