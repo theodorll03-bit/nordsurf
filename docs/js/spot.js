@@ -70,7 +70,9 @@
     // kystmodellens tall. Da står «Usikkert varsel» (når rating.py har merket timen usikker) og «havmodell».
     const andel = andelsHoyde(h);
     // S40: en time regnet med lang sjø er et anslag (rating.py merker den usikker). Da står «Usikkert varsel», aldri «Høy sikkerhet».
-    const ord = (andel || h.long_sea) && h.uncertain ? STR.notice.uncertain : c==null ? null : c >= 80 ? "Høy sikkerhet" : c >= 55 ? "Middels sikkerhet" : "Lav sikkerhet";
+    // S112: en BarentsWatch-time uten periode ved punktet (bw_period_missing, rating.bw_period_missing_uncertain()) er usikker. Da
+    // står «Usikkert varsel», aldri «Høy sikkerhet» (feltet finnes bare når regelen slo til).
+    const ord = (andel || h.long_sea || h.bw_period_missing) && h.uncertain ? STR.notice.uncertain : c==null ? null : c >= 80 ? "Høy sikkerhet" : c >= 55 ? "Middels sikkerhet" : "Lav sikkerhet";
     // Teksten følger bw_tillit (Theodor 07.12.2026, svar.md kl. 14.40, punkt 3 e). På en fjord-spot (Breivikeidet, Russelv,
     // Lenangsøyra) er høyden svellet ute × andelen når svellet kommer gjennom gapet (andelsHoyde: share_height/gap_floor fra
     // rating.py), og da står «havmodell × andel». Ellers (svellet utenfor det tegnede vinduet, eller under 7 s) er fjord-spoten

@@ -47,7 +47,7 @@ def rate_sw(h, spot, on):
 
 
 def main():
-    assert rating.BW_PERIOD_MISSING_UNCERTAIN is False
+    # S112: bryteren står på i rating.py; tabellen setter den selv av og på per time (rate_sw)
     runs = S.load_runs()
     print("# S111 a: BarentsWatch-høyde uten periode merkes usikker (bryteren av → på)\n")
     print(f"Kjøringer: {len(runs)} (arkivet og dagens varsel sist).\n")

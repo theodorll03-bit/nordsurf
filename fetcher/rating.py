@@ -416,8 +416,8 @@ LONG_SEA_AS_SWELL = True
 # mangler (None, også der S107 har gjort en periode på 0 om til «mangler»), merkes usikker (høyst 3 poeng).
 # Uten perioden er bw_period_factor nøytral (1,0) og krapp sjø kan ikke sees, så appen skal ikke love mer enn den
 # vet. Gjelder ikke andelshøyden i fjordene eller reserven, for der brukes ikke perioden ved punktet. Regelen kan
-# bare kappe, aldri løfte. AV til Theodor sier ja etter før/etter-tabellen (bw_period_missing_uncertain()).
-BW_PERIOD_MISSING_UNCERTAIN = False
+# bare kappe, aldri løfte. PÅ fra S112 a (svar.md 18.12.2026 kl. 18.57), se STATUS.md og bw_period_missing_uncertain().
+BW_PERIOD_MISSING_UNCERTAIN = True
 # Bare Unstad: den eneste spoten med en observasjon av dette (21.11.2026). None betyr alle kyst-spots - prøvd
 # 24.11.2026 på fem lagrede varsler: timer på andre spots (Vikten, Kvalvika, Bøvær, Bunes, Skagsanden, Persfjord,
 # Grøtfjord) flyttet seg 2 poeng eller mer uten noen observasjon. Se STATUS.md.
@@ -2824,7 +2824,7 @@ def rate(hour, spot, _long_sea=True):
     # S29 c del 2 (S40: på for Unstad): omregningen er et anslag, ikke modellens egen deling - høyst 3 poeng.
     if long_sea_hour is not None:
         uncertain = True
-    # S111 a (bryter, av): BarentsWatch-høyde uten periode ved punktet er et ufullstendig tall. Bare kapping.
+    # S111 a (bryter, på fra S112 a): BarentsWatch-høyde uten periode ved punktet er et ufullstendig tall. Bare kapping.
     bw_period_missing = bw_period_missing_uncertain(hour, spot, source)
     if bw_period_missing:
         uncertain = True

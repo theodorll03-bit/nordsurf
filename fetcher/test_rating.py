@@ -71,7 +71,11 @@ def _solve_h_for_surf_height(target, period):
 H_EPIC = _solve_h_for_surf_height(MID, 15)
 # 15.10.2026 (5-stjerners-porten): svellenergien må være KJENT og over full-grensen for 5 - 2,0 m ute ved 15 s
 # (× 1,25 topperiode) = 2 760 kJ; lik totalhøyde beholder svellandel 1,0 og surfehøyden nøyaktig i midten
-epic = rate({"bw_height": H_EPIC, "dir_offshore": 300.5, "bw_dir": G["facing"], "turn": 3, "period": 15, "wind_speed": 1, "wind_dir": 120, "swell_offshore": 2.0, "height_offshore": 2.0}, G)
+# S112 (23.12.2026): med BW_PERIOD_MISSING_UNCERTAIN på er en BarentsWatch-time UTEN toppperiode ved punktet usikker
+# (høyst 3). De konstruerte timene her og i 8.2, 8.2b, 28 m.fl. hadde ingen bw_period (manglet = None), og ble da
+# kappet. De har nå bw_period lik svellperioden ute (15/16 s): perioden ved punktet var kjent i de ekte timene de
+# etterligner, og med bryteren av gir feltet samme stjerner som før (bw_period_factor 1,0 ved 15-16 s).
+epic = rate({"bw_height": H_EPIC, "bw_period": 15, "dir_offshore": 300.5, "bw_dir": G["facing"], "turn": 3, "period": 15, "wind_speed": 1, "wind_dir": 120, "swell_offshore": 2.0, "height_offshore": 2.0}, G)
 show("Alt perfekt", epic); assert epic["stars"] == 5
 
 # Nesten perfekt, men 11 s periode: skal ikke bli 5.
@@ -91,7 +95,7 @@ show("Perfekt svell, onshore 6 m/s", on); assert on["faded"] == 1
 # Tidevann: spot som bare liker lavt vann mister en stjerne på flo. Bruker
 # samme periode-justerte høyde som "Alt perfekt" - se forklaringen der.
 T = {**G, "tide": ["lav", "middels"]}
-base = {"bw_height": H_EPIC, "dir_offshore": 300.5, "bw_dir": G["facing"], "turn": 3, "period": 15, "wind_speed": 1, "wind_dir": 120, "swell_offshore": 2.0, "height_offshore": 2.0}
+base = {"bw_height": H_EPIC, "bw_period": 15, "dir_offshore": 300.5, "bw_dir": G["facing"], "turn": 3, "period": 15, "wind_speed": 1, "wind_dir": 120, "swell_offshore": 2.0, "height_offshore": 2.0}
 lo = rate({**base, "tide": {"state": "lav"}}, T); hi = rate({**base, "tide": {"state": "høy"}}, T)
 show("Liker lavt vann, fjære", lo); show("Liker lavt vann, flo", hi)
 assert lo["stars"] == 5 and hi["stars"] == 4 and hi["faded_tide"] == 1
@@ -158,7 +162,7 @@ assert not near_edge["uncertain"]
 # ---------- 26.09.2026: mildere vind, effektiv høyde, breakdown ----------
 
 # 6.1-6.4: BarentsWatch 0,9 m, innenfor vinduet.
-base09 = {"bw_height": 0.9, "dir_offshore": 300, "bw_dir": G["facing"]}
+base09 = {"bw_height": 0.9, "bw_period": 16, "dir_offshore": 300, "bw_dir": G["facing"]}
 c1 = rate({**base09, "period": 16, "wind_speed": 1, "wind_dir": 120}, G)
 show("6.1: 0,9m/16s, 1 m/s", c1); assert c1["stars"] == 4
 
@@ -201,7 +205,7 @@ print(f"{'6.6: Hb kontrollverdier (0.9/15, 1.0/10, 0.5/8)':<40} "
 # fortsatt den ekte, urørte signifikante høyden - surf_height (det man ser i
 # appen) er en EGEN, separat størrelse (Hb * surf_factor), skal aldri lekke
 # inn i "height"-feltet.
-r_period = rate({"bw_height": 1.0, "dir_offshore": 300, "bw_dir": G["facing"], "period": 16, "wind_speed": 1, "wind_dir": 120}, G)
+r_period = rate({"bw_height": 1.0, "bw_period": 16, "dir_offshore": 300, "bw_dir": G["facing"], "period": 16, "wind_speed": 1, "wind_dir": 120}, G)
 assert r_period["height"] == 1.0
 # rate() runder surf_height til 2 desimaler i output - toleranse deretter.
 assert abs(r_period["surf_height"] - breaking_height(1.0, 16) * r_period["surf_factor"]) < 0.01
@@ -211,11 +215,11 @@ print(f"{'6.7: Hs vs surfehøyde (1,0 m/16s)':<40} Hs={r_period['height']} surfe
 # stemmer med stjernene som faktisk ble gitt. Signifikant høyde, svellandel,
 # retning ved spoten, periode, bruddhøyde, surf-faktor, surfehøyde, retning,
 # vind, tidevann, totalt - de tre nye (bruddhøyde/surf-faktor/surfehøyde,
-# 26.09.2026) erstatter den gamle "føles som"-teksten. BarentsWatch-periode-
-# linja er ikke med her, siden base09 ikke setter bw_period.
+# 26.09.2026) erstatter den gamle "føles som"-teksten. S112 (23.12.2026): base09
+# har nå bw_period (16 s), så BarentsWatch-periode-linja er med (11 -> 12).
 bd = c4["breakdown"]
 # 15.10.2026: 5-stjerners-porten legger til én linje («Ikke Rått: …» / «Rått-svell …») når potensialet var 4
-assert len([l for l in bd if not l.startswith(("Ikke Rått", "Rått-svell", "Femte stjerne"))]) == 11
+assert len([l for l in bd if not l.startswith(("Ikke Rått", "Rått-svell", "Femte stjerne"))]) == 12
 assert bd[-1].startswith("Totalt:")
 assert bd[-1].split("Totalt: ")[1].startswith(f"{c4['stars']} av 5")
 print(f"{'6.8: breakdown (0,9m/16s, kast 12)':<40}")
@@ -411,7 +415,7 @@ U = spots["unstad"]
 # 3 m/s, svell innenfor vinduet, BarentsWatch som kilde, retning rett inn) -
 # se disagree_reason()-svaret over for hvorfor den EKTE Unstad 26.09-timen
 # har en egen, urelatert retningskonflikt ved BarentsWatch-punktet.
-u_epic = rate({"bw_height": 0.9, "bw_dir": U["facing"], "dir_offshore": 295, "period": 15,
+u_epic = rate({"bw_height": 0.9, "bw_period": 15, "bw_dir": U["facing"], "dir_offshore": 295, "period": 15,
                "wind_speed": 3, "wind_dir": 115}, U)
 show("8.2: Unstad, Hs 0,9/T 15, offshore 3 m/s", u_epic)
 assert abs(u_epic["surf_height"] - 1.67) < 0.05
@@ -425,7 +429,7 @@ assert u_epic["stars"] >= 4
 # bøyingen inn mot land og sier bølgene treffer rett på. Skal derfor IKKE
 # dempes (ekte hendelse: Unstad 26.09 kl. 17, 0,9 m/15 s, ga urettmessig
 # bare 1,1 m surfehøyde/1 stjerne før denne fiksen).
-u_edge = rate({"bw_height": 0.9, "bw_dir": U["facing"] - 1, "dir_offshore": 253, "period": 15,
+u_edge = rate({"bw_height": 0.9, "bw_period": 15, "bw_dir": U["facing"] - 1, "dir_offshore": 253, "period": 15,
                "wind_speed": 1, "wind_dir": 115}, U)
 show("8.2b: Unstad, svell ute i kanten, BW-retning 1° fra facing", u_edge)
 assert abs(u_edge["surf_height"] - 1.67) < 0.05
@@ -435,7 +439,7 @@ assert not u_edge["sources_disagree"]
 # 8.5: flat-sperren sin grense - rett under 0,35 m Hs er flatt uansett
 # periode, rett over gir en ekte surfehøyde fra formelen.
 under = rate({"bw_height": 0.34, "dir_offshore": 300, "bw_dir": G["facing"], "period": 16, "wind_speed": 1, "wind_dir": 120}, G)
-over = rate({"bw_height": 0.36, "dir_offshore": 300, "bw_dir": G["facing"], "period": 16, "wind_speed": 1, "wind_dir": 120}, G)
+over = rate({"bw_height": 0.36, "bw_period": 16, "dir_offshore": 300, "bw_dir": G["facing"], "period": 16, "wind_speed": 1, "wind_dir": 120}, G)
 print(f"{'8.5: flat-sperre 0,34/0,36 m Hs':<40} {under['stars']}/{under['surf_height']}  {over['stars']}/{over['surf_height']}")
 assert under["stars"] == 0 and under["surf_height"] == 0.0 and under["likely_flat"]
 assert over["surf_height"] is not None and over["surf_height"] > 0.0 and not over["likely_flat"]
@@ -1702,7 +1706,7 @@ print("27: Farstadsanden 15.10 kl. 17 - nytt punkt + ny vind gir minst 3 stjerne
 # Formelen gir aldri 5 selv (potential = min(4, int(5·score))); den femte stjernen gis bare når ALT
 # er kjent og oppfylt (five_star_swell_gate + five_star_losses, fysikk-kontrollørens forslag).
 from rating import five_star_swell_gate, FIVE_STAR_HS_MIN, FIVE_STAR_PERIOD_MIN, FIVE_STAR_ENERGY_MIN_KJ
-EPIC_H = {"bw_height": H_EPIC, "dir_offshore": 300.5, "bw_dir": G["facing"], "turn": 3, "period": 15, "wind_speed": 1, "wind_dir": 120, "swell_offshore": 2.0, "height_offshore": 2.0}
+EPIC_H = {"bw_height": H_EPIC, "bw_period": 15, "dir_offshore": 300.5, "bw_dir": G["facing"], "turn": 3, "period": 15, "wind_speed": 1, "wind_dir": 120, "swell_offshore": 2.0, "height_offshore": 2.0}
 r28 = rate(dict(EPIC_H), G)
 assert r28["stars"] == 5 and r28["faded"] == 0 and any(l.startswith("Rått-svell") for l in r28["breakdown"]), (r28["stars"], r28["breakdown"][-3:])
 # hvert vilkår brutt alene -> 4 (eller lavere), aldri 5
@@ -4189,13 +4193,14 @@ print("55: S97 b - myk kant for vind fra N til ØNØ på Unstad (weight 0,7), br
 # (høyst 3 poeng), bak bryteren BW_PERIOD_MISSING_UNCERTAIN (AV). Gjelder ikke andelshøyden i fjordene eller reserven.
 # Regelen kan bare kappe, aldri løfte. ----------
 import rating as _r56
-assert _r56.BW_PERIOD_MISSING_UNCERTAIN is False, "S111: bryteren skal stå AV til Theodor sier ja"
+assert _r56.BW_PERIOD_MISSING_UNCERTAIN is True, "S112 a (svar.md 18.12.2026 kl. 18.57): bryteren står PÅ"
+_r56_saved = _r56.BW_PERIOD_MISSING_UNCERTAIN
 def _rate56(h, sp, on):
     _r56.BW_PERIOD_MISSING_UNCERTAIN = on
     try:
         return rate(dict(h), sp)
     finally:
-        _r56.BW_PERIOD_MISSING_UNCERTAIN = False
+        _r56.BW_PERIOD_MISSING_UNCERTAIN = _r56_saved
 # 56.1: 26.09-timen (4 poeng med periode 15 s) uten periode ved punktet: av = som main, på = usikker og høyst 3
 _h56 = {"bw_height": 0.9, "bw_dir": U16["facing"], "bw_period": None, "dir_offshore": 300,
         "swell_offshore": 3.48, "height_offshore": 3.48, "period": 15, "wind_speed": 3.0,

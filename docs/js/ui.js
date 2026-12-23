@@ -179,7 +179,8 @@
   }
   // S40 (V1): timer regnet med lang sjø (long_sea, i dag bare Unstad) er usikre (høyst 3 poeng). Ordet får «, usikkert»
   // der det står alene (overskrift, rad, tabell, kart-kort), og setningen med tallene får «Usikkert varsel.»
-  const usikkertTillegg = (h)=> h && h.long_sea ? `, ${STR.hjem.usikkert}` : "";
+  // S112: også en BarentsWatch-time uten periode ved punktet (bw_period_missing, merket usikker av rating.py).
+  const usikkertTillegg = (h)=> h && (h.long_sea || (h.bw_period_missing && h.uncertain)) ? `, ${STR.hjem.usikkert}` : "";
   function ordOgHoyde(h){
     if(!h) return {ord:"–", hoyde:null};
     return {ord: ratingWord(h), hoyde: heightText(h), sjo: erSjo(h), merket: hoydeMedMerke(h)};
@@ -407,7 +408,7 @@
     }
     const hoyde = hoydeMedMerke(h);
     const deler = [hoyde, h.period!=null ? `${nf0.format(h.period)} s${h.dir_offshore!=null ? " " + STR.fromDir(compass(h.dir_offshore)) : ""}` : null, windText(h)].filter(Boolean);
-    const us = h.long_sea ? STR.notice.uncertain + "." : "";   // S40 (V1): timen er regnet med lang sjø
+    const us = h.long_sea || (h.bw_period_missing && h.uncertain) ? STR.notice.uncertain + "." : "";   // S40 (V1): lang sjø; S112: BarentsWatch uten periode
     const tall = [deler.length ? cap(deler.join(", ")) + "." : null, us || null].filter(Boolean).join(" ");
     // et vindu som er over, er ikke et råd (fysikk-kontrolløren 19.11.2026): da står bare tallene, som i fsApent på PC-forsiden
     if(utenVindu || !fsApent(b)) return tall || null;

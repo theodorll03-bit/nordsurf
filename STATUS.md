@@ -1,5 +1,18 @@
 # Nordsurf: status
 
+## S112 a: bryteren for BarentsWatch-høyde uten periode er PÅ, 23.12.2026 (svar.md 18.12.2026 kl. 18.57)
+Gren `regel/s112-bw-periode-usikker` fra grenen til PR 82 (S107). Egen liten PR når PR 82 er flettet.
+- **Hva:** `rating.BW_PERIOD_MISSING_UNCERTAIN = True` (S111 a, flettet av i PR 83). En time med BarentsWatch-høyde uten toppperiode ved punktet er usikker (høyst 3), ikke for andelshøyden i fjordene eller reserven.
+- **Appen:** spotsiden sa «Høy sikkerhet» i en slik time, fordi `sikkerhet()` i `docs/js/spot.js` bare sa «Usikkert varsel» for andelshøyden og lang sjø. Nå også når `bw_period_missing` og `uncertain` er satt, og det samme i `usikkertTillegg()` og setningen i `docs/js/ui.js`. Forsiden (oversikt.json) har ikke feltet (`publish.NAA_FIELDS`), så der står det som før.
+- **Testene:** de konstruerte timene i `test_rating.py` uten `bw_period` (1, 6.x, 8.2, 8.2b, 28 m.fl.) ble kappet med bryteren på. De har fått `bw_period` lik svellperioden ute (15/16 s), og 6.8 teller 12 linjer i stedet for 11. `test_rating.py` passerer med bryteren både av og på. Ingen faste observasjoner med ekte timer endret seg.
+- **Før og etter** (`python3 tools/s112_tabell.py <forecast.json> data/backtest/inputs/*.json.gz`, den ekte S107-koden via `tools/bw_periode_null_tabell.rebuild()`, «før» = S107 med bryteren av):
+  - Dagens varsel 23.12 kl. 20Z (kjøringen 51428733329), neste 48 timer: 1 536 timer, alle med BW-høyde, 0 treff, 0 endret.
+  - Arkivet (20 inndata-bilder): 42 120 timer, 33 395 med BW-høyde, 117 treff (Steinkrøssa 43, Tromvik 25, Solastranden 21, Russelv 9, The Frog 5, Unstad 5, Berlevåg 5, Breivikeidet 4), 0 ned, 0 opp. Treffene hadde 0-2 stjerner før og etter.
+  - Varselet 23.12 kl. 02Z (kjøringen 51226529959), neste 48 timer: 10 treff (Tromvik 07-11Z, Steinkrøssa 16-20Z), 0 endret.
+- **Skjermbilde (390 px):** `privat/design-b4/s112/steinkrossa-2026-12-23T16Z-390.png` (Steinkrøssa 23.12 kl. 16Z i varselet kl. 02Z, 1 stjerne, «Usikkert varsel · kystmodell 100 m» og linja «Usikkert varsel: BarentsWatch mangler perioden ved punktet (høyst 3 poeng)» i «Hvorfor»). Timen er mørk, så toppen viser ikke tall. Laget med `privat/design-b4/s112/lag_bilde.py`.
+- **Fysikk-kontrolløren (23.12): fysikken godkjent.** bw_period på de konstruerte timene er riktig (faktoren er 1,0 fra 8 s, så stjernene er de samme med bryteren av), de faste observasjonene holder, regelen løfter aldri, og tabellverktøyet bruker den ekte S107-koden. Merknader: (1) PR 82 må være på main og tabellen kjøres på nytt der før fletting; (2) bildet skal ses før fletting; (3) to kommentarer i rating.py sa «av» (rettet); (4) tabellen sjekker ikke «før» mot de publiserte stjernene (ikke rettet, «før» er S107-stjernene, ikke main sine). Alle 117 treff hadde 0-2 stjerner, så regelen er ikke prøvd i en god time.
+- **Gjenstår:** PR når PR 82 er flettet, og at Theodor ser bildet før fletting. Kjør `tools/s112_tabell.py` på nytt på main etter flettingen.
+
 ## S107: BarentsWatch-periode 0 blir «mangler», 18.12.2026 (stedfortrederens ja)
 Gren `fiks/bw-periode-null` fra main, egen PR. rating.py, spots.json og docs/ er ikke rørt.
 - **Hva:** `sources.barentswatch_point()` gjør en toppperiode på 0 (0 eller 0.0) til `None` i lesingen, før `bw_interpolate()`. Nabotimene blir da `None` (ett endepunkt mangler), ikke trukket mot 0. Høyden fra samme time står urørt (S102 a: 0,0 m er NORCEs egen verdi). Rådataene får merket `period_zero_raw`.
