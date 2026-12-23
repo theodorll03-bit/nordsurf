@@ -412,6 +412,12 @@ def bw_swell_dominates(hour, spot):
 # en dobbel telling. Svellandelens nevner byttes samtidig fra met.no sin totalhøyde til GFS sin egen (samme
 # modell som delene), ellers ville andelen blitt ca. 0,84 og ikke 1,0 av ren modellforskjell.
 LONG_SEA_AS_SWELL = True
+# S111 a (svar.md 18.12.2026 kl. 12.10): en time der høyden kommer fra BarentsWatch, men toppperioden ved punktet
+# mangler (None, også der S107 har gjort en periode på 0 om til «mangler»), merkes usikker (høyst 3 poeng).
+# Uten perioden er bw_period_factor nøytral (1,0) og krapp sjø kan ikke sees, så appen skal ikke love mer enn den
+# vet. Gjelder ikke andelshøyden i fjordene eller reserven, for der brukes ikke perioden ved punktet. Regelen kan
+# bare kappe, aldri løfte. AV til Theodor sier ja etter før/etter-tabellen (bw_period_missing_uncertain()).
+BW_PERIOD_MISSING_UNCERTAIN = False
 # Bare Unstad: den eneste spoten med en observasjon av dette (21.11.2026). None betyr alle kyst-spots - prøvd
 # 24.11.2026 på fem lagrede varsler: timer på andre spots (Vikten, Kvalvika, Bøvær, Bunes, Skagsanden, Persfjord,
 # Grøtfjord) flyttet seg 2 poeng eller mer uten noen observasjon. Se STATUS.md.
@@ -458,6 +464,21 @@ LONG_SEA_BW_PERIOD_MIN_S = 7.0
 # den reduserte høyden: under ca. 0,50 m ved punktet med kort topp gir regelen ingenting.
 # Timer der toppen ved punktet er minst 7 s i selve timen (også interpolert), får hele høyden som før.
 LONG_SEA_SHORT_PEAK_ENERGY_SHARE = 0.5
+# S110 b (svar.md 18.12.2026 kl. 12.10, S108): GFS legger iblant HELE sjøen i vindsjø-delen og svarer 0/0/0 i
+# svellfeltet (Unstad 18.12 kl. 09-16Z: 0,0 m fra 0° med 0,0 s, vindsjø 2,56 m fra 240° med 11,35 s). Da bytter
+# henteren til standardmodellens svell (swell_model «standard»), og long_sea() stoppet på første vilkår. Samme feil
+# som S40 retter, bare med en annen merkelapp. Med bryteren på gjelder long_sea() også slike timer når:
+#   - totalen er GFS sin egen (total_model «gfs»), så GFS dekker punktet og bare svellfeltet er tomt;
+#   - GFS sin vindsjø-del fyller totalen (høyden minst LONG_SEA_GFS_EMPTY_FILL × GFS sin totalhøyde);
+#   - alle de andre vilkårene i S40 er oppfylt, uendret.
+# Høyde, retning og periode kommer da alle fra GFS sin vindsjø-del. Standardmodellens svell legges aldri sammen
+# med GFS-sjøen, og nullene i GFS sitt svellfelt er «mangler», aldri 0 m svell. Timen er usikker (høyst 3) som
+# all lang sjø. Bare Unstad (LONG_SEA_SPOTS). AV: regelen løfter stjerner, og ingen har sett Unstad i en slik time.
+LONG_SEA_GFS_EMPTY = False
+# «Fyller totalen» (fysikk-kontrolløren 18.12.2026): 0,95 slipper høyst en rest på ca. 31 % av totalhøyden
+# (√(1−0,95²)). Det er en sikring: i arkivet er vindsjø-delen lik totalen i alle 371 slike timer, så grensa har ikke
+# slått til ennå. Høyden er vindsjø-delen alene, så en rest teller aldri som svell.
+LONG_SEA_GFS_EMPTY_FILL = 0.95
 
 
 def long_sea(hour, spot):
@@ -498,7 +519,9 @@ def long_sea(hour, spot):
         return None
     if LONG_SEA_SPOTS is not None and spot.get("id") not in LONG_SEA_SPOTS:
         return None
-    if is_fjord(spot) or hour.get("bw_height") is None or hour.get("swell_model") != "gfs":
+    # S110 b (bryter, av): GFS sitt svellfelt er tomt (henteren tok standardmodellen), men totalen er GFS sin egen
+    gfs_empty = (LONG_SEA_GFS_EMPTY and hour.get("swell_model") == "standard" and hour.get("total_model") == "gfs")
+    if is_fjord(spot) or hour.get("bw_height") is None or (hour.get("swell_model") != "gfs" and not gfs_empty):
         return None
     # M3: svellet i timen er glattet (nabosnitt), vindsjø-delen er timens rå tall - de hører ikke sammen
     if hour.get("swell_despiked"):
@@ -509,7 +532,13 @@ def long_sea(hour, spot):
     ww_h, ww_t, ww_d = (hour.get("wind_wave_height_offshore"), hour.get("wind_wave_period_offshore"),
                         hour.get("wind_wave_dir_offshore"))
     sw_h, sw_t, sw_d = hour.get("swell_offshore"), hour.get("period"), hour.get("dir_offshore")
-    if ww_h is None or ww_t is None or ww_d is None or ww_h <= 0 or sw_h is None:
+    if gfs_empty:
+        # S110 b: svellet i timen er standardmodellens og hører ikke sammen med GFS sin vindsjø-del. GFS sitt eget
+        # svell mangler (None, aldri 0). Vindsjø-delen må fylle GFS sin totalhøyde.
+        sw_h = sw_t = sw_d = None
+        if ww_h is None or ww_h < LONG_SEA_GFS_EMPTY_FILL * total:
+            return None
+    if ww_h is None or ww_t is None or ww_d is None or ww_h <= 0 or (sw_h is None and not gfs_empty):
         return None
     if ww_t < LONG_SEA_MIN_PERIOD_S:
         return None
@@ -528,8 +557,8 @@ def long_sea(hour, spot):
         confirm_p = hour.get("bw_period_real_max_3h") if LONG_SEA_BW_CONFIRM == "vindu" else bw_p
         if confirm_p is None or confirm_p < LONG_SEA_BW_PERIOD_MIN_S:
             return None
-    combined = min(math.sqrt(sw_h ** 2 + ww_h ** 2), total)   # M3: aldri mer enn GFS sin egen totalhøyde
-    main_is_long_sea = ww_h >= sw_h or sw_t is None or sw_d is None
+    combined = min(math.sqrt((sw_h or 0.0) ** 2 + ww_h ** 2) if sw_h is not None else ww_h, total)   # M3
+    main_is_long_sea = sw_h is None or ww_h >= sw_h or sw_t is None or sw_d is None
     return {
         "swell_offshore": combined,
         "height_offshore": total,
@@ -537,6 +566,7 @@ def long_sea(hour, spot):
         "dir_offshore": ww_d if main_is_long_sea else sw_d,
         "swell_peak_period": None if main_is_long_sea else hour.get("swell_peak_period"),
         "_long_sea": True,
+        **({"_long_sea_gfs_empty": True} if gfs_empty else {}),
     }
 
 
@@ -890,6 +920,15 @@ def is_fjord(spot):
 def fjord_in_window(hour, spot):
     """Sann for en fjord-spot når svellet ute kommer fra det tegnede vinduet (se gap_swell_in_window())."""
     return is_fjord(spot) and gap_swell_in_window(hour, spot)
+
+
+def bw_period_missing_uncertain(hour, spot, source, switch=None):
+    """S111 a: sann når bryteren er på, høyden er BarentsWatch sin (ikke andelshøyden i fjordene, ikke reserven),
+    punktet har en høyde og toppperioden ved punktet mangler. Manglende høyde er aldri et tegn (None, ikke 0)."""
+    if not (BW_PERIOD_MISSING_UNCERTAIN if switch is None else switch):
+        return False
+    return (source == "barentswatch" and hour.get("bw_height") is not None
+            and hour.get("bw_period") is None and fjord_share_height(hour, spot) is None)
 
 
 def fjord_share_height(hour, spot):
@@ -1865,7 +1904,7 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
                      energy_swell_kj=None, energy_factor_value=1.0,
                      energy_period_value=None, energy_period_source=None,
                      five_open=False, five_fails=None, five_lost=None, wind_took_points=True, tide_level_line=None,
-                     fjord_wind_block=False, tide_lost_local=0, unconfirmed_from=None):
+                     fjord_wind_block=False, tide_lost_local=0, unconfirmed_from=None, bw_period_missing=False):
     items = []
     # 27.09.2026 (Theodors rettelse, Unstad for lav - se STATUS.md): tallet
     # vi regner videre med (h) er JUSTERT for BarentsWatch (svellandel,
@@ -1887,7 +1926,8 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         # S40 (svar.md 24.11.2026): timen er regnet med den lange sjøen værmodellen kaller vindsjø (long_sea()).
         # Linja står øverst, så «Hvorfor» sier det først. Tallene er de regelen brukte (svell og lang sjø samlet).
         items.append(f"Lang sjø ute {_fmt_m(hour['swell_offshore'])} fra {_compass16(hour['dir_offshore'])}, {period:.0f} s: "
-                     "regnet som svell, usikkert")
+                     "regnet som svell, usikkert"
+                     + (" (GFS sitt svellfelt var tomt, alt er fra GFS sin vindsjø-del)" if hour.get("_long_sea_gfs_empty") else ""))
     if h is None:
         items.append("Signifikant høyde: ingen data")
     elif bw_h is not None:
@@ -2105,8 +2145,13 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
     elif capped_from is not None and capped_from > potential:
         # S40 (feiljegeren 25.11.2026, V4): i en time regnet med lang sjø er grunnen selve omregningen, ikke manglende BarentsWatch
         grunn = ("lang sjø regnet som svell er et anslag" if long_sea_used
+                 else "BarentsWatch mangler perioden ved punktet" if bw_period_missing
                  else "ingen BarentsWatch, og retning utenfor vinduet eller stor dreining")
         items.append(f"Usikkert varsel: kappet fra {capped_from} til maks 3 stjerner ({grunn})")
+    elif bw_period_missing and not sources_disagree:
+        # S111 a (fysikk-kontrolløren 18.12.2026, punkt 7): timen er usikker også når ingenting ble kappet, og appen
+        # sier «Usikkert varsel» - da skal «Hvorfor» si grunnen.
+        items.append("Usikkert varsel: BarentsWatch mangler perioden ved punktet (høyst 3 stjerner)")
     # 15.10.2026: 5-stjerners-porten
     if five_open:
         items.append("Rått-svell: høyden midt i spotens beste spenn, 13 s eller lengre, kraftig svell midt i vinduet, BarentsWatch bekrefter: 5 mulig")
@@ -2567,6 +2612,9 @@ def rate(hour, spot, _long_sea=True):
     if long_sea_hour is not None:
         long_sea_base = rate(hour, spot, _long_sea=False)
         long_sea_gfs = {"swell_offshore": hour.get("swell_offshore"), "period": hour.get("period"), "dir_offshore": hour.get("dir_offshore")}
+        if long_sea_hour.get("_long_sea_gfs_empty"):
+            # S110 b: GFS sitt svellfelt var tomt (0/0/0 = mangler). Svellet timen har lagret, er standardmodellens.
+            long_sea_gfs = {"swell_offshore": None, "period": None, "dir_offshore": None}
         hour = {**hour, **long_sea_hour}
     h, source, bw_detail = spot_height(hour, spot)
     period = hour.get("period")  # Open-Meteo, svellet UTE - uendret av grunning
@@ -2776,6 +2824,10 @@ def rate(hour, spot, _long_sea=True):
     # S29 c del 2 (S40: på for Unstad): omregningen er et anslag, ikke modellens egen deling - høyst 3 poeng.
     if long_sea_hour is not None:
         uncertain = True
+    # S111 a (bryter, av): BarentsWatch-høyde uten periode ved punktet er et ufullstendig tall. Bare kapping.
+    bw_period_missing = bw_period_missing_uncertain(hour, spot, source)
+    if bw_period_missing:
+        uncertain = True
     if sources_disagree:
         uncertain = True
 
@@ -2937,6 +2989,7 @@ def rate(hour, spot, _long_sea=True):
         wind_took_points=lost_wind > 0 or zero_losses["wind"] > 0,
         tide_level_line=tide_level_penalty(hour, spot, potential)[1] or local_tide_prefer_line(spot, local_rules_lines),
         fjord_wind_block=fjord_wind_block, tide_lost_local=local_extra_stars, unconfirmed_from=unconfirmed_from,
+        bw_period_missing=bw_period_missing,
     )
 
     if chop_hit:
@@ -2974,6 +3027,8 @@ def rate(hour, spot, _long_sea=True):
         "surf_factor": round(surf_factor, 3),
         "transfer": spot.get("transfer", DEFAULT_TRANSFER),
         "uncertain": uncertain,
+        # S111 a: feltet finnes bare når regelen gjorde timen usikker (bryteren BW_PERIOD_MISSING_UNCERTAIN).
+        **({"bw_period_missing": True} if bw_period_missing else {}),
         # S48 a: feltet finnes bare når taket for en ny spot uten observasjon tok poeng i timen (tallet er poengene
         # før taket). Se unconfirmed_cap_applies(). Timen er ikke merket usikker av det.
         **({"unconfirmed_cap_from": unconfirmed_from} if unconfirmed_from is not None else {}),

@@ -50,6 +50,7 @@ notify.STATE = tmp / "notified.json"
 # data/ fra tester - samme tmp-mønster som OUT/BW_CALIB over.
 fetch.ARCHIVE_DIR = tmp / "forecast_archive"
 fetch.LEDGER = tmp / "forecast_accuracy.json"
+fetch.BW_DEEP_DIR = tmp / "bw_deep_points"   # S99 a: loggingen er på, så heller ikke den skal skrives til data/
 real_openmeteo_wind = sources.openmeteo_wind  # S1: testes i seksjon 15 uten nett
 sources.openmeteo_wind = lambda la, lo: {}  # ingen langtidsvind i de gamle testene - met.no (80 t) dekker alt
 real_openmeteo_prefetch = sources.openmeteo_prefetch  # S1: testes i seksjon 15 uten nett
@@ -857,7 +858,8 @@ print(f"9f: skyggerating ({len(sh_rated)} timer, surfehøyde/stjerner fra skygge
 # Med bryteren av og på skal forecast.json, arkivet og de publiserte filene (oversikt + detaljfiler) være
 # byte for byte like; de to ekstra kallene og loggfila finnes bare med bryteren på. Mangler: None, aldri 0. ----------
 import publish as _pub9g
-assert fetch.BW_DEEP_POINTS_LOG is False, "bryteren for de dype punktene skal stå AV på main (S89 d)"
+assert fetch.BW_DEEP_POINTS_LOG is True, "bryteren for de dype punktene skal stå PÅ etter S99 a (18.12.2026)"
+_flag9g = fetch.BW_DEEP_POINTS_LOG
 _deep9g = fetch.BW_DEEP_POINTS["unstad"]
 _d15, _d20 = (_deep9g["15m"]["lat"], _deep9g["15m"]["lon"]), (_deep9g["20m"]["lat"], _deep9g["20m"]["lon"])
 _calls9g = []
@@ -896,7 +898,7 @@ try:
 finally:
     (sources.barentswatch_point, fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED, notify.STATE,
      fetch.ARCHIVE_DIR, fetch.LEDGER, fetch.BW_DEEP_DIR, _now_env9g) = _saved9g
-    fetch.BW_DEEP_POINTS_LOG = False
+    fetch.BW_DEEP_POINTS_LOG = _flag9g
     if _now_env9g is None:
         os.environ.pop("NORDSURF_NOW", None)
     else:

@@ -55,7 +55,8 @@ EXPOSURE_LEARNED_IN_RATING = False
 # data/bw_point_search/result.json (BarentsWatch hadde tall i 18 av 18 timer 15.-17.10.2026); dybden er
 # Kartverkets loddskudd (IDW), se privat/kontor/observasjoner/dybde-unstad-punkt-2026-12-13.md.
 # Koster to BarentsWatch-kall per kjøring (tools/kallregnskap.py teller dem når bryteren er på).
-BW_DEEP_POINTS_LOG = False
+# PÅ fra 18.12.2026 (S99 a, svar 15.12 kl. 07.40 og 18.12 kl. 12.10: slås på etter at PR 80 er flettet).
+BW_DEEP_POINTS_LOG = True
 BW_DEEP_POINTS = {
     "unstad": {
         "15m": {"lat": 68.273009, "lon": 13.55876, "dybde_m": 15.0, "m_fra_spot": 1000},
