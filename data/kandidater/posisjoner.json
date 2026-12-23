@@ -2728,7 +2728,7 @@
      "lon": 5.516338,
      "satt_av": "claude-jaeren2-2026-12-24",
      "begrunnelse": "Reve havn (Klepp), steinbunn/rev ved moloen. Listepinnen beholdt nesten (11 m), 100 m ut fra vannkanten. Selve breaket er ikke sett. Ikke sett på flyfoto.",
-     "dato": "2026-12-23",
+     "dato": "2026-12-24",
      "sikkerhet": "B",
      "flyttet_m": 11
     }
@@ -2753,13 +2753,13 @@
    ],
    "forslag": [
     {
-     "lat": 58.763504,
-     "lon": 5.499016,
+     "lat": 58.7684,
+     "lon": 5.50617,
      "satt_av": "claude-jaeren2-2026-12-24",
-     "begrunnelse": "Pigsty (Svinestien), rev ved Revtangen nord for Orre. Listepinnen beholdt nesten (16 m), 100 m ut fra vannkanten. Selve revet er ikke sett. Ikke sett på flyfoto.",
-     "dato": "2026-12-23",
+     "begrunnelse": "Pigsty (Svinestien): Fri Flyt «enmannsbølge 500 m sør for Reve Havn». Spotansvarlig 24.12: ca. 500 m sørvest for moloen i Revehamnen (OSM 58.7721, 5.5156), 100 m ut langs kystnormalen 317. Listepinnen lå 1,2 km fra moloen, mot Revtangen. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
      "sikkerhet": "B",
-     "flyttet_m": 16
+     "flyttet_m": null
     }
    ]
   },
@@ -2810,7 +2810,7 @@
      "lon": 5.51521,
      "satt_av": "claude-jaeren2-2026-12-24",
      "begrunnelse": "Orrestranda (Orre, Klepp), lang sandstrand som vender VSV vest for Orrevatnet. Listepinnen sto ca. 75 m ut; flyttet 25 m til 100 m fra vannkanten (tools/koordinatjakt.py, nærmeste vannkant). Hovedtoppen er ukjent. Ikke sett på flyfoto.",
-     "dato": "2026-12-23",
+     "dato": "2026-12-24",
      "sikkerhet": "B",
      "flyttet_m": 25
     }
@@ -2832,7 +2832,7 @@
      "lon": 5.538361,
      "satt_av": "claude-jaeren2-2026-12-24",
      "begrunnelse": "Point Perfect, odde/steinpunkt nord for Refsnes (Hå/Klepp). Listepinnen beholdt nesten (10 m), 100 m ut fra vannkanten. Selve odden er ikke bekreftet. Ikke sett på flyfoto.",
-     "dato": "2026-12-23",
+     "dato": "2026-12-24",
      "sikkerhet": "B",
      "flyttet_m": 10
     }
@@ -2869,13 +2869,13 @@
    ],
    "forslag": [
     {
-     "lat": 58.691313,
-     "lon": 5.548103,
+     "lat": 58.68459,
+     "lon": 5.54683,
      "satt_av": "claude-jaeren2-2026-12-24",
-     "begrunnelse": "Refsnesstranda (Hå), sandstrand som vender VSV. Listepinnen flyttet 36 m til 100 m fra vannkanten. Hovedtoppen er ukjent. Ikke sett på flyfoto.",
-     "dato": "2026-12-23",
+     "begrunnelse": "Refsnes: Fri Flyt sier det surfes ved steinmoloen i sørenden. Spotansvarlig 24.12: 100 m ut rett nord for moloen i sørenden av OSM-stranda Refsnes (58.6831-58.6927). Listepinnen lå i nordenden, 843 m fra Point Perfect. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
      "sikkerhet": "B",
-     "flyttet_m": 36
+     "flyttet_m": null
     }
    ]
   },
@@ -2957,7 +2957,7 @@
      "lon": 5.670165,
      "satt_av": "claude-jaeren2-2026-12-24",
      "begrunnelse": "Kvassheim (Hå), steinpunkt nordvest for Kvassheim fyr. Listepinnen flyttet 41 m til 100 m fra vannkanten. Selve punktet er ikke sett. Ikke sett på flyfoto.",
-     "dato": "2026-12-23",
+     "dato": "2026-12-24",
      "sikkerhet": "B",
      "flyttet_m": 41
     }

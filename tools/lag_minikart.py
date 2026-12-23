@@ -194,8 +194,11 @@ def main():
     global CACHE_DIR
     if a.cache:
         CACHE_DIR = Path(a.cache); CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    sys.path.insert(0, str(ROOT / "fetcher"))
+    import fetch   # aktiv(): påslått og ikke før vis_fra (svar.md 23.12.2026 kl. 23.40, punkt 7)
+    now = fetch.run_now()
     spots = [s for s in json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))["spots"]
-             if s.get("enabled") and s.get("status") != "hemmelig" and (not a.spot or s["id"] == a.spot)]
+             if fetch.aktiv(s, now) and s.get("status") != "hemmelig" and (not a.spot or s["id"] == a.spot)]
     out_dir = Path(a.out)
     out_dir.mkdir(parents=True, exist_ok=True)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)

@@ -146,7 +146,10 @@ def sti(g, origo):
 
 def publisert(s):
     """Spots som kommer på kartet: ikke hemmelige og ikke slått av (enabled: false) - de publiseres ikke ellers heller,
-    og et nærbilde rundt dem ville røpe omtrent hvor de er (feiljegeren 07.12.2026). test_display_only.py holder fila i takt."""
+    og et nærbilde rundt dem ville røpe omtrent hvor de er (feiljegeren 07.12.2026). test_display_only.py holder fila i takt.
+    Bevisst `enabled` og IKKE fetch.aktiv() (vis_fra): test_docs_cache.py kjøres før hver «Hent varsel» og krever at fila følger
+    spots.json. Med aktiv() ville den feilet første kjøring på vis_fra-datoen og stoppet henteren til noen kjørte dette
+    skriptet. Kystlinja rundt spots med vis_fra ligger derfor klar i fila før datoen; spotene selv vises ikke før de er i varselet."""
     return bool(s.get("spot")) and s.get("status") != "hemmelig" and s.get("enabled", True) is not False
 
 

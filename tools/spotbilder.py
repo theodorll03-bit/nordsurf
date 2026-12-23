@@ -167,10 +167,14 @@ def hent_raa(spot, aar, raa_dir):
 
 
 def velg_spots(spots, ids, alle):
-    """Spots det er lov å lage bilde av: aldri «hemmelig». --alle tar bare påslåtte."""
+    """Spots det er lov å lage bilde av: aldri «hemmelig». --alle tar bare de som er aktive nå (fetch.aktiv(): påslått og ikke
+    før vis_fra). Spots med vis_fra kan fortsatt lages ved å nevne id-en (bildene ligger da klare til datoen)."""
     lov = [s for s in spots if s.get("status") != "hemmelig"]
     if alle:
-        return [s for s in lov if s.get("enabled", True)]
+        sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "fetcher"))
+        import fetch
+        now = fetch.run_now()
+        return [s for s in lov if s.get("enabled", True) and fetch.aktiv(dict(s, enabled=True), now)]
     by_id = {s["id"]: s for s in lov}
     ukjent = [i for i in ids if i not in by_id]
     if ukjent:

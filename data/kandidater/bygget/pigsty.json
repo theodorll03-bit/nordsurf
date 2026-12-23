@@ -6,36 +6,30 @@
   "status": "forelopig",
   "region": "Jæren",
   "spot": {
-   "lat": 58.763504,
-   "lon": 5.499016
+   "lat": 58.7684,
+   "lon": 5.50617
   },
-  "facing": 290.5,
+  "facing": 317.2,
   "swell_window": [
-   [
-    209,
-    328
-   ],
-   [
-    332,
-    337
-   ]
+   218,
+   328
   ],
-  "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[209, 328], [332, 337]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[218, 328], [331, 336]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
   "offshore_wind": [
-   66,
-   156
+   92,
+   182
   ],
   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
   "offshore": {
-   "lat": 58.7611,
-   "lon": 5.3258
+   "lat": 58.7736,
+   "lon": 5.3159
   },
-  "_havpunkt": "Langs midten av vinduet (268.5°), 10 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "_havpunkt": "Langs midten av vinduet (273.0°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
   "barentswatch_point": {
-   "lat": 58.765088,
-   "lon": 5.490903
+   "lat": 58.771054,
+   "lon": 5.501461
   },
-  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 500m@290.5, 500 m ut, dybde 8,1 m, Hs 2,91 m kl. 2026-12-24T09:00Z.",
+  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (400 m ut, 10.7 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
   "tidevann": {
    "name": "Ølberg",
    "code": "OLB",
@@ -46,114 +40,204 @@
   "ideal_height": null,
   "max_height": null,
   "kilde": "liste 15.10 + spotfabrikken",
-  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json"
+  "_vindu_rettet": "Smal sektor fjernet (spotansvarlig 24.12.2026, under 15°, som Bore og Seines): [[218, 328], [331, 336]] -> [218, 328]"
  },
  "snitt": [
   {
    "m": 0,
-   "lat": 58.763504,
-   "lon": 5.499016,
-   "dybde_m": -0.3
+   "lat": 58.7684,
+   "lon": 5.50617,
+   "dybde_m": -0.0
   },
   {
    "m": 100,
-   "lat": 58.763821,
-   "lon": 5.497393,
-   "dybde_m": 1.0
+   "lat": 58.769064,
+   "lon": 5.504993,
+   "dybde_m": 3.5
   },
   {
    "m": 200,
-   "lat": 58.764137,
-   "lon": 5.495771,
-   "dybde_m": 3.4
+   "lat": 58.769727,
+   "lon": 5.503816,
+   "dybde_m": 3.6
   },
   {
    "m": 300,
-   "lat": 58.764454,
-   "lon": 5.494148,
-   "dybde_m": 4.6
-  },
-  {
-   "m": 400,
-   "lat": 58.764771,
-   "lon": 5.492526,
+   "lat": 58.770391,
+   "lon": 5.502639,
    "dybde_m": 7.4
   },
   {
+   "m": 400,
+   "lat": 58.771054,
+   "lon": 5.501461,
+   "dybde_m": 10.7
+  },
+  {
    "m": 500,
-   "lat": 58.765088,
-   "lon": 5.490903,
-   "dybde_m": 8.1
+   "lat": 58.771718,
+   "lon": 5.500284,
+   "dybde_m": 11.1
   },
   {
    "m": 600,
-   "lat": 58.765404,
-   "lon": 5.489281,
-   "dybde_m": 7.9
+   "lat": 58.772382,
+   "lon": 5.499107,
+   "dybde_m": 11.9
   },
   {
    "m": 700,
-   "lat": 58.765721,
-   "lon": 5.487658,
-   "dybde_m": 8.0
+   "lat": 58.773045,
+   "lon": 5.49793,
+   "dybde_m": 12.8
   },
   {
    "m": 800,
-   "lat": 58.766038,
-   "lon": 5.486035,
-   "dybde_m": 9.0
+   "lat": 58.773709,
+   "lon": 5.496753,
+   "dybde_m": 12.2
   },
   {
    "m": 900,
-   "lat": 58.766355,
-   "lon": 5.484413,
-   "dybde_m": 8.9
+   "lat": 58.774372,
+   "lon": 5.495576,
+   "dybde_m": 13.3
   },
   {
    "m": 1000,
-   "lat": 58.766671,
-   "lon": 5.48279,
-   "dybde_m": 9.5
+   "lat": 58.775036,
+   "lon": 5.494399,
+   "dybde_m": 14.8
   },
   {
    "m": 1100,
-   "lat": 58.766988,
-   "lon": 5.481168,
-   "dybde_m": 7.1
+   "lat": 58.775699,
+   "lon": 5.493221,
+   "dybde_m": 14.3
   },
   {
    "m": 1200,
-   "lat": 58.767305,
-   "lon": 5.479545,
-   "dybde_m": 6.0
+   "lat": 58.776363,
+   "lon": 5.492044,
+   "dybde_m": 17.0
   },
   {
    "m": 1300,
-   "lat": 58.767621,
-   "lon": 5.477922,
-   "dybde_m": 6.3
+   "lat": 58.777027,
+   "lon": 5.490867,
+   "dybde_m": 17.3
   },
   {
    "m": 1400,
-   "lat": 58.767938,
-   "lon": 5.4763,
-   "dybde_m": 10.0
+   "lat": 58.77769,
+   "lon": 5.48969,
+   "dybde_m": 21.6
   },
   {
    "m": 1500,
-   "lat": 58.768255,
-   "lon": 5.474677,
-   "dybde_m": 10.6
+   "lat": 58.778354,
+   "lon": 5.488513,
+   "dybde_m": 21.4
+  },
+  {
+   "m": 1600,
+   "lat": 58.779017,
+   "lon": 5.487336,
+   "dybde_m": 20.7
+  },
+  {
+   "m": 1700,
+   "lat": 58.779681,
+   "lon": 5.486158,
+   "dybde_m": 20.1
+  },
+  {
+   "m": 1800,
+   "lat": 58.780345,
+   "lon": 5.484981,
+   "dybde_m": 20.0
+  },
+  {
+   "m": 1900,
+   "lat": 58.781008,
+   "lon": 5.483804,
+   "dybde_m": 20.0
+  },
+  {
+   "m": 2000,
+   "lat": 58.781672,
+   "lon": 5.482627,
+   "dybde_m": 20.0
+  },
+  {
+   "m": 2100,
+   "lat": 58.782335,
+   "lon": 5.48145,
+   "dybde_m": 20.4
+  },
+  {
+   "m": 2200,
+   "lat": 58.782999,
+   "lon": 5.480273,
+   "dybde_m": 20.6
+  },
+  {
+   "m": 2300,
+   "lat": 58.783663,
+   "lon": 5.479096,
+   "dybde_m": 22.5
+  },
+  {
+   "m": 2400,
+   "lat": 58.784326,
+   "lon": 5.477918,
+   "dybde_m": 22.9
+  },
+  {
+   "m": 2500,
+   "lat": 58.78499,
+   "lon": 5.476741,
+   "dybde_m": 24.0
+  },
+  {
+   "m": 2600,
+   "lat": 58.785653,
+   "lon": 5.475564,
+   "dybde_m": 24.1
+  },
+  {
+   "m": 2700,
+   "lat": 58.786317,
+   "lon": 5.474387,
+   "dybde_m": 23.9
+  },
+  {
+   "m": 2800,
+   "lat": 58.78698,
+   "lon": 5.47321,
+   "dybde_m": 23.0
+  },
+  {
+   "m": 2900,
+   "lat": 58.787644,
+   "lon": 5.472033,
+   "dybde_m": 21.6
+  },
+  {
+   "m": 3000,
+   "lat": 58.788308,
+   "lon": 5.470856,
+   "dybde_m": 21.2
   }
  ],
  "flagg": [
   "ideal_height/max_height: Theodor må sette (ikke beachbreak)"
  ],
- "bygget": "2026-12-23T22:51+00:00",
+ "bygget": "2026-12-23T23:06+00:00",
  "bygget_fra": {
   "kilde": "claude-jaeren2-2026-12-24",
   "sikkerhet": "B",
-  "lat": 58.763504,
-  "lon": 5.499016
+  "lat": 58.7684,
+  "lon": 5.50617
  }
 }

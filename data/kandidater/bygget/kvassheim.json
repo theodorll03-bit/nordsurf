@@ -9,15 +9,15 @@
    "lat": 58.548672,
    "lon": 5.670165
   },
-  "facing": 190.7,
+  "facing": 230,
   "swell_window": [
    146,
    275
   ],
   "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[146, 275]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
   "offshore_wind": [
-   326,
-   56
+   5,
+   95
   ],
   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
   "offshore": {
@@ -40,7 +40,8 @@
   "ideal_height": null,
   "max_height": null,
   "kilde": "liste 15.10 + spotfabrikken",
-  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json"
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json",
+  "_rettet": "Spotansvarlig 24.12.2026 (jaeren-2-gjennomgang.csv): point/rev, facing 190.7 -> 230 = bølgeretningen BarentsWatch gir ved breaket (snittet 23.12, svell ute fra V-NV), ikke kystnormalen; fralandsvind [5, 95] (facing+180 ±45, standard, ubekreftet). Lavere sikkerhet."
  },
  "snitt": [
   {
@@ -51,93 +52,183 @@
   },
   {
    "m": 100,
-   "lat": 58.547783,
-   "lon": 5.669845,
-   "dybde_m": 3.2
+   "lat": 58.548091,
+   "lon": 5.668846,
+   "dybde_m": -0.5
   },
   {
    "m": 200,
-   "lat": 58.546895,
-   "lon": 5.669526,
-   "dybde_m": 4.9
+   "lat": 58.547509,
+   "lon": 5.667527,
+   "dybde_m": 4.1
   },
   {
    "m": 300,
-   "lat": 58.546006,
-   "lon": 5.669206,
-   "dybde_m": 5.5
+   "lat": 58.546928,
+   "lon": 5.666208,
+   "dybde_m": 3.7
   },
   {
    "m": 400,
-   "lat": 58.545117,
-   "lon": 5.668886,
-   "dybde_m": 7.5
+   "lat": 58.546347,
+   "lon": 5.66489,
+   "dybde_m": 6.3
   },
   {
    "m": 500,
-   "lat": 58.544229,
-   "lon": 5.668567,
-   "dybde_m": 9.6
+   "lat": 58.545765,
+   "lon": 5.663571,
+   "dybde_m": 8.8
   },
   {
    "m": 600,
-   "lat": 58.54334,
-   "lon": 5.668247,
-   "dybde_m": 8.9
+   "lat": 58.545184,
+   "lon": 5.662252,
+   "dybde_m": 9.9
   },
   {
    "m": 700,
-   "lat": 58.542451,
-   "lon": 5.667927,
-   "dybde_m": 8.5
+   "lat": 58.544603,
+   "lon": 5.660933,
+   "dybde_m": 13.0
   },
   {
    "m": 800,
-   "lat": 58.541563,
-   "lon": 5.667608,
-   "dybde_m": 9.5
+   "lat": 58.544021,
+   "lon": 5.659614,
+   "dybde_m": 15.1
   },
   {
    "m": 900,
-   "lat": 58.540674,
-   "lon": 5.667288,
-   "dybde_m": 9.5
+   "lat": 58.54344,
+   "lon": 5.658295,
+   "dybde_m": 20.3
   },
   {
    "m": 1000,
-   "lat": 58.539785,
-   "lon": 5.666968,
-   "dybde_m": 9.6
+   "lat": 58.542859,
+   "lon": 5.656976,
+   "dybde_m": 21.6
   },
   {
    "m": 1100,
-   "lat": 58.538897,
-   "lon": 5.666649,
-   "dybde_m": 11.2
+   "lat": 58.542277,
+   "lon": 5.655658,
+   "dybde_m": 24.2
   },
   {
    "m": 1200,
-   "lat": 58.538008,
-   "lon": 5.666329,
-   "dybde_m": 13.5
+   "lat": 58.541696,
+   "lon": 5.654339,
+   "dybde_m": 25.3
   },
   {
    "m": 1300,
-   "lat": 58.537119,
-   "lon": 5.66601,
-   "dybde_m": 17.0
+   "lat": 58.541115,
+   "lon": 5.65302,
+   "dybde_m": 28.3
   },
   {
    "m": 1400,
-   "lat": 58.53623,
-   "lon": 5.66569,
-   "dybde_m": 18.8
+   "lat": 58.540533,
+   "lon": 5.651701,
+   "dybde_m": 31.0
   },
   {
    "m": 1500,
-   "lat": 58.535342,
-   "lon": 5.66537,
-   "dybde_m": 20.6
+   "lat": 58.539952,
+   "lon": 5.650382,
+   "dybde_m": 32.0
+  },
+  {
+   "m": 1600,
+   "lat": 58.539371,
+   "lon": 5.649063,
+   "dybde_m": 34.6
+  },
+  {
+   "m": 1700,
+   "lat": 58.538789,
+   "lon": 5.647744,
+   "dybde_m": 36.1
+  },
+  {
+   "m": 1800,
+   "lat": 58.538208,
+   "lon": 5.646426,
+   "dybde_m": 39.2
+  },
+  {
+   "m": 1900,
+   "lat": 58.537627,
+   "lon": 5.645107,
+   "dybde_m": 40.4
+  },
+  {
+   "m": 2000,
+   "lat": 58.537045,
+   "lon": 5.643788,
+   "dybde_m": 43.8
+  },
+  {
+   "m": 2100,
+   "lat": 58.536464,
+   "lon": 5.642469,
+   "dybde_m": 46.4
+  },
+  {
+   "m": 2200,
+   "lat": 58.535883,
+   "lon": 5.64115,
+   "dybde_m": 49.4
+  },
+  {
+   "m": 2300,
+   "lat": 58.535301,
+   "lon": 5.639831,
+   "dybde_m": 54.6
+  },
+  {
+   "m": 2400,
+   "lat": 58.53472,
+   "lon": 5.638512,
+   "dybde_m": 61.9
+  },
+  {
+   "m": 2500,
+   "lat": 58.534139,
+   "lon": 5.637194,
+   "dybde_m": 71.0
+  },
+  {
+   "m": 2600,
+   "lat": 58.533557,
+   "lon": 5.635875,
+   "dybde_m": 75.6
+  },
+  {
+   "m": 2700,
+   "lat": 58.532976,
+   "lon": 5.634556,
+   "dybde_m": 85.2
+  },
+  {
+   "m": 2800,
+   "lat": 58.532394,
+   "lon": 5.633237,
+   "dybde_m": 91.9
+  },
+  {
+   "m": 2900,
+   "lat": 58.531813,
+   "lon": 5.631918,
+   "dybde_m": 99.7
+  },
+  {
+   "m": 3000,
+   "lat": 58.531232,
+   "lon": 5.630599,
+   "dybde_m": 109.3
   }
  ],
  "flagg": [
