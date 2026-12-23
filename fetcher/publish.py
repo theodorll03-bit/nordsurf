@@ -82,6 +82,7 @@ NAA_FIELDS = ("t", "stars", "faded", "light", "daylight", "surf_height", "surf_h
               "directness", "bw_confirms",
               "long_sea",       # S40: timen er regnet med lang sjø (etiketten «Lang sjø ute» og «usikkert» i appen)
               "uncertain",      # S40 (V1): bare når timen er usikker - «usikkert» skal følge med ut av spotsiden
+              "bw_period_missing",   # S112 (feiljegeren 24.12.2026): BarentsWatch mangler perioden - «usikkert» på forsiden som på spotsiden
               "krapp_sjo",      # 07.12.2026 (Unstad, rating.coast_chop()): bare når krapp sjø ved stranda kappet timen, så appen kan si det
               "wind_calm_ms")   # spotens egen vindgrense for ordet (calmWindWord i app.js); Utforsk (16.10): svellkilen bruker samme regel som spotsiden (app.js vinduStatus)
 BW_WHEN = ("blown_out", "stormsjo")   # regel (c), app.js heightMForDisplay

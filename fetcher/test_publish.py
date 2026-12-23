@@ -343,7 +343,7 @@ def main():
     # F1 (etterkontrollen 25.11.2026): prøver det appen faktisk leser. Hjem og Utforsk leser nå-timene og dagens beste time
     # i oversikten (begge går gjennom _naa_hour() og NAA_FIELDS; der er long_sea bare et merke), spotsiden leser detaljfila
     # (der er long_sea hele oppføringen, sjekket over).
-    assert b12[0]["uncertain"] is True and {"long_sea", "uncertain"} <= set(publish.NAA_FIELDS)
+    assert b12[0]["uncertain"] is True and {"long_sea", "uncertain", "bw_period_missing"} <= set(publish.NAA_FIELDS)
     n12 = publish._naa_hour(publish.vis_lang_sjo(u12["hours"][i12]))
     assert n12["long_sea"] is True and n12["uncertain"] is True and (n12["swell_offshore"], n12["dir_offshore"]) == (2.76, 359), n12
     for nh in o12["naa"]:
@@ -353,6 +353,8 @@ def main():
     js12 = {f: (ROOT / "docs" / "js" / f).read_text(encoding="utf-8") for f in ("ui.js", "spot.js")}
     assert "h.long_sea" in js12["ui.js"] and "h.long_sea" in js12["spot.js"] and "h.uncertain" in js12["spot.js"], "appen leser long_sea på Hjem og long_sea/uncertain på spotsiden"
     assert publish._naa_hour({"t": "x", "stars": 2, "uncertain": False}) == {"t": "x", "stars": 2}
+    # S112 (feiljegeren 24.12.2026): BarentsWatch uten periode følger med ut på forsiden, og bare når den er satt
+    assert publish._naa_hour({"t": "x", "stars": 1, "uncertain": True, "bw_period_missing": True}) == {"t": "x", "stars": 1, "uncertain": True, "bw_period_missing": True}
     # K2: merket for «regelen traff, men vanlig regning vant» er bare til læringen og går ikke ut i detaljfila
     u12["hours"][i12 + 1]["long_sea_seen"] = True
     assert "long_sea_seen" not in publish.split(fc12)[1]["unstad"]["hours"][i12 + 1]
