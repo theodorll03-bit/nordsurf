@@ -1748,7 +1748,17 @@
      "lon": 5.10339
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 62.166036,
+     "lon": 5.110241,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Ervikstranda (nordfjord.no: «where you'll find most of the waves»). Nærmeste vannkant fra OSM-strandas midte, 100 m ut. Hovedtoppen ukjent, vrakrester i bukta (finn.no). Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "B",
+     "flyttet_m": 344
+    }
+   ]
   },
   "ervik-wreck-left": {
    "spot": {
@@ -1881,7 +1891,17 @@
      "lon": 5.16006
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 62.122763,
+     "lon": 5.157319,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Hoddevika, sandstrand innerst i bukta. Nålen ca. 100 m ut fra vannkanten i bukta der stranda bøyer fra Ø-V til SV-NØ (OSM-kyst, tools/koordinatjakt.Lokal). Høyre ved moloen i nordenden (Wavelength, The Surf Atlas) er en egen point og er ikke tatt med. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "B",
+     "flyttet_m": 201
+    }
+   ]
   },
   "hoddevik-left": {
    "spot": {
@@ -2021,7 +2041,17 @@
      "lon": 5.09475
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 62.002773,
+     "lon": 5.081364,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Refviksanden, midt på strandas sjøkant (OSM, 320 m), 100 m ut. Bare én surfeguide (The Surf Atlas) sier at det surfes; rev i bukta. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "C",
+     "flyttet_m": 284
+    }
+   ]
   },
   "vetvika": {
    "spot": {
@@ -3140,7 +3170,17 @@
      "merknad": "midt på sjøkanten (763 m), 100 m ut"
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.099,
+     "lon": 6.5776,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Pisserenna ved moloen på Borhaug. Lista Bølgerytterforenings spotguide (listaspotguide.no, KML) har nålen 58.10024, 6.58038 ved moloroten (på land i OSM). Første forslag (58.1005, 6.5790) sto på land (spotansvarlig 24.12); flyttet til sjøen vest for ytre molo, ca. 140 m fra vannkanten. Reef/point, bare eksperter, virker fra ca. 2 m svell. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "C",
+     "flyttet_m": 2538
+    }
+   ]
   },
   "osthassel": {
    "spot": {
@@ -3226,7 +3266,17 @@
      "lon": 6.64734
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.065465,
+     "lon": 6.642036,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Østhasselneset, sørspissen. LBF-nålen 58.06576, 6.64175 flyttet 37 m til 100 m fra vannkanten. Virker bare fra ca. 3 m svell (LBF). Point, ikke strand.",
+     "dato": "2026-12-24",
+     "sikkerhet": "C",
+     "flyttet_m": 1719
+    }
+   ]
   },
   "kviljo": {
    "spot": {
@@ -3334,7 +3384,17 @@
      "lon": 6.73395
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.066635,
+     "lon": 6.726168,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Store Havika, østre del av bukta (der bølgesurfing er tillatt etter forvaltningsplanen; Ecofact 944 s. 33). LBF-nålen 58.06735, 6.72810 («the beach west of the parking lot») flyttet 139 m til 100 m fra vannkanten. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "B",
+     "flyttet_m": 408
+    }
+   ]
   },
   "lille-havika": {
    "spot": {

@@ -1,0 +1,149 @@
+{
+ "spot": {
+  "id": "havika",
+  "name": "Havika",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Dalane og Lista",
+  "spot": {
+   "lat": 58.066635,
+   "lon": 6.726168
+  },
+  "facing": 253.4,
+  "swell_window": [
+   196,
+   264
+  ],
+  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[196, 264]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   28,
+   118
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 57.9852,
+   "lon": 6.544
+  },
+  "_havpunkt": "Langs midten av vinduet (230.0°), 14 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.064568,
+   "lon": 6.713147
+  },
+  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (800 m ut, 10.2 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "tidevann": null,
+  "ideal_height": [
+   0.8,
+   2.0
+  ],
+  "max_height": 3.5,
+  "kilde": "liste 15.10 + spotfabrikken"
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.066635,
+   "lon": 6.726168,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 100,
+   "lat": 58.066377,
+   "lon": 6.72454,
+   "dybde_m": 0.1
+  },
+  {
+   "m": 200,
+   "lat": 58.066118,
+   "lon": 6.722913,
+   "dybde_m": -0.0
+  },
+  {
+   "m": 300,
+   "lat": 58.06586,
+   "lon": 6.721285,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 400,
+   "lat": 58.065601,
+   "lon": 6.719658,
+   "dybde_m": 3.5
+  },
+  {
+   "m": 500,
+   "lat": 58.065343,
+   "lon": 6.71803,
+   "dybde_m": 4.3
+  },
+  {
+   "m": 600,
+   "lat": 58.065085,
+   "lon": 6.716403,
+   "dybde_m": 4.4
+  },
+  {
+   "m": 700,
+   "lat": 58.064826,
+   "lon": 6.714775,
+   "dybde_m": 4.4
+  },
+  {
+   "m": 800,
+   "lat": 58.064568,
+   "lon": 6.713147,
+   "dybde_m": 10.2
+  },
+  {
+   "m": 900,
+   "lat": 58.06431,
+   "lon": 6.71152,
+   "dybde_m": 9.9
+  },
+  {
+   "m": 1000,
+   "lat": 58.064051,
+   "lon": 6.709892,
+   "dybde_m": 9.7
+  },
+  {
+   "m": 1100,
+   "lat": 58.063793,
+   "lon": 6.708265,
+   "dybde_m": 8.6
+  },
+  {
+   "m": 1200,
+   "lat": 58.063534,
+   "lon": 6.706637,
+   "dybde_m": 8.7
+  },
+  {
+   "m": 1300,
+   "lat": 58.063276,
+   "lon": 6.70501,
+   "dybde_m": 5.7
+  },
+  {
+   "m": 1400,
+   "lat": 58.063018,
+   "lon": 6.703382,
+   "dybde_m": 3.6
+  },
+  {
+   "m": 1500,
+   "lat": 58.062759,
+   "lon": 6.701755,
+   "dybde_m": 2.2
+  }
+ ],
+ "flagg": [
+  "Kartverket ga ikke tidevannssted"
+ ],
+ "bygget": "2026-12-23T23:06+00:00",
+ "bygget_fra": {
+  "kilde": "claude-stad-lista-2026-12-24",
+  "sikkerhet": "B",
+  "lat": 58.066635,
+  "lon": 6.726168
+ }
+}

@@ -1,0 +1,148 @@
+{
+ "spot": {
+  "id": "osthassel",
+  "name": "Østhassel",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Dalane og Lista",
+  "spot": {
+   "lat": 58.065465,
+   "lon": 6.642036
+  },
+  "facing": 165.5,
+  "swell_window": [
+   112,
+   281
+  ],
+  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[112, 281]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   300,
+   30
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 57.9787,
+   "lon": 6.5938
+  },
+  "_havpunkt": "Langs midten av vinduet (196.5°), 10 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.063714,
+   "lon": 6.642886
+  },
+  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (200 m ut, 8.0 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "tidevann": null,
+  "ideal_height": null,
+  "max_height": null,
+  "kilde": "forarbeid Stad/Lista 24.12 + spotfabrikken"
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.065465,
+   "lon": 6.642036,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 100,
+   "lat": 58.064589,
+   "lon": 6.642461,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 200,
+   "lat": 58.063714,
+   "lon": 6.642886,
+   "dybde_m": 8.0
+  },
+  {
+   "m": 300,
+   "lat": 58.062838,
+   "lon": 6.643312,
+   "dybde_m": 8.9
+  },
+  {
+   "m": 400,
+   "lat": 58.061963,
+   "lon": 6.643737,
+   "dybde_m": 9.7
+  },
+  {
+   "m": 500,
+   "lat": 58.061087,
+   "lon": 6.644162,
+   "dybde_m": 8.7
+  },
+  {
+   "m": 600,
+   "lat": 58.060211,
+   "lon": 6.644587,
+   "dybde_m": 9.4
+  },
+  {
+   "m": 700,
+   "lat": 58.059336,
+   "lon": 6.645013,
+   "dybde_m": 10.5
+  },
+  {
+   "m": 800,
+   "lat": 58.05846,
+   "lon": 6.645438,
+   "dybde_m": 10.5
+  },
+  {
+   "m": 900,
+   "lat": 58.057585,
+   "lon": 6.645863,
+   "dybde_m": 13.1
+  },
+  {
+   "m": 1000,
+   "lat": 58.056709,
+   "lon": 6.646288,
+   "dybde_m": 17.4
+  },
+  {
+   "m": 1100,
+   "lat": 58.055833,
+   "lon": 6.646713,
+   "dybde_m": 21.9
+  },
+  {
+   "m": 1200,
+   "lat": 58.054958,
+   "lon": 6.647139,
+   "dybde_m": 24.1
+  },
+  {
+   "m": 1300,
+   "lat": 58.054082,
+   "lon": 6.647564,
+   "dybde_m": 28.4
+  },
+  {
+   "m": 1400,
+   "lat": 58.053207,
+   "lon": 6.647989,
+   "dybde_m": 26.8
+  },
+  {
+   "m": 1500,
+   "lat": 58.052331,
+   "lon": 6.648414,
+   "dybde_m": 31.4
+  }
+ ],
+ "flagg": [
+  "Kartverket ga ikke tidevannssted",
+  "ideal_height/max_height: Theodor må sette (ikke beachbreak)"
+ ],
+ "bygget": "2026-12-23T23:06+00:00",
+ "bygget_fra": {
+  "kilde": "claude-stad-lista-2026-12-24",
+  "sikkerhet": "C",
+  "lat": 58.065465,
+  "lon": 6.642036,
+  "merknad": "bygget med bygg_spot.build() direkte (sikkerhet C, --forslag tar bare A/B)"
+ }
+}

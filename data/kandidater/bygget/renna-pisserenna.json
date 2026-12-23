@@ -1,0 +1,149 @@
+{
+ "spot": {
+  "id": "renna-pisserenna",
+  "name": "Pisserenna (Borhaug)",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Dalane og Lista",
+  "spot": {
+   "lat": 58.099,
+   "lon": 6.5776
+  },
+  "facing": 279.9,
+  "swell_window": [
+   147,
+   311
+  ],
+  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[147, 311]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   55,
+   145
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 58.0337,
+   "lon": 6.4365
+  },
+  "_havpunkt": "Langs midten av vinduet (229.0°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.099622,
+   "lon": 6.570902
+  },
+  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (400 m ut, 8.0 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "tidevann": null,
+  "ideal_height": null,
+  "max_height": null,
+  "kilde": "forarbeid Stad/Lista 24.12 + spotfabrikken"
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.099,
+   "lon": 6.5776,
+   "dybde_m": -0.3
+  },
+  {
+   "m": 100,
+   "lat": 58.099155,
+   "lon": 6.575925,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 200,
+   "lat": 58.099311,
+   "lon": 6.574251,
+   "dybde_m": 4.8
+  },
+  {
+   "m": 300,
+   "lat": 58.099466,
+   "lon": 6.572576,
+   "dybde_m": 6.5
+  },
+  {
+   "m": 400,
+   "lat": 58.099622,
+   "lon": 6.570902,
+   "dybde_m": 8.0
+  },
+  {
+   "m": 500,
+   "lat": 58.099777,
+   "lon": 6.569227,
+   "dybde_m": 14.0
+  },
+  {
+   "m": 600,
+   "lat": 58.099933,
+   "lon": 6.567553,
+   "dybde_m": 20.8
+  },
+  {
+   "m": 700,
+   "lat": 58.100088,
+   "lon": 6.565878,
+   "dybde_m": 19.0
+  },
+  {
+   "m": 800,
+   "lat": 58.100244,
+   "lon": 6.564203,
+   "dybde_m": 23.7
+  },
+  {
+   "m": 900,
+   "lat": 58.100399,
+   "lon": 6.562529,
+   "dybde_m": 25.5
+  },
+  {
+   "m": 1000,
+   "lat": 58.100555,
+   "lon": 6.560854,
+   "dybde_m": 26.4
+  },
+  {
+   "m": 1100,
+   "lat": 58.10071,
+   "lon": 6.55918,
+   "dybde_m": 22.2
+  },
+  {
+   "m": 1200,
+   "lat": 58.100866,
+   "lon": 6.557505,
+   "dybde_m": 21.0
+  },
+  {
+   "m": 1300,
+   "lat": 58.101021,
+   "lon": 6.555831,
+   "dybde_m": 20.1
+  },
+  {
+   "m": 1400,
+   "lat": 58.101177,
+   "lon": 6.554156,
+   "dybde_m": 21.1
+  },
+  {
+   "m": 1500,
+   "lat": 58.101332,
+   "lon": 6.552481,
+   "dybde_m": 21.8
+  }
+ ],
+ "flagg": [
+  "facing 279.9° er 51° fra midten av vinduet [147, 311], og nærmeste kystpunkt er 138 m unna - står nålen i hjørnet av en buet strand? Sjekk facing",
+  "Kartverket ga ikke tidevannssted",
+  "ideal_height/max_height: Theodor må sette (ikke beachbreak)"
+ ],
+ "bygget": "2026-12-23T23:13+00:00",
+ "bygget_fra": {
+  "kilde": "claude-stad-lista-2026-12-24",
+  "sikkerhet": "C",
+  "lat": 58.099,
+  "lon": 6.5776,
+  "merknad": "bygget med bygg_spot.build() direkte (sikkerhet C, --forslag tar bare A/B)"
+ }
+}

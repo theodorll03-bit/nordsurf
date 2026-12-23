@@ -1,0 +1,251 @@
+{
+ "_info": "Utkast til spots.json-oppføringer for Stad og Lista (forarbeid 24.12.2026, grenen region/stad-lista-forarbeid). Henteren leser IKKE denne fila. Bygget med tools/bygg_spot.py (hoddevik, ervik, havika: --forslag claude-stad-lista-2026-12-24) og build() direkte for de tre med sikkerhet C. BarentsWatch-punktene er foreløpige (EMODnet-dybde, ikke BarentsWatch-snitt). Se data/kandidater/stad-lista-forarbeid.md.",
+ "spots": [
+  {
+   "id": "hoddevik",
+   "name": "Hoddevik",
+   "enabled": true,
+   "status": "forelopig",
+   "region": "Stad og Nordfjord",
+   "spot": {
+    "lat": 62.122763,
+    "lon": 5.157319
+   },
+   "facing": 308.3,
+   "swell_window": [
+    285,
+    316
+   ],
+   "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[285, 316]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+   "offshore_wind": [
+    83,
+    173
+   ],
+   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+   "offshore": {
+    "lat": 62.1962,
+    "lon": 4.8925
+   },
+   "_havpunkt": "Langs midten av vinduet (300.5°), 16 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+   "barentswatch_point": {
+    "lat": 62.126126,
+    "lon": 5.148273
+   },
+   "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (600 m ut, 8.5 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+   "tidevann": {
+    "name": "Måløy",
+    "code": "MAY",
+    "delay": "5",
+    "factor": "1.02",
+    "obsname": "Måløy"
+   },
+   "ideal_height": [
+    0.8,
+    2.0
+   ],
+   "max_height": 3.5,
+   "kilde": "liste 15.10 + spotfabrikken"
+  },
+  {
+   "id": "ervik",
+   "name": "Ervik",
+   "enabled": true,
+   "status": "forelopig",
+   "region": "Stad og Nordfjord",
+   "spot": {
+    "lat": 62.166036,
+    "lon": 5.110241
+   },
+   "facing": 328.8,
+   "swell_window": [
+    283,
+    335
+   ],
+   "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[283, 335]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+   "offshore_wind": [
+    104,
+    194
+   ],
+   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+   "offshore": {
+    "lat": 62.24,
+    "lon": 4.9159
+   },
+   "_havpunkt": "Langs midten av vinduet (309.0°), 13 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+   "barentswatch_point": {
+    "lat": 62.16913,
+    "lon": 5.106254
+   },
+   "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (400 m ut, 8.7 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+   "tidevann": {
+    "name": "Måløy",
+    "code": "MAY",
+    "delay": "5",
+    "factor": "1.02",
+    "obsname": "Måløy"
+   },
+   "ideal_height": [
+    0.8,
+    2.0
+   ],
+   "max_height": 3.5,
+   "kilde": "liste 15.10 + spotfabrikken"
+  },
+  {
+   "id": "refviksanden",
+   "name": "Refviksanden",
+   "enabled": true,
+   "status": "forelopig",
+   "region": "Stad og Nordfjord",
+   "spot": {
+    "lat": 62.002773,
+    "lon": 5.081364
+   },
+   "facing": 0.8,
+   "swell_window": [
+    320,
+    357
+   ],
+   "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[320, 357]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+   "offshore_wind": [
+    136,
+    226
+   ],
+   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+   "offshore": {
+    "lat": 62.2131,
+    "lon": 4.906
+   },
+   "_havpunkt": "Langs midten av vinduet (338.5°), 25 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+   "barentswatch_point": {
+    "lat": 62.010008,
+    "lon": 5.081578
+   },
+   "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (800 m ut, 9.5 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+   "tidevann": {
+    "name": "Måløy",
+    "code": "MAY",
+    "delay": "0",
+    "factor": "1.00",
+    "obsname": "Måløy"
+   },
+   "ideal_height": [
+    0.8,
+    2.0
+   ],
+   "max_height": 3.5,
+   "kilde": "forarbeid Stad/Lista 24.12 + spotfabrikken"
+  },
+  {
+   "id": "havika",
+   "name": "Havika",
+   "enabled": true,
+   "status": "forelopig",
+   "region": "Dalane og Lista",
+   "spot": {
+    "lat": 58.066635,
+    "lon": 6.726168
+   },
+   "facing": 253.4,
+   "swell_window": [
+    196,
+    264
+   ],
+   "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[196, 264]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+   "offshore_wind": [
+    28,
+    118
+   ],
+   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+   "offshore": {
+    "lat": 57.9852,
+    "lon": 6.544
+   },
+   "_havpunkt": "Langs midten av vinduet (230.0°), 14 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+   "barentswatch_point": {
+    "lat": 58.064568,
+    "lon": 6.713147
+   },
+   "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (800 m ut, 10.2 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+   "tidevann": null,
+   "ideal_height": [
+    0.8,
+    2.0
+   ],
+   "max_height": 3.5,
+   "kilde": "liste 15.10 + spotfabrikken"
+  },
+  {
+   "id": "renna-pisserenna",
+   "name": "Pisserenna (Borhaug)",
+   "enabled": true,
+   "status": "forelopig",
+   "region": "Dalane og Lista",
+   "spot": {
+    "lat": 58.099,
+    "lon": 6.5776
+   },
+   "facing": 279.9,
+   "swell_window": [
+    147,
+    311
+   ],
+   "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[147, 311]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+   "offshore_wind": [
+    55,
+    145
+   ],
+   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+   "offshore": {
+    "lat": 58.0337,
+    "lon": 6.4365
+   },
+   "_havpunkt": "Langs midten av vinduet (229.0°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+   "barentswatch_point": {
+    "lat": 58.099622,
+    "lon": 6.570902
+   },
+   "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (400 m ut, 8.0 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+   "tidevann": null,
+   "ideal_height": null,
+   "max_height": null,
+   "kilde": "forarbeid Stad/Lista 24.12 + spotfabrikken"
+  },
+  {
+   "id": "osthassel",
+   "name": "Østhassel",
+   "enabled": true,
+   "status": "forelopig",
+   "region": "Dalane og Lista",
+   "spot": {
+    "lat": 58.065465,
+    "lon": 6.642036
+   },
+   "facing": 165.5,
+   "swell_window": [
+    112,
+    281
+   ],
+   "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[112, 281]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+   "offshore_wind": [
+    300,
+    30
+   ],
+   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+   "offshore": {
+    "lat": 57.9787,
+    "lon": 6.5938
+   },
+   "_havpunkt": "Langs midten av vinduet (196.5°), 10 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+   "barentswatch_point": {
+    "lat": 58.063714,
+    "lon": 6.642886
+   },
+   "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (200 m ut, 8.0 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+   "tidevann": null,
+   "ideal_height": null,
+   "max_height": null,
+   "kilde": "forarbeid Stad/Lista 24.12 + spotfabrikken"
+  }
+ ]
+}
