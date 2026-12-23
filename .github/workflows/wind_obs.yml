@@ -25,6 +25,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # S125: grenens tupp, ikke github.sha (en kjøring i kø har ellers gammel data/)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -44,5 +46,4 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A data/wind_obs
           git diff --cached --quiet || git commit -m "Vindmålinger (Frost): ny henting"
-          git pull --rebase origin "${GITHUB_REF_NAME}" || true
-          git push
+          bash fetcher/lagre_data.sh   # S125: rebase mot tuppen, feiler synlig ved konflikt

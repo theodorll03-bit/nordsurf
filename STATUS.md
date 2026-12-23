@@ -1,5 +1,19 @@
 # Nordsurf: status
 
+## S125 og S126: gren `drift/lagring-ko`, 24.12.2026 (nattlista, svar.md 23.12 kl. 23.40) - IKKE flettet
+Fra origin/main (7808adc), to commits. Rører ikke rating.py, spots.json, docs/ eller eksisterende data i data/. Ingen PR i natt. **S125** er en driftsrettelse, men henteren står ikke stille, så unntaket i CLAUDE.md gjelder ikke: den venter på ja eller fletting som vanlig. **S126 krever ja** (fysikk-kontrolløren): det nye forsøket mot BarentsWatch kan gi BarentsWatch-tall i timer som før fikk reservemodellen eller 150 m-punktet, og det kan flytte stjerner i nettopp de timene. Det går i riktig retning etter sannhetshierarkiet, men det er ikke ren drift. I tillegg kommer en ny fil, `data/bw_utfall.json`.
+
+### S125: lagringen av læringsdata jobber på grenens tupp og feiler synlig
+- **Hva:** `actions/checkout@v4` i backtest.yml, wind_obs.yml, kystvaer_probe.yml, find_bw_point.yml og i forjobben og sekvensiell i forecast.yml har `ref: ${{ github.ref_name }}`. Forjobben gir sha-en sin videre (`outputs.sha`), og region og samle sjekker ut nøyaktig den. Da kjører hele kjøringen samme kode som testene i forjobben (kontrolløren, punkt 1). `git pull --rebase ... || true; git push` er byttet med `fetcher/lagre_data.sh`: rebase mot tuppen; ved konflikt avbrytes rebasen og steget feiler med `::error::`; en henting som feiler av nettverksgrunner, og en avvist push, prøves inntil tre ganger. «Varsle Theodor hvis kjøringen feilet» står nå etter lagringen i samle og sekvensiell, og teksten sier om varselet likevel ble lastet opp.
+- **Hvorfor:** gjennomgangen av henteren V2. En kjøring i kø (concurrency `hent-varsel`) hadde gammel `github.sha` og gammel data/, rebasen fikk konflikt, `|| true` skjulte den, og læringsdataene gikk tapt uten varsel (run 48185174912, 08.12.2026).
+- **Testet:** `act` finnes ikke. Lokal simulering etter f2-skriptet (`bash tools/lagring_simulering.sh "$PWD/fetcher/lagre_data.sh" <tom-mappe>`): (1) gammel sha og samme fil gir exit 1, rebasen er avbrutt og klonen står på main (før: stille tap); (2) tuppen sjekket ut gir exit 0; (3) en annen workflow har pushet en annen fil imellom, og rebasen gir exit 0; (4) samlejobbens shallow, frakoblede checkout av en sha gir exit 0 når en annen fil er pushet imellom. Ingenting å lagre gir exit 0. YAML-en er lest med ruby. `test_pipeline.py` 20 sjekker at alle fem workflowene bruker skriptet og ref, og at varselet står etter lagringen.
+- **Fysikk-kontrolløren (24.12):** to må-punkter, begge tatt. (1) Ulik kode mellom jobbene er rettet med sha fra forjobben. (2) S126 er skilt ut i egen commit og står som «krever ja». Bør-punkter: henting og konflikt skilles nå. Simuleringen er ikke i CI ennå (gjenstår). Utfall for en region gir en ekstra utfall-rad, og «alle»-raden er kosmetisk. Begge står som de er.
+
+### S126: BarentsWatch-utfall for én spot
+- **Hva:** `sources.barentswatch_point()` prøver én gang til (etter `BW_RETRY_PAUSE` = 5 s) ved timeout/ConnectionError eller når svaret bare har null-rader. `fetch.bw_outage_check()` teller kjøringer på rad uten noe `bw_height` per spot (`data/bw_utfall.json`) og legger en «feil»-rad i kilderapporten etter 2 kjøringer. Den gjør det bare med nøkler, aldri for hemmelige spots, og gir én samlet rad når alle mangler (det varsler health_check() allerede). BarentsWatch 0,0 m teller som data. Ratingen endres ikke.
+- **Test:** `test_pipeline.py` 20.
+- **Kallregnskap:** et punkt som alltid svarer med null-rader, får ett kall og 5 s ekstra per kjøring. Dette er ikke lagt inn i `tools/kallregnskap.py`.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

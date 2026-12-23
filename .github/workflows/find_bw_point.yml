@@ -28,6 +28,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # S125: grenens tupp, ikke github.sha (en kjøring i kø har ellers gammel data/)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -52,5 +54,4 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/bw_point_search/
           git diff --cached --quiet || git commit -m "Finn BarentsWatch-punkt: nytt søk"
-          git pull --rebase origin "${GITHUB_REF_NAME}" || true   # to kjøringer samtidig på samme gren (16.10)
-          git push
+          bash fetcher/lagre_data.sh   # S125: rebase mot tuppen, feiler synlig ved konflikt

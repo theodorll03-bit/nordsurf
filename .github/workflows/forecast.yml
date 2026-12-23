@@ -49,8 +49,16 @@ jobs:
     timeout-minutes: 15
     outputs:
       regions: ${{ steps.forjobb.outputs.regions }}
+      sha: ${{ steps.sha.outputs.sha }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # S125: grenens tupp, ikke github.sha (en kjøring i kø har ellers gammel data/)
+      # S125: region og samle sjekker ut NØYAKTIG denne committen (samme kode som testene under kjørte), ikke tuppen
+      # på nytt - concurrency gjør at forjobben starter først når forrige kjøring har pushet, så data/ er fersk her
+      - name: Committen kjøringen bruker
+        id: sha
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -106,6 +114,8 @@ jobs:
         region: ${{ fromJSON(needs.forjobb.outputs.regions) }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.forjobb.outputs.sha }}   # S125: samme commit som forjobben (fersk, og samme kode i hele kjøringen)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -141,6 +151,8 @@ jobs:
       varsel: ${{ steps.varsel.outcome }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.forjobb.outputs.sha }}   # S125: samme commit som forjobben (fersk, og samme kode i hele kjøringen)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -188,19 +200,6 @@ jobs:
             docs/data/spots/
           retention-days: 7
           if-no-files-found: error
-      - name: Varsle Theodor hvis kjøringen feilet
-        if: failure()
-        env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          if [ -n "$NTFY_TOPIC" ]; then
-            curl -sS -H "Title: Nordsurf: henteren feilet" -H "Priority: high" -H "Tags: warning" \
-              -H "Click: $RUN_URL" -d "Samlejobben feilet, ikke noe nytt varsel. Se loggen: $RUN_URL" \
-              "https://ntfy.sh/$NTFY_TOPIC" || true
-          else
-            echo "Varsler: NTFY_TOPIC er ikke satt, hopper over."
-          fi
       - name: Lagre læringsdataene (data/) i git
         if: ${{ github.event.inputs.proeve != 'true' }}
         run: |
@@ -209,14 +208,29 @@ jobs:
           git add data/notified.json 2>/dev/null || true
           git add data/bw_calibration.json 2>/dev/null || true
           git add data/exposure.json 2>/dev/null || true
+          git add data/bw_utfall.json 2>/dev/null || true   # S126: kjøringer på rad uten BarentsWatch per spot
           git add -A data/forecast_archive 2>/dev/null || true
           git add data/forecast_accuracy.json 2>/dev/null || true
           git add -A data/backtest/inputs 2>/dev/null || true
           git add -A data/ww3/runs 2>/dev/null || true   # oppgave 3 (09.12.2026): WW3 alle partisjoner, én .json.gz per utstedelse
           git add -A data/bw_deep_points 2>/dev/null || true   # S89 d: dype BarentsWatch-punkter, bare når fetch.BW_DEEP_POINTS_LOG er på
           git diff --cached --quiet || git commit -m "Nytt varsel (læringsdata)"
-          git pull --rebase origin "${GITHUB_REF_NAME}" || true
-          git push
+          bash fetcher/lagre_data.sh   # S125: rebase mot tuppen, feiler synlig ved konflikt
+      - name: Varsle Theodor hvis kjøringen feilet
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # S125: står etter lagringen, så også en feil i lagringen av læringsdataene varsles
+          HVA: ${{ steps.varsel.outcome == 'success' && 'varselet er lastet opp, men læringsdataene ble kanskje ikke lagret' || 'ikke noe nytt varsel' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl -sS -H "Title: Nordsurf: henteren feilet" -H "Priority: high" -H "Tags: warning" \
+              -H "Click: $RUN_URL" -d "Samlejobben feilet ($HVA). Se loggen: $RUN_URL" \
+              "https://ntfy.sh/$NTFY_TOPIC" || true
+          else
+            echo "Varsler: NTFY_TOPIC er ikke satt, hopper over."
+          fi
 
   # Reserve (workflow_dispatch med sekvensiell = true): den gamle henteren, alle spots i én jobb - uendret fra før S6
   sekvensiell:
@@ -226,6 +240,8 @@ jobs:
       varsel: ${{ steps.varsel.outcome }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}   # S125: grenens tupp, ikke github.sha (en kjøring i kø har ellers gammel data/)
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -275,17 +291,6 @@ jobs:
             docs/data/spots/
           retention-days: 7
           if-no-files-found: error
-      - name: Varsle Theodor hvis kjøringen feilet
-        if: failure()
-        env:
-          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
-          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          if [ -n "$NTFY_TOPIC" ]; then
-            curl -sS -H "Title: Nordsurf: henteren feilet" -H "Priority: high" -H "Tags: warning" \
-              -H "Click: $RUN_URL" -d "Kjøringen feilet, ikke noe nytt varsel. Se loggen: $RUN_URL" \
-              "https://ntfy.sh/$NTFY_TOPIC" || true
-          fi
       - name: Lagre læringsdataene (data/) i git
         if: ${{ github.event.inputs.proeve != 'true' }}
         run: |
@@ -294,14 +299,27 @@ jobs:
           git add data/notified.json 2>/dev/null || true
           git add data/bw_calibration.json 2>/dev/null || true
           git add data/exposure.json 2>/dev/null || true
+          git add data/bw_utfall.json 2>/dev/null || true   # S126: kjøringer på rad uten BarentsWatch per spot
           git add -A data/forecast_archive 2>/dev/null || true
           git add data/forecast_accuracy.json 2>/dev/null || true
           git add -A data/backtest/inputs 2>/dev/null || true
           git add -A data/ww3/runs 2>/dev/null || true   # oppgave 3 (09.12.2026): WW3 alle partisjoner, én .json.gz per utstedelse
           git add -A data/bw_deep_points 2>/dev/null || true   # S89 d: dype BarentsWatch-punkter, bare når fetch.BW_DEEP_POINTS_LOG er på
           git diff --cached --quiet || git commit -m "Nytt varsel (læringsdata)"
-          git pull --rebase origin "${GITHUB_REF_NAME}" || true
-          git push
+          bash fetcher/lagre_data.sh   # S125: rebase mot tuppen, feiler synlig ved konflikt
+      - name: Varsle Theodor hvis kjøringen feilet
+        if: failure()
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          # S125: står etter lagringen, så også en feil i lagringen av læringsdataene varsles
+          HVA: ${{ steps.varsel.outcome == 'success' && 'varselet er lastet opp, men læringsdataene ble kanskje ikke lagret' || 'ikke noe nytt varsel' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl -sS -H "Title: Nordsurf: henteren feilet" -H "Priority: high" -H "Tags: warning" \
+              -H "Click: $RUN_URL" -d "Kjøringen feilet ($HVA). Se loggen: $RUN_URL" \
+              "https://ntfy.sh/$NTFY_TOPIC" || true
+          fi
 
   # S2: publiser siden (docs/ fra main + varselet fra denne kjøringen) via Pages
   publiser:
