@@ -8,25 +8,25 @@ Laget av `fetcher/treffrapport.py`. Fasiten: `data/observasjoner/<spot>.json`. V
 
 | spot | obs. | timer | eksakt | ±1 | per obs. eksakt | per obs. ±1 | høyde | den gang eksakt | den gang ±1 | mangler | regeltreff (sum over regler) | regel eksakt | regel ±1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| unstad | 16 | 46 | 25/46 | 40/46 | 9/16 | 14/16 | 6/12 | 8/46 | 23/46 | 2 | – | – | – |
+| unstad | 17 | 48 | 27/48 | 42/48 | 10/17 | 15/17 | 6/12 | 10/48 | 25/48 | 2 | – | – | – |
 | breivikeidet | 4 | 7 | 7/7 | 7/7 | 4/4 | 4/4 | 6/6 | 1/7 | 2/7 | 0 | – | – | – |
 | farstadsanden | 1 | 1 | 0/1 | 1/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 | 0 | 270 | 261/270 | 263/270 |
 | grotfjord | 3 | 6 | 5/6 | 5/6 | 2/3 | 2/3 | 5/6 | 5/6 | 5/6 | 0 | – | – | – |
 | lenangsoyra | 1 | 2 | 2/2 | 2/2 | 1/1 | 1/1 | – | 2/2 | 2/2 | 0 | – | – | – |
 | russelv | 0 | 0 | – | – | – | – | – | – | – | 3 | – | – | – |
-| **alle** | 25 | 62 | 39/62 | 55/62 | 16/25 | 22/25 | 17/25 | 16/62 | 32/62 | 5 | 270 | 261/270 | 263/270 |
+| **alle** | 26 | 64 | 41/64 | 57/64 | 17/26 | 23/26 | 17/25 | 18/64 | 34/64 | 5 | 270 | 261/270 | 263/270 |
 
 ## Totalt, med data hentet i ettertid
 
 | spot | obs. | timer | eksakt | ±1 | per obs. eksakt | per obs. ±1 | høyde | den gang eksakt | den gang ±1 | mangler | regeltreff (sum over regler) | regel eksakt | regel ±1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| unstad | 16 | 47 | 28/47 | 43/47 | 10/16 | 15/16 | 6/13 | 8/47 | 24/47 | 1 | – | – | – |
+| unstad | 17 | 49 | 30/49 | 45/49 | 11/17 | 16/17 | 6/13 | 10/49 | 26/49 | 1 | – | – | – |
 | breivikeidet | 4 | 7 | 7/7 | 7/7 | 4/4 | 4/4 | 6/6 | 1/7 | 2/7 | 0 | – | – | – |
 | farstadsanden | 1 | 1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | – | – | 0 | 273 | 263/273 | 265/273 |
 | grotfjord | 3 | 6 | 5/6 | 5/6 | 2/3 | 2/3 | 5/6 | 5/6 | 5/6 | 0 | – | – | – |
 | lenangsoyra | 1 | 2 | 2/2 | 2/2 | 1/1 | 1/1 | – | 2/2 | 2/2 | 0 | – | – | – |
 | russelv | 1 | 1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 2 | – | – | – |
-| **alle** | 26 | 64 | 44/64 | 59/64 | 19/26 | 24/26 | 19/27 | 16/63 | 34/63 | 3 | 273 | 263/273 | 265/273 |
+| **alle** | 27 | 66 | 46/66 | 61/66 | 20/27 | 25/27 | 19/27 | 18/65 | 36/65 | 3 | 273 | 263/273 | 265/273 |
 
 Prosentene står i seksjonene. «Per obs.»: en observasjon treffer når minst halvparten av timene treffer. Regeltimene (Farstadsanden) er Magnus sine regler og Nordneset, prøvd på alle lyse timer; de telles for seg, ikke i «timer».
 
@@ -36,13 +36,13 @@ Fasiten: `data/observasjoner/unstad.json`. Varseltimene: `data/observasjoner/uns
 
 ### Sammendrag
 
-- Stjerner, eksakt (innenfor fasitens spenn): 25 av 46 (54 %) timer.
-- Stjerner, ±1: 40 av 46 (87 %) timer.
-- Per observasjon (minst halvparten av timene treffer): eksakt 9 av 16 (56 %), ±1 14 av 16 (88 %).
+- Stjerner, eksakt (innenfor fasitens spenn): 27 av 48 (56 %) timer.
+- Stjerner, ±1: 42 av 48 (88 %) timer.
+- Per observasjon (minst halvparten av timene treffer): eksakt 10 av 17 (59 %), ±1 15 av 17 (88 %).
 - Høyde (der den er sagt): 6 av 12 (50 %) timer innenfor spennet (± 0,3 m for «ca.»). Høyde fra bilde (anslag, telles for seg): 0 av 2 (0 %).
-- Appen den gang (samme timer, der det er lagret): eksakt 8 av 46 (17 %), ±1 23 av 46 (50 %).
+- Appen den gang (samme timer, der det er lagret): eksakt 10 av 48 (21 %), ±1 25 av 48 (52 %).
 - Timer uten lagret kjøring som var ferdig før timen (mangler, ikke telt): 2. Timer der kjøringen med timemerket ikke var ferdig før timen, og en tidligere kjøring er brukt: 13.
-- **Med data hentet i ettertid** (timemerket <= timen og alle felt, som før 13.12): eksakt 28 av 47 (60 %), ±1 43 av 47 (91 %), høyde 6 av 13 (46 %), mangler 1.
+- **Med data hentet i ettertid** (timemerket <= timen og alle felt, som før 13.12): eksakt 30 av 49 (61 %), ±1 45 av 49 (92 %), høyde 6 av 13 (46 %), mangler 1.
 
 ### Per observasjon
 
@@ -67,6 +67,8 @@ Fasiten: `data/observasjoner/unstad.json`. Varseltimene: `data/observasjoner/uns
 | 2026-12-11 | «Morning report». Små bølger som bryter, én surfer rir en liten bølge  | 1 | 0,5-0,8 m | 11.12 08, 09 | 0 0 | 0,00 0,00 | 0/2 | 2/2 | – | 0 0 |
 | 2026-12-12 | «Good morning». Lange linjer, én bølge bryter til høyre ved steinene.  | 3 | – | 12.12 07, 08 | 4 4 | 1,80 1,74 | 0/2 | 2/2 | – | 4 4 |
 | 2026-12-13 | «Another beautiful morning». Små, rene linjer langs stranda, fralands. | 1 | – | 13.12 08, 09 | 1 1 | 1,27 1,18 | 2/2 | 2/2 | – | 1 1 |
+| 2026-12-15 | «Morning report», filmet fra bilen. Linjer ute og bølger som brekker p | – | – | 15.12 08, 09 | 4 4 | 1,79 1,90 | – | – | – | 4 4 |
+| 2026-12-16 | «Wipeout award». Store, hule bølger; en surfer faller fra toppen av le | 4 | – | 16.12 11, 12 | 4 4 | 1,93 1,86 | 2/2 | 2/2 | – | 4 4 |
 
 ### Per time
 
@@ -126,6 +128,10 @@ Kjøringen er den siste som var ferdig før timen startet. «Ettertid ★» er s
 | 2026-12-12T08:00Z | 2026-12-12 | 2026-12-12T02:00Z | 12-12 02:19 | 6 | 4 | 1,74 | – | nei | nei | ja | – | 4 |  |
 | 2026-12-13T08:00Z | 2026-12-13 | 2026-12-13T02:00Z | 12-13 02:23 | 6 | 1 | 1,27 | – | nei | ja | ja | – | 1 |  |
 | 2026-12-13T09:00Z | 2026-12-13 | 2026-12-13T02:00Z | 12-13 02:23 | 7 | 1 | 1,18 | – | nei | ja | ja | – | 1 |  |
+| 2026-12-15T08:00Z | 2026-12-15 | 2026-12-15T02:00Z | 12-15 02:19 | 6 | 4 | 1,79 | – | nei | – | – | – | 4 |  |
+| 2026-12-15T09:00Z | 2026-12-15 | 2026-12-15T02:00Z | 12-15 02:19 | 7 | 4 | 1,90 | – | nei | – | – | – | 4 |  |
+| 2026-12-16T11:00Z | 2026-12-16 | 2026-12-16T02:00Z | 12-16 02:19 | 9 | 4 | 1,93 | – | nei | ja | ja | – | 4 |  |
+| 2026-12-16T12:00Z | 2026-12-16 | 2026-12-16T02:00Z | 12-16 02:19 | 10 | 4 | 1,86 | – | nei | ja | ja | – | 4 |  |
 
 ### Flatt eller surfbart per kilde (R2)
 
@@ -133,8 +139,8 @@ Flat-sperra slik koden har den: Hs ved spoten × flat_hs_factor (1,591) under 0,
 
 | kilde | før timen | med data hentet i ettertid | bom før timen |
 |---|---|---|---|
-| BarentsWatch | 39 av 46 (85 %) | 42 av 47 (89 %) | 11-21 12, 11-21 13, 11-22 12, 12-09 10, 12-09 11, 12-11 08, 12-11 09 |
-| GFS | 40 av 46 (87 %) | 41 av 47 (87 %) | 11-22 12, 12-09 10, 12-09 11, 12-09 12, 12-11 08, 12-11 09 |
+| BarentsWatch | 41 av 48 (85 %) | 44 av 49 (90 %) | 11-21 12, 11-21 13, 11-22 12, 12-09 10, 12-09 11, 12-11 08, 12-11 09 |
+| GFS | 42 av 48 (88 %) | 43 av 49 (88 %) | 11-22 12, 12-09 10, 12-09 11, 12-09 12, 12-11 08, 12-11 09 |
 | WW3 | 40 av 45 (89 %) | 41 av 47 (87 %) | 11-21 12, 11-21 13, 11-22 12, 12-11 08, 12-11 09 |
 
 ### Forbehold
