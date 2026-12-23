@@ -3431,6 +3431,108 @@
     "wind_source": "metno",
     "wind_speed": 6.7
    }
+  },
+  "2026-12-18T10:00Z": {
+   "kilde": "data/backtest/inputs/2026-12-18T02.json.gz",
+   "kjoring": "2026-12-18T02:00Z",
+   "ledetid_t": 8.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.74
+   },
+   "ferdig_utc": "2026-12-18T02:19:56Z",
+   "ferdig_kilde": "commit-tiden da data/backtest/inputs/2026-12-18T02.json.gz kom inn",
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "bw_dir": 294.3333333333333,
+    "bw_height": 0.76,
+    "bw_height_max": 1.444,
+    "bw_interpolated": true,
+    "bw_period": 9.237333333333334,
+    "bw_period_real_max_3h": 9.504,
+    "daylight": true,
+    "dir_offshore": 275,
+    "gust": 20.5,
+    "height_offshore": 3.6,
+    "height_spot_model": 2.2,
+    "light": "skumring",
+    "period": 7.95,
+    "secondary_swell_dir": 254,
+    "secondary_swell_height": 0.48,
+    "secondary_swell_period": 10.15,
+    "swell_model": "standard",
+    "swell_offshore": 1.32,
+    "tide": {
+     "cm": 122,
+     "level": 0.16,
+     "rising": false,
+     "state": "lav"
+    },
+    "total_dir_offshore": 248,
+    "total_height_offshore": 3.06,
+    "total_model": "gfs",
+    "total_period_offshore": 11.0,
+    "turn": 14.100000000000023,
+    "wind_dir": 199.0,
+    "wind_source": "metno",
+    "wind_speed": 11.0,
+    "wind_wave_dir_offshore": 234,
+    "wind_wave_height_offshore": 3.06,
+    "wind_wave_period_offshore": 11.0
+   }
+  },
+  "2026-12-18T11:00Z": {
+   "kilde": "data/backtest/inputs/2026-12-18T02.json.gz",
+   "kjoring": "2026-12-18T02:00Z",
+   "ledetid_t": 9.0,
+   "app_den_gang": {
+    "stars": 0,
+    "surf_height": 0.69
+   },
+   "ferdig_utc": "2026-12-18T02:19:56Z",
+   "ferdig_kilde": "commit-tiden da data/backtest/inputs/2026-12-18T02.json.gz kom inn",
+   "bruk": [
+    "observasjon"
+   ],
+   "inndata": {
+    "bw_dir": 293.6666666666667,
+    "bw_height": 0.8099999999999999,
+    "bw_height_max": 1.539,
+    "bw_interpolated": true,
+    "bw_period": 8.970666666666666,
+    "bw_period_real_max_3h": 9.504,
+    "daylight": true,
+    "dir_offshore": 274,
+    "gust": 20.4,
+    "height_offshore": 3.9,
+    "height_spot_model": 2.4,
+    "light": "skumring",
+    "period": 7.95,
+    "secondary_swell_dir": 252,
+    "secondary_swell_height": 0.52,
+    "secondary_swell_period": 11.1,
+    "swell_model": "standard",
+    "swell_offshore": 1.24,
+    "tide": {
+     "cm": 112,
+     "level": 0.02,
+     "rising": false,
+     "state": "lav"
+    },
+    "total_dir_offshore": 244,
+    "total_height_offshore": 3.3,
+    "total_model": "gfs",
+    "total_period_offshore": 10.3,
+    "turn": 13.800000000000011,
+    "wind_dir": 190.0,
+    "wind_source": "metno",
+    "wind_speed": 12.0,
+    "wind_wave_dir_offshore": 233,
+    "wind_wave_height_offshore": 3.3,
+    "wind_wave_period_offshore": 10.3
+   }
   }
  }
 }

@@ -8,25 +8,25 @@ Laget av `fetcher/treffrapport.py`. Fasiten: `data/observasjoner/<spot>.json`. V
 
 | spot | obs. | timer | eksakt | ±1 | per obs. eksakt | per obs. ±1 | høyde | den gang eksakt | den gang ±1 | mangler | regeltreff (sum over regler) | regel eksakt | regel ±1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| unstad | 17 | 48 | 27/48 | 42/48 | 10/17 | 15/17 | 6/12 | 10/48 | 25/48 | 2 | – | – | – |
+| unstad | 18 | 50 | 29/50 | 44/50 | 11/18 | 16/18 | 6/12 | 12/50 | 27/50 | 2 | – | – | – |
 | breivikeidet | 4 | 7 | 7/7 | 7/7 | 4/4 | 4/4 | 6/6 | 1/7 | 2/7 | 0 | – | – | – |
-| farstadsanden | 1 | 1 | 0/1 | 1/1 | 0/1 | 1/1 | 0/1 | 0/1 | 0/1 | 0 | 270 | 261/270 | 263/270 |
+| farstadsanden | 2 | 2 | 0/2 | 1/2 | 0/2 | 1/2 | 0/1 | 0/2 | 0/2 | 0 | 270 | 261/270 | 263/270 |
 | grotfjord | 3 | 6 | 5/6 | 5/6 | 2/3 | 2/3 | 5/6 | 5/6 | 5/6 | 0 | – | – | – |
 | lenangsoyra | 1 | 2 | 2/2 | 2/2 | 1/1 | 1/1 | – | 2/2 | 2/2 | 0 | – | – | – |
 | russelv | 0 | 0 | – | – | – | – | – | – | – | 3 | – | – | – |
-| **alle** | 26 | 64 | 41/64 | 57/64 | 17/26 | 23/26 | 17/25 | 18/64 | 34/64 | 5 | 270 | 261/270 | 263/270 |
+| **alle** | 28 | 67 | 43/67 | 59/67 | 18/28 | 24/28 | 17/25 | 20/67 | 36/67 | 5 | 270 | 261/270 | 263/270 |
 
 ## Totalt, med data hentet i ettertid
 
 | spot | obs. | timer | eksakt | ±1 | per obs. eksakt | per obs. ±1 | høyde | den gang eksakt | den gang ±1 | mangler | regeltreff (sum over regler) | regel eksakt | regel ±1 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| unstad | 17 | 49 | 30/49 | 45/49 | 11/17 | 16/17 | 6/13 | 10/49 | 26/49 | 1 | – | – | – |
+| unstad | 18 | 51 | 32/51 | 47/51 | 12/18 | 17/18 | 6/13 | 12/51 | 28/51 | 1 | – | – | – |
 | breivikeidet | 4 | 7 | 7/7 | 7/7 | 4/4 | 4/4 | 6/6 | 1/7 | 2/7 | 0 | – | – | – |
-| farstadsanden | 1 | 1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | – | – | 0 | 273 | 263/273 | 265/273 |
+| farstadsanden | 2 | 2 | 1/2 | 1/2 | 1/2 | 1/2 | 1/1 | 0/1 | 0/1 | 0 | 273 | 263/273 | 265/273 |
 | grotfjord | 3 | 6 | 5/6 | 5/6 | 2/3 | 2/3 | 5/6 | 5/6 | 5/6 | 0 | – | – | – |
 | lenangsoyra | 1 | 2 | 2/2 | 2/2 | 1/1 | 1/1 | – | 2/2 | 2/2 | 0 | – | – | – |
 | russelv | 1 | 1 | 1/1 | 1/1 | 1/1 | 1/1 | 1/1 | 0/1 | 1/1 | 2 | – | – | – |
-| **alle** | 27 | 66 | 46/66 | 61/66 | 20/27 | 25/27 | 19/27 | 18/65 | 36/65 | 3 | 273 | 263/273 | 265/273 |
+| **alle** | 29 | 69 | 48/69 | 63/69 | 21/29 | 26/29 | 19/27 | 20/68 | 38/68 | 3 | 273 | 263/273 | 265/273 |
 
 Prosentene står i seksjonene. «Per obs.»: en observasjon treffer når minst halvparten av timene treffer. Regeltimene (Farstadsanden) er Magnus sine regler og Nordneset, prøvd på alle lyse timer; de telles for seg, ikke i «timer».
 
@@ -36,13 +36,13 @@ Fasiten: `data/observasjoner/unstad.json`. Varseltimene: `data/observasjoner/uns
 
 ### Sammendrag
 
-- Stjerner, eksakt (innenfor fasitens spenn): 27 av 48 (56 %) timer.
-- Stjerner, ±1: 42 av 48 (88 %) timer.
-- Per observasjon (minst halvparten av timene treffer): eksakt 10 av 17 (59 %), ±1 15 av 17 (88 %).
+- Stjerner, eksakt (innenfor fasitens spenn): 29 av 50 (58 %) timer.
+- Stjerner, ±1: 44 av 50 (88 %) timer.
+- Per observasjon (minst halvparten av timene treffer): eksakt 11 av 18 (61 %), ±1 16 av 18 (89 %).
 - Høyde (der den er sagt): 6 av 12 (50 %) timer innenfor spennet (± 0,3 m for «ca.»). Høyde fra bilde (anslag, telles for seg): 0 av 2 (0 %).
-- Appen den gang (samme timer, der det er lagret): eksakt 10 av 48 (21 %), ±1 25 av 48 (52 %).
+- Appen den gang (samme timer, der det er lagret): eksakt 12 av 50 (24 %), ±1 27 av 50 (54 %).
 - Timer uten lagret kjøring som var ferdig før timen (mangler, ikke telt): 2. Timer der kjøringen med timemerket ikke var ferdig før timen, og en tidligere kjøring er brukt: 13.
-- **Med data hentet i ettertid** (timemerket <= timen og alle felt, som før 13.12): eksakt 30 av 49 (61 %), ±1 45 av 49 (92 %), høyde 6 av 13 (46 %), mangler 1.
+- **Med data hentet i ettertid** (timemerket <= timen og alle felt, som før 13.12): eksakt 32 av 51 (63 %), ±1 47 av 51 (92 %), høyde 6 av 13 (46 %), mangler 1.
 
 ### Per observasjon
 
@@ -69,6 +69,7 @@ Fasiten: `data/observasjoner/unstad.json`. Varseltimene: `data/observasjoner/uns
 | 2026-12-13 | «Another beautiful morning». Små, rene linjer langs stranda, fralands. | 1 | – | 13.12 08, 09 | 1 1 | 1,27 1,18 | 2/2 | 2/2 | – | 1 1 |
 | 2026-12-15 | «Morning report», filmet fra bilen. Linjer ute og bølger som brekker p | – | – | 15.12 08, 09 | 4 4 | 1,79 1,90 | – | – | – | 4 4 |
 | 2026-12-16 | «Wipeout award». Store, hule bølger; en surfer faller fra toppen av le | 4 | – | 16.12 11, 12 | 4 4 | 1,93 1,86 | 2/2 | 2/2 | – | 4 4 |
+| 2026-12-18 | «Veeeery windy. Shop closed, give us a shout if you need anything, see | 0 | – | 18.12 10, 11 | 0 0 | 0,74 0,69 | 2/2 | 2/2 | – | 0 0 |
 
 ### Per time
 
@@ -132,6 +133,8 @@ Kjøringen er den siste som var ferdig før timen startet. «Ettertid ★» er s
 | 2026-12-15T09:00Z | 2026-12-15 | 2026-12-15T02:00Z | 12-15 02:19 | 7 | 4 | 1,90 | – | nei | – | – | – | 4 |  |
 | 2026-12-16T11:00Z | 2026-12-16 | 2026-12-16T02:00Z | 12-16 02:19 | 9 | 4 | 1,93 | – | nei | ja | ja | – | 4 |  |
 | 2026-12-16T12:00Z | 2026-12-16 | 2026-12-16T02:00Z | 12-16 02:19 | 10 | 4 | 1,86 | – | nei | ja | ja | – | 4 |  |
+| 2026-12-18T10:00Z | 2026-12-18 | 2026-12-18T02:00Z | 12-18 02:19 | 8 | 0 | 0,74 | stormsjo | ja | ja | ja | – | 0 |  |
+| 2026-12-18T11:00Z | 2026-12-18 | 2026-12-18T02:00Z | 12-18 02:19 | 9 | 0 | 0,69 | stormsjo | ja | ja | ja | – | 0 |  |
 
 ### Flatt eller surfbart per kilde (R2)
 
@@ -139,9 +142,9 @@ Flat-sperra slik koden har den: Hs ved spoten × flat_hs_factor (1,591) under 0,
 
 | kilde | før timen | med data hentet i ettertid | bom før timen |
 |---|---|---|---|
-| BarentsWatch | 41 av 48 (85 %) | 44 av 49 (90 %) | 11-21 12, 11-21 13, 11-22 12, 12-09 10, 12-09 11, 12-11 08, 12-11 09 |
-| GFS | 42 av 48 (88 %) | 43 av 49 (88 %) | 11-22 12, 12-09 10, 12-09 11, 12-09 12, 12-11 08, 12-11 09 |
-| WW3 | 40 av 45 (89 %) | 41 av 47 (87 %) | 11-21 12, 11-21 13, 11-22 12, 12-11 08, 12-11 09 |
+| BarentsWatch | 41 av 50 (82 %) | 44 av 51 (86 %) | 11-21 12, 11-21 13, 11-22 12, 12-09 10, 12-09 11, 12-11 08, 12-11 09, 12-18 10, 12-18 11 |
+| GFS | 40 av 50 (80 %) | 40 av 51 (78 %) | 11-21 12, 11-21 13, 11-22 12, 12-09 10, 12-09 11, 12-09 12, 12-11 08, 12-11 09, 12-18 10, 12-18 11 |
+| WW3 | 42 av 49 (86 %) | 43 av 51 (84 %) | 11-21 12, 11-21 13, 11-22 12, 12-11 08, 12-11 09, 12-18 10, 12-18 11 |
 
 ### Forbehold
 
@@ -207,19 +210,20 @@ Fasiten: `data/observasjoner/farstadsanden.json`. Varseltimene: `data/observasjo
 
 ### Sammendrag
 
-- Stjerner, eksakt (innenfor fasitens spenn): 0 av 1 (0 %) timer.
-- Stjerner, ±1: 1 av 1 (100 %) timer.
-- Per observasjon (minst halvparten av timene treffer): eksakt 0 av 1 (0 %), ±1 1 av 1 (100 %).
+- Stjerner, eksakt (innenfor fasitens spenn): 0 av 2 (0 %) timer.
+- Stjerner, ±1: 1 av 2 (50 %) timer.
+- Per observasjon (minst halvparten av timene treffer): eksakt 0 av 2 (0 %), ±1 1 av 2 (50 %).
 - Høyde (der den er sagt): 0 av 1 (0 %) timer innenfor spennet (± 0,3 m for «ca.»).
-- Appen den gang (samme timer, der det er lagret): eksakt 0 av 1 (0 %), ±1 0 av 1 (0 %).
+- Appen den gang (samme timer, der det er lagret): eksakt 0 av 2 (0 %), ±1 0 av 2 (0 %).
 - Timer uten lagret kjøring som var ferdig før timen (mangler, ikke telt): 0. Timer der kjøringen med timemerket ikke var ferdig før timen, og en tidligere kjøring er brukt: 1.
-- **Med data hentet i ettertid** (timemerket <= timen og alle felt, som før 13.12): eksakt 1 av 1 (100 %), ±1 1 av 1 (100 %), høyde 1 av 1 (100 %), mangler 0.
+- **Med data hentet i ettertid** (timemerket <= timen og alle felt, som før 13.12): eksakt 1 av 2 (50 %), ±1 1 av 2 (50 %), høyde 1 av 1 (100 %), mangler 0.
 
 ### Per observasjon
 
 | id | sagt | fasit ★ | fasit høyde | timer (UTC) | app nå ★ | app nå surfehøyde m | eksakt | ±1 | høyde | app den gang ★ |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 2026-10-15 | Store, rene bølger med tydelige linjer som lukker seg i tuber, 6-8 sur | 4-5 | ca. 2,0-3,0 m | 15.10 15 | 3 | 1,10 | 0/1 | 1/1 | 0/1 | 1 |
+| 2026-12-21 | «flatt nå. Eller pittelite». Ingen bilde. | 0 | – | 21.12 14 | 2 | 1,61 | 0/1 | 0/1 | – | 2 |
 
 ### Per time
 
@@ -228,6 +232,7 @@ Kjøringen er den siste som var ferdig før timen startet. «Ettertid ★» er s
 | time (UTC) | obs | kjøring | ferdig (UTC) | ledetid t | app nå ★ | surfehøyde m | grunn | usikker | eksakt | ±1 | høyde (avvik m) | den gang ★ | ettertid ★ |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 2026-10-15T15:00Z | 2026-10-15 | 2026-10-14T19:00Z (tidligere kjøring) | 10-14 19:00 | 20 | 3 | 1,10 | – | nei | nei | ja | nei (-0,90) | 1 | 4 |
+| 2026-12-21T14:00Z | 2026-12-21 | 2026-12-21T11:00Z | 12-21 13:34 | 3 | 2 | 1,61 | – | nei | nei | nei | – | 2 |  |
 
 ### Flatt eller surfbart per kilde (R2)
 
@@ -235,9 +240,9 @@ Flat-sperra slik koden har den: Hs ved spoten × flat_hs_factor (1,000) under 0,
 
 | kilde | før timen | med data hentet i ettertid | bom før timen |
 |---|---|---|---|
-| BarentsWatch | 1 av 1 (100 %) | 1 av 1 (100 %) | – |
-| GFS | 1 av 1 (100 %) | 1 av 1 (100 %) | – |
-| WW3 | 1 av 1 (100 %) | 1 av 1 (100 %) | – |
+| BarentsWatch | 1 av 2 (50 %) | 1 av 2 (50 %) | 12-21 14 |
+| GFS | 1 av 2 (50 %) | 1 av 2 (50 %) | 12-21 14 |
+| WW3 | 1 av 2 (50 %) | 1 av 2 (50 %) | 12-21 14 |
 
 ### Fasit-regler
 

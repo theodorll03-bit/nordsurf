@@ -301,6 +301,21 @@
       "usikkerhet": "Stjernene er Theodors. Høyden er None: tallet 4-7 m er fra bilde (flatehøyde fra én av de største bølgene; sammenlignes heller med settene enn med surfehøyden, og selv nedre grense er 1,4-1,6 ganger settene appen viste, 2,46 m), telles aldri og brukes ikke i noen test. Theodor sier appens 1,9-2,1 m er klart for lite. Filmingen er ukjent (bare at det var i lyset); timene er timen før posting og timen med posting (som tidsvinduet for posting 11.12), ikke et kjent klokkeslett. Alle lyse timer samme dag gir samme stjerner i varselet, så valget endrer ikke treffet.",
       "fasit": true,
       "fast_observasjon": false
+    },
+    {
+      "id": "2026-12-18",
+      "dato": "2026-12-18",
+      "tidsvindu_utc": {"fra": "2026-12-18T11:43Z", "til": "2026-12-18T11:44Z", "hva": "story lagt ut («2 min» gammel kl. 11.46Z); når den ble filmet er ukjent, men det var i lyset"},
+      "timer": ["2026-12-18T10:00Z", "2026-12-18T11:00Z"],
+      "kilde": "Lofoten Surfsenters story («Veeeery windy») og Theodor, svar.md 18.12 kl. 12.50 (skrevet inn 23.12)",
+      "sagt": "«Veeeery windy. Shop closed, give us a shout if you need anything, see you tomorrow». Sjøsprøyt blåser bakover fra bølgene. Theodor 18.12 kl. 12.48: 0 stjerner.",
+      "storrelse_sagt": null,
+      "hoyde_m": null,
+      "stjerner": {"min": 0, "max": 0},
+      "merke": "sterk_fralandsvind",
+      "usikkerhet": "Stjernene er Theodors. Ingen høyde er sagt. Vinden var SSV 11-12 m/s med kast 20-22 (fralands): første observasjon av så sterk fralandsvind på Unstad. Appen ga 0 av en annen grunn (lite svell ute, mest vindsjø), se svar.md. Filmingen er ukjent; timene er timen før posting og timen med posting. Alle lyse timer 09-13Z gir 0 stjerner i kjøringene kl. 02Z og 08Z, så valget av timer endrer ikke svaret.",
+      "fasit": true,
+      "fast_observasjon": false
     }
   ]
 }
