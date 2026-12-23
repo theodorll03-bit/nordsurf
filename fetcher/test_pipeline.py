@@ -1570,7 +1570,7 @@ assert not any(v.get("swell_height") == 0 or v.get("dir") == 0 for k, v in res.i
 # koblingen i fetch.main(): samlekallet fikk alle havpunkt + offshore_longrange og alle spotpunkt, og mellomlageret tømmes per kjøring
 mp, wp = prefetch_calls[-1]
 cfg = json.loads(fetch.SPOTS.read_text(encoding="utf-8"))
-en = [x for x in cfg["spots"] if x.get("enabled")]
+en = [x for x in cfg["spots"] if fetch.aktiv(x, fetch.run_now())]   # vis_fra: ute av kjøringen før datoen
 assert len(wp) == len(en) and all((x["spot"]["lat"], x["spot"]["lon"]) in wp for x in en), wp
 assert all((x["offshore"]["lat"], x["offshore"]["lon"]) in mp for x in en), mp
 assert all((x["offshore_longrange"]["lat"], x["offshore_longrange"]["lon"]) in mp for x in en if x.get("offshore_longrange")), mp

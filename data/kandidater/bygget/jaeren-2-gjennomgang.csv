@@ -1,0 +1,7 @@
+id,beslutning,kommentar
+orrestranda,godkjent,"Posisjon ved utløpet av Orreelva, 100 m ut. facing 241.1 mot kystnormal 243-247. Vindu [177,328] og fralandsvind [16,106] står. BW 900 m / 9,5 m: median 15° fra facing. Forbudet står. Orrepointet ved Friluftshuset (1,44 km nord) er ikke egen spot."
+pigsty,rett,"Flytt til 58.76840,5.50617 (ca. 500 m sørvest for moloen i Revehamnen, 100 m ut langs 317). Bygg på nytt og nytt BW-snitt. facing fra bølgeretningen ved breaket (lavere sikkerhet), ikke lik Reves. Fjern sektoren [332,337]. Forbudet står. Høyder: forslag [1.5,3.5]/4.5 til Theodor."
+reve-havn,rett,"Posisjon godkjent. facing 317.1 -> 290 (BW 281-286° 100-300 m ut; median 20° mot 39°), offshore_wind [65,155]. Fjern sektoren [331,335]. Nytt snitt langs 290. Ikke forbud (221 m utenfor). Høyder: forslag [1.2,3.0]/4.0."
+point-perfect,rett,"Posisjon godkjent (nordenden av gressbanen på Skeie). facing 206.9 -> 250 (BW 247-254°; median 9° mot 47°), offshore_wind [25,115]. Nytt snitt langs 250. Fjern aliaset «Orre point». Ikke forbud (350 m utenfor). Høyder: forslag [1.5,3.5]/4.5."
+refsnes,rett,"Flytt til 58.68459,5.54683 (ved steinmoloen i sørenden, der kilden sier det surfes; 1 460 m fra Point Perfect). Bygg på nytt (facing trolig ca. 300). 185 m utenfor fuglefredningsområdet, ikke forbud. Sjekk vernet på nytt."
+kvassheim,rett,"Posisjon godkjent (øverst i bukta, fyret 845 m SØ). facing 190.7 -> 230 (BW 215/236/250° 100/200/300 m ut; median 28° mot 67°), offshore_wind [5,95]. Vindu står. Nytt snitt langs 230. Forbudet står. Høyder: forslag [1.2,3.0]/3.5."

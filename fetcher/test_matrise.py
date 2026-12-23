@@ -145,13 +145,13 @@ fresh(mat)
 fetch.samle(work / "regioner", work / "forjobb")
 fc2 = json.loads((mat / "docs" / "forecast.json").read_text(encoding="utf-8"))
 ids2 = {s["id"]: s for s in fc2["spots"]}
-mangler = {s["id"] for s in _cfg["spots"] if s.get("enabled") and fetch.region_of(s) == regions[0] and s.get("status") != "hemmelig"}
+mangler = {s["id"] for s in _cfg["spots"] if fetch.aktiv(s, NOW) and fetch.region_of(s) == regions[0] and s.get("status") != "hemmelig"}
 assert mangler, "testen trenger spots i regionen som feiler"
 # spotene i regionen som feilet står med meta og UTEN timer (mangler - aldri 0), de forsvinner ikke
 for i in mangler:
     sp = ids2.get(i)
     assert sp and sp["hours"] == [] and sp.get("henting_feilet") is True and sp.get("name"), (i, sp and list(sp)[:8])
-assert [s["id"] for s in fc2["spots"]] == [s["id"] for s in _cfg["spots"] if s.get("enabled")], "rekkefølgen skal være som i spots.json"
+assert [s["id"] for s in fc2["spots"]] == [s["id"] for s in _cfg["spots"] if fetch.aktiv(s, NOW)], "rekkefølgen skal være som i spots.json"
 assert any(r[1] == f"Region {regions[0]}" and r[2] == "feil" for r in fetch.REPORT), "kilderapporten skal si at regionen feilet"
 # appens filer: spotene står i oversikten med «mangler» (ingen nå-time, alle dager «miss») og flagget
 import publish  # noqa: E402

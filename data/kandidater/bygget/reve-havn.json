@@ -35,7 +35,7 @@
    "lat": 58.774839,
    "lon": 5.51162
   },
-  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (400 m ut, 8.9 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 400m@317.1, 400 m ut, dybde 8,9 m, Hs 2,47 m kl. 2026-12-24T09:00Z.",
   "tidevann": {
    "name": "Ølberg",
    "code": "OLB",
@@ -45,7 +45,8 @@
   },
   "ideal_height": null,
   "max_height": null,
-  "kilde": "liste 15.10 + spotfabrikken"
+  "kilde": "liste 15.10 + spotfabrikken",
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json"
  },
  "snitt": [
   {

@@ -1,5 +1,15 @@
 # Nordsurf: status
 
+## Jæren runde 2: seks spots i Jærstrendene fuglefredningsområde, 24.12.2026 (punkt 7 i svar.md 23.12 kl. 23.40, S100 1 a)
+Gren `region/jaeren-2` fra main, pushet, ingen PR før mars. Rapport: `privat/kontor/observasjoner/jaeren-2-2026-12-24.md`.
+- **Spots:** Orre, Pigsty, Reve, Point Perfect (Klepp), Refsnes og Kvassheim (Hå), `status: forelopig`, region Jæren, spotfabrikken fra posisjonsforslag (claude-jaeren2-2026-12-24, sikkerhet B), BarentsWatch-punkt fra find_bw_point.yml 23.12 kl. 22.53Z.
+- **Ikke vist før 1. april:** nytt felt `vis_fra` (2027-04-01); `fetch.aktiv()` holder spoten helt ute av kjøringen før datoen (test 20 i test_pipeline.py). `forelopig_fra` = 2027-04-01. Hjemkartet og kornfotoene ligger klare i docs/, men vises ikke uten spoten i varselet.
+- **Forbudet:** forskrift 2003-12-12-1675 § 3 B nr. 6 d (bølgjesurfing forbudt i sjøområdene i fuglefredningsområdene 1.10-31.3). Orre, Pigsty og Kvassheim ligger inne og har `restriksjoner` (appen viser «Surfing forbudt 1. okt–31. mars, fuglefredning» på spotsiden fra første dag). Reve (221 m), Point Perfect (350 m) og Refsnes (925 m) ligger utenfor polygonet og har ingen. Statsforvalteren skriver 1.11-31.3 (avvik, S-spørsmål).
+- **Tester:** test 49 (S48-taket) 23 → 29 spots; test 15 i test_pipeline og test_matrise bruker `aktiv()`. rating.py er ikke rørt.
+- **Kontrolløren:** to må-rettes (testene, `_vis_fra`-teksten) er rettet. Bør: facing for Point Perfect og Kvassheim trolig for sørlig, grunne BarentsWatch-punkter (Reve). Se rapporten.
+- **Spotansvarlig:** godkjent Orre; rett de fem andre (flytt Pigsty og Refsnes, facing for Reve 290, Point Perfect 250 og Kvassheim 230, smale sektorer bort). Lagret i data/kandidater/bygget/jaeren-2-gjennomgang.csv. Ikke gjort ennå.
+- **Gjenstår:** spotansvarligs rettinger og nytt snitt, Theodors ja til geometrien, PR i mars.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 
