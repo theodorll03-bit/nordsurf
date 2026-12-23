@@ -7,7 +7,8 @@
     {"name": "Lofoten", "order": 4},
     {"name": "Salten", "order": 5},
     {"name": "Møre og Romsdal", "order": 6},
-    {"name": "Jæren", "order": 7}
+    {"name": "Jæren", "order": 8},
+    {"name": "Stad og Nordfjord", "order": 7}
   ],
   "_regions": "15.10.2026 (Tillegg 2): regionnavn og rekkefølge for Hjem/Utforsk/søk - ingen hardkodede lister i JS. Hver spot har «region» (og valgfritt «aliases» for søk). Kartutsnittet per region regnes av publish.py: rammen rundt spotene i regionen pluss margin.",
   "spots": [
@@ -1791,6 +1792,100 @@
       "_rettet": {
         "offshore": "spotansvarlig 15.12.2026 (data/kandidater/bygget/jaeren-gjennomgang.csv): havpunktet flyttet til en GFS-node i åpent hav"
       }
+    },
+    {
+      "id": "hoddevik",
+      "name": "Hoddevik",
+      "enabled": true,
+      "status": "forelopig",
+      "region": "Stad og Nordfjord",
+      "spot": {
+        "lat": 62.122763,
+        "lon": 5.157319
+      },
+      "facing": 308.3,
+      "swell_window": [
+        285,
+        316
+      ],
+      "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[285, 316]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "offshore_wind": [
+        83,
+        173
+      ],
+      "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+      "offshore": {
+        "lat": 62.1962,
+        "lon": 4.8925
+      },
+      "_havpunkt": "Langs midten av vinduet (300.5°), 16 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "barentswatch_point": {
+        "lat": 62.126126,
+        "lon": 5.148273
+      },
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json), regelen fra 15.10: snitt 600m@308.3, 600 m ut, dybde 8,5 m, Hs 2,20 m kl. 2026-12-25T00:00Z.",
+      "ideal_height": [
+        0.8,
+        2.0
+      ],
+      "max_height": 3.5,
+      "kilde": "liste 15.10 + spotfabrikken",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json",
+      "_ideal_height": "standard for strand, ubekreftet",
+      "area": "Stad",
+      "aliases": [
+        "Hoddevika"
+      ],
+      "forelopig_fra": "2026-12-24",
+      "_venter": "Posisjonen er et forslag (claude-stad-lista-2026-12-24, data/kandidater/posisjoner.json), sett på OSM-kart og Kartverkets Sentinel-2-mosaikk, ikke flyfoto. Kilder og vern: data/kandidater/stad-lista-forarbeid.md."
+    },
+    {
+      "id": "ervik",
+      "name": "Ervik",
+      "enabled": true,
+      "status": "forelopig",
+      "region": "Stad og Nordfjord",
+      "spot": {
+        "lat": 62.166036,
+        "lon": 5.110241
+      },
+      "facing": 328.8,
+      "swell_window": [
+        283,
+        335
+      ],
+      "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[283, 335]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "offshore_wind": [
+        104,
+        194
+      ],
+      "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+      "offshore": {
+        "lat": 62.24,
+        "lon": 4.9159
+      },
+      "_havpunkt": "Langs midten av vinduet (309.0°), 13 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "barentswatch_point": {
+        "lat": 62.16913,
+        "lon": 5.106254
+      },
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json), regelen fra 15.10: snitt 400m@328.8, 400 m ut, dybde 8,7 m, Hs 2,66 m kl. 2026-12-25T00:00Z.",
+      "ideal_height": [
+        0.8,
+        2.0
+      ],
+      "max_height": 3.5,
+      "kilde": "liste 15.10 + spotfabrikken",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json",
+      "_ideal_height": "standard for strand, ubekreftet",
+      "area": "Stad",
+      "aliases": [
+        "Ervika",
+        "Ervikstranda"
+      ],
+      "beskrivelse": "Strøm og vrakrester i bukta (finn.no/reise).",
+      "forelopig_fra": "2026-12-24",
+      "_venter": "Posisjonen er et forslag (claude-stad-lista-2026-12-24, data/kandidater/posisjoner.json), sett på OSM-kart og Kartverkets Sentinel-2-mosaikk, ikke flyfoto. Kilder og vern: data/kandidater/stad-lista-forarbeid.md."
     }
   ]
 }
