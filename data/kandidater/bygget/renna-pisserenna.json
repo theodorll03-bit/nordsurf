@@ -26,10 +26,10 @@
   },
   "_havpunkt": "Langs midten av vinduet (229.0°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
   "barentswatch_point": {
-   "lat": 58.097837,
-   "lon": 6.574996
+   "lat": 58.096675,
+   "lon": 6.572391
   },
-  "_barentswatch": "FORELØPIG: første snittpunkt langs facing 230.0 med EMODnet-dybde ≥ 8 m (200 m ut, 10.2 m dyp). Venter på BarentsWatch-snitt (find_bw_point.yml).",
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json): snitt 400m@230.0, 400 m ut, dybde 16,0 m, Hs 2,73 m (272°) kl. 2026-12-24T15:00Z. Dypere enn regelens 8 m (den ga 200 m / 10,2 m): spoten virker først fra ca. 2 m svell (LBF), så punktet skal ligge utenfor brytesonen, minst ca. 13 m dypt (spotansvarlig 24.12.2026, Farstadsanden 15.10). Hs flater ut (2,73 → 2,74 m).",
   "tidevann": null,
   "ideal_height": null,
   "max_height": null,
@@ -47,7 +47,8 @@
      145
     ]
    }
-  }
+  },
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json"
  },
  "snitt": [
   {

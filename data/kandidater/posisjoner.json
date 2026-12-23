@@ -3356,10 +3356,10 @@
    ],
    "forslag": [
     {
-     "lat": 58.0655,
-     "lon": 6.7338,
+     "lat": 58.0652,
+     "lon": 6.736,
      "satt_av": "claude-stad-lista-2026-12-24",
-     "begrunnelse": "Store Havika: bukta øst for halvøya ved Havika (Kartverkets stedsnavn «Store Havika», Vik i sjø, 58.06541, 6.73395), ca. 110 m ut fra sandstranda innerst. Lista Bølgerytterforening: «Listas premier spot for learning to surf. It is a beach break». Bølgesurfing og SUP er tillatt i østre del av Store Havika etter forvaltningsplanen (Ecofact 944, 2023, s. 33); nålen ligger i Havika fuglefredningsområdes polygon, restriksjonslinjen er ikke lest av et kart. Første forslag (58.066635, 6.726168) lå vest for halvøya, i den stengte delen.",
+     "begrunnelse": "Store Havika: bukta øst for halvøya ved Havika (Kartverkets stedsnavn «Store Havika», Vik i sjø, 58.06541, 6.73395), ca. 110 m ut fra sandstranda innerst. Lista Bølgerytterforening: «Listas premier spot for learning to surf. It is a beach break». Bølgesurfing og SUP er tillatt i østre del av Store Havika etter forvaltningsplanen (Ecofact 944, 2023, s. 33); nålen ligger i Havika fuglefredningsområdes polygon, restriksjonslinjen er ikke lest av et kart. Første forslag (58.066635, 6.726168) lå vest for halvøya, i den stengte delen. Runde 2 (spotansvarlig): flyttet til 58.0652, 6.7360, 22 m utenfor Havika fuglefredningsområde, fordi det ikke er bekreftet at hele Store Havika er åpnet.",
      "dato": "2026-12-24",
      "sikkerhet": "B",
      "flyttet_m": 408

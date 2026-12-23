@@ -11,10 +11,10 @@
   },
   "facing": 210.0,
   "swell_window": [
-   112,
-   281
+   119,
+   300
   ],
-  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[112, 281]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[112, 281]]; rettet til [119, 300] etter OSM (spotansvarlig 24.12.2026 runde 2: 107-118 treffer land 1,5-2 km unna, 282-300 fri linje til 60 km).",
   "offshore_wind": [
    345,
    75
@@ -26,10 +26,10 @@
   },
   "_havpunkt": "Langs midten av vinduet (196.5°), 10 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
   "barentswatch_point": {
-   "lat": 58.063115,
-   "lon": 6.639489
+   "lat": 58.059982,
+   "lon": 6.636092
   },
-  "_barentswatch": "FORELØPIG: første snittpunkt langs facing 210.0 med EMODnet-dybde ≥ 8 m (300 m ut, 9.1 m dyp). Venter på BarentsWatch-snitt (find_bw_point.yml).",
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json): snitt 700m@210.0, 700 m ut, dybde 18,3 m, Hs 2,47 m (261°) kl. 2026-12-24T15:00Z. Dypere enn regelens 8 m (den ga 300 m / 9,1 m): spoten virker først fra ca. 3 m svell (LBF), så punktet skal ligge utenfor brytesonen, 17-22 m dypt (spotansvarlig 24.12.2026). Hs flater ut (2,47 → 2,52 m).",
   "tidevann": null,
   "ideal_height": null,
   "max_height": null,
@@ -47,7 +47,8 @@
      30
     ]
    }
-  }
+  },
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json"
  },
  "snitt": [
   {

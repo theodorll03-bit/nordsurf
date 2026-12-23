@@ -1,5 +1,20 @@
 # Nordsurf: status
 
+## T1 Dalane og Lista: Store Havika (på), Pisserenna og Østhassel (av), gren `region/lista`, 24.12.2026 (svar.md 23.12 kl. 23.45, S3)
+Utkast-PR, Theodor fletter. Ingen endring i rating.py eller i eksisterende spots.
+
+- **Hva:** tre nye spots i spots.json med status `forelopig`, ny region «Dalane og Lista» (order 9, etter Jæren; region/stad setter Stad og Nordfjord til 7 og Jæren til 8 - flettes begge, blir regionlista en liten konflikt som løses med begge linjene).
+  - **Store Havika** (id `havika`) 58.0652, 6.7360, facing 163,8, vindu [139, 192] (halvøya vest for bukta stenger mot SV), fralandsvind [299, 29], havpunkt fra bygget, BarentsWatch 58.062026, 6.735695 (valgt for hånd, lav sikkerhet). **På.** Standardhøyder.
+  - **Pisserenna** (id `renna-pisserenna`) 58.099, 6.5776, facing 230 (bølgeretning, rev/point), vindu [178, 300], BarentsWatch 400 m / 16 m. **Av** (`enabled` false).
+  - **Østhassel** (id `osthassel`) 58.065465, 6.642036, facing 210 (point), vindu [119, 300], BarentsWatch 700 m / 18,3 m. **Av** (`enabled` false).
+- **Kilder:** Lista Bølgerytterforening (listaspotguide.no), Lister Friluftsråd, Statsforvalterens forvaltningsplan (høringsutkast 2017), Ecofact 944 (2023), Friflyt 2024. Kviljo, Nesheim, Husebysanden og Bispen er flatvann ifølge LBF og er ikke tatt med.
+- **Vern, Store Havika:** Havika fuglefredningsområde (1987-08-28-724) dekker begge buktene. Forskriften har ingen sesongforbud, men forvaltningsplanen stenger fuglefredningsområdene for brettsport hele året; høringsutkastet 2017: den østligste fjerdedelen av Store Havika (landskapsvernområdet) er lovlig, og planen ville åpne hele Store Havika. Den vedtatte planen er ikke lest (prep.statsforvalteren.no krever innlogging). Derfor er nålen flyttet 22 m utenfor fredningsgrensa (Naturbase), og spoten har `beskrivelse` med fuglefredningen. facing, vindu og havpunkt er fra midten av bukta.
+- **Hvorfor Pisserenna og Østhassel er av (fysikk-kontrolløren 24.12.2026):** standardhøydene for strand belønner de dagene spotene ikke virker (LBF: fra ca. 2 m og 3 m svell), og facing ligger under bølgeretningen ved BarentsWatch-punktet på vestlige dager (255-286° og 238-272°), så retningsfaktoren (0-0,79) straffer de store dagene. **SPØR THEODOR:** høyder (forslag [1.5, 3.5] / 5.0 og [2.0, 4.0] / 5.5) og facing (ca. 250, eller et grunnere punkt).
+- **BarentsWatch:** find_bw_point.yml (kjøring 51462973049, maks 3000 m). Store Havika: regelen fant ingen time (svellet ute utenfor vinduet hele perioden); Hs stiger jevnt utover, retningen ved punktet er 216-242° ved vestlig svell, så retningsfaktoren blir lav da - i tråd med LBF («south in the swell»).
+- **Kallbudsjett:** 32 → 35 spots (33 på), Open-Meteo vektet 966 → 1 056 per døgn (11 %), BarentsWatch 52 → 55 per kjøring. Tidevann: Tregde (Store Havika).
+- **Spotansvarlig:** runde 2 - Pisserenna godkjent, Havika og Østhassel rettet (vern og vindu), alt gjort.
+- **Skjermbilder:** `privat/design-b4/stad-lista-2026-12-24/lista/` (forhåndsvisningen ble tatt før Pisserenna og Østhassel ble slått av, og uten de nye Sentinel-bildene, som ikke var i git ennå).
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 
