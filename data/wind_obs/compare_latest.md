@@ -1,4 +1,4 @@
-# Vindmålinger (Frost) mot met.no-varselet - 2026-12-22 10:31 UTC
+# Vindmålinger (Frost) mot met.no-varselet - 2026-12-23 10:30 UTC
 
 Skyggemodus: målingene brukes ikke i ratingen. Varselet er det som ligger i forecast.json nå.
 
