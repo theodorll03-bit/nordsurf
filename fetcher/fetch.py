@@ -1267,7 +1267,9 @@ def aktiv(spot, now):
     """Spoten hentes og publiseres i denne kjøringen: `enabled`, og - har den `vis_fra` («ÅÅÅÅ-MM-DD», norsk dato) -
     ikke før den datoen (svar.md 23.12.2026 kl. 23.40, punkt 7: Jærstrendene fuglefredningsområde har surfeforbud
     1.10-31.3, så spotene der skal ikke vises før 1. april). Før datoen er spoten helt ute av kjøringen, som
-    `enabled: false`: verken hentet, i forecast.json, i oversikten eller i noen artifact. Første kjøring etter
+    `enabled: false`: verken hentet, i forecast.json, i oversikten eller i noen artifact fra henteren. Unntak: kystlinja i
+    docs/geo/hjemkart.json og kornfotoene lages på forhånd (tools/lag_hjemkart.py følger `enabled`, se docstringen der), så
+    id-en står i hjemkartets liste før datoen; spoten vises ikke i appen før den er i varselet. Første kjøring etter
     midnatt norsk tid den dagen tar den med av seg selv. En feil dato stopper kjøringen (ValueError) i stedet for å
     publisere i det stille."""
     if not spot.get("enabled"):

@@ -1840,7 +1840,7 @@
       "forelopig_fra": "2027-04-01",
       "vis_fra": "2027-04-01",
       "_vis_fra": "Jærstrendene fuglefredningsområde: bølgjesurfing er forbudt i sjøområdene 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d). Spoten vises ikke før 1. april (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a).",
-      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z og punktet valgt med tools/velg_bw_punkt.py.",
+      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z (Orre) og 23.08Z (de fem andre, ut til 3000 m); punktet valgt med tools/velg_bw_punkt.py, Reve for hånd (se _barentswatch). facing for points/rev er fra vindsjø-dominerte timer og venter på S-spørsmålet om facing i privat/kontor/observasjoner/jaeren-2-2026-12-24.md.",
       "restriksjoner": [
         {
           "type": "surfeforbud",
@@ -1860,48 +1860,43 @@
       "status": "forelopig",
       "region": "Jæren",
       "spot": {
-        "lat": 58.763504,
-        "lon": 5.499016
+        "lat": 58.7684,
+        "lon": 5.50617
       },
-      "facing": 290.5,
+      "facing": 280,
       "swell_window": [
-        [
-          209,
-          328
-        ],
-        [
-          332,
-          337
-        ]
+        218,
+        328
       ],
-      "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[209, 328], [332, 337]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[218, 328], [331, 336]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
       "offshore_wind": [
-        66,
-        156
+        55,
+        145
       ],
       "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
       "offshore": {
-        "lat": 58.7611,
-        "lon": 5.3258
+        "lat": 58.7736,
+        "lon": 5.3159
       },
-      "_havpunkt": "Langs midten av vinduet (268.5°), 10 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "_havpunkt": "Langs midten av vinduet (273.0°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
       "barentswatch_point": {
-        "lat": 58.765088,
-        "lon": 5.490903
+        "lat": 58.771054,
+        "lon": 5.501461
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 500m@290.5, 500 m ut, dybde 8,1 m, Hs 2,91 m kl. 2026-12-24T09:00Z.",
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2308_kandidater.json), regelen fra 15.10: snitt 400m@317.2, 400 m ut, dybde 10,7 m, Hs 2,86 m kl. 2026-12-24T09:00Z.",
       "ideal_height": [
         0.8,
         2.0
       ],
       "max_height": 3.5,
       "kilde": "liste 15.10 + spotfabrikken",
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json",
+      "_vindu_rettet": "Smal sektor fjernet (spotansvarlig 24.12.2026, under 15°, som Bore og Seines): [[218, 328], [331, 336]] -> [218, 328]",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
+      "_rettet": "Spotansvarlig 24.12.2026: point/rev, facing 317.2 (kystnormal, lik Reves gamle) -> 280 = bølgeretningen BarentsWatch gir ved breaket (median 282/281/278° 0/100/200 m ut i snittet 2026-12-23T2308 langs 317,2, svell ute fra V-NV). Fralandsvind [55, 145] (facing+180 ±45, standard, ubekreftet). BarentsWatch-punktet (400 m ut langs 317,2, 10,7 m) står; retningen der er 274°, 6° fra facing. Lavere sikkerhet. Vernsjekken for ny posisjon (vern_ny_posisjon.py): 0 m, inne i sjøområdet til Jærstrendene fuglefredningsområde, så forbudet holder.",
       "aliases": [
         "Grisen",
         "Piggy",
         "Pigsty/Piggy",
-        "Revtangen",
         "Svinestien"
       ],
       "_ideal_height": "standard for strand, ubekreftet: reef break (kilde: Fri Flyt), Theodor må bekrefte høydene",
@@ -1909,7 +1904,7 @@
       "forelopig_fra": "2027-04-01",
       "vis_fra": "2027-04-01",
       "_vis_fra": "Jærstrendene fuglefredningsområde: bølgjesurfing er forbudt i sjøområdene 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d). Spoten vises ikke før 1. april (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a).",
-      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z og punktet valgt med tools/velg_bw_punkt.py.",
+      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z (Orre) og 23.08Z (de fem andre, ut til 3000 m); punktet valgt med tools/velg_bw_punkt.py, Reve for hånd (se _barentswatch). facing for points/rev er fra vindsjø-dominerte timer og venter på S-spørsmålet om facing i privat/kontor/observasjoner/jaeren-2-2026-12-24.md.",
       "restriksjoner": [
         {
           "type": "surfeforbud",
@@ -1932,21 +1927,15 @@
         "lat": 58.772189,
         "lon": 5.516338
       },
-      "facing": 317.1,
+      "facing": 290,
       "swell_window": [
-        [
-          252,
-          327
-        ],
-        [
-          331,
-          335
-        ]
+        252,
+        327
       ],
       "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[252, 327], [331, 335]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
       "offshore_wind": [
-        92,
-        182
+        65,
+        155
       ],
       "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
       "offshore": {
@@ -1955,17 +1944,19 @@
       },
       "_havpunkt": "Langs midten av vinduet (289.5°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
       "barentswatch_point": {
-        "lat": 58.774839,
-        "lon": 5.51162
+        "lat": 58.774664,
+        "lon": 5.503312
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 400m@317.1, 400 m ut, dybde 8,9 m, Hs 2,47 m kl. 2026-12-24T09:00Z.",
+      "_barentswatch": "Dypere punkt (fysikk-kontrolløren 24.12.2026: regelpunktet 500 m / 8,1 m lå grunt, Hs steg fortsatt utover): snitt 800m@290 i data/bw_point_search/result_2026-12-23T2308_kandidater.json, 800 m ut, dybde 13,5 m (EMODnet). Hs (median/maks over 18 tretimers verdier): 1,95/2,52 m ved 500 m, 2,08/2,72 m ved 800 m, 2,04/2,66 m ved 1200 m (flatt 800-1200 m). Retning 274° ved punktet (16° fra facing 290). Lavere sikkerhet, valgt for hånd.",
       "ideal_height": [
         0.8,
         2.0
       ],
       "max_height": 3.5,
       "kilde": "liste 15.10 + spotfabrikken",
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
+      "_rettet": "Spotansvarlig 24.12.2026 (jaeren-2-gjennomgang.csv): point/rev, facing 317.1 -> 290 = bølgeretningen BarentsWatch gir ved breaket (snittet 23.12, svell ute fra V-NV), ikke kystnormalen; fralandsvind [65, 155] (facing+180 ±45, standard, ubekreftet). Lavere sikkerhet.",
+      "_vindu_rettet": "Smal sektor fjernet (spotansvarlig 24.12.2026, under 15°, som Bore og Seines): [[252, 327], [331, 335]] -> [252, 327]",
       "aliases": [
         "Jærens rev",
         "Reve Harbour",
@@ -1976,8 +1967,8 @@
       "area": "Klepp",
       "forelopig_fra": "2027-04-01",
       "vis_fra": "2027-04-01",
-      "_vis_fra": "Holdt tilbake til 1. april sammen med de fem andre i fuglefredningsområdet (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a). Posisjonen ligger 221 m utenfor Jærstrendene fuglefredningsområde (Miljødirektoratets polygon), så surfeforbudet 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d) gjelder trolig ikke her, og spoten har ingen restriksjoner. Se S-spørsmålet i observasjoner/jaeren-2-2026-12-24.md.",
-      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z og punktet valgt med tools/velg_bw_punkt.py."
+      "_vis_fra": "Holdt tilbake til 1. april sammen med de andre i fuglefredningsområdet (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a). Posisjonen ligger 221 m utenfor Jærstrendene fuglefredningsområde (Miljødirektoratets polygon), så surfeforbudet 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d) gjelder trolig ikke her, og spoten har ingen restriksjoner. Se S117-S119.",
+      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z (Orre) og 23.08Z (de fem andre, ut til 3000 m); punktet valgt med tools/velg_bw_punkt.py, Reve for hånd (se _barentswatch). facing for points/rev er fra vindsjø-dominerte timer og venter på S-spørsmålet om facing i privat/kontor/observasjoner/jaeren-2-2026-12-24.md."
     },
     {
       "id": "point-perfect",
@@ -1989,15 +1980,15 @@
         "lat": 58.696943,
         "lon": 5.538361
       },
-      "facing": 206.9,
+      "facing": 250,
       "swell_window": [
         180,
         299
       ],
       "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[180, 299]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
       "offshore_wind": [
-        342,
-        72
+        25,
+        115
       ],
       "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
       "offshore": {
@@ -2006,19 +1997,19 @@
       },
       "_havpunkt": "Langs midten av vinduet (239.5°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
       "barentswatch_point": {
-        "lat": 58.692104,
-        "lon": 5.533668
+        "lat": 58.695706,
+        "lon": 5.531862
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 600m@206.9, 600 m ut, dybde 9,5 m, Hs 2,95 m kl. 2026-12-24T09:00Z.",
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2308_kandidater.json), regelen fra 15.10: snitt 400m@250, 400 m ut, dybde 8,4 m, Hs 3,08 m kl. 2026-12-24T09:00Z.",
       "ideal_height": [
         0.8,
         2.0
       ],
       "max_height": 3.5,
       "kilde": "liste 15.10 + spotfabrikken",
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
+      "_rettet": "Spotansvarlig 24.12.2026 (jaeren-2-gjennomgang.csv): point/rev, facing 206.9 -> 250 = bølgeretningen BarentsWatch gir ved breaket (snittet 23.12, svell ute fra V-NV), ikke kystnormalen; fralandsvind [25, 115] (facing+180 ±45, standard, ubekreftet). Lavere sikkerhet.",
       "aliases": [
-        "Orre point",
         "Point Perfect (Orre)",
         "Vik"
       ],
@@ -2026,8 +2017,8 @@
       "area": "Klepp",
       "forelopig_fra": "2027-04-01",
       "vis_fra": "2027-04-01",
-      "_vis_fra": "Holdt tilbake til 1. april sammen med de fem andre i fuglefredningsområdet (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a). Posisjonen ligger 350 m utenfor Jærstrendene fuglefredningsområde (Miljødirektoratets polygon), så surfeforbudet 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d) gjelder trolig ikke her, og spoten har ingen restriksjoner. Se S-spørsmålet i observasjoner/jaeren-2-2026-12-24.md.",
-      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z og punktet valgt med tools/velg_bw_punkt.py."
+      "_vis_fra": "Holdt tilbake til 1. april sammen med de andre i fuglefredningsområdet (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a). Posisjonen ligger 350 m utenfor Jærstrendene fuglefredningsområde (Miljødirektoratets polygon), så surfeforbudet 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d) gjelder trolig ikke her, og spoten har ingen restriksjoner. Se S117-S119.",
+      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z (Orre) og 23.08Z (de fem andre, ut til 3000 m); punktet valgt med tools/velg_bw_punkt.py, Reve for hånd (se _barentswatch). facing for points/rev er fra vindsjø-dominerte timer og venter på S-spørsmålet om facing i privat/kontor/observasjoner/jaeren-2-2026-12-24.md."
     },
     {
       "id": "refsnes",
@@ -2036,37 +2027,38 @@
       "status": "forelopig",
       "region": "Jæren",
       "spot": {
-        "lat": 58.691313,
-        "lon": 5.548103
+        "lat": 58.68459,
+        "lon": 5.54683
       },
-      "facing": 233.2,
+      "facing": 300.4,
       "swell_window": [
-        194,
-        310
+        212,
+        326
       ],
-      "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[194, 310]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+      "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[212, 326]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
       "offshore_wind": [
-        8,
-        98
+        75,
+        165
       ],
       "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
       "offshore": {
-        "lat": 58.6606,
-        "lon": 5.3673
+        "lat": 58.6827,
+        "lon": 5.3395
       },
-      "_havpunkt": "Langs midten av vinduet (252.0°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+      "_havpunkt": "Langs midten av vinduet (269.0°), 12 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
       "barentswatch_point": {
-        "lat": 58.684812,
-        "lon": 5.531492
+        "lat": 58.687794,
+        "lon": 5.536395
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 1200m@233.2, 1200 m ut, dybde 9,1 m, Hs 3,06 m kl. 2026-12-24T09:00Z.",
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2308_kandidater.json), regelen fra 15.10: snitt 700m@300.4, 700 m ut, dybde 9,3 m, Hs 2,87 m kl. 2026-12-24T09:00Z.",
       "ideal_height": [
         0.8,
         2.0
       ],
       "max_height": 3.5,
       "kilde": "liste 15.10 + spotfabrikken",
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
+      "_rettet": "Spotansvarlig 24.12.2026: flyttet fra 58.691313, 5.548103 (nordenden av stranda, 843 m fra Point Perfect) til 58.68459, 5.54683, 100 m ut nord for steinmoloen i sørenden der Fri Flyt sier det surfes, og bygd på nytt. Vernsjekken for ny posisjon (vern_ny_posisjon.py, Miljødirektoratets polygon): 184 m utenfor Jærstrendene fuglefredningsområde, ingen restriksjon. BarentsWatch-retningen ved punktet (700 m) er 253,5°, 47° fra facing, fordi bølgene brytes over den grunne hylla; bw_confirms slår derfor sjelden til. Lavere sikkerhet.",
       "aliases": [
         "Jæren",
         "Refnesstranden",
@@ -2076,8 +2068,8 @@
       "area": "Hå",
       "forelopig_fra": "2027-04-01",
       "vis_fra": "2027-04-01",
-      "_vis_fra": "Holdt tilbake til 1. april sammen med de fem andre i fuglefredningsområdet (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a). Posisjonen ligger 925 m utenfor Jærstrendene fuglefredningsområde (Miljødirektoratets polygon), så surfeforbudet 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d) gjelder trolig ikke her, og spoten har ingen restriksjoner. Se S-spørsmålet i observasjoner/jaeren-2-2026-12-24.md.",
-      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z og punktet valgt med tools/velg_bw_punkt.py."
+      "_vis_fra": "Holdt tilbake til 1. april sammen med de andre i fuglefredningsområdet (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a). Posisjonen ligger 184 m utenfor Jærstrendene fuglefredningsområde (Miljødirektoratets polygon), så surfeforbudet 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d) gjelder trolig ikke her, og spoten har ingen restriksjoner. Se S117-S119.",
+      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z (Orre) og 23.08Z (de fem andre, ut til 3000 m); punktet valgt med tools/velg_bw_punkt.py, Reve for hånd (se _barentswatch). facing for points/rev er fra vindsjø-dominerte timer og venter på S-spørsmålet om facing i privat/kontor/observasjoner/jaeren-2-2026-12-24.md."
     },
     {
       "id": "kvassheim",
@@ -2089,15 +2081,15 @@
         "lat": 58.548672,
         "lon": 5.670165
       },
-      "facing": 190.7,
+      "facing": 230,
       "swell_window": [
         146,
         275
       ],
       "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[146, 275]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
       "offshore_wind": [
-        326,
-        56
+        5,
+        95
       ],
       "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
       "offshore": {
@@ -2106,17 +2098,18 @@
       },
       "_havpunkt": "Langs midten av vinduet (210.5°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
       "barentswatch_point": {
-        "lat": 58.544229,
-        "lon": 5.668567
+        "lat": 58.545765,
+        "lon": 5.663571
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 500m@190.7, 500 m ut, dybde 9,6 m, Hs 3,19 m kl. 2026-12-24T09:00Z.",
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2308_kandidater.json), regelen fra 15.10: snitt 500m@230, 500 m ut, dybde 8,8 m, Hs 3,20 m kl. 2026-12-24T09:00Z.",
       "ideal_height": [
         0.8,
         2.0
       ],
       "max_height": 3.5,
       "kilde": "liste 15.10 + spotfabrikken",
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
+      "_rettet": "Spotansvarlig 24.12.2026 (jaeren-2-gjennomgang.csv): point/rev, facing 190.7 -> 230 = bølgeretningen BarentsWatch gir ved breaket (snittet 23.12, svell ute fra V-NV), ikke kystnormalen; fralandsvind [5, 95] (facing+180 ±45, standard, ubekreftet). Lavere sikkerhet.",
       "aliases": [
         "Kvassheim Point"
       ],
@@ -2125,7 +2118,7 @@
       "forelopig_fra": "2027-04-01",
       "vis_fra": "2027-04-01",
       "_vis_fra": "Jærstrendene fuglefredningsområde: bølgjesurfing er forbudt i sjøområdene 1.10-31.3 (forskrift 2003-12-12-1675 § 3 B nr. 6 d). Spoten vises ikke før 1. april (svar.md 23.12.2026 kl. 23.40, punkt 7; S100 1 a).",
-      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z og punktet valgt med tools/velg_bw_punkt.py.",
+      "_venter": "Posisjonen er et forslag (claude-jaeren2-2026-12-24, data/kandidater/posisjoner.json). BarentsWatch-snittet er hentet med find_bw_point.yml 23.12.2026 kl. 22.53Z (Orre) og 23.08Z (de fem andre, ut til 3000 m); punktet valgt med tools/velg_bw_punkt.py, Reve for hånd (se _barentswatch). facing for points/rev er fra vindsjø-dominerte timer og venter på S-spørsmålet om facing i privat/kontor/observasjoner/jaeren-2-2026-12-24.md.",
       "restriksjoner": [
         {
           "type": "surfeforbud",

@@ -26,10 +26,10 @@
   },
   "_havpunkt": "Langs midten av vinduet (210.5°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
   "barentswatch_point": {
-   "lat": 58.544229,
-   "lon": 5.668567
+   "lat": 58.545765,
+   "lon": 5.663571
   },
-  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2253_kandidater.json), regelen fra 15.10: snitt 500m@190.7, 500 m ut, dybde 9,6 m, Hs 3,19 m kl. 2026-12-24T09:00Z.",
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2308_kandidater.json), regelen fra 15.10: snitt 500m@230, 500 m ut, dybde 8,8 m, Hs 3,20 m kl. 2026-12-24T09:00Z.",
   "tidevann": {
    "name": "Sirevåg",
    "code": "SIE",
@@ -40,7 +40,7 @@
   "ideal_height": null,
   "max_height": null,
   "kilde": "liste 15.10 + spotfabrikken",
-  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2253_kandidater.json",
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
   "_rettet": "Spotansvarlig 24.12.2026 (jaeren-2-gjennomgang.csv): point/rev, facing 190.7 -> 230 = bølgeretningen BarentsWatch gir ved breaket (snittet 23.12, svell ute fra V-NV), ikke kystnormalen; fralandsvind [5, 95] (facing+180 ±45, standard, ubekreftet). Lavere sikkerhet."
  },
  "snitt": [

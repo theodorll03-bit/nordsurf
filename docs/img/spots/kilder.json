@@ -314,12 +314,12 @@
   "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
   "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
   "utsnitt": [
-   5.44999,
-   58.74431,
-   5.54804,
-   58.7827
+   5.45714,
+   58.7492,
+   5.5552,
+   58.7876
   ],
-  "hentet": "2026-12-23"
+  "hentet": "2026-12-24"
  },
  "point-perfect": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
@@ -342,12 +342,12 @@
   "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
   "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
   "utsnitt": [
-   5.49918,
-   58.67212,
-   5.59702,
-   58.71051
+   5.49792,
+   58.66539,
+   5.59574,
+   58.70379
   ],
-  "hentet": "2026-12-23"
+  "hentet": "2026-12-24"
  },
  "reve-havn": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",

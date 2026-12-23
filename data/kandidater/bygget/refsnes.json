@@ -29,7 +29,7 @@
    "lat": 58.687794,
    "lon": 5.536395
   },
-  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (700 m ut, 9.3 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2308_kandidater.json), regelen fra 15.10: snitt 700m@300.4, 700 m ut, dybde 9,3 m, Hs 2,87 m kl. 2026-12-24T09:00Z.",
   "tidevann": {
    "name": "Obrestad havn",
    "code": "ABT",
@@ -42,7 +42,9 @@
    2.0
   ],
   "max_height": 3.5,
-  "kilde": "liste 15.10 + spotfabrikken"
+  "kilde": "liste 15.10 + spotfabrikken",
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
+  "_rettet": "Spotansvarlig 24.12.2026: flyttet fra 58.691313, 5.548103 (nordenden av stranda, 843 m fra Point Perfect) til 58.68459, 5.54683, 100 m ut nord for steinmoloen i sørenden der Fri Flyt sier det surfes, og bygd på nytt. Vernsjekken for ny posisjon (vern_ny_posisjon.py, Miljødirektoratets polygon): 184 m utenfor Jærstrendene fuglefredningsområde, ingen restriksjon. BarentsWatch-retningen ved punktet (700 m) er 253,5°, 47° fra facing, fordi bølgene brytes over den grunne hylla; bw_confirms slår derfor sjelden til. Lavere sikkerhet."
  },
  "snitt": [
   {

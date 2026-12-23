@@ -9,15 +9,15 @@
    "lat": 58.7684,
    "lon": 5.50617
   },
-  "facing": 317.2,
+  "facing": 280,
   "swell_window": [
    218,
    328
   ],
   "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[218, 328], [331, 336]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
   "offshore_wind": [
-   92,
-   182
+   55,
+   145
   ],
   "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
   "offshore": {
@@ -29,7 +29,7 @@
    "lat": 58.771054,
    "lon": 5.501461
   },
-  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (400 m ut, 10.7 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2308_kandidater.json), regelen fra 15.10: snitt 400m@317.2, 400 m ut, dybde 10,7 m, Hs 2,86 m kl. 2026-12-24T09:00Z.",
   "tidevann": {
    "name": "Ølberg",
    "code": "OLB",
@@ -40,7 +40,9 @@
   "ideal_height": null,
   "max_height": null,
   "kilde": "liste 15.10 + spotfabrikken",
-  "_vindu_rettet": "Smal sektor fjernet (spotansvarlig 24.12.2026, under 15°, som Bore og Seines): [[218, 328], [331, 336]] -> [218, 328]"
+  "_vindu_rettet": "Smal sektor fjernet (spotansvarlig 24.12.2026, under 15°, som Bore og Seines): [[218, 328], [331, 336]] -> [218, 328]",
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2308_kandidater.json",
+  "_rettet": "Spotansvarlig 24.12.2026: point/rev, facing 317.2 (kystnormal, lik Reves gamle) -> 280 = bølgeretningen BarentsWatch gir ved breaket (median 282/281/278° 0/100/200 m ut i snittet 2026-12-23T2308 langs 317,2, svell ute fra V-NV). Fralandsvind [55, 145] (facing+180 ±45, standard, ubekreftet). BarentsWatch-punktet (400 m ut langs 317,2, 10,7 m) står; retningen der er 274°, 6° fra facing. Lavere sikkerhet. Vernsjekken for ny posisjon (vern_ny_posisjon.py): 0 m, inne i sjøområdet til Jærstrendene fuglefredningsområde, så forbudet holder."
  },
  "snitt": [
   {
