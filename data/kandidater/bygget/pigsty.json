@@ -1,0 +1,158 @@
+{
+ "spot": {
+  "id": "pigsty",
+  "name": "Pigsty",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Jæren",
+  "spot": {
+   "lat": 58.763504,
+   "lon": 5.499016
+  },
+  "facing": 290.5,
+  "swell_window": [
+   [
+    209,
+    328
+   ],
+   [
+    332,
+    337
+   ]
+  ],
+  "_vindu": "Spotfabrikken 2026-12-23: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[209, 328], [332, 337]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   66,
+   156
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 58.7611,
+   "lon": 5.3258
+  },
+  "_havpunkt": "Langs midten av vinduet (268.5°), 10 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.765088,
+   "lon": 5.490903
+  },
+  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (500 m ut, 8.1 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "tidevann": {
+   "name": "Ølberg",
+   "code": "OLB",
+   "delay": "0",
+   "factor": "0.91",
+   "obsname": "Sirevåg"
+  },
+  "ideal_height": null,
+  "max_height": null,
+  "kilde": "liste 15.10 + spotfabrikken"
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.763504,
+   "lon": 5.499016,
+   "dybde_m": -0.3
+  },
+  {
+   "m": 100,
+   "lat": 58.763821,
+   "lon": 5.497393,
+   "dybde_m": 1.0
+  },
+  {
+   "m": 200,
+   "lat": 58.764137,
+   "lon": 5.495771,
+   "dybde_m": 3.4
+  },
+  {
+   "m": 300,
+   "lat": 58.764454,
+   "lon": 5.494148,
+   "dybde_m": 4.6
+  },
+  {
+   "m": 400,
+   "lat": 58.764771,
+   "lon": 5.492526,
+   "dybde_m": 7.4
+  },
+  {
+   "m": 500,
+   "lat": 58.765088,
+   "lon": 5.490903,
+   "dybde_m": 8.1
+  },
+  {
+   "m": 600,
+   "lat": 58.765404,
+   "lon": 5.489281,
+   "dybde_m": 7.9
+  },
+  {
+   "m": 700,
+   "lat": 58.765721,
+   "lon": 5.487658,
+   "dybde_m": 8.0
+  },
+  {
+   "m": 800,
+   "lat": 58.766038,
+   "lon": 5.486035,
+   "dybde_m": 9.0
+  },
+  {
+   "m": 900,
+   "lat": 58.766355,
+   "lon": 5.484413,
+   "dybde_m": 8.9
+  },
+  {
+   "m": 1000,
+   "lat": 58.766671,
+   "lon": 5.48279,
+   "dybde_m": 9.5
+  },
+  {
+   "m": 1100,
+   "lat": 58.766988,
+   "lon": 5.481168,
+   "dybde_m": 7.1
+  },
+  {
+   "m": 1200,
+   "lat": 58.767305,
+   "lon": 5.479545,
+   "dybde_m": 6.0
+  },
+  {
+   "m": 1300,
+   "lat": 58.767621,
+   "lon": 5.477922,
+   "dybde_m": 6.3
+  },
+  {
+   "m": 1400,
+   "lat": 58.767938,
+   "lon": 5.4763,
+   "dybde_m": 10.0
+  },
+  {
+   "m": 1500,
+   "lat": 58.768255,
+   "lon": 5.474677,
+   "dybde_m": 10.6
+  }
+ ],
+ "flagg": [
+  "ideal_height/max_height: Theodor må sette (ikke beachbreak)"
+ ],
+ "bygget": "2026-12-23T22:51+00:00",
+ "bygget_fra": {
+  "kilde": "claude-jaeren2-2026-12-24",
+  "sikkerhet": "B",
+  "lat": 58.763504,
+  "lon": 5.499016
+ }
+}

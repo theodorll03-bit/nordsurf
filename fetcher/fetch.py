@@ -1260,6 +1260,25 @@ def write_report():
             f.write("## Kilderapport\n\n" + text + "\n")
 
 
+VIS_FRA_TZ = "Europe/Oslo"
+
+
+def aktiv(spot, now):
+    """Spoten hentes og publiseres i denne kjøringen: `enabled`, og - har den `vis_fra` («ÅÅÅÅ-MM-DD», norsk dato) -
+    ikke før den datoen (svar.md 23.12.2026 kl. 23.40, punkt 7: Jærstrendene fuglefredningsområde har surfeforbud
+    1.10-31.3, så spotene der skal ikke vises før 1. april). Før datoen er spoten helt ute av kjøringen, som
+    `enabled: false`: verken hentet, i forecast.json, i oversikten eller i noen artifact. Første kjøring etter
+    midnatt norsk tid den dagen tar den med av seg selv. En feil dato stopper kjøringen (ValueError) i stedet for å
+    publisere i det stille."""
+    if not spot.get("enabled"):
+        return False
+    v = spot.get("vis_fra")
+    if not v:
+        return True
+    from zoneinfo import ZoneInfo
+    return now.astimezone(ZoneInfo(VIS_FRA_TZ)).date() >= dt.date.fromisoformat(v)
+
+
 def run_now():
     """Kjøringens time. S6: matrisejobbene får forjobbens tid (NORDSURF_NOW), så alle regioner regner mot samme
     time selv om jobbene starter på ulike tidspunkt."""
@@ -1279,7 +1298,7 @@ def prepare(now):
         "bw_calib": json.loads(BW_CALIB.read_text(encoding="utf-8")) if BW_CALIB.exists() else {},
         "exposure_data": json.loads(EXPOSURE_BASELINE.read_text(encoding="utf-8")) if EXPOSURE_BASELINE.exists() else {},
         "exposure_learned_data": json.loads(EXPOSURE_LEARNED.read_text(encoding="utf-8")) if EXPOSURE_LEARNED.exists() else {},
-        "enabled": [s for s in config["spots"] if s.get("enabled")],
+        "enabled": [s for s in config["spots"] if aktiv(s, now)],
     }
 
 
@@ -1403,7 +1422,7 @@ def forjobb(out_dir):
     out_dir.mkdir(parents=True, exist_ok=True)
     now = run_now()
     config = json.loads(SPOTS.read_text(encoding="utf-8"))
-    enabled = offentlige([s for s in config["spots"] if s.get("enabled")])
+    enabled = offentlige([s for s in config["spots"] if aktiv(s, now)])
     prefetch_openmeteo(enabled)
     regions = regions_in_order(config, enabled)
     (out_dir / "meta.json").write_text(json.dumps({"now": now.isoformat(), "regions": regions, "report": REPORT}, ensure_ascii=False), encoding="utf-8")

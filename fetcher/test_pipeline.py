@@ -1864,3 +1864,24 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# 20. vis_fra (svar.md 23.12.2026 kl. 23.40, punkt 7): en spot med vis_fra er helt ute av kjøringen før datoen
+# (norsk tid) og med fra første kjøring den dagen - spotene i Jærstrendene fuglefredningsområde vises ikke før 1. april.
+_utc20 = dt.timezone.utc
+_s20 = {"id": "x", "enabled": True, "vis_fra": "2027-04-01"}
+assert not fetch.aktiv(_s20, dt.datetime(2027, 3, 31, 21, 0, tzinfo=_utc20))      # 31.3 kl. 23 norsk tid
+assert fetch.aktiv(_s20, dt.datetime(2027, 3, 31, 22, 0, tzinfo=_utc20))          # 1.4 kl. 00 norsk tid (sommertid)
+assert fetch.aktiv(_s20, dt.datetime(2027, 10, 15, 12, 0, tzinfo=_utc20))         # datoen er en start, ikke en sesong
+assert not fetch.aktiv(dict(_s20, enabled=False), dt.datetime(2027, 5, 1, tzinfo=_utc20))
+assert fetch.aktiv({"id": "y", "enabled": True}, dt.datetime(2026, 12, 24, tzinfo=_utc20))
+assert not fetch.aktiv({"id": "z"}, dt.datetime(2026, 12, 24, tzinfo=_utc20))
+try:
+    fetch.aktiv(dict(_s20, vis_fra="1. april"), dt.datetime(2026, 12, 24, tzinfo=_utc20))
+    raise AssertionError("en feil vis_fra skal stoppe kjøringen")
+except ValueError:
+    pass
+_cfg20 = json.loads((Path(__file__).resolve().parent.parent / "spots.json").read_text(encoding="utf-8"))
+for _sp20 in _cfg20["spots"]:
+    if _sp20.get("vis_fra"):
+        dt.date.fromisoformat(_sp20["vis_fra"])   # alle datoene i spots.json kan leses
+print("20: vis_fra holder spoten ute av kjøringen til datoen (norsk tid), feil dato stopper - OK")
