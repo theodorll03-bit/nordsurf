@@ -20,6 +20,7 @@ concurrency:
 jobs:
   test:
     runs-on: ubuntu-latest
+    timeout-minutes: 40   # S1d 24.12.2026: aldri GitHub sin standard på 6 timer (CLAUDE.md: ingen kommando uten tidsgrense)
     steps:
       - uses: actions/checkout@v4
         with:
