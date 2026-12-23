@@ -378,6 +378,57 @@ print("7c3 absolutt ingenting for punktet -> ekte None, ikke 0:", r)
 assert r["swell_model"] is None
 assert r["height"] is None and r["swell_height"] is None and r["dir"] is None and r["period"] is None
 
+# ---------- 7c4: S124 (24.12.2026) - GFS gir svell > 0 men periode 0 og retning 0 når et system bytter (21.12 kl. 11Z,
+# Bøvær 15Z: 0,38 m / 0 s / 0°). Med GFS_PERIOD_ZERO_MISSING på er hele trippelen «mangler» og standardmodellen tar
+# timen. Av (dagens standard) er oppførselen uendret. Retning 0 ALENE (gyldig nord) er aldri nok. ----------
+def _raw7c4(h, d, p, sh=None, sd=None, sp=None):
+    return {"height": 3.6, "swell_height": h, "swell_dir": d, "swell_period": p, "swell_peak_period": None,
+            "total_dir": 277, "total_period": 10.3, "secondary_swell_height": sh, "secondary_swell_dir": sd,
+            "secondary_swell_period": sp, "wind_wave_height": 3.5, "wind_wave_dir": 278, "wind_wave_period": 9.9}
+_gfs7c4 = {"2026-12-21T14:00Z": _raw7c4(0.66, 258, 14.55), "2026-12-21T15:00Z": _raw7c4(0.38, 0, 0.0, 0.3, 0, 0.0),
+           "2026-12-21T16:00Z": _raw7c4(0.40, 0, 10.65, 0.3, 0, 7.0)}   # 16Z: ekte nordsvell (0°, 10,65 s)
+_std7c4 = {k: dict(v, swell_height=0.7, swell_dir=270, swell_period=11.0, secondary_swell_height=None,
+                   secondary_swell_dir=None, secondary_swell_period=None) for k, v in _gfs7c4.items()}
+_std7c4_p0 = {k: dict(v, swell_period=0.0) for k, v in _std7c4.items()}
+assert sources.GFS_PERIOD_ZERO_MISSING is False, "bryteren skal stå av til Theodor har sagt ja (S124)"
+_fake7c4 = {"std": _std7c4}
+sources._openmeteo_fetch = lambda la, lo, model=None: _gfs7c4 if model == sources.OPENMETEO_SWELL_MODEL else _fake7c4["std"]
+try:
+    _off = real_openmeteo_marine(0, 0)
+    assert _off["2026-12-21T15:00Z"]["swell_model"] == "gfs" and _off["2026-12-21T15:00Z"]["period"] == 0.0  # dagens oppførsel
+    sources.GFS_PERIOD_ZERO_MISSING = True
+    _on = real_openmeteo_marine(0, 0)
+    r15, r16 = _on["2026-12-21T15:00Z"], _on["2026-12-21T16:00Z"]
+    assert r15["swell_model"] == "standard" and (r15["swell_height"], r15["dir"], r15["period"]) == (0.7, 270, 11.0), r15
+    assert r15["secondary_swell_height"] is None and r15["secondary_swell_period"] is None, r15
+    # retning 0 med ekte periode er et gyldig nordsvell og blir stående, også sekundærsvellet
+    assert r16["swell_model"] == "gfs" and (r16["dir"], r16["period"]) == (0, 10.65), r16
+    assert (r16["secondary_swell_height"], r16["secondary_swell_dir"], r16["secondary_swell_period"]) == (0.3, 0, 7.0), r16
+    # kriteriet er perioden, ikke retningen: periode 0 eller None med en vanlig retning er også «mangler»
+    for _p7c4 in (0.0, None):
+        _gfs7c4["2026-12-21T15:00Z"].update(swell_dir=265, swell_period=_p7c4)
+        r15p = real_openmeteo_marine(0, 0)["2026-12-21T15:00Z"]
+        assert r15p["swell_model"] == "standard" and (r15p["dir"], r15p["period"]) == (270, 11.0), (_p7c4, r15p)
+    _gfs7c4["2026-12-21T15:00Z"].update(swell_dir=0, swell_period=0.0)
+    # sekundærsvell med periode 0 på en ellers gyldig time er «mangler» (hele trippelen)
+    _gfs7c4["2026-12-21T14:00Z"].update(secondary_swell_height=0.3, secondary_swell_dir=0, secondary_swell_period=0.0)
+    r14 = real_openmeteo_marine(0, 0)["2026-12-21T14:00Z"]
+    assert r14["swell_model"] == "gfs" and r14["secondary_swell_height"] is None and r14["secondary_swell_dir"] is None, r14
+    # har standardmodellen OGSÅ periode 0, finnes ingen ekte svell: totalhøyden som merket reserve, aldri 0 s
+    _fake7c4["std"] = _std7c4_p0
+    r15b = real_openmeteo_marine(0, 0)["2026-12-21T15:00Z"]
+    assert r15b["swell_model"] == "total_fallback" and r15b["period"] == 10.3 and r15b["dir"] == 277, r15b
+finally:
+    sources.GFS_PERIOD_ZERO_MISSING = False
+    sources._openmeteo_fetch = real_openmeteo_fetch
+print("7c4 GFS periode 0: av = uendret, på = standardmodellen/total_fallback, retning 0 alene beholdes - OK")
+
+# ---------- 7c5: L1 (24.12.2026) - en logg med forecastPeriod 0 gir Hb 0; learn() skal hoppe over den, ikke krasje ----------
+_logs7c5 = [{"spot": "x", "size": "Hodehøy", "forecastHeight": 1.0, "forecastPeriod": 0, "stars": 3}]
+_l7c5 = calibrate.learn("x", _logs7c5)
+assert _l7c5["logs"] == 1 and _l7c5["surf_factor_logs"] == 0 and "surf_factor" not in _l7c5, _l7c5
+print("7c5 calibrate.learn() med forecastPeriod 0 krasjer ikke og teller ikke loggen - OK")
+
 # ---------- 7d: _get prøver igjen på midlertidige HTTP-feil (429/5xx), men
 # ikke på varige (sett i Actions: kildene svarer av og til med 503 når flere
 # spots hentes tett etter hverandre) ----------

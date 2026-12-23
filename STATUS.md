@@ -1,5 +1,29 @@
 # Nordsurf: status
 
+## S124 og L1: gren `fiks/gfs-periode-null`, 24.12.2026 (nattlista, svar.md 23.12 kl. 23.40)
+Gren fra origin/main (7808adc). Ingen PR (nattens grense er brukt). rating.py, spots.json og docs/ er ikke rørt.
+
+### S124: GFS-svell med periode 0 regnes som manglende (bryteren AV)
+- **Hva:** `sources.GFS_PERIOD_ZERO_MISSING = False`. Med bryteren på krever `_has_real_swell()` og `_secondary()` også en periode over 0 (0 eller None = «mangler»). Hele trippelen høyde/retning/periode går da til standardmodellen, ellers til total_fallback eller None. Retning 0 alene er aldri nok (0° = fra nord). Timer med 0 s holdes også ute av `gfs_swell_series`/`standard_swell_series` (forholdskorreksjonen).
+- **Hvorfor:** GFS ga 21.12 kl. 11Z svell 0,38-0,48 m med 0 s / 0° (Bøvær og Ersfjordstranda 15Z, Ducks 11Z), se gjennomgangen av henteren V1 og datakvalitet R2 del 1. I dag går 0 s rett inn i Komar-Gaughan og gir surfehøyde 0,0, et tall som ser ekte ut (grunnregelen).
+- **Før og etter** (`python3 tools/gfs_periode_null_tabell.py . [kjøring]`, hele inndata-arkivet: 38 kjøringer, 74 304 spot-timer). Arkivet lagrer ikke standardmodellens svell, så «på» er spilt som to grenser: total_fallback (totalhøyde × andel) og None.
+  - Berørt: 3 timer med hovedsvell og 131 med bare sekundærsvell. **0 stjerneendringer.**
+  - Stjernene er låst av vinden i alle tre timene, ikke fordi begge grensene er prøvd: Ducks 11Z stormsjø (10,3 m/s), Bøvær og Ersfjordstranda 15Z blåst ut (11,4 m/s). Med standardmodellens ekte svell (det mest sannsynlige utfallet) er tallet ikke kjent.
+
+| Kjøring | Spot | Time | Svell / periode / retning før | Stjerner før → TF / None | Surfehøyde før → TF / None |
+|---|---|---|---|---|---|
+| 21.12 11Z | Bøvær | 21.12 15Z | 0,38 m / 0 s / 0° | 0 → 0 / 0 | 0,0 → 0,0 / 0,0 |
+| 21.12 11Z | Ducks | 21.12 11Z | 0,48 m / 0 s / 0° | 0 → 0 / 0 | 0,0 → 1,91 / None |
+| 21.12 11Z | Ersfjordstranda | 21.12 15Z | 0,38 m / 0 s / 0° | 0 → 0 / 0 | 0,0 → 0,0 / 0,0 |
+
+- **Test:** `test_pipeline.py` 7c4 (av = uendret; på = standardmodellen; periode 0 eller None med retning 265 er også mangler; retning 0 med 10,65 s beholdes; sekundærsvell med 0 s ut; standardmodellen også 0 s gir total_fallback).
+- **Fysikk-kontrolløren (24.12): godkjent med bryteren av.** Rettet: punkt 3 (`exposure_learn.period_group(0)` gir nå None, ikke 'kort', uansett bryter - bare læringen i skyggemodus) og testhullene i punkt 5 (periode 0/None med annen retning). Ikke rettet, til Theodor: punkt 2 - total_fallback gir et hopp på én time (Ducks 11Z 1,91 m mot 0,89 m kl. 12Z, totalhøyden 3,26 m med vindsjø). Er reserven grei i en enkelttime mellom gyldige GFS-timer, eller skal timen vises som «mangler»? Punkt 4 (BarentsWatch 0,0 m i eksponeringsparene gir median 0) er bare notert. Punkt 7 (disk full) var testens egen simulerte feil i seksjon 19, ikke disken.
+- **Gjenstår:** Theodor avgjør om bryteren skal slås på (krever ja: kan flytte stjerner). Med bryteren av vises fortsatt surfehøyde 0,0 i slike timer.
+
+### L1: to delinger på null (krasjfiks, uten bryter)
+- `calibrate.learn()` hopper over logger der Hb blir 0 (forecastPeriod 0). `exposure_learn.normalize_period_group()` behandler en median-transfer på 0 som «ikke mulig» (låner fra 'lang' om den har transfer over 0, ellers tomt). Uendret for gyldige data.
+- **Test:** `test_pipeline.py` 7c5 og `test_exposure_learn.py` 11. Kontrolløren sjekket at begge krasjer med den gamle koden.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

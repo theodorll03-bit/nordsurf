@@ -48,8 +48,9 @@ def bucket_of(d):
 
 def period_group(period):
     """'kort' under 10 s, 'lang' 10 s og over. None hvis periode mangler -
-    parene forkastes da (se exposure_pairs_for_run)."""
-    if period is None:
+    parene forkastes da (se exposure_pairs_for_run). Periode 0 er fysisk umulig og regnes også som manglende
+    (S124, fysikk-kontrolløren 24.12.2026: GFS-timer med 0 s / 0° havnet ellers i 'kort', bøtte 0)."""
+    if period is None or period <= 0:
         return None
     return "kort" if period < PERIOD_SHORT_MAX else "lang"
 
@@ -172,11 +173,17 @@ def normalize_period_group(pairs, pg, raw_geometry, borrow_from=None):
     geo_ref = geometric_reference_buckets(raw_geometry)
     learned_in_ref = {b for b in geo_ref if b in groups and learned_bucket_value(groups[b]) is not None}
 
+    # L1 (24.12.2026): en median på 0 i referansebøttene (BarentsWatch 0,0 m i mange par, Grøtfjord har slike) ga
+    # ZeroDivisionError under. En transfer på 0 kan ikke normalisere noe, så den behandles som «ikke mulig» (lån fra
+    # 'lang' om det finnes, ellers tomt) - aldri som et tall. Uendret for alle transfer > 0.
+    own = None
     if len(learned_in_ref) >= MIN_REFERENCE_BUCKETS:
         ref_pairs = [p for b in learned_in_ref for p in groups[b]]
-        transfer = median(p["ratio"] for p in ref_pairs)
+        own = median(p["ratio"] for p in ref_pairs)
+    if own is not None and own > 0:
+        transfer = own
         used_ref = learned_in_ref
-    elif borrow_from is not None and borrow_from[1] is not None:
+    elif borrow_from is not None and borrow_from[1] is not None and borrow_from[1] > 0:
         transfer = borrow_from[1]
         used_ref = borrow_from[2]
     else:

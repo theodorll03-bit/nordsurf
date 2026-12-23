@@ -178,4 +178,21 @@ assert override_removal_suggestions(overrides, {}, {}) == []
 assert override_removal_suggestions(overrides, {}, {32: 0.5}) == []
 print("10: override_removal_suggestions() foreslår fjerning bare når lært < tak,", sugg)
 
+# 11: L1 (24.12.2026) - median 0 i referansebøttene (BarentsWatch 0,0 m) ga ZeroDivisionError i normalize_period_group().
+# En transfer på 0 kan ikke normalisere: 'lang' gir tomt, 'kort' låner fra 'lang' når den har en transfer > 0.
+_raw11 = [1.0] * 360
+_pairs11 = []
+for _b in (0, 1, 2):
+    for _i in range(6):
+        _pairs11.append({"t": f"2026-12-0{1 + _i % 2}T{10 + _i}:00Z", "bucket": _b, "period_group": "lang",
+                         "ratio": 0.0 if _i < 4 else 0.5})
+assert normalize_period_group(_pairs11, "lang", _raw11) == ({}, None, set())
+_kort11 = [dict(p, period_group="kort") for p in _pairs11]
+_lk, _tk, _rk = normalize_period_group(_kort11, "kort", _raw11, borrow_from=({}, 0.8, {0, 1, 2}))
+assert _tk == 0.8 and _rk == {0, 1, 2} and _lk, (_lk, _tk)
+assert normalize_period_group(_kort11, "kort", _raw11, borrow_from=({}, 0.0, {0})) == ({}, None, set())
+from exposure_learn import period_group as _pg11
+assert _pg11(0) is None and _pg11(0.0) is None and _pg11(None) is None and _pg11(9.9) == "kort" and _pg11(10) == "lang"
+print("11: normalize_period_group() med median 0 krasjer ikke, låner ellers fra 'lang' - OK")
+
 print("Alle tester ok")

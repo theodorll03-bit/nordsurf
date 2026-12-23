@@ -47,14 +47,17 @@ def learn(spot_id, logs):
     feilaktig lært ned surf_factor for HELE spoten, ikke bare for skrått
     svell (som allerede dempes for seg, se rating.rate())."""
     mine = [l for l in logs if l.get("spot") == spot_id]
-    ratios = [
-        SIZE_M[l["size"]] / breaking_height(l["forecastHeight"], l["forecastPeriod"])
+    usable = [
+        (l, breaking_height(l["forecastHeight"], l["forecastPeriod"]))
         for l in mine
         if l.get("size") in SIZE_M
         and (l.get("forecastHeight") or 0) >= FLAT_HS_THRESHOLD
         and l.get("forecastPeriod") is not None
         and (l.get("directness") if l.get("directness") is not None else 1.0) >= DIRECTNESS_MIN_FOR_SURF_FACTOR
     ]
+    # L1 (24.12.2026): en logg med forecastPeriod 0 (lagret slik før grunnregelen, eller GFS-periode 0) gir Hb 0 og
+    # ZeroDivisionError som stoppet hele regionjobben. Periode 0 er «mangler»: loggen kan ikke gi et forhold.
+    ratios = [SIZE_M[l["size"]] / hb for l, hb in usable if hb]
     stars = [l["stars"] - l["forecastStars"] for l in mine if l.get("forecastStars") is not None]
     out = {"logs": len(mine), "surf_factor_logs": len(ratios)}
     if len(ratios) >= MIN_LOGS:

@@ -283,7 +283,7 @@ def _total_and_wind_wave(p, f):
 
 def _secondary(src):
     h, d, p = src.get("secondary_swell_height"), src.get("secondary_swell_dir"), src.get("secondary_swell_period")
-    if h in (None, 0) or d is None or (h == 0 and d == 0):
+    if h in (None, 0) or d is None or (h == 0 and d == 0) or (GFS_PERIOD_ZERO_MISSING and p in (None, 0)):
         return {"secondary_swell_height": None, "secondary_swell_dir": None, "secondary_swell_period": None}
     return {"secondary_swell_height": h, "secondary_swell_dir": d, "secondary_swell_period": p}
 
@@ -344,12 +344,28 @@ def despike_swell(out):
     return len(fixes)
 
 
+# S124 (24.12.2026, gjennomgang av henteren V1 / datakvalitet R2 del 1): GFS Wave svarer av og til en time med
+# svellhøyde > 0 men periode 0,0 og retning 0 når et svellsystem bytter (sett i kjøringen 21.12 kl. 11Z: Bøvær og
+# Ersfjordstranda 15Z, Ducks 11Z, 0,38-0,48 m / 0 s / 0°, mellom 14,6 s og 10,7 s). Periode 0 er fysisk umulig, så
+# etter grunnregelen er hele trippelen (høyde, retning, periode) «mangler»: timen faller da til standardmodellen
+# eller total_fallback/None, og høyde/retning/periode kommer fortsatt fra samme modell. Kriteriet er perioden
+# (0 eller None) - ALDRI retning 0 alene, for 0° er en gyldig retning (fra nord). Gjelder hovedsvellet
+# (_has_real_swell) og sekundærsvellet (_secondary), og samme regel for begge modellene. Kan flytte stjerner, så
+# den står AV til Theodor har sett før/etter-tabellen (stopperegelen i CLAUDE.md). False = dagens oppførsel.
+GFS_PERIOD_ZERO_MISSING = False
+
+
 def _has_real_swell(v):
     """True hvis kilden faktisk har svelldata for punktet. Enkelte modellpunkt
     (sett i smale fjordløp der GFS Wave sitt 0.25-graders rutenett ikke har
     gyldig sjødekning) svarer med bokstavelig 0.0/0 på alt i stedet for null -
-    skilles fra en ekte flau/stille sjø ved at retningen da også er nøyaktig 0."""
-    return v.get("swell_height") not in (None, 0) and v.get("swell_dir") is not None
+    skilles fra en ekte flau/stille sjø ved at retningen da også er nøyaktig 0.
+    Med GFS_PERIOD_ZERO_MISSING på kreves i tillegg en periode over 0 (se over)."""
+    if v.get("swell_height") in (None, 0) or v.get("swell_dir") is None:
+        return False
+    if GFS_PERIOD_ZERO_MISSING and v.get("swell_period") in (None, 0):
+        return False
+    return True
 
 
 RATIO_BLEND_HOURS = 12  # Theodors instruks 07.10.2026: glidende overgang, ikke et hopp
