@@ -713,9 +713,36 @@ def barentswatch_point(lat, lon):
     herfra er allerede "fra".
     """
     url = os.environ.get("BW_POINT_URL")
-    token = barentswatch_token()
-    if not url or not token:
+    if not url:
         return {}
+    # S126 (24.12.2026, gjennomgangen av henteren V3): én timeout eller et svar med bare null-rader ga {} for spoten,
+    # og reservemodellen i hele BarentsWatch-sonen uten varsel (Tromvik 12.-14.12.2026). Nå ett nytt forsøk etter
+    # BW_RETRY_PAUSE sekunder i begge tilfeller. Andre feil (4xx/5xx) og 204 (punktet har ingen data) prøves ikke på nytt.
+    for attempt in (1, 2):
+        try:
+            token = barentswatch_token()
+            if not token:
+                return {}
+            out, n_rows = _barentswatch_point_once(url, token, lat, lon)
+        except (requests.Timeout, requests.ConnectionError) as e:
+            if attempt == 2:
+                raise
+            print(f"  BarentsWatch ({lat},{lon}) forsøk 1: {type(e).__name__}, prøver én gang til")
+            time.sleep(BW_RETRY_PAUSE)
+            continue
+        if out or not n_rows or attempt == 2:
+            return out
+        print(f"  BarentsWatch ({lat},{lon}) forsøk 1: {n_rows} rader, alle uten tall, prøver én gang til")
+        time.sleep(BW_RETRY_PAUSE)
+    return {}
+
+
+BW_RETRY_PAUSE = 5  # sekunder før det ene nye forsøket i barentswatch_point() (S126)
+
+
+def _barentswatch_point_once(url, token, lat, lon):
+    """Ett kall mot BarentsWatch-punktet. Returnerer ({time: verdier}, antall rader i svaret) - et tomt dict med
+    rader > 0 betyr at alle radene var uten tall (null-rader), og barentswatch_point() prøver én gang til."""
     r = requests.get(
         url.format(lat=lat, lon=lon),
         headers={**HEADERS, "Authorization": f"Bearer {token}"},
@@ -724,7 +751,7 @@ def barentswatch_point(lat, lon):
     if os.environ.get("BW_DEBUG"):
         print(f"  DEBUG bw {lat},{lon}: status={r.status_code} body={r.text[:400]!r}")
     if r.status_code == 204:  # ingen data for dette punktet
-        return {}
+        return {}, 0
     r.raise_for_status()
     data = r.json()
     rows = data if isinstance(data, list) else data.get("forecast") or data.get("data") or []
@@ -762,7 +789,7 @@ def barentswatch_point(lat, lon):
             # fetch.py - "dir" over er det eneste som brukes i ratingen.
             "dir_raw": float(d) if d is not None else None,
         }
-    return out
+    return out, len(rows)
 
 
 def _lerp(a, b, frac):

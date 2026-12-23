@@ -27,6 +27,9 @@ OUT = ROOT / "docs" / "data" / "forecast.json"
 BW_CALIB = ROOT / "data" / "bw_calibration.json"
 EXPOSURE_BASELINE = ROOT / "data" / "exposure_baseline.json"
 EXPOSURE_LEARNED = ROOT / "data" / "exposure.json"
+# S126 (24.12.2026): hvor mange kjøringer på rad hver spot har stått uten BarentsWatch-tall (se bw_outage_check())
+BW_OUTAGE = ROOT / "data" / "bw_utfall.json"
+BW_OUTAGE_RUNS = 2   # så mange kjøringer på rad uten BarentsWatch før kilderapporten sier fra
 # 06.10.2026, ROADMAP oppgave B: 16 døgn (var 5), men stopper fortsatt ved
 # kortest tilgjengelige kilde. Dag 8-16 lagres hver 6. time, se longrange.py.
 HOURS_AHEAD_MAX = longrange.HOURS
@@ -1307,6 +1310,48 @@ def build_spots(ctx, subset):
                        ctx["exposure_data"], ctx["exposure_learned_data"], ctx["ledger"]) for s in subset]
 
 
+def bw_outage_check(spots, enabled, now, path=None):
+    """S126 (24.12.2026, gjennomgangen av henteren V3): health_check() sier bare fra når BarentsWatch mangler for ALLE
+    spots. Én spot kunne stå uten BarentsWatch-tall i dagevis (Tromvik og Breivikeidet 12.-14.12.2026) og bruke
+    reservemodellen i hele BarentsWatch-sonen uten at noen fikk vite det. Teller kjøringer på rad uten et eneste
+    bw_height per spot (data/bw_utfall.json) og legger en «feil»-rad i kilderapporten når en spot med
+    barentswatch_point har stått uten i BW_OUTAGE_RUNS kjøringer eller mer. Bare når nøklene finnes (som i
+    health_check()), og bare én rad samlet når ALLE mangler (det varsler health_check() allerede). Spots med status
+    «hemmelig» telles aldri og nevnes aldri (repoet og Actions-loggen er offentlige). Endrer aldri ratingen.
+    Returnerer [(navn, antall kjøringer, siden)] for spots over grensa."""
+    if not os.environ.get("BW_CLIENT_ID"):
+        return []
+    path = path or BW_OUTAGE
+    try:
+        prev = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    except (OSError, ValueError):
+        prev = {}
+    cfg = {s["id"]: s for s in enabled}
+    watched = [s for s in spots if cfg.get(s.get("id"), {}).get("barentswatch_point")
+               and cfg[s["id"]].get("status") != HEMMELIG]
+    state, over = {}, []
+    for s in watched:
+        if any(h.get("bw_height") is not None for h in s.get("hours") or []):
+            continue
+        old = prev.get(s["id"]) or {}
+        n = int(old.get("kjoringer", 0)) + 1
+        state[s["id"]] = {"kjoringer": n, "siden": old.get("siden") or now.isoformat()}
+        if n >= BW_OUTAGE_RUNS:
+            over.append((s["name"], n, state[s["id"]]["siden"]))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(state, ensure_ascii=False, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    if watched and len(state) == len(watched):
+        if over:
+            REPORT.append(("alle", "BarentsWatch-utfall per spot", "feil",
+                           f"alle {len(watched)} spots uten BarentsWatch i {BW_OUTAGE_RUNS} kjøringer eller mer (se helsesjekken)"))
+        return over
+    for name, n, since in over:
+        REPORT.append((name, "BarentsWatch-utfall per spot", "feil",
+                       f"ingen BarentsWatch-tall i {n} kjøringer på rad (siden {since[:16]}Z) - reservemodellen brukes i hele "
+                       f"BarentsWatch-sonen"))
+    return over
+
+
 def finish(ctx, spots):
     now = ctx["now"]
     deep = write_bw_deep_log(now, spots)   # S89 d: FØR forecast.json - sidekanalen skal aldri dit
@@ -1336,6 +1381,10 @@ def finish(ctx, spots):
     # et halvdårlig varsel er bedre enn ingen), ett driftsvarsel per problem.
     for problem in health_check(spots):
         notify.alert("Nordsurf: henteren har et problem", problem, problem, now)
+    try:   # en feil her skal aldri stoppe kilderapporten (S126)
+        bw_outage_check(spots, ctx["enabled"], now)
+    except Exception as e:  # noqa: BLE001
+        REPORT.append(("alle", "BarentsWatch-utfall per spot", "feil", str(e)[:120]))
     write_report()
 
 

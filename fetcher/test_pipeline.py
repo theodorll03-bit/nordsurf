@@ -8,6 +8,7 @@ fetch.WW3_ENABLED = False
 from rating import DEFAULT_TRANSFER, breaking_height
 
 real_openmeteo_marine = sources.openmeteo_marine  # før noe under mokker den ut
+real_barentswatch_point = sources.barentswatch_point  # S126: testes i seksjon 20 uten nett
 
 
 def _solve_h_for_hb(target, period):
@@ -50,6 +51,7 @@ notify.STATE = tmp / "notified.json"
 fetch.ARCHIVE_DIR = tmp / "forecast_archive"
 fetch.LEDGER = tmp / "forecast_accuracy.json"
 fetch.BW_DEEP_DIR = tmp / "bw_deep_points"   # S99 a: loggingen er på, så heller ikke den skal skrives til data/
+fetch.BW_OUTAGE = tmp / "bw_utfall.json"   # S126: heller ikke telleren for BarentsWatch-utfall
 real_openmeteo_wind = sources.openmeteo_wind  # S1: testes i seksjon 15 uten nett
 sources.openmeteo_wind = lambda la, lo: {}  # ingen langtidsvind i de gamle testene - met.no (80 t) dekker alt
 real_openmeteo_prefetch = sources.openmeteo_prefetch  # S1: testes i seksjon 15 uten nett
@@ -1864,3 +1866,98 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# ---------- 20: S126 (24.12.2026) - BarentsWatch prøver én gang til, og kilderapporten sier fra om én spot uten
+# BarentsWatch i to kjøringer på rad. S125: lagringen i workflowene jobber på grenens tupp og skjuler ikke feil. ----------
+class _BwResp20:
+    status_code = 200
+    text = ""
+    def __init__(self, rows): self._rows = rows
+    def raise_for_status(self): pass
+    def json(self): return self._rows
+_null20 = [{"totalSignificantWaveHeight": None, "totalMeanWaveDirection": None, "totalPeakPeriod": None,
+            "expectedMaximumWaveHeight": None, "forecastTime": f"2026-12-12T{h:02d}:00:00+00:00"} for h in range(12, 15)]
+_ok20 = [{"totalSignificantWaveHeight": 1.2, "totalMeanWaveDirection": 116, "totalPeakPeriod": 11.0,
+          "expectedMaximumWaveHeight": 2.0, "forecastTime": "2026-12-12T12:00:00+00:00"}]
+_old20 = (sources.requests.get, sources._bw_token, sources.BW_RETRY_PAUSE, os.environ.get("BW_POINT_URL"))
+os.environ["BW_POINT_URL"] = "https://example.invalid/?x={lon}&y={lat}"
+sources._bw_token, sources.BW_RETRY_PAUSE = "falsk", 0
+def _seq20(*answers):
+    calls = []
+    def get(*a, **k):
+        x = answers[min(len(calls), len(answers) - 1)]
+        calls.append(1)
+        if isinstance(x, Exception):
+            raise x
+        return _BwResp20(x)
+    return get, calls
+try:
+    for answers, want, n_calls in (((_null20, _ok20), 1, 2), ((_null20, _null20), 0, 2),
+                                   ((requests.Timeout("t"), _ok20), 1, 2), ((_ok20,), 1, 1), (([],), 0, 1)):
+        sources.requests.get, _c20 = _seq20(*answers)
+        _r20 = real_barentswatch_point(69.78, 18.43)
+        assert len(_r20) == want and len(_c20) == n_calls, (answers, _r20, _c20)
+    sources.requests.get, _c20 = _seq20(requests.Timeout("t"), requests.Timeout("t"))
+    try:
+        real_barentswatch_point(69.78, 18.43)
+        raise AssertionError("to timeouts på rad skal gi en feil (fetch.safe() fører den i kilderapporten)")
+    except requests.Timeout:
+        pass
+    assert len(_c20) == 2
+finally:
+    sources.requests.get, sources._bw_token, sources.BW_RETRY_PAUSE = _old20[:3]
+    if _old20[3] is None:
+        os.environ.pop("BW_POINT_URL", None)
+    else:
+        os.environ["BW_POINT_URL"] = _old20[3]
+
+_cfg20 = [{"id": "a", "name": "A", "barentswatch_point": {"lat": 1, "lon": 1}},
+          {"id": "b", "name": "B", "barentswatch_point": {"lat": 1, "lon": 1}},
+          {"id": "h", "name": "H", "status": "hemmelig", "barentswatch_point": {"lat": 1, "lon": 1}}]
+def _spots20(a_bw, b_bw=True, h_bw=False):
+    return [{"id": "a", "name": "A", "hours": [{"bw_height": 0.5 if a_bw else None}]},
+            {"id": "b", "name": "B", "hours": [{"bw_height": 0.0 if b_bw else None}]},   # 0,0 m er en ekte BarentsWatch-verdi
+            {"id": "h", "name": "H", "hours": [{"bw_height": 0.5 if h_bw else None}]}]
+_p20 = tmp / "bw_utfall_20.json"
+_t20 = [dt.datetime(2026, 12, 12, h, tzinfo=dt.timezone.utc) for h in (2, 5, 8, 11)]
+_old_id20 = os.environ.get("BW_CLIENT_ID")
+os.environ.pop("BW_CLIENT_ID", None)
+fetch.REPORT.clear()
+assert fetch.bw_outage_check(_spots20(False), _cfg20, _t20[0], _p20) == [] and not _p20.exists(), "uten nøkler: ikke sjekket"
+os.environ["BW_CLIENT_ID"] = "x"
+try:
+    assert fetch.bw_outage_check(_spots20(False), _cfg20, _t20[0], _p20) == [] and fetch.REPORT == []   # én kjøring: ingen rad
+    assert fetch.bw_outage_check(_spots20(False), _cfg20, _t20[1], _p20) == [("A", 2, _t20[0].isoformat())]
+    assert [r[:3] for r in fetch.REPORT] == [("A", "BarentsWatch-utfall per spot", "feil")], fetch.REPORT
+    assert "H" not in [r[0] for r in fetch.REPORT] and "h" not in json.loads(_p20.read_text(encoding="utf-8")), "hemmelig nevnes aldri"
+    fetch.REPORT.clear()
+    assert fetch.bw_outage_check(_spots20(True), _cfg20, _t20[2], _p20) == [] and fetch.REPORT == []   # tilbake: telleren nullstilles
+    assert json.loads(_p20.read_text(encoding="utf-8")) == {}
+    fetch.bw_outage_check(_spots20(False, False), _cfg20, _t20[2], _p20)
+    assert fetch.REPORT == [] and fetch.bw_outage_check(_spots20(False, False), _cfg20, _t20[3], _p20)
+    assert [r[0] for r in fetch.REPORT] == ["alle"], fetch.REPORT   # alle mangler: én samlet rad, health_check() varsler
+    _p20.write_text("ødelagt", encoding="utf-8")
+    fetch.REPORT.clear()
+    assert fetch.bw_outage_check(_spots20(False), _cfg20, _t20[0], _p20) == []   # ødelagt fil: start telleren på nytt
+finally:
+    fetch.REPORT.clear()
+    if _old_id20 is None:
+        os.environ.pop("BW_CLIENT_ID", None)
+    else:
+        os.environ["BW_CLIENT_ID"] = _old_id20
+
+_wfdir20 = Path(__file__).resolve().parent.parent / ".github" / "workflows"
+for _f20 in ("forecast.yml", "backtest.yml", "wind_obs.yml", "kystvaer_probe.yml", "find_bw_point.yml"):
+    _t = (_wfdir20 / _f20).read_text(encoding="utf-8")
+    assert "pull --rebase" not in _t and "|| true\n          git push" not in _t and "bash fetcher/lagre_data.sh" in _t, f"{_f20}: lagringen skal gå via lagre_data.sh"
+    _n_sha20 = _t.count("ref: ${{ needs.forjobb.outputs.sha }}")
+    assert _t.count("uses: actions/checkout@v4") == _t.count("ref: ${{ github.ref_name }}") + _n_sha20, f"{_f20}: checkout må ta grenens tupp"
+    assert _n_sha20 == (2 if _f20 == "forecast.yml" else 0), f"{_f20}: region og samle skal bruke forjobbens commit"
+_wf20 = (_wfdir20 / "forecast.yml").read_text(encoding="utf-8")
+assert _wf20.count("git add data/bw_utfall.json") == 2
+assert 'sha: ${{ steps.sha.outputs.sha }}' in _wf20 and 'echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"' in _wf20
+for _del20 in _wf20.split("\n  sekvensiell:"):
+    _del20 = _del20.split("\n  publiser:")[0]
+    assert _del20.index("name: Lagre læringsdataene") < _del20.rindex("name: Varsle Theodor hvis kjøringen feilet"), \
+        "varselet må stå etter lagringen, så en feil der også varsles"
+print("20: BarentsWatch prøver én gang til (timeout/null-rader), utfall per spot i kilderapporten, lagringen på grenens tupp - OK")
