@@ -19,7 +19,8 @@ import tide as tidemod
 import longrange
 from exposure import spot_checksum
 from rating import (angle_diff, directness, rate, swell_share, bw_period_factor, bw_period_factor_for,
-                     SURF_FACTOR_DEFAULT, SURF_FACTOR_MIN, SURF_FACTOR_MAX)
+                     breaking_height, exposure as rating_exposure, blocked_by_near_obstacle, raw_exposure_zero,
+                     exposure_override_cap, diffraction_damping, SURF_SETS_FACTOR, SURF_FACTOR_DEFAULT, SURF_FACTOR_MIN, SURF_FACTOR_MAX)
 
 ROOT = Path(__file__).resolve().parent.parent
 SPOTS = ROOT / "spots.json"
@@ -64,6 +65,27 @@ BW_DEEP_POINTS = {
     },
 }
 BW_DEEP_DIR = ROOT / "data" / "bw_deep_points"   # overstyres av test_pipeline.py (tmp)
+# S5 (svar.md 23.12.2026 kl. 23.45): PROTOTYPE for surfehøyden på store dager, AV. Bare visningen av
+# surfehøyden endres når en bryter er på: stjernene, «Hvorfor», low_reason, kalibreringen og alt annet regnes som
+# før på punktet i bruk (250 m). Rapport og tall: privat/kontor/observasjoner/hoyde-store-dager-2026-12-24.md.
+# Begge krever Theodors ja før de slås på (S-spørsmålet i rapporten).
+#  - UNSTAD_HEIGHT_FROM_SHADOW: surfehøyden fra skyggepunktet 700 m ut (henterens egen skyggerating, med skyggepunktets
+#    retning og periode, UTEN startverdien 1,45 - den er satt mot 250 m-punktet) når punktet har tall for timen.
+#  - UNSTAD_HEIGHT_SATURATION: når 250 m-punktet er mettet (står på ca. 0,7 m mens svellet ute × eksponering er
+#    stort, datakvalitet-2026-12-24.md del 2), surfehøyden = HEIGHT_SAT_FACTOR × Komar og Gaughan på svellet ute ×
+#    eksponering (formelen er laget for dypvannshøyden), med samme diffraksjonsdemping som reservemodellen der rå
+#    eksponering er 0. Glir inn mellom forholdet 0,50 og 0,40, og kan bare løfte. Faktoren er tilpasset de samme
+#    observasjonene den prøves på (se rapporten), ikke lært automatisk, og bærer transfer og surf_factor i ett
+#    tall (en tredje kalibrering - må deles opp før den kan slås på, fysikk-kontrolløren 24.12.2026).
+# Når begge er på, vinner skyggepunktet der det har tall. Manglende tall gir ingen endring (None blir aldri 0).
+UNSTAD_HEIGHT_FROM_SHADOW = False
+UNSTAD_HEIGHT_SATURATION = False
+HEIGHT_PROTO_SPOTS = ("unstad",)
+HEIGHT_SAT_MIN_SWELL_M = 1.5   # svell ute × eksponering (m) - under dette er punktet ikke mettet
+HEIGHT_SAT_MIN_BW_M = 0.6      # BarentsWatch ved punktet (m) - må stå nær metningsnivået (median 0,61-0,82 m, datakvalitet del 2); lavere kan være le
+HEIGHT_SAT_RATIO_FULL = 0.40   # BarentsWatch / (svell ute × eksponering) under dette = helt mettet
+HEIGHT_SAT_RATIO_NONE = 0.50   # over dette = ikke mettet; lineært imellom (ingen hopp fra én time til neste)
+HEIGHT_SAT_FACTOR = 0.65       # håndsatt: per dag 26.09 0,58, 28.09 0,75, 05.10 0,99 (median 0,75); 0,65 holder 26.09 innenfor ±0,3 m
 BW_DEEP_KEY = "_bw_deep_log"   # sidekanal i spot-dicten fra build_spot() til finish(), fjernes før forecast.json
 EXPOSURE_REPORT = []  # del B per spot: lært vs geometri per retning, med antall par (kilderapporten)
 # Advarsler om at retningskonvensjonen mot BarentsWatch kan ha blitt feil
@@ -113,6 +135,61 @@ def _timestep_summary(raw, now):
             return horizon, f"tidssteg endres fra {prev_gap}t til {gap}t ved {sources.hour_key(a)}"
         prev_gap = gap
     return horizon, "jevnt tidssteg hele horisonten"
+
+
+def height_saturation(hour, spot):
+    """S5-prototypen (UNSTAD_HEIGHT_SATURATION): surfehøyden fra svellet ute når BarentsWatch-punktet er mettet, ellers
+    None. Bare for timer med BarentsWatch som kilde og alle tall til stede (None, aldri 0). Kan bare løfte."""
+    if hour.get("height_source") != "barentswatch":
+        return None
+    so, per, d, bw, sh = (hour.get(k) for k in ("swell_offshore", "period", "dir_offshore", "bw_height", "surf_height"))
+    if so is None or per is None or d is None or bw is None or sh is None:
+        return None
+    ex = rating_exposure(d, spot, per)
+    if ex is None or blocked_by_near_obstacle(d, spot):
+        return None   # nær, bred hindring: lav BarentsWatch kan være ekte le, ikke metning (sannhetshierarkiet)
+    h_ute = so * ex
+    if h_ute < HEIGHT_SAT_MIN_SWELL_M or bw < HEIGHT_SAT_MIN_BW_M:
+        return None
+    ratio = bw / h_ute
+    w = min(1.0, max(0.0, (HEIGHT_SAT_RATIO_NONE - ratio) / (HEIGHT_SAT_RATIO_NONE - HEIGHT_SAT_RATIO_FULL)))
+    hb = breaking_height(h_ute, per)
+    if hb is None or w == 0.0:
+        return None
+    if raw_exposure_zero(d, spot) and exposure_override_cap(d, spot) is None:
+        hb *= diffraction_damping(ex, per)   # som reservemodellen i rating.rate()
+    sat = sh + w * (HEIGHT_SAT_FACTOR * hb - sh)
+    return sat if sat > sh else None
+
+
+def height_from_shadow(hour, spot):
+    """S5-prototypen (UNSTAD_HEIGHT_FROM_SHADOW): henterens surfehøyde for skyggepunktet, uten startverdien for spots
+    med surf_factor_prior (den er satt mot punktet i bruk). None når skyggepunktet mangler tall for timen."""
+    key = "surf_height_shadow_noprior" if spot.get("surf_factor_source") == "prior" else "surf_height_shadow"
+    return hour.get(key)
+
+
+def apply_height_proto(hour, spot, from_shadow=None, saturation=None):
+    """Bytter bare surfehøyden (og settene) i timen når en S5-bryter er på. Stjernene røres ikke. Den opprinnelige
+    høyden ligger da i surf_height_250 og kilden i surf_height_proto. Av (standard): timen er helt uendret."""
+    from_shadow = UNSTAD_HEIGHT_FROM_SHADOW if from_shadow is None else from_shadow
+    saturation = UNSTAD_HEIGHT_SATURATION if saturation is None else saturation
+    if spot.get("id") not in HEIGHT_PROTO_SPOTS or not (from_shadow or saturation):
+        return hour
+    v, src = None, None
+    if from_shadow:
+        v = height_from_shadow(hour, spot)
+        src = "skyggepunkt_700m" if v is not None else None
+    if v is None and saturation:
+        v = height_saturation(hour, spot)
+        src = "svell_ute_mettet" if v is not None else None
+    if v is None:
+        return hour
+    hour["surf_height_250"] = hour.get("surf_height")
+    hour["surf_height"] = round(v, 2)
+    hour["surf_height_sets"] = round(v * SURF_SETS_FACTOR, 2)
+    hour["surf_height_proto"] = src
+    return hour
 
 
 def resolve_exposure(spot, exposure_data, name):
@@ -875,6 +952,7 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
             if spot.get("surf_factor_source") == "prior":
                 r_np = rate(hour_sh, {**spot, "surf_factor": SURF_FACTOR_DEFAULT, "surf_factor_source": "standard"})
                 hour["surf_height_shadow_noprior"] = r_np["surf_height"]
+        apply_height_proto(hour, spot)   # S5-prototypen: gjør ingenting så lenge bryterne er av
         # ROADMAP oppgave B: sone, dag frem og sikkerhet i prosent (kapper
         # ALDRI stjernene - bare merket). "målt" når spoten har nok
         # sammenligninger for dette antallet dager frem, ellers "anslag".

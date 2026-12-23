@@ -1864,3 +1864,24 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# ---------- 20: S5-prototypen for surfehøyden på store dager (24.12.2026) - av som standard, rører aldri stjernene ----------
+assert fetch.UNSTAD_HEIGHT_FROM_SHADOW is False and fetch.UNSTAD_HEIGHT_SATURATION is False, "S5-bryterne skal være av (krever Theodors ja)"
+_sp20 = json.loads((Path(__file__).resolve().parent.parent / "spots.json").read_text(encoding="utf-8"))
+_u20 = {**next(s for s in (_sp20["spots"] if isinstance(_sp20, dict) else _sp20) if s.get("id") == "unstad"), "surf_factor_source": "prior"}
+_h20 = {"stars": 4, "surf_height": 1.93, "surf_height_sets": 2.45, "height_source": "barentswatch", "bw_height": 0.72,
+        "swell_offshore": 4.12, "period": 15.65, "dir_offshore": 295, "surf_height_shadow": 5.63, "surf_height_shadow_noprior": 3.88}
+assert fetch.apply_height_proto(dict(_h20), _u20) == _h20, "av: timen skal være helt uendret"
+_s20 = fetch.apply_height_proto(dict(_h20), _u20, from_shadow=True)
+assert _s20["surf_height"] == 3.88 and _s20["surf_height_250"] == 1.93 and _s20["stars"] == 4 and _s20["surf_height_proto"] == "skyggepunkt_700m", _s20
+assert abs(_s20["surf_height_sets"] - round(3.88 * 1.27, 2)) < 1e-9
+_m20 = dict(_h20, surf_height_shadow=None, surf_height_shadow_noprior=None)
+assert fetch.apply_height_proto(dict(_m20), _u20, from_shadow=True) == _m20, "uten skyggetall: uendret, aldri 0"
+assert fetch.apply_height_proto(dict(_h20), {**_u20, "id": "farstadsanden"}, from_shadow=True)["surf_height"] == 1.93, "bare Unstad"
+_sat20 = fetch.apply_height_proto(dict(_m20), _u20, saturation=True)
+assert _sat20["surf_height_proto"] == "svell_ute_mettet" and _sat20["surf_height"] > 1.93 and _sat20["stars"] == 4, _sat20
+for _k20, _v20 in (("swell_offshore", None), ("period", None), ("bw_height", None), ("height_source", "svell_ute"), ("swell_offshore", 1.0)):
+    assert fetch.apply_height_proto(dict(_m20, **{_k20: _v20}), _u20, saturation=True)["surf_height"] == 1.93, (_k20, _v20)
+assert fetch.apply_height_proto(dict(_m20, bw_height=2.5), _u20, saturation=True)["surf_height"] == 1.93, "punktet vokser: ikke mettet"
+assert fetch.apply_height_proto(dict(_m20, surf_height=4.0), _u20, saturation=True)["surf_height"] == 4.0, "metningen kan bare løfte"
+print("20: S5-prototypen (høyde fra skyggepunktet / ved metning) er av, bytter bare høyden, None blir aldri 0 - OK")

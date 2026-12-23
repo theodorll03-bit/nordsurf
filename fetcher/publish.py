@@ -68,6 +68,7 @@ DETAIL_EXCLUDE = (
     # K2 (25.11.2026): regelen for lang sjø traff, men vanlig regning vant - et merke for læringen. Ute av appens filer,
     # men offentlig i forecast.json som de andre feltene i denne lista (F4, se rating.rate()).
     "long_sea_seen",
+    "surf_height_250", "surf_height_proto",   # S5-prototypen (24.12.2026, av): bare i forecast.json til Theodor sier ja
 )
 
 # ---------- oversikt-2 (Tillegg 2, Theodor 15.10.2026): forsiden laster ikke timer ----------
