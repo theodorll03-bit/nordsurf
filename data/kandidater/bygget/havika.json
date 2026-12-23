@@ -1,0 +1,156 @@
+{
+ "spot": {
+  "id": "havika",
+  "name": "Store Havika",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Lista",
+  "spot": {
+   "lat": 58.0655,
+   "lon": 6.7338
+  },
+  "facing": 163.8,
+  "swell_window": [
+   139,
+   192
+  ],
+  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[139, 192]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   299,
+   29
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 57.9692,
+   "lon": 6.7806
+  },
+  "_havpunkt": "Langs midten av vinduet (165.5°), 11 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.062026,
+   "lon": 6.735695
+  },
+  "_barentswatch": "FORELØPIG: første snittpunkt langs facing med EMODnet-dybde ≥ 8 m (400 m ut, 9.5 m dyp). Venter på BarentsWatch-snitt i Actions (find_bw_point.yml) for flat Hs - regelen fra 15.10.",
+  "tidevann": {
+   "name": "Tregde",
+   "code": "TRG",
+   "delay": "-20",
+   "factor": "0.66",
+   "obsname": "Tregde"
+  },
+  "ideal_height": [
+   0.8,
+   2.0
+  ],
+  "max_height": 3.5,
+  "kilde": "forarbeid Stad/Lista 24.12 + spotfabrikken",
+  "_rettet": {
+   "posisjon": "24.12.2026: flyttet fra 58.066635, 6.726168 (vest for halvøya, bukta mot Hanangersanden - helt i Havika fuglefredningsområde) til bukta Store Havika øst for halvøya (Kartverkets stedsnavn «Store Havika», Vik i sjø, 58.06541, 6.73395). Statsforvalterens forvaltningsplan (høringsutkast 2017 s. 65) og Ecofact 944 (2023) s. 33: bølgesurfing og SUP er tillatt i den østlige delen av Store Havika. Facing 163,8 stemmer med LBF «picks up fast as long as there is south in the swell». Spotansvarligs retting fra 24.12 (facing 215, vindu [184, 252]) gjaldt den gamle nålen og er erstattet."
+  }
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.0655,
+   "lon": 6.7338,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 100,
+   "lat": 58.064632,
+   "lon": 6.734274,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 200,
+   "lat": 58.063763,
+   "lon": 6.734748,
+   "dybde_m": 6.3
+  },
+  {
+   "m": 300,
+   "lat": 58.062895,
+   "lon": 6.735221,
+   "dybde_m": 5.8
+  },
+  {
+   "m": 400,
+   "lat": 58.062026,
+   "lon": 6.735695,
+   "dybde_m": 9.5
+  },
+  {
+   "m": 500,
+   "lat": 58.061158,
+   "lon": 6.736169,
+   "dybde_m": 11.7
+  },
+  {
+   "m": 600,
+   "lat": 58.060289,
+   "lon": 6.736643,
+   "dybde_m": 13.3
+  },
+  {
+   "m": 700,
+   "lat": 58.059421,
+   "lon": 6.737117,
+   "dybde_m": 13.3
+  },
+  {
+   "m": 800,
+   "lat": 58.058552,
+   "lon": 6.73759,
+   "dybde_m": 15.3
+  },
+  {
+   "m": 900,
+   "lat": 58.057684,
+   "lon": 6.738064,
+   "dybde_m": 16.1
+  },
+  {
+   "m": 1000,
+   "lat": 58.056815,
+   "lon": 6.738538,
+   "dybde_m": 16.7
+  },
+  {
+   "m": 1100,
+   "lat": 58.055947,
+   "lon": 6.739012,
+   "dybde_m": 15.0
+  },
+  {
+   "m": 1200,
+   "lat": 58.055078,
+   "lon": 6.739486,
+   "dybde_m": 16.6
+  },
+  {
+   "m": 1300,
+   "lat": 58.05421,
+   "lon": 6.73996,
+   "dybde_m": 14.9
+  },
+  {
+   "m": 1400,
+   "lat": 58.053341,
+   "lon": 6.740433,
+   "dybde_m": 20.4
+  },
+  {
+   "m": 1500,
+   "lat": 58.052473,
+   "lon": 6.740907,
+   "dybde_m": 21.5
+  }
+ ],
+ "flagg": [],
+ "bygget": "2026-12-23T23:23+00:00",
+ "bygget_fra": {
+  "kilde": "claude-stad-lista-2026-12-24",
+  "sikkerhet": "B",
+  "lat": 58.0655,
+  "lon": 6.7338
+ }
+}
