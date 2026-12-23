@@ -28,6 +28,29 @@
       "usikkerhet": "Bildene er tatt ca. kl. 17:20-17:50 norsk tid (15:20-15:50Z). Høyden er anslått fra bildene. Timen er fra kjøringen 15.10 kl. 15Z med BarentsWatch fra det nye punktet (test 27); git-historikken slutter 14.10.",
       "fasit": true,
       "fast_observasjon": true
+    },
+    {
+      "id": "2026-12-21",
+      "dato": "2026-12-21",
+      "tidsvindu_utc": {
+        "fra": "2026-12-21T14:13Z",
+        "til": "2026-12-21T14:13Z",
+        "hva": "Theodor på stranda (15.13 norsk tid), i skumringen"
+      },
+      "timer": [
+        "2026-12-21T14:00Z"
+      ],
+      "kilde": "Theodor selv på stranda, svar.md 21.12 kl. 15.20 (skrevet inn 23.12)",
+      "sagt": "«flatt nå. Eller pittelite». Ingen bilde.",
+      "storrelse_sagt": "flatt eller pittelite",
+      "hoyde_m": null,
+      "stjerner": {
+        "min": 0,
+        "max": 0
+      },
+      "usikkerhet": "Stjernene er Theodors (0). Høyden er None: «eller pittelite» er ikke «helt flatt», så 0 m settes ikke. Svell ute fra 323° (GFS), like under Nordneset-sektoren (330-358°). Timen er fra kjøringen kl. 11Z (ferdig 13.34Z).",
+      "fasit": true,
+      "fast_observasjon": false
     }
   ],
   "_regler": "Fasit-regler (ikke enkelttimer): hver regel prøves på alle lyse varseltimer for spoten i farstadsanden_timer.json (siste lagrede kjøring før timen, høyst 24 t ledetid). Timer der betingelsen slår til, telles mot regelens stjerner. Felt: svellretning_ute (dir_offshore), tidevann (tide.state), energi_svell_kj (rating.energy_kj på svellet ute), vindtype (rating.wind_type), yr_hoyde_m (height_spot_model, met.no ved spoten).",

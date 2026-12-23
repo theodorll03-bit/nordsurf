@@ -1,5 +1,5 @@
 {
- "_om": "Varseltimene for fasiten i russelv.json: inndataene (samme felt som data/backtest/inputs) fra siste lagrede kjøring med generert tid <= timen, så fetcher/treffrapport.py kan rate dem med dagens kode uten nett. null = ingen lagret kjøring dekker timen (mangler, aldri 0). app_den_gang = det appen viste fra den kjøringen, der det er lagret. bruk: observasjon og/eller regel (regeltimene er alle lyse timer med høyst 24 t ledetid). Kilder ved lik kjøretid: varsel-artifact/publisert varsel, git-historikk, testens timer, inndata-arkivet. Git-kjøringer før 27.09 kl. 12Z: bw_dir + 180, og sekundærsvell 0/0 satt til None (se omregnet). Bygget 10.12.2026 (R1, svar.md 09.12 kl. 21.40).",
+ "_om": "Varseltimene for fasiten i russelv.json: inndataene (samme felt som data/backtest/inputs) fra siste lagrede kjøring med generert tid <= timen, så fetcher/treffrapport.py kan rate dem med dagens kode uten nett. null = ingen lagret kjøring dekker timen (mangler, aldri 0). app_den_gang = det appen viste fra den kjøringen, der det er lagret. bruk: observasjon og/eller regel (regeltimene er alle lyse timer med høyst 24 t ledetid). Kilder ved lik kjøretid: varsel-artifact/publisert varsel, git-historikk, testens timer, inndata-arkivet. Git-kjøringer før 27.09 kl. 12Z: bw_dir + 180, og sekundærsvell 0/0 satt til None (se omregnet). Bygget 10.12.2026 (R1, svar.md 09.12 kl. 21.40). FØR TIMEN (S80 2 a, 13.12.2026): ferdig_utc er når kjøringen var ferdig (ferdig_kilde sier hvordan det er funnet). En kjøring teller som «før timen» bare når den var ferdig før timen startet. Der den ikke var det, står for_timen: den siste lokale kjøringen som var ferdig før timen, eller null (mangler, aldri 0). ettertid_felt: felt i inndata som ble hentet etter timen. Bygget av privat/kontor/observasjoner/fasit-10-13/bygg_for_timen.py.",
  "timer": {
   "2026-11-16T09:00Z": null,
   "2026-11-16T10:00Z": null,
@@ -11,9 +11,12 @@
     "stars": 0,
     "surf_height": 0.0
    },
+   "ferdig_utc": "2026-11-16T11:25:38Z",
+   "ferdig_kilde": "commit-tiden da data/forecast_archive/2026-11-16T11.json kom inn (samme kjøring)",
    "bruk": [
     "observasjon"
    ],
+   "for_timen": null,
    "inndata": {
     "bw_height": 0.25666666666666665,
     "bw_dir": 6.0,
