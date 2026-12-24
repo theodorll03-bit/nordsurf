@@ -1,7 +1,35 @@
 # Nordsurf: status
 
+## Nå (24.12.2026, skrevet under ryddingen R5)
+
+Seksjonene under står nyest først og er ikke skrevet om. Der en påstand er gått ut på dato, står en merknad «Rydd 24.12» ved siden av. Ord som «lokalt», «ikke pushet» og «PR åpen» i seksjonene under gjaldt da seksjonen ble skrevet. I dag er bare de fire PR-ene under åpne (`gh pr list`, 24.12). Det daglige bildet står i `privat/kontor/til-theodor.md`.
+
+**Live på main (`7808adc`, 23.12.2026):**
+- 37 spots i spots.json, fra Finnmark til Jæren. Noen er `enabled: false`, for eksempel G-frame og Ramberg. Jæren er live siden PR 79 (15.12). Stad og Lista er ikke flettet.
+- Siste flettede PR-er: 79 (Jæren, 15.12), 80 (logging av dype BarentsWatch-punkter og strålefølging, uten virkning på ratingen, 18.12), 81 (myk nordkant på Unstad, 18.12) og 83 (S99, S111 og S110, 23.12). S111 og S110 står bak brytere som er av.
+- «Hent varsel», publiseringen, Frost og Testlab kjører og committer på main.
+
+**Åpne PR-er (Theodor fletter):**
+- **82** `fiks/bw-periode-null` (S107): BarentsWatch-periode 0 blir «mangler» i lesingen. Main er flettet inn 23.12 (`81a5897`), og CI er grønn. **Ikke flettet.**
+- **84** `test/fasit-regresjon` (S2): regresjonstest som låser 343 fasittimer. Utkast, CI grønn. Har med fasit-commitene fra `data/fasit-2312`.
+- **85** `region/stad` (S131): Hoddevik og Ervik som foreløpige. Utkast, CI grønn.
+- **86** `region/lista` (S132): Store Havika på, Pisserenna og Østhassel av. Utkast, CI grønn.
+
+**Grener fra natta 23.–24.12 uten PR (pushet, ikke live):**
+- `drift/test-klokke` (`a92c119`, S130): **haster før 18.01.2027.** Test 9d i `test_pipeline.py` har faste datoer og blir rød da. Siden testen kjøres før hver henting, stopper «Hent varsel». Grenen retter det og gir test.yml en tidsgrense på 40 min.
+- `regel/s112-bw-periode-usikker` (`a5a663d`, S112): bygger på PR 82.
+- `fiks/gfs-periode-null` (`51c9d7d`, S124): bryteren er av, og krasjfiksen L1 er uten bryter.
+- `drift/lagring-ko` (`c77303a`, S125 og S126).
+- `fiks/app-s128` (`79356f3`, S128): loggtid i norsk tid, service workeren lagrer ikke 404 og 503, og Supabase er låst med SRI.
+- `regel/s122-s123` (`24c891b`, S122 og S123 bak brytere).
+- `proto/hoyde-skygge` (`c1a251d`, S129, bryterne er av).
+- `data/fasit-2312` (`35d0a22`, fasiten med 16.12, 18.12 og 21.12, S114), `analyse/farstad-kant` (`df451de`, S115), `region/jaeren-2` (`28bb02d`, S117–S121) og `region/stad-lista-forarbeid` (`1206ab9`, forarbeidet til PR 85 og 86).
+- `rydd/status-roadmap` (denne ryddingen, bare tekst).
+
+**Venter på Theodor (utvalg, hele lista står i til-theodor.md):** flette PR 82, 84, 85 og 86. Ta stilling til grenene over, `drift/test-klokke` først. Bryterne S110 og S111 (begge av), og det kritiske funnet i gjennomgangen av `rating.py` (S122). Den lange køen står i ROADMAP.md, som er ryddet samme dag.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
-Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
+Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt. *(Rydd 24.12: dette ble PR 83, og den ble flettet 23.12 FØR PR 82. PR 82 er fortsatt åpen og ikke flettet.)*
 
 ### S99 a: loggingen av de dype BarentsWatch-punktene er på
 - **Hva:** `fetch.BW_DEEP_POINTS_LOG = True`. To kall ekstra per kjøring (BarentsWatch 50 → 52, 416 per døgn, `python3 tools/kallregnskap.py`). Loggen skrives bare til `data/bw_deep_points/`, aldri til ratingen, kalibreringen, forecast.json eller docs/ (test 9g: av og på gir byte-like filer).
@@ -58,7 +86,7 @@ Regnet med fasittimen 12.12 kl. 08Z (kjøringen kl. 02Z) og bare vinden byttet: 
 Kjør på nytt: `UNSTAD_NORDVIND_VARSEL=<mappe>/forecast.json python3 tools/unstad_nordvind/kast.py` (varselet: `gh run download 50231052267 -n varsel -D <mappe>`).
 
 ## Unstad: myk kant for vind fra N til ØNØ opp til 10 m/s middelvind, 16.12.2026 (S97 b og S103 b)
-Gren `regel/unstad-nordvind`, PR til Theodor (han fletter). docs/ er ikke rørt.
+Gren `regel/unstad-nordvind`, PR til Theodor (han fletter). docs/ er ikke rørt. *(Rydd 24.12: flettet som PR 81 18.12.2026, og `NORTH_WIND_EDGE_ON` er True på main.)*
 - **Hva:** lokalkunnskap fra Lofoten Surfsenter (Instagram, ca. begynnelsen av november 2026) sier at vind fra N til ØNØ også er fralands på Unstad. Den står i `north_wind_edge` i spots.json med `weight` 0,7. I 0–70° glir straffen fra dagens straff ved 0° mot fralandsstraffen ved 70°: straffen = dagens + 0,7 × g × h × (fralands − dagens).
 - **Grensen (S103 b, svar 16.12 kl. 14.20):** `max_mean_ms` 10 og `fade_ms` 2. h er 1 opp til 10 m/s **middelvind**, glir lineært til 0 ved 12 m/s, og fra 12 m/s er straffen, ordet og teksten nøyaktig som før. Ukjent middelvind betyr at regelen ikke gjelder. Glidningen er valgt fordi en brå grense ville gitt et sprang på opptil 0,56 poeng for 0,01 m/s.
 - **Ordet:** «fralands» står bare der 0,7 × g × h ≥ 0,5, det vil si fra 50° og under ca. 10,6 m/s. Det femte poenget og grensen på 14 m/s i teksten bruker fortsatt vurderingen uten kanten.
@@ -92,7 +120,7 @@ Regnet med fasit-timen 12.12 kl. 08Z og bare vinden byttet:
 - En mulig kastgrense (h = 0 fra kast 18–20 m/s, eller grensen lest på den effektive vinden) er Theodors valg senere. Ta det opp igjen den første dagen med NØ-vind og svell.
 
 ## Jæren: fem nye foreløpige spots, 15.12.2026 (punkt 4 i svar.md 14.12 kl. 22.35)
-Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter.
+Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter. *(Rydd 24.12: flettet som PR 79 15.12.2026 kl. 06.33Z. Spotene er live.)*
 - **Spots:** Bore, Hellestø, Sele (Klepp/Sola), Solastranden (Sola) og Brusand (Hå), `status: forelopig`, ny region «Jæren» (order 7). S48-taket gjelder dem (test 49: 18 → 23 spots). Standardhøyder, standard fralandsvind (facing ±45°), ingen lokalkunnskap, ingen restriksjoner.
 - **Kilder:** åpne sider (Norges Surfeforbund, Region Stavanger/Fjord Norway, Stavanger kommune, FINN reise, Kartverkets stedsnavn), ingen varseltjenester.
 - **Utelatt:** spotene i Jærstrendene fuglefredningsområde (surfeforbud 1.10-31.3: Orre, Pigsty, Kvassheim, Refsnes, Point Perfect, Reve m.fl.) og Byberg (samme strand som Hellestø).
@@ -121,7 +149,7 @@ Gren `region/jaeren` fra main. Ikke flettet, ingenting live før Theodor fletter
 - rating.py, spots.json og docs/ er ikke rørt.
 
 ## Natta 9.–10.12.2026: oppsummering (svar.md 09.12 kl. 21.30, 21.35 og 21.40)
-- **PR-er, ingen flettet:** 75 (kastgulvet, med Frost-tallene), 76 (designfase 5, S71 b) og 77 (denne: WW3 ved hver kjøring, fasiten og de rettede datoene). Alle har grønn CI.
+- **PR-er, ingen flettet:** 75 (kastgulvet, med Frost-tallene), 76 (designfase 5, S71 b) og 77 (denne: WW3 ved hver kjøring, fasiten og de rettede datoene). Alle har grønn CI. *(Rydd 24.12: alle tre er flettet nå, 77 10.12 og 75 og 76 12.12.2026.)*
 - **Frost:** SN85470 var Kongsmarka, ikke Eggum, og har ingen vindmåling. 15 stasjoner med vind og kast er hentet (`data/frost-vind`). Modellkast delt på målt kast er 1,06 i median, ved Unstad 1,14–1,35.
 - **Fasiten:** dagens app treffer 41 av 57 timer eksakt og 52 innenfor ±1. To funn: Grøtfjord 24.09 kl. 12Z gir 3★ med de ekte inndataene (test 24 bruker rekonstruerte tall), og Unstad 3.12 kl. 12–13Z gir 2 i kjøringen kl. 11Z.
 - **Prototyper, ikke live:** WW3-høydemodellen for Unstad (`proto/unstad-ww3-hoyde`, k = 0,70, bryteren av) og 3D-kartet (`proto/3d-kart`).
@@ -179,6 +207,8 @@ Gren `data/fasit-unstad` fra `origin/main` (svar.md 09.12 kl. 21.30, oppgave 4 o
 ## Designfase 5: Theodors bilder og Fraunces, 09.12.2026
 
 Gren `design/fase5`, ikke pushet (venter på at Theodor ser bildene). Svarene: `privat/kontor/svar.md` 09.12.2026 kl. 11.10, 11.30 og 11.35. Bare visning: ingen tall, rating eller data endret.
+
+*(Rydd 24.12: flettet som PR 76 12.12.2026.)*
 
 - **Stilen «Lett»** er bygd inn i `privat/.../fase-5/lag_web.py` (utenfor git): fargemetning 0,70, 25 % dagrampe TRYKK, korn 0,035 og svartpunkt 0,04, lagt på hele originalen før beskjæring og skalering. Partikkelen er 1,8 skjermpiksler i alle utgaver (regnet om etter utsnittets bredde og bredden utgaven vises i). Alle utgaver er laget på nytt og holder takene (kvalitet 72/78, ingen måtte ned).
 - **Toppen av Hjem på PC:** foto2 bak datolinja, overskriften, I DAG / I MORGEN og regionfanene, kant til kant, med gradient B. Nytt utsnitt med surferen til høyre (1664 px), og et videre utsnitt fra 1600 px (2014 px). Tekst og kontroller i papir i begge temaer; dempet tekst er også papir der. Under 1440 px står gradientstoppene fast fra tekstkanten (lik svaret ved 1440, prosentene ga 3,2:1 ved 1024–1279 px). Mer kontrast: jevn blekkflate.
@@ -764,7 +794,7 @@ Gren `fiks/ersfjord-tak`, oppå Ersfjordstranda-commiten under. Lokalt, ikke pus
 
 ## Ersfjordstranda vender 290° (S47 b), 26.11.2026
 
-Gren `fiks/ersfjord-tak`, fra main `d1f0c2e`. Lokalt, ikke pushet. Svaret står i `privat/kontor/svar.md` 26.11.2026 kl. 20.20 (S47 b): «290° og fralandsvind 65–155°.» Vilkåret i svaret: fysikk-kontrolløren skal godkjenne før det går live. Spoten har fortsatt ingen observasjon.
+Gren `fiks/ersfjord-tak`, fra main `d1f0c2e`. Lokalt, ikke pushet. *(Rydd 24.12: flettet som PR 60 27.11.2026.)* Svaret står i `privat/kontor/svar.md` 26.11.2026 kl. 20.20 (S47 b): «290° og fralandsvind 65–155°.» Vilkåret i svaret: fysikk-kontrolløren skal godkjenne før det går live. Spoten har fortsatt ingen observasjon.
 
 - **Endret i `spots.json`:** `facing` 315 → 290 og `offshore_wind` [90, 180] → [65, 155] for Ersfjordstranda (Senja), med kilde og dato i `_facing` og `_offshore_vind`.
 - **Bygget på nytt:** `data/exposure_baseline.json` for Ersfjordstranda med `exposure_baseline.build_spot_baseline()`. `facing` er med i sjekksummen (`exposure.spot_checksum()`), men ikke i selve geometrien: alle fire kurvene (rå, glattet, avstand og bredde, 360 grader hver) er like som før, og bare sjekksummen er ny (`64b61c10e630c84b` → `b7655e408a9ed723`). Uten dette ville henteren falt tilbake til vindu og skyggekurve og skrevet feil i kilderapporten. De andre spotene i fila er ikke rørt.
@@ -2394,6 +2424,8 @@ Gren `region/lofoten-vesteralen`. Samletabell: `data/kandidater/bygget/lofoten-v
 
 ## Tillegg 2: appen skal tåle 100+ spots (Theodor 15.10.2026, punkt 4) - gren `skalering/oversikt`, PR åpen, IKKE merget
 
+*(Rydd 24.12: flettet som PR 12 15.10.2026.)*
+
 **Data (publish.py, oversikt-2):** oversikt.json har per spot bare meta (`META_FIELDS`: id, navn, område, region, aliases, posisjon, status, facing), «naa» (nå-timen og de tre neste - henteren kjører hver 3. time, så klokkas time finnes alltid) og «dager» (7 døgn: beste time i dagslys etter `publish.best_hour()` - flest stjerner, likt → høyest surf_height, bare timer der lyset ikke er «mørkt», ukjent lys teller ikke; slutt på vinduet; laveste surf over 0 og høyeste sets i dagslys; «miss»/«dark»). Regelen er flyttet fra ui.js/spotgraf.js til publish.py og testet der (test_publish 2), så appen og forsiden er alltid enige; spotsiden (hele timelista) bruker samme regel i spotgraf. Feltene avrundes og None utelates. Regioner (navn, rekkefølge fra spots.json `regions`, utsnitt = ramme rundt spotene + margin) i `oversikt.regions`; region/aliases hentes fra spots.json når varselet mangler dem. Detaljfila (spot-2) har hele meta + alle timene. 8 spots: 3,5 KiB gzip (var 52); **100 syntetiske spots: 28 KiB gzip (414 KiB rå) - under 60** (test_publish 10, fetcher/synthetic_spots.py). NB: de 100 er 12 kopier av 8 identiske tidsserier, så gzip deduper - lineært fra 8 ekte spots (3,5 KiB) er anslaget ca. 44 KiB, fortsatt under 60 (fysikk-kontrollør). Minikart: docs/data/minikart/<id>.json, én fil per spot.
 
 **Appen:** Hjem, søk, Utforsk og nett-tabellen leser bare oversikten; spots/<id>.json lastes når en spot åpnes (app.js ensureSpot slår meta inn). «Beste økt» bare for favorittene og regionene deres, ellers regionen fra Innstillinger → Område (standard Troms, lagres i nettleseren) - aldri hele Norge. «Spots i <region>» med regionvelger; over 8 spots: 5 beste nå + «Vis alle N». Søk i navn, område, region og alias; over 8 treff grupperes per region, maks 20 før «Vis flere». Nett-tabellen: regionfilter, «Vis alle» per gruppe, overskriftsraden sticky; dagcellen viser høyeste sets i dagslys (sammendraget), ikke beste times surf. Utforsk: utsnittsbrikker fra regionene (standard valgt region), klynging under 48 px med antall og beste farge (trykk zoomer inn), lapper høyre/venstre/over/under ellers bare prikk, spots utenfor kartlaget i én brikke per region (liste), kartlaget bak `Kart.lag` (setExtent/toScreen/drawCoast) så S3 kan bytte til MapLibre uten å røre merker/klynger/kort. Ruter: `#spot=<id>&t=<tidsstempel>` (timeindeks fra gamle lenker virker). Lange lister: content-visibility: auto.
@@ -2427,6 +2459,8 @@ Skyggepunktene (fra snittet 15.10, data/bw_point_search/snitt_2026-10-15.md): re
 
 ## Farstadsanden 15.10.2026: observasjon, nytt BarentsWatch-punkt og ny vindregel (Theodor 15.10) - BYGGET på gren `fiks/farstad-vind`, PR åpen, IKKE merget (Theodor vil se tabellene)
 
+*(Rydd 24.12: flettet som PR 9 15.10.2026.)*
+
 **Observasjonen (del 1):** Martin (venn av Theodor) på stranda kl. 17:20 og 17:50: store, rene bølger med tydelige linjer som lukker seg i tuber, 6-8 surfere, sjøsprøyt blåst bakover («Holy portugal på farstad»); hodehøyt til godt over hodet, ansikt ca. 2-3 m (anslag); Theodor 4-5 stjerner. Appen kl. 14 sa «Blåst ut», 1,4 m, 19 s, 21 478 kJ, svell 4,4 m fra 292°, vind 9 m/s sidevind fra S. Lagt inn som ekte logg (type observed, 4 stjerner, «Over hodet», vind offshore, med varselets tall kl. 17) via det nye verktøyet «Legg inn logg» (fetcher/add_log.py + workflow, merget til main som PR #8) - første kjøring fikk tomme LOGS_REPO/LOGS_TOKEN, se under. Målt vind mangler: FROST_CLIENT_ID finnes ikke lokalt, og Hustadvika/Kristiansund er ikke i Frost-oppsettet (wind_obs.py har bare Eggum) - ROADMAP. Fast observasjon i test_rating.py (27): minst 3 stjerner og 2,0 m med nytt punkt og ny vind (målet er 4-5).
 
 **Punktet (del 2):** snitt langs facing 310° fra fjæra til 1,5 km med 100 m-steg (workflowen «Finn BarentsWatch-punkt», alle 8 spots, 3-timers BarentsWatch-verdier), dybde fra EMODnet Bathymetry (REST, Norway_kyst_50m, åpen) i data/bw_point_search/depths.json. Tabell: data/bw_point_search/snitt_2026-10-15.md (tools/snitt_rapport.py). Hvorfor punktet lå i fjæra: API-et snappet ikke (requested = chosen_point) - Theodor rettet selv 06.10 fra 62.986005/7.147075 til 62.985464/7.149922 (spots.json sin _barentswatch). Kl. 14 (12Z): fjæra 0,48 m → 100 m 1,07 → 300 m 1,93 → 500 m 2,25 → 700 m 2,54 → 900 m 2,55 → 1 000 m 2,70 → 1 200-1 500 m 3,8 m; dagens punkt 0,85 m (0,1 m dyp), _near 1,28 m (0,4 m), opprinnelig punkt 1,93 m (1,2 m), nålen 1,86 m (6,5 m). Banken 300-800 m er 3-6 m dyp. **Valgt etter regelen: 900 m@310 (62.990385/7.137204), 2,55 m, 8,8 m dyp, retning 301° (9° fra svellet).** Hs fortsetter å øke til 3,8 m lenger ute (15-24 m dyp) - regelen slik den er kodet (tools/snitt_rapport.py choose(): <10 % til NESTE punkt) valgte et lokalt platå (700-1 000 m: 2,44-2,70 m), ikke der Hs har flatet ut (1 200-1 500 m) - i praksis «første punkt på det indre platået med EMODnet-dybde ≥ 8 m». Fysikk-kontrollør: fysisk forsvarlig (Hs/d 0,29, Hmax/d 0,55 ved 900 m; 0,3-0,75 på banken 300-800 m = dybdebegrenset bryting; 0,16-0,24 fra 1 000 m), MEN modellens bunn (hustadvika3x2v) og EMODnet er ikke samme bunn (800 m: 2,44 m Hs på 3,5 m EMODnet-dyp), så dybdekravet er testet mot en annen batymetri enn Hs-profilen; og valget er gjort med observasjonen i hånden - test 27 er ikke en uavhengig bekreftelse. Punktet trenger én logg til fra en annen (helst mindre) dag før surf_factor/punktet kan sies å stemme. 900 m er like utenfor banken der bølgene brekker; Komar og Gaughan med 2,2-2,55 m og svellandel 64-76 % gir 2,5-2,9 m brytehøyde (passer ansikt 2-3 m), 3,8 m ville gitt ca. 4 m. barentswatch_point_near uendret. Transfer (0,6) ganges IKKE på BarentsWatch-høyden (bekreftet i rating.spot_height(): bw_height × min(svellandel, periodefaktor) × retningsfaktor). De andre sju spotene (bare rapport, Theodor bestemmer): brytesone-mistanke (Hs +30 % innen 300 m) ved dagens avstander for grotfjord (100/400 m), tromvik (100-300), ersfjordstranda (100-300), russelv (200-400), lenangsoyra (100-200), steinkrossa (100-1 300!), unstad (100-200, 400) - se tabellen.
@@ -2444,6 +2478,8 @@ Skyggepunktene (fra snittet 15.10, data/bw_point_search/snitt_2026-10-15.md): re
 **Gjenstår / Theodor:** se tabellene og merge; loggen må inn (workflowen fikk tomme LOGS_REPO/LOGS_TOKEN - samme navn som «Hent varsel» bruker; sjekk om nøklene er miljø-/organisasjonsnøkler eller om workflow_dispatch trenger noe mer); bestemme om sektoren skal gå til ≥ 211° (vinden kl. 17 var 211°; offshore_strict alene endrer ingenting kl. 17); punktene for de andre sju spotene.
 
 ## Ny struktur: søk først, Utforsk og spotside (Theodor 14./15.10.2026) - BYGGET på gren `design/spotside`, PR åpen, IKKE merget (venter på at Theodor ser skjermbildene)
+
+*(Rydd 24.12: flettet som PR 7 15.10.2026.)*
 
 **Hva som er gjort (ren visning, ingen tall i fetcher/ endret - `test_display_only.py` grønn):** seks steg med én commit hver, etter skissen i docs/design/spotside/skisse/ og HIG-tillegget (tillegget vant ved konflikt):
 1. Fargevariabler på :root, mørk under prefers-color-scheme og [data-theme]; ingen temaknapp (følger systemet). Nytt skall: flytende fanelinje nederst (Hjem · Utforsk · Logger) i glass + rund søkeknapp; topplinje på nett (ordmerke, søkefelt maks 620 px, Hjem/Utforsk/Logger).
@@ -2745,6 +2781,8 @@ FØR (siste 12 kjøringer av «Hent varsel» 08.-09.10.2026): 10:53-18:10 per kj
 
 
 ## Designrunde 1 (09.10.2026, Theodors oppdrag «Gjør Nordsurf proff på mobil og PC») - BYGGET på gren `design/runde-1`, PR åpen, IKKE merget
+
+*(Rydd 24.12: flettet som PR 2 09.10.2026.)*
 
 **Regel 2 («bare visning») - bevist, ikke bare lovet:** `fetcher/test_display_only.py` (ny) sammenligner sha256 av `fetcher/rating.py`, `fetch.py`, `sources.py`, `calibrate.py`, `exposure_learn.py`, `exposure.py`, `longrange.py`, `tide.py`, `sun.py`, `notify.py`, `spots.json` og `docs/data/forecast.json` mot origin/main (byte for byte like), og re-rater de 15 faste observasjonene gjennom testlaben mot en fast tabell (unstad_2609 = 4 stjerner / 2,42 m, farstadsanden_338 = 0 / 1,28 m osv.). Kjøres i Actions (test.yml) med eksplisitt `git fetch origin main`.
 

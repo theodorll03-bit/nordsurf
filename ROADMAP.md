@@ -2,7 +2,13 @@
 
 Jobb ovenfra og ned. Hopp over oppgaver merket "Venter på Theodor", og ta neste.
 
+**Ryddet 24.12.2026 (R5, svar.md 23.12 kl. 23.40):** oppgaver som er gjort, utdatert eller erstattet, er flyttet til «Gjort, utdatert og erstattet» nederst. Hver oppgave som er igjen, har fått en linje «Rydd 24.12» med status. Selve oppgaveteksten er ikke endret. Det daglige arbeidet styres nå fra `privat/kontor/til-theodor.md`, med S-numrene der. Denne fila er den lange køen.
+
+Åpent her etter ryddingen: K (bare «Legg inn logg» for Farstadsanden 15.10 og utrullingen videre), S5 (spots.json per region), C (Unstads energigrenser i ny skala, Farstadsanden [85,215] og «Lav prioritet»), E, I (parkert), J (WW3 i ratingen), 5c, N, O, T1 (spotene som holdes tilbake) og T2b, og «Venter på Theodor».
+
 ## K. 116 spots fra Theodors liste (15.10.2026) - NATTJOBBEN FERDIG 16.10: 0 og A merget; A2 og C STOPPET etter validering; B som PR - VENTER PÅ THEODOR (se morgenrapporten i STATUS.md)
+
+**Rydd 24.12:** Alle PR-ene fra nattjobben er flettet: #11 og #12 (Del 0), #13 (Steinkrøssa-snittet), #14 (Del A), #16 (A2, stoppet), #15 (Del B, S3) og #18 (Del C, stoppet), #21 (S6), alle 15.–16.10.2026. Ingenting her venter lenger på Theodor. Åpent fra Del 0: «Legg inn logg» for `data/logger/farstadsanden_2026-10-15.json` (fila ligger fortsatt i data/). `FROST_CLIENT_ID` finnes nå. Utrullingen: Lofoten og Vesterålen (#22, #29), Troms (#30) og Jæren (#79) er flettet. Stad (#85) og Lista (#86) er åpne utkast, Jæren runde 2 ligger på `region/jaeren-2` uten PR.
 
 Theodor er borte til 16.10. Jobbes i rekkefølge, uten å vente på svar der det er gitt ja på forhånd. STOPP = parker delen, skriv i STATUS.md hva som venter, gå videre til neste del som ikke avhenger av den. Fysikk-kontrollør før commit på alt som rører fysikk, ingen force-push, ingen sletting av data/logger, aldri secrets eller GitHub-innstillinger. Etter HVERT ferdige steg: STATUS.md øverst («Nattjobben 15.-16.10: ferdig / i gang / venter på Theodor», gren, PR, neste steg), commit og push. STATUS.md er fasiten.
 
@@ -59,6 +65,8 @@ Lofoten og Vesterålen → Møre og Romsdal og Stad → Finnmark → Troms (rest
 Morgenrapport øverst i STATUS.md: merget, PR-er som venter (lenke + én linje), hva som stoppet og hvorfor, og tre åpne spørsmål: regionnavnene, den hemmelige Jæren-kandidaten, og om forbudsspotene skal vises med «Forbud nå» eller skjules helt.
 
 ## S. Skalering til mange spots (Theodor, 09.10.2026) - PLAN godkjent av Theodor 10.10.2026 med svar under; S1 FERDIG, S2 FERDIG og i drift 14.10.2026 (PR #6), neste er S3
+
+**Rydd 24.12:** S1 og S2 er gjort. Tillegg 2 er flettet (PR #12, 15.10.2026). S3 er flettet (PR #15, 16.10.2026). S4 er i praksis gjort i design B 4.0 (Hjem med favoritter, søk og «Beste»). S5 er delvis gjort: `status` og `regions` står i spots.json, men spots.json er fortsatt én fil og ikke delt per region. S6 er flettet (PR #21, 16.10.2026).
 
 Målet: flere hundre spots langs hele norskekysten, samme rating (urørt), samme kilder. Appen og henteren er i dag bygget for 8. Tallene under er målt 09.10.2026 (forecast.json kl. 21Z, Actions-kjøring nr. 147, måleworkflowen «Mål skalering», kjøring 1). Fysikk-kontrollør 09.10.2026: fire antakelser rettet før commit (Open-Meteo er to HTTP-kall per havpunkt; deling bare på API-ets eget rutenettpunkt per modell, ikke egen 0,25°-avrunding; kortere tidsavbrudd må måles først fordi et feilet GFS-kall endrer svellmodellen for dag 1-9; detaljfila er de 53 feltene appen faktisk leser, `breakdown` inkludert) - se STATUS.md. Rating, spots.json og henterens tall er ikke rørt - `fetcher/measure_scale.py` og `.github/workflows/measure_scale.yml` er bare måleverktøy.
 
@@ -194,19 +202,9 @@ Med dagens sekvensielle løkke: 500 spots × 94 s = **13 timer** - **går i styk
 6. Ytelsestest med 500 oppdiktede spots (punkt 7) - før noen ekte spot nr. 9 legges inn.
 7. Første region med ekte, foreløpige spots (f.eks. Lofoten/Vesterålen), så resten.
 
-## 0. Grøtfjord "Flatt" med 2 166 kJ ute (Theodor, 07.10.2026) - FERDIG, begge punkter på main
-Grøtfjord om ca. 10 dager: svell ute 2,3 m, 15 s, 2166 kJ, fra 271 grader (15 grader utenfor vinduet, bak Tromvik-halvøya), offshore 5 m/s. Appen viser "Flatt", 0,1 m.
-1. Ordet er feil: med 2166 kJ og 2,3 m svell ute er det ikke flatt. Når årsaken til lav høyde er retningen (svell ute utenfor vinduet med lav eksponering), og energien ute er høy, skal ordet være "Treffer ikke", ikke "Flatt". "Flatt" bare når energien ute også er lav. Rett i klassifiseringen og test. **FERDIG (main): `rating.classify_low_rating()`, test 23, 144 av 1608 timer i dagens varsel bytter ord (0 stjerner endret).**
-2. Diffraksjonsdempingen (ekstra demping av Hb når rå eksponering er 0) skal avhenge av perioden: langt svell bøyer seg bedre rundt land. Bruk samme p(T)-kurve som skjermingen i oppgave I (full demping ved 8 s eller kortere, 60 prosent av dempingen ved 14 s eller lengre). Kontroller at Grøtfjord 24. og 25.09 (kortere periode) fortsatt gir 0 stjerner, og vis hva denne timen blir. **FERDIG (main, via gren `natt/diffraksjon`): fysikk-kontrollør godkjent, stoppregelen slo ikke inn (8 av 1 608 timer opp, ingen 2+ innen 48 t), denne timen uendret (flat-sperren først). Kontrollørens spørsmål om Grøtfjord 279-284° står i STATUS.md.**
-3. Stoppregelen gjelder: Grøtfjord har faste observasjoner med kortere periode, så dette er ikke samme tilfelle. Legg endringen i punkt 2 på egen gren med tabell og anbefaling hvis den slår inn. Punkt 1 kan gå på main.
-
-## A. Energi (kJ) på alle spots, og myke lokale regler for Farstadsanden - FERDIG, Theodor sa ja - committet (se STATUS.md)
-Energi = ρ g² H² T² / (16π), ρ = 1025, g = 9,81, altså ca. 1,96 × H² × T² kJ. Samme mål som surf-forecast. Kontroll for Farstad: 2,4 m 11 s = 1427, 3 m 11 s = 1981, 3 m 14 s = 3500, 4 m 15 s = 7400, 5,5 m 16 s = 14396, innenfor 5 prosent. Regn fra svell ute og svellperiode. Vis også energien med totalhøyde ute. Vis kJ for alle spots, i lista, på detaljsiden og i timestripa. Farstadsanden: myke lokale regler fra Magnus med "klype salt" (weight 0,7): energi full fra 3000 kJ, gradvis ned til 1500 kJ; høyvann koster 1 stjerne; offshore_strict. Loggene kan foreslå å myke opp reglene, aldri automatisk. Ferdig når: testene for formel og regler passerer, og kJ vises overalt.
-
-## B. Langtidsvarsel 16 dager med sikkerhet i prosent - FERDIG, Theodor sa ja (committet sammen med Nordneset-fiksen)
-Svell: Open-Meteo GFS Wave med forecast_days 16. Vind: met.no så langt den rekker, deretter Open-Meteo GFS-vind. Merk kilden. Tre soner: BarentsWatch til bw_until, reservemodell til dag 7, langtid dag 8 til 16 (3- eller 6-timers verdier hvis forecast.json blir for stor). Sikkerhet i prosent per dag, ikke kapping av stjerner. Startverdier (sannsynlighet for treff innenfor én stjerne): dag 1: 90, dag 2: 85, dag 3: 80, dag 4: 70, dag 5: 65, dag 6 og 7: 55, dag 8 til 10: 40, dag 11 til 16: 30. Merket "anslag". Mål treffsikkerheten selv: arkiver varselet hver kjøring (data/forecast_archive/, små filer), sammenlign med varselet laget under 6 timer før og med loggene. Når en spot har minst 30 sammenligninger for et antall dager frem, bruk målt prosent ("målt"). Varsler bare for timer med sikkerhet 70 prosent eller mer. Logger-fanen: treffprosent per antall dager frem per spot. Ferdig når: Farstadsanden fredag 16. og lørdag 17. oktober vises med sikkerhet, og testene for soner, prosent og varsler passerer.
-
 ## C. Ny visuell design - designrunde 1 og «kart først» MERGET til main 09.10.2026; «oversikt» (svarlinje, rolig kart, ukeoversikt, tidspille - Theodor 13.10.2026; runde 2 med regionliste, to bokstaver per dag og kantpiler langs kanten 14.10.2026) MERGET til main 14.10.2026 (PR #4)
+
+**Rydd 24.12:** Hele designsporet er flettet: #2, #3, #4, #7 (Ny struktur), #9 (Farstadsanden 15.10), #10 (skyggemodus for BarentsWatch-punktene), og design B 4.0 erstattet det (T3). Åpent her: Unstads energigrenser i ny skala (×1,56), spørsmålet om Farstadsandens sektor [85,200] → [85,215] (spots.json har fortsatt [85,200]) og de to punktene under «Lav prioritet». `test_design_browser.py`, som nevnes under «Lav prioritet», finnes ikke lenger.
 Se STATUS.md «Designrunde 1» og docs/design/runde-1/ (skjermbilder før/etter, ordmerkevarianter, designgjennomgang). Bare visning - `fetcher/test_display_only.py` beviser at ratingfilene, spots.json og forecast.json er like main.
 Mål: appen skal se ut og føles som en ordentlig surfeapp: mer farge, tydelige grafer, rask å lese. Inspirert av Surfline sitt oppsett, men ikke kopi av deres logo, navn eller grafiske profil.
 1. Fargeskala for rating, brukt overalt (stjerner, ringen på skiva, kartmerker, søyler, dagbrikker): 0 grå, 1 rød-oransje, 2 gul, 3 grønn, 4 turkis, 5 blå eller lilla. Tokens for lys og mørk modus, sjekket kontrast. Farge aldri eneste bærer av informasjon - tall eller stjerner alltid ved siden av.
@@ -230,24 +228,14 @@ Mål: appen skal se ut og føles som en ordentlig surfeapp: mer farge, tydelige 
 - «Neste mulighet» ved manglende data 4 til 6 dager frem (mer presist: fra 72 timer til glidebryterens ende, ca. 7 dager): svarlinja sier ikke fra om timer uten tall der før dagen den viser - forbeholdet «Noen timer mangler data» dekker bare de første 72 timene (`windowGaps()` i front.js). Samme svake «neste»-påstand gjelder «Neste gode økt» for timer uten tall før svarets time.
 - Test for at i dag-ringen i ukeoversikten (og «i dag»/«nå») flytter seg ved midnatt: testen dekker timeskifte (punkt 13 i `test_design_browser.py`, `currentHour` byttes), men ikke datoskifte. En `currentHour`-overstyring holder IKKE (ukedagene og ringen leser `new Date()`, og sideklokka står fast i testen) - flytt sideklokka over midnatt (`page.clock.set_fixed_time(...)` + `visibilitychange`); `currentHour` følger klokka av seg selv.
 
-## D. Trykk for forklaring - BYGGET i designrunde 1 (gren `design/runde-1`, PR åpen, ikke merget)
-Alle tall og begreper skal kunne trykkes: surfehøyde, sett, signifikant høyde, svell ute, vindsjø, periode, kJ, retningstreff, eksponering, vindtype, tidevann, sikkerhet, stjerner, kilder (BarentsWatch, anslag, langtid). Trykk åpner et ark nederfra med: (a) hva det betyr, kort og enkelt, med et eksempel; (b) tallene for akkurat denne spoten og timen; (c) hvordan det er regnet ut (samme kjede som breakdown), og hvilke kilder. Fjern de små "i"-ikonene der arket erstatter dem. Ett felles forklaringsbibliotek (én fil med tekstene), så samme forklaring brukes overalt. Skjermleservennlig, fungerer med tastatur. Bygges sammen med C.
-
 ## E. Sjekk BarentsWatch-punktene for alle spots - KJØRT 06.10.2026 og 06.10.2026 (ny, fersk kjøring), ingen flytting foreslått, venter fortsatt på en svelldag for prosent-metoden
+
+**Rydd 24.12:** Fortsatt åpen. Dype punkter og strålefølging (PR #80 og #83) er nye verktøy for samme spørsmål.
 Utvid workflowen "Finn BarentsWatch-punkt" til alle spots: 150, 250, 500 og 1000 m ut i retning facing, og facing ± 20 grader, pluss dagens punkter. Sammenlign med totalhøyde ute. Flagg spots der dagens punkt gir under 25 prosent av totalhøyden ute på dager der svellet ute kommer inn i vinduet. Foreslå nye punkter med lenker. Ikke endre uten Theodors ja. Theodors presisering: kandidater over 100 % avvises ikke, merkes "høy, sjekk"; for spots med observasjoner (Unstad, Grøtfjord, Lenangsøyra) velges punktet som passer observasjonene best. **Status:** workflow utvidet og kjørt (`gh`), `fetcher/bw_point_report.py` leser resultatet. Observasjons-metoden kan ikke rangere kandidater (sirkulær, se STATUS.md), men viser at Unstad sitt 05.10-avvik ikke er et punktproblem; Grøtfjord/Lenangsøyra holder flate dager flate, Farstadsanden sitt nye punkt gir 52 % av totalhøyden ute (le-problemet ser løst ut). Ingen kandidat "høy, sjekk". Prosent-metoden fikk nesten ingen svell i vinduene denne perioden - **kjør workflowen på nytt en dag med svell i vinduene** (Farstadsanden først). **Oppfølging 06.10.2026 (Nordneset-saken):** en fersk kjøring viste at ALLE kandidatpunkter (150-1000 m) gir 0,6-1,8 m for Farstadsanden sine retninger 330-356 grader, uansett avstand - et BarentsWatch-MODELLHULL (ser ikke Nordneset sin skygge i det hele tatt), ikke noe en punktflytting kan løse. Se "HASTER: Nordneset"-avsnittet i STATUS.md.
 
-## F. Enklere logging - FERDIG (06.10.2026 natt), committet til main
-Etter hvert gode vindu (3 stjerner eller mer i dagslys) for en favoritt: et "Var du der?"-spørsmål neste gang Theodor åpner appen, med ett trykk for flatt, dårlig, ok, bra og rått. "Logg fra bilde": velg et skjermbilde, appen foreslår tidspunkt (fra bildets metadata eller filnavn), og Theodor velger spot, stjerner og størrelse. Lagres som Observert med kilde. Bildet lagres ikke, bare loggen. Logg rett fra kartet: trykk og hold på skiva for å logge for den spoten og tiden.
-
-## G. Overvåking av henteren - FERDIG (skyøkt 07.10.2026), committet til main
-Appen viser "Varselet er ikke oppdatert siden ..." øverst på lista og detaljsiden når forecast.json er over 6 timer gammel. Workflowen sender ntfy-varsel (curl, uavhengig av Python) hvis kjøringen feiler, og `fetch.health_check()` sender ett driftsvarsel per problem (en kilde mangler for alle spots, for få timer, ugyldige tall), høyst én gang per døgn per problem. Helsesjekk-rader i kilderapporten. Se STATUS.md.
-Appen: vis tydelig advarsel øverst hvis forecast.json er mer enn 6 timer gammel ("Varselet er ikke oppdatert siden kl. X"). Workflowen: send ntfy-varsel til Theodor hvis henteren feiler, eller hvis en kilde (BarentsWatch, met.no, Open-Meteo, Kartverket) mangler for alle spots i en kjøring. En enkel helsesjekk i kilderapporten: alle spots har data, ingen tomme eller ugyldige tall, horisont som forventet.
-
-## H. Mørketid i praksis - FERDIG (skyøkt 07.10.2026), committet til main
-Lys for 15.11/21.12/15.01 for alle spots tabellført i STATUS.md (4-6 t skumring midt på dagen selv 21.12, aldri "mørkt hele dagen"). Beste vindu, dagbrikker og varsler bruker skumringstimene riktig. Rettet: timestripa skilte ikke skumring fra mørkt visuelt (nytt `--dusk`-token i begge moduser). Ny test (test_pipeline 12).
-Kjør lysberegningen for alle spots for 15. november, 21. desember og 15. januar. Vis brukbart lys per dag og sjekk at timestripa, dagbrikkene, beste vindu og varsler oppfører seg riktig når det bare er skumring. Rett det som ikke fungerer.
-
 ## I. Skjerming: hvor langt inn i en bukt ligger spoten - PARKERT 07.10.2026 (Theodors avgjørelse), IKKE merget
+
+**Rydd 24.12:** Parkert som før. `lokal/uferdig` finnes fortsatt på origin.
 Geometrien (`lokal/uferdig`, algebra-feilen rettet) og de ekte BarentsWatch-kalibreringsparene **rangerer spotene MOTSATT av hverandre**: geometrien sier Grøtfjord/Ersfjordstranda/Tromvik er blant de MEST åpne (høydefaktor 0,80-0,85), mens BarentsWatch sine egne, målte par sier de er de MEST skjermede (lært transfer 0,09-0,30 - lavest av alle åtte spots). Lenangsøyra og Unstad stemmer bedre (hhv. 0,55/0,764 og 0,57/1,0). Så lenge geometrien og den ekte målingen peker motsatt vei for tre av seks spots, har ikke modellen noe å stå på - en startverdi som er feil vei er verre enn ingen startverdi. Se STATUS.md "Oppgave I" for tallene og fysikk-kontrollørens fulle vurdering.
 
 **Skjerming læres i stedet fra data, som før:** transfer fra BarentsWatch sine egne par (`calibrate.bw_transfer()`, krever minst 40 par over minst 3 døgn) og surf_factor fra loggene dine (`calibrate.learn()`) - begge allerede i drift, ingen endring trengs. Reservemodellen bruker `DEFAULT_TRANSFER` (0,6) som startverdi for alle spots til nok BarentsWatch-par er samlet inn, akkurat som før oppgave I startet.
@@ -268,6 +256,8 @@ Grøtfjord ligger flere km inne i en bukt med smal åpning, Unstad rett ut mot h
 Etter hver oppgave (A-I): oppdater STATUS.md, kjør fysikk-kontrollør (for A og B), commit og push.
 
 ## J. met.no sin bølgemodell som kilde for svell langs kysten - OMDØPT 07.10.2026: WAM800 lagt ned, retter seg nå mot WAVEWATCH III 4 km (PLAN FØRST)
+
+**Rydd 24.12:** Delvis gjort: WW3 hentes ved hver kjøring siden PR #77 (10.12.2026), men kobles ikke inn i ratingen. Høydemodellen for Unstad ligger som prototype på `proto/unstad-ww3-hoyde`, med bryteren av.
 WAM800 (opprinnelig mål) er offisielt lagt ned - bekreftet direkte mot thredds.met.no: står under "Discontinued" → "Waves", "Production ends Oct. 1. 2025", stemmer med filenes egen "Last Modified" (siste filer 2025-10-07/08). Gren `natt/wam800` (utforskingen, J.1-J.3 for WAM800) ligger urørt, ikke bygget videre på.
 
 **Ny retning (Theodors oppfølging samme dag): met.no sin WAVEWATCH III 4 km regionale modell** - aktiv drift (siste fil samme morgen), dekker hele norskekysten med god margin, deler svell og vindsjø i egne partisjoner (bekreftet fra variablenes `standard_name`), og bruker ALLEREDE "fra"-retningskonvensjon (ingen +180 nødvendig, enklere enn WAM800/BarentsWatch). Punktsøk for alle åtte spots og en første sammenligning (Unstad/Grøtfjord/Farstadsanden mot BarentsWatch og GFS Wave) er gjort - se STATUS.md for tallene og en ærlig, ikke-konkludert lesning (WW3 sin svellhøyde er gjennomgående høyere enn begge de andre kildene for alle tre; retningen stemmer bedre med BarentsWatch enn GFS Wave for to av tre, omvendt for den tredje). **Ingenting koblet inn i ratingen.** Verktøy: `fetcher/ww3_explore.py` (nytt, bare `requests`, OPeNDAP-tekstgrensesnitt). Neste steg, ikke gjort: sammenligning mot de navngitte observasjonsdagene (krever at WW3 sin "Archive Files"-katalog dekker datoene - ikke sjekket ennå), og et forslag til hvordan den skal brukes (samme type plan som WAM800 hadde: a-d i tidligere versjon av denne oppgaven). Vent på Theodors ja før noe av dette bygges videre.
@@ -285,56 +275,19 @@ WAM800 (MyWave WAM, 800 m) dekker kysten og deler bølgene i svell og vindsjø m
    d. Hvilken kilde som brukes per spot kan bestemmes av treffsikkerhetsmålingen over tid.
 6. Vis planen og tabellene, og vent på ja før noe kobles inn i ratingen. Legg WAM800 i kilderapporten.
 
-## K. Mindre info i appen, mer ved trykk - BYGGET i designrunde 1 (gren `design/runde-1`, PR åpen, ikke merget)
-Appen viser for mye på en gang. Standard skal være enkelt, og detaljer skal komme når man trykker.
-1. Lista: per spot bare navn, rating (farge og stjerner), surfehøyde, og vind som pil med type. Ingenting mer.
-2. Detaljsiden, øverst: stjerner med ett ord ("Bra", "Blåst ut", "Treffer ikke"), surfehøyde, periode og vind. Så timestripa eller grafen.
-3. Alt annet (svell ute, svellandel, energi, retningstreff, eksponering, tidevann, lys, vann og luft, kilder, lokale regler, sikkerhet) samles under én seksjon "Detaljer" som er lukket som standard og åpnes ved trykk.
-4. Hvert tall eller begrep åpner forklaring ved trykk (oppgave D), med tallene for spoten og hvordan det er regnet ut.
-5. Kartet: merke med farge og stjerner. Skiva og høydeplata som i dag, men høydeplata bare med surfehøyde og periode. Mer ved trykk.
-6. Advarsler (kildene er uenige, BarentsWatch i le, gammel data) vises som én kort linje øverst, med forklaring ved trykk.
-7. Bygges sammen med oppgave C (design) og D. Vis skjermbilder i mobilvisning før og etter.
-
-## L. Testlab for treffsikkerhet (Theodor, skyøkt 07.10.2026) - BYGGET på gren `sky/testlab`, IKKE merget
-`fetcher/backtest.py` re-rater alle tidspunkter med observasjoner (faste observasjoner fra CLAUDE.md, logger når LOGS_REPO finnes, benchmarks fra data/benchmarks.json) med varianter av ratingen, og skriver én tabell per variant pluss en samlet tabell til data/backtest/ (ukentlig workflow `.github/workflows/backtest.yml`, mandag 05:41 UTC, pluss manuelt). Varianter: grunnlinje, WW3-svell i stedet for GFS (uten surf_factor_prior for Unstad), energi med toppperiode (WW3 ptp1 eller gjennomsnitt × 1,25), begge WW3-svellene (beste teller), og vind rettet med målinger (oppgave M). WW3-arkivet (`fetcher/ww3_archive.py`, data/ww3/archive/) vokser hver uke. Leser og rapporterer bare - endrer aldri spots.json eller ratingen. Resultat og anbefaling: se STATUS.md ("Skyøkt (dag) 07.10.2026").
-
-## M. Vindmålinger fra KystVær/Kystdatahuset i skyggemodus (Theodor, skyøkt 07.10.2026) - HOPPET OVER, ingen åpen kilde funnet
-Fire sonderingsrunder i GitHub Actions (`fetcher/kystvaer_probe.py`, resultat i data/wind_obs/probe.md): Kystdatahuset sitt Open API (142 ruter) har ingen vær-/vindruter (bare AIS, skip, seilaser, ankring, los m.m.), KystVær-datasettet ligger bak en JS-portal uten lesbart endepunkt, og met.no Frost krever registrert client-id (ny konto = krever Theodors ja). Strukturen står klar (variant `vind_korr` i testlaben, filformat data/wind_obs/obs_*.json) hvis en kilde dukker opp. Kandidat-stasjoner per spot (ikke verifisert) i STATUS.md.
-
-## 1. Unstad for lav høyde - FERDIG, Theodor sa ja
-Fire observasjoner (26.09 kl. 14:45, 27.09 morgen, 28.09 kl. 13/"Safe to say it's firing") viste at Unstad rates for lavt, av to ulike årsaker. Først: retningsfaktor-fiksen (ja, også for Steinkrøssa - 51 grader skrått er normalt der svellet bøyer seg rundt en odde) og `surf_factor_prior`/`ideal_height`-justering i stedet for å senke `ideal_height` (ville skjult årsaken). Deretter (28.09): `sources_disagree` kappet stjernene når svellet ute var rett under 0,667 i eksponering, selv når BarentsWatch ved SPOTEN selv bekreftet treff - ny `bw_confirms` (retning innenfor 30 grader av facing OG høyde minst 0,35 m uten retningsfaktor) overstyrer nå det også. Fysikk-kontrollør fant en reell feil under review (overstyringen slo inn på `exposure()` sin "ukjent retning"-nøytralverdi 0,7 når `dir_offshore` manglet) - rettet, ny regresjonstest 9.3c. Stjernetabell viste 9 timer opp på Unstad (seks med 3 stjerner) i dagens live varsel - samme mønster som observasjonen, Theodors ja. Samtidig lagt til unntak i CLAUDE.md sin 2-stjerners stoppregel (retning som matcher faste observasjoner) og automatisk cache-versjonering for docs/sw.js (var ikke bumpet siden 26.09, ni commits). Se STATUS.md.
-
-## 2. Vinden forsvinner fra onsdag kl. 12 - FERDIG
-met.no Locationforecast gir timesdata bare de første ca. 60 timene, deretter hver 6. time. Rettet med interpolering (`sources.weather_interpolate()`). Se STATUS.md.
-
-## 3. Vindpila på spot-skiva ser rotete ut - FERDIG
-Den gikk tvers gjennom hele skiva, stakk ut på én side, og pilhodet havnet under ratingringen. Rettet: vindpil (vindvimpel) utenfor ratingringen, vindanimasjon klippet til skiva og lagt lavt i z-rekkefølgen, etikett (vindstyrke+type) låst til fire trygge hjørnesoner (ringens radius er for nær skivas egen kant til at en etikett kan følge vindretningen kontinuerlig uten enten å overlappe ringen eller stikke langt utenfor - målt empirisk). Tre runder fysikk-kontrollør: struktur/geometri, pilrotasjon som lekket inn i etiketten + "vind mangler" kunne kollidere med svellets retningsetikett, og et gjenstående smalt kollisjonsvindu i den fiksen. Alle rettet og empirisk re-verifisert. Merget til main. Se STATUS.md.
-
-## 4. Grøtfjord: skill "blåst ut" fra ekte flatt - FERDIG
-Oppfølging 05.10.2026: fire-delt grunn for 0/1 stjerne (Flatt/Blåst ut/Stormsjø/Treffer ikke), samme ord overalt i appen, vind-dominans fanges nå uavhengig av flat-sperren. Se STATUS.md.
-
 ## 5. Test source/fileSource-hypotesen med data
+
+**Rydd 24.12:** Fortsatt åpen (punkt c).
 a/b: FERDIG - se STATUS.md. c (vente på konsekvent avvik i en ekte Actions-kjøring og stoppe for ja hvis funnet): venter fortsatt på nok ekte data.
 
-## 6. Rett exposure_baseline.py (del C) - FERDIG
-Se STATUS.md.
-
-## 7. Koble del C inn i ratingen - FERDIG
-Se STATUS.md.
-
-## 8. Kysttoleranse i check_spot.py (oppfølging av Steinkrøssa-funnet i oppgave 7) - FERDIG, RAPPORT
-Ingen swell_window endret. Se STATUS.md.
-
-## 9. Del B: eksponering lært fra BarentsWatch - FERDIG
-Se STATUS.md.
-
-## 10. Unstad: hvor ligger BarentsWatch sitt rutepunkt?
-Trigg diagnose-workflowen (gh workflow run) hvis mulig, les ut punktet BarentsWatch valgte for Unstad, og regn avstand og retning fra punktet vi ba om. Bare rapporter, ikke flytt. Sannsynligvis unødvendig nå - oppgave 1 sin `surf_factor_prior`/`ideal_height`-justering løste Unstad (se STATUS.md).
-
 ## N. Unstad: flytt BarentsWatch-punktet til 250m@315 og fjern surf_factor_prior i samme commit - VENTER PÅ SVELLDAG (Theodor enig 07.10.2026)
+
+**Rydd 24.12:** Fortsatt åpen. Unstad har fortsatt `surf_factor_prior` 1,45 og det gamle punktet i spots.json. T2b (10.11) og S89 og S114 (fasiten 24.12) tar opp samme spørsmål.
 Testlaben (07.10.2026) viste at Unstads under-rating sitter i Hs ved dagens BarentsWatch-punkt, ikke i GFS. Punktsøket (data/bw_point_search/result.json, 07.10) viste at punktet 250 m fra pinnen mot 315 grader (68,270809, 13,576481) har forhold 1,55 mot dagens punkt, og surfehøyden UTEN prior der treffer september-observasjonene (26.09: 2,37 mot 2,4; 27.09: 1,31-1,46 mot 1,55) - det samme prioren 1,45 gjør i dag, med en fysisk begrunnelse i stedet for en konstant. Men forholdet er målt på 16 timer uten svell i vinduet og varierer 1,11-1,81. **Gjør:** på neste dag med ekte svell inn i vinduet (12 s eller mer, innenfor [253,335]): trigg "Finn BarentsWatch-punkt" (gh workflow run find_bw_point.yml), les forholdet for 250m@315 på nytt. Stemmer 1,4-1,6 også da: foreslå å flytte `barentswatch_point` til 250m@315 OG fjerne `surf_factor_prior` i SAMME commit, med testlaben (faste observasjoner + alle logger) som dommer, og vis Theodor tabellen før/etter. 05.10 er IKKE et punktproblem (ingen kandidat nær 2,4 m) - den hører til vind-/svellandel-saken under. Se STATUS.md "Unstad, oppgave E uten surf_factor_prior".
 
 ## O. Lært eksponering (del B) inn i ratingen - SKYGGEMODUS siden 14.10.2026, VENTER PÅ THEODOR (kriteriene under)
+
+**Rydd 24.12:** Fortsatt åpen. `fetch.EXPOSURE_LEARNED_IN_RATING` er False på main.
 Bakgrunn (14.10.2026): `data/exposure.json` (del B: eksponering per retning lært fra BarentsWatch-par, se `fetcher/exposure_learn.py`) hadde aldri vært lagret i git - hver kjøring startet tom, så læringen var i praksis aldri aktiv. Theodors ja 14.10.2026: fila lagres fra nå av (`forecast.yml`), men læringen skal IKKE påvirke ratingen ennå (`fetch.EXPOSURE_LEARNED_IN_RATING = False`):
 1. Eksponeringen fra læringen regnes ut i skyggemodus og vises ved siden av geometrien i kilderapporten (Actions-sammendraget, «Eksponering lært fra BarentsWatch (del B)») per spot og retning med antall par og døgn, og i Logger-fanen. Transferen normaliseringen gir, vises også («transfer lært»), men brukes ikke.
 2. Testlaben har varianten `laert_eksponering` (del B koblet inn) som sammenlignes med grunnlinja (`data/backtest/latest.md`, «Merknader» sier hvor mange bøtter som er lært per spot).
@@ -342,6 +295,8 @@ Bakgrunn (14.10.2026): `data/exposure.json` (del B: eksponering per retning lær
 4. Par fra retninger med en nær, bred hindring (`rating.blocked_by_near_obstacle`, Nordneset-saken) holdes utenfor læringen (test 3b i `test_exposure_learn.py`), og antallet utelatte vises i kilderapporten.
 
 ## T. Økt 09.11.2026: status, alle spots i Nord-Norge, lokalkunnskap og nytt design - T0 FERDIG (rapport øverst i STATUS.md), T1-T3 venter
+
+**Rydd 24.12:** T0 er gjort (09.11). T1: Lofoten og Vesterålen (#22, #29) og Troms (#30, Bøvær) er flettet. Seines (Salten) og Berlevåg-Sandfjorden og Persfjord (Finnmark) er også live, selv om utkastene #31 og #32 ble lukket. De spotene som holdes tilbake (G-frame m.fl.) ligger fortsatt på `region/lofoten-vesteralen`. T2: T2c er flettet (#35). T2a er rapportert, og T2b venter på en vestsvell (se CLAUDE.md, «Lokalkunnskap»). T3: design B 4.0 er live (#36 og fasene #54, #57, #59, #61 og #76).
 
 Økt etter lang pause (Theodor, 09.11.2026). Fire deler, i denne rekkefølgen, én oppgave av gangen:
 - T0 status og opprydding. T1 alle spots i Nord-Norge. T2 lokalkunnskap fra Lofoten Surfsenter. T3 nytt design (B 4.0 «Papir»).
@@ -500,11 +455,125 @@ Delsteg, med commit, skjermbilder (mobil og PC, dag og mørketid) og kontrollør
 Kjør `python fetcher/update_sw_cache.py` før hver commit som rører docs/, sammen med alle testene og nettlesertestene.
 
 ## Venter på Theodor
-- **Kjent avvik, «Rått»-porten (PR #11, Theodors ja 15.10.2026):** Unstad 26.09 (test 16.1) ble observert til 4 stjerner, men rekonstruksjonen oppfyller alle vilkårene i five_star_swell_gate/five_star_losses og får 5. Står som åpent spørsmål: neste observerte 5-dag (logg eller «Observert») avgjør om porten er for raus. Ingen skrue uten fysisk grunn. ntfy sender et «Rått»-varsel (notify.five_star_alerts, maks ett per spot per døgn, 7 dager frem) så Theodor eller lokale kan sjekke og logge.
+- **Kjent avvik, «Rått»-porten (PR #11, Theodors ja 15.10.2026):** Unstad 26.09 (test 16.1) ble observert til 4 stjerner, men rekonstruksjonen oppfyller alle vilkårene i five_star_swell_gate/five_star_losses og får 5. Står som åpent spørsmål: neste observerte 5-dag (logg eller «Observert») avgjør om porten er for raus. Ingen skrue uten fysisk grunn. ntfy sender et «Rått»-varsel (notify.five_star_alerts, maks ett per spot per døgn, 7 dager frem) så Theodor eller lokale kan sjekke og logge. **Rydd 24.12:** Fortsatt åpen. Ingen observert 5-dag er ført inn siden.
 - **Lært eksponering (del B) inn i ratingen** - se oppgave O: skyggemodus til testlaben og antall par oppfyller kriteriene, og Theodor sier ja.
-- Steinkrøssa: BarentsWatch-retningen ved punktet avviker ofte 30-60 grader fra facing (rimelig for en spot der svellet bøyer seg rundt en odde, ikke en feilmåling) - trenger observasjon for å bekrefte ratingen stemmer når retningsfaktoren overstyres der.
-- **Unstad, tredje gang - trigger nådd (05.10.2026, se STATUS.md):** vinden appen beregner (met.no) stemmer ikke med observasjonene TRE ganger nå (26.09: video viste offshore, appen sa sidevind; 27.09: video viste nesten vindstille, appen beregnet 5-8 m/s side-onshore; 05.10 kl. 09-12: Instagram-observasjon "offshore-sprøyt", appen beregnet 9-10 m/s SIDEVIND fra ca. 200-206 grader, ca. 90 grader fra offshore-sektorens senter). Samme dag viste surfehøyden (1,0-1,1 m, "middels") også for lavt mot observasjonen ("over hodet", ca. 2,4 m) - mulig fjerde runde med samme mønster som `surf_factor_prior` ble satt for (26-27.09), eller et eget problem. IKKE lagt til som fast observasjon ennå (stjernene er 0, ikke de minst 3 observasjonen viste). **Theodors forslag `offshore_wind` [70,215]: sjekket mot alle fem observasjoner, dekker IKKE alle fire problemtimene (46,5-84,5 grader fra ny senterposisjon, over 45-gradersgrensen for "offshore") - bare 28.09 (allerede riktig) havner innenfor. Ingen endring gjort, se STATUS.md punkt 14 for full tabell og et alternativt senter (~187 grader) som ville dekket alle ti enkelttimer.** Venter på Theodors neste steg.
-- Farstadsanden (lagt til 05.10.2026 med foreløpige verdier, se STATUS.md og spots.json): offshore_wind [85,175] skal bekreftes av lokal surfer. **06.10.2026: Theodor flyttet pinnen ~200 m nordvest** (mistanke: gamle pinnen lå innerst i en bukt, forklarer trolig den implausible BarentsWatch-høyden under) og ga nye verdier for spot/swell_window [284,326]/facing (310)/havpunkt/barentswatch_point (valgt manuelt i BarentsWatch sitt kart, rettet én gang samme dag) - alt uavhengig bekreftet (check_spot.py, geodesiberegninger, GSHHS, Open-Meteo), se STATUS.md. **Fortsatt uavklart: ekte BarentsWatch-tall for det nye punktet ikke hentet (ingen nøkler/gh lokalt) - venter på at Theodor trigger workflowen "Finn BarentsWatch-punkt" (grid for Unstad og Farstadsanden, 150/250/500 m-punktene for Farstadsanden inkludert), så et punkt kan velges med ekte tall.**
-- Tromvik: offshorevinden (105-195) er utledet fra facing, ikke bekreftet lokalt eller fra satellittbilde ennå.
-- Grøtfjord: om exposure_override kan fjernes, når del B har lært noe.
-- Ersfjordstranda: fri sektor (300 m kysttoleranse) er [288, 320], men swell_window er satt til [294, 320] - 6 grader smalere i underkant enn det som faktisk har fri linje til åpent hav. Mulig forslag: utvid vinduet til 288. Ikke gjort - krever Theodors ja (se oppgave 8 i STATUS.md).
+- Steinkrøssa: BarentsWatch-retningen ved punktet avviker ofte 30-60 grader fra facing (rimelig for en spot der svellet bøyer seg rundt en odde, ikke en feilmåling) - trenger observasjon for å bekrefte ratingen stemmer når retningsfaktoren overstyres der. **Rydd 24.12:** Fortsatt åpen. Ingen observasjon fra Steinkrøssa ennå.
+- Tromvik: offshorevinden (105-195) er utledet fra facing, ikke bekreftet lokalt eller fra satellittbilde ennå. **Rydd 24.12:** Fortsatt åpen. spots.json har fortsatt [105,195].
+- Grøtfjord: om exposure_override kan fjernes, når del B har lært noe. **Rydd 24.12:** Fortsatt åpen. Grøtfjord har fortsatt `exposure_override`, og del B er i skyggemodus (O).
+- Ersfjordstranda: fri sektor (300 m kysttoleranse) er [288, 320], men swell_window er satt til [294, 320] - 6 grader smalere i underkant enn det som faktisk har fri linje til åpent hav. Mulig forslag: utvid vinduet til 288. Ikke gjort - krever Theodors ja (se oppgave 8 i STATUS.md). **Rydd 24.12:** Delvis besvart: facing er 290° og fralandsvinden 65–155° siden S47 b (svar.md 26.11.2026 kl. 20.20, PR #60, flettet 27.11). Vinduet er fortsatt [294, 320], så facing ligger nå 4° utenfor vestkanten. Spørsmålet om å utvide til 288 er fortsatt åpent.
+
+### Besvart (flyttet hit 24.12.2026, R5)
+
+- **Unstad, tredje gang - trigger nådd (05.10.2026, se STATUS.md):** vinden appen beregner (met.no) stemmer ikke med observasjonene TRE ganger nå (26.09: video viste offshore, appen sa sidevind; 27.09: video viste nesten vindstille, appen beregnet 5-8 m/s side-onshore; 05.10 kl. 09-12: Instagram-observasjon "offshore-sprøyt", appen beregnet 9-10 m/s SIDEVIND fra ca. 200-206 grader, ca. 90 grader fra offshore-sektorens senter). Samme dag viste surfehøyden (1,0-1,1 m, "middels") også for lavt mot observasjonen ("over hodet", ca. 2,4 m) - mulig fjerde runde med samme mønster som `surf_factor_prior` ble satt for (26-27.09), eller et eget problem. IKKE lagt til som fast observasjon ennå (stjernene er 0, ikke de minst 3 observasjonen viste). **Theodors forslag `offshore_wind` [70,215]: sjekket mot alle fem observasjoner, dekker IKKE alle fire problemtimene (46,5-84,5 grader fra ny senterposisjon, over 45-gradersgrensen for "offshore") - bare 28.09 (allerede riktig) havner innenfor. Ingen endring gjort, se STATUS.md punkt 14 for full tabell og et alternativt senter (~187 grader) som ville dekket alle ti enkelttimer.** Venter på Theodors neste steg. **Rydd 24.12, besvart:** fralandssektoren ble utvidet til [70,232] (står i CLAUDE.md, «Konvensjoner»). Vinden på Unstad ble siden lagt om flere ganger: egen vindkurve S29 a (PR #49, 23.11), ny vindkurve og krapp sjø (PR #65, 07.12, svar.md 05.12 kl. 14.15), fralandsvind tar ingenting under 14 m/s (PR #69, 08.12) og den myke nordkanten (PR #81, 18.12).
+- Farstadsanden (lagt til 05.10.2026 med foreløpige verdier, se STATUS.md og spots.json): offshore_wind [85,175] skal bekreftes av lokal surfer. **06.10.2026: Theodor flyttet pinnen ~200 m nordvest** (mistanke: gamle pinnen lå innerst i en bukt, forklarer trolig den implausible BarentsWatch-høyden under) og ga nye verdier for spot/swell_window [284,326]/facing (310)/havpunkt/barentswatch_point (valgt manuelt i BarentsWatch sitt kart, rettet én gang samme dag) - alt uavhengig bekreftet (check_spot.py, geodesiberegninger, GSHHS, Open-Meteo), se STATUS.md. **Fortsatt uavklart: ekte BarentsWatch-tall for det nye punktet ikke hentet (ingen nøkler/gh lokalt) - venter på at Theodor trigger workflowen "Finn BarentsWatch-punkt" (grid for Unstad og Farstadsanden, 150/250/500 m-punktene for Farstadsanden inkludert), så et punkt kan velges med ekte tall.** **Rydd 24.12, besvart:** punktet ble valgt fra snittet 15.10.2026 utenfor brytesonen, og sektoren ble [85,200] med observasjonen 15.10 (PR #9, flettet 15.10). Magnus sine lokale regler gjelder (CLAUDE.md). Fortsatt åpent: ingen lokal surfer har bekreftet sektoren, og spørsmålet om [85,215] står under oppgave C.
+
+## Gjort, utdatert og erstattet (flyttet hit 24.12.2026, R5)
+
+Teksten under hver overskrift er uendret fra før ryddingen. Linja «Rydd 24.12» under overskriften er ny og sier hva som er gjort, med PR eller commit.
+
+### 0. Grøtfjord "Flatt" med 2 166 kJ ute (Theodor, 07.10.2026) - FERDIG, begge punkter på main
+
+**Rydd 24.12:** Gjort. Begge punktene ligger på main siden 07.10.2026 (`rating.classify_low_rating()`, test 23).
+Grøtfjord om ca. 10 dager: svell ute 2,3 m, 15 s, 2166 kJ, fra 271 grader (15 grader utenfor vinduet, bak Tromvik-halvøya), offshore 5 m/s. Appen viser "Flatt", 0,1 m.
+1. Ordet er feil: med 2166 kJ og 2,3 m svell ute er det ikke flatt. Når årsaken til lav høyde er retningen (svell ute utenfor vinduet med lav eksponering), og energien ute er høy, skal ordet være "Treffer ikke", ikke "Flatt". "Flatt" bare når energien ute også er lav. Rett i klassifiseringen og test. **FERDIG (main): `rating.classify_low_rating()`, test 23, 144 av 1608 timer i dagens varsel bytter ord (0 stjerner endret).**
+2. Diffraksjonsdempingen (ekstra demping av Hb når rå eksponering er 0) skal avhenge av perioden: langt svell bøyer seg bedre rundt land. Bruk samme p(T)-kurve som skjermingen i oppgave I (full demping ved 8 s eller kortere, 60 prosent av dempingen ved 14 s eller lengre). Kontroller at Grøtfjord 24. og 25.09 (kortere periode) fortsatt gir 0 stjerner, og vis hva denne timen blir. **FERDIG (main, via gren `natt/diffraksjon`): fysikk-kontrollør godkjent, stoppregelen slo ikke inn (8 av 1 608 timer opp, ingen 2+ innen 48 t), denne timen uendret (flat-sperren først). Kontrollørens spørsmål om Grøtfjord 279-284° står i STATUS.md.**
+3. Stoppregelen gjelder: Grøtfjord har faste observasjoner med kortere periode, så dette er ikke samme tilfelle. Legg endringen i punkt 2 på egen gren med tabell og anbefaling hvis den slår inn. Punkt 1 kan gå på main.
+
+### A. Energi (kJ) på alle spots, og myke lokale regler for Farstadsanden - FERDIG, Theodor sa ja - committet (se STATUS.md)
+
+**Rydd 24.12:** Gjort 06.–07.10.2026 på main.
+Energi = ρ g² H² T² / (16π), ρ = 1025, g = 9,81, altså ca. 1,96 × H² × T² kJ. Samme mål som surf-forecast. Kontroll for Farstad: 2,4 m 11 s = 1427, 3 m 11 s = 1981, 3 m 14 s = 3500, 4 m 15 s = 7400, 5,5 m 16 s = 14396, innenfor 5 prosent. Regn fra svell ute og svellperiode. Vis også energien med totalhøyde ute. Vis kJ for alle spots, i lista, på detaljsiden og i timestripa. Farstadsanden: myke lokale regler fra Magnus med "klype salt" (weight 0,7): energi full fra 3000 kJ, gradvis ned til 1500 kJ; høyvann koster 1 stjerne; offshore_strict. Loggene kan foreslå å myke opp reglene, aldri automatisk. Ferdig når: testene for formel og regler passerer, og kJ vises overalt.
+
+### B. Langtidsvarsel 16 dager med sikkerhet i prosent - FERDIG, Theodor sa ja (committet sammen med Nordneset-fiksen)
+
+**Rydd 24.12:** Gjort 06.10.2026 på main.
+Svell: Open-Meteo GFS Wave med forecast_days 16. Vind: met.no så langt den rekker, deretter Open-Meteo GFS-vind. Merk kilden. Tre soner: BarentsWatch til bw_until, reservemodell til dag 7, langtid dag 8 til 16 (3- eller 6-timers verdier hvis forecast.json blir for stor). Sikkerhet i prosent per dag, ikke kapping av stjerner. Startverdier (sannsynlighet for treff innenfor én stjerne): dag 1: 90, dag 2: 85, dag 3: 80, dag 4: 70, dag 5: 65, dag 6 og 7: 55, dag 8 til 10: 40, dag 11 til 16: 30. Merket "anslag". Mål treffsikkerheten selv: arkiver varselet hver kjøring (data/forecast_archive/, små filer), sammenlign med varselet laget under 6 timer før og med loggene. Når en spot har minst 30 sammenligninger for et antall dager frem, bruk målt prosent ("målt"). Varsler bare for timer med sikkerhet 70 prosent eller mer. Logger-fanen: treffprosent per antall dager frem per spot. Ferdig når: Farstadsanden fredag 16. og lørdag 17. oktober vises med sikkerhet, og testene for soner, prosent og varsler passerer.
+
+### D. Trykk for forklaring - BYGGET i designrunde 1 (gren `design/runde-1`, PR åpen, ikke merget)
+
+**Rydd 24.12:** Overskriften er utdatert: `design/runde-1` ble flettet 09.10.2026 (PR #2). Forklaringsarket ble videreført i design B 4.0 (PR #36 og etter).
+Alle tall og begreper skal kunne trykkes: surfehøyde, sett, signifikant høyde, svell ute, vindsjø, periode, kJ, retningstreff, eksponering, vindtype, tidevann, sikkerhet, stjerner, kilder (BarentsWatch, anslag, langtid). Trykk åpner et ark nederfra med: (a) hva det betyr, kort og enkelt, med et eksempel; (b) tallene for akkurat denne spoten og timen; (c) hvordan det er regnet ut (samme kjede som breakdown), og hvilke kilder. Fjern de små "i"-ikonene der arket erstatter dem. Ett felles forklaringsbibliotek (én fil med tekstene), så samme forklaring brukes overalt. Skjermleservennlig, fungerer med tastatur. Bygges sammen med C.
+
+### F. Enklere logging - FERDIG (06.10.2026 natt), committet til main
+
+**Rydd 24.12:** Gjort 06.10.2026.
+Etter hvert gode vindu (3 stjerner eller mer i dagslys) for en favoritt: et "Var du der?"-spørsmål neste gang Theodor åpner appen, med ett trykk for flatt, dårlig, ok, bra og rått. "Logg fra bilde": velg et skjermbilde, appen foreslår tidspunkt (fra bildets metadata eller filnavn), og Theodor velger spot, stjerner og størrelse. Lagres som Observert med kilde. Bildet lagres ikke, bare loggen. Logg rett fra kartet: trykk og hold på skiva for å logge for den spoten og tiden.
+
+### G. Overvåking av henteren - FERDIG (skyøkt 07.10.2026), committet til main
+
+**Rydd 24.12:** Gjort 07.10.2026. Vakthunden kom i tillegg 16.10.2026 (PR #20).
+Appen viser "Varselet er ikke oppdatert siden ..." øverst på lista og detaljsiden når forecast.json er over 6 timer gammel. Workflowen sender ntfy-varsel (curl, uavhengig av Python) hvis kjøringen feiler, og `fetch.health_check()` sender ett driftsvarsel per problem (en kilde mangler for alle spots, for få timer, ugyldige tall), høyst én gang per døgn per problem. Helsesjekk-rader i kilderapporten. Se STATUS.md.
+Appen: vis tydelig advarsel øverst hvis forecast.json er mer enn 6 timer gammel ("Varselet er ikke oppdatert siden kl. X"). Workflowen: send ntfy-varsel til Theodor hvis henteren feiler, eller hvis en kilde (BarentsWatch, met.no, Open-Meteo, Kartverket) mangler for alle spots i en kjøring. En enkel helsesjekk i kilderapporten: alle spots har data, ingen tomme eller ugyldige tall, horisont som forventet.
+
+### H. Mørketid i praksis - FERDIG (skyøkt 07.10.2026), committet til main
+
+**Rydd 24.12:** Gjort 07.10.2026.
+Lys for 15.11/21.12/15.01 for alle spots tabellført i STATUS.md (4-6 t skumring midt på dagen selv 21.12, aldri "mørkt hele dagen"). Beste vindu, dagbrikker og varsler bruker skumringstimene riktig. Rettet: timestripa skilte ikke skumring fra mørkt visuelt (nytt `--dusk`-token i begge moduser). Ny test (test_pipeline 12).
+Kjør lysberegningen for alle spots for 15. november, 21. desember og 15. januar. Vis brukbart lys per dag og sjekk at timestripa, dagbrikkene, beste vindu og varsler oppfører seg riktig når det bare er skumring. Rett det som ikke fungerer.
+
+### K. Mindre info i appen, mer ved trykk - BYGGET i designrunde 1 (gren `design/runde-1`, PR åpen, ikke merget)
+
+**Rydd 24.12:** Overskriften er utdatert: `design/runde-1` ble flettet 09.10.2026 (PR #2), og appen er siden laget på nytt i B 4.0 (T3).
+Appen viser for mye på en gang. Standard skal være enkelt, og detaljer skal komme når man trykker.
+1. Lista: per spot bare navn, rating (farge og stjerner), surfehøyde, og vind som pil med type. Ingenting mer.
+2. Detaljsiden, øverst: stjerner med ett ord ("Bra", "Blåst ut", "Treffer ikke"), surfehøyde, periode og vind. Så timestripa eller grafen.
+3. Alt annet (svell ute, svellandel, energi, retningstreff, eksponering, tidevann, lys, vann og luft, kilder, lokale regler, sikkerhet) samles under én seksjon "Detaljer" som er lukket som standard og åpnes ved trykk.
+4. Hvert tall eller begrep åpner forklaring ved trykk (oppgave D), med tallene for spoten og hvordan det er regnet ut.
+5. Kartet: merke med farge og stjerner. Skiva og høydeplata som i dag, men høydeplata bare med surfehøyde og periode. Mer ved trykk.
+6. Advarsler (kildene er uenige, BarentsWatch i le, gammel data) vises som én kort linje øverst, med forklaring ved trykk.
+7. Bygges sammen med oppgave C (design) og D. Vis skjermbilder i mobilvisning før og etter.
+
+### L. Testlab for treffsikkerhet (Theodor, skyøkt 07.10.2026) - BYGGET på gren `sky/testlab`, IKKE merget
+
+**Rydd 24.12:** Overskriften er utdatert: testlaben er på main (`2183ec8`, 07.10.2026). `backtest.yml` kjører ukentlig og skriver «Testlab: ny kjøring»-commits.
+`fetcher/backtest.py` re-rater alle tidspunkter med observasjoner (faste observasjoner fra CLAUDE.md, logger når LOGS_REPO finnes, benchmarks fra data/benchmarks.json) med varianter av ratingen, og skriver én tabell per variant pluss en samlet tabell til data/backtest/ (ukentlig workflow `.github/workflows/backtest.yml`, mandag 05:41 UTC, pluss manuelt). Varianter: grunnlinje, WW3-svell i stedet for GFS (uten surf_factor_prior for Unstad), energi med toppperiode (WW3 ptp1 eller gjennomsnitt × 1,25), begge WW3-svellene (beste teller), og vind rettet med målinger (oppgave M). WW3-arkivet (`fetcher/ww3_archive.py`, data/ww3/archive/) vokser hver uke. Leser og rapporterer bare - endrer aldri spots.json eller ratingen. Resultat og anbefaling: se STATUS.md ("Skyøkt (dag) 07.10.2026").
+
+### M. Vindmålinger fra KystVær/Kystdatahuset i skyggemodus (Theodor, skyøkt 07.10.2026) - HOPPET OVER, ingen åpen kilde funnet
+
+**Rydd 24.12:** Erstattet: Frost fra met.no brukes i stedet (`fetcher/wind_obs.py`, `c6ebfec` 07.10.2026). `FROST_CLIENT_ID` finnes nå, og «Vindmålinger (Frost): ny henting» committes på main. KystVær er ikke tatt opp igjen.
+Fire sonderingsrunder i GitHub Actions (`fetcher/kystvaer_probe.py`, resultat i data/wind_obs/probe.md): Kystdatahuset sitt Open API (142 ruter) har ingen vær-/vindruter (bare AIS, skip, seilaser, ankring, los m.m.), KystVær-datasettet ligger bak en JS-portal uten lesbart endepunkt, og met.no Frost krever registrert client-id (ny konto = krever Theodors ja). Strukturen står klar (variant `vind_korr` i testlaben, filformat data/wind_obs/obs_*.json) hvis en kilde dukker opp. Kandidat-stasjoner per spot (ikke verifisert) i STATUS.md.
+
+### 1. Unstad for lav høyde - FERDIG, Theodor sa ja
+
+**Rydd 24.12:** Gjort (04.10.2026).
+Fire observasjoner (26.09 kl. 14:45, 27.09 morgen, 28.09 kl. 13/"Safe to say it's firing") viste at Unstad rates for lavt, av to ulike årsaker. Først: retningsfaktor-fiksen (ja, også for Steinkrøssa - 51 grader skrått er normalt der svellet bøyer seg rundt en odde) og `surf_factor_prior`/`ideal_height`-justering i stedet for å senke `ideal_height` (ville skjult årsaken). Deretter (28.09): `sources_disagree` kappet stjernene når svellet ute var rett under 0,667 i eksponering, selv når BarentsWatch ved SPOTEN selv bekreftet treff - ny `bw_confirms` (retning innenfor 30 grader av facing OG høyde minst 0,35 m uten retningsfaktor) overstyrer nå det også. Fysikk-kontrollør fant en reell feil under review (overstyringen slo inn på `exposure()` sin "ukjent retning"-nøytralverdi 0,7 når `dir_offshore` manglet) - rettet, ny regresjonstest 9.3c. Stjernetabell viste 9 timer opp på Unstad (seks med 3 stjerner) i dagens live varsel - samme mønster som observasjonen, Theodors ja. Samtidig lagt til unntak i CLAUDE.md sin 2-stjerners stoppregel (retning som matcher faste observasjoner) og automatisk cache-versjonering for docs/sw.js (var ikke bumpet siden 26.09, ni commits). Se STATUS.md.
+
+### 2. Vinden forsvinner fra onsdag kl. 12 - FERDIG
+
+**Rydd 24.12:** Gjort.
+met.no Locationforecast gir timesdata bare de første ca. 60 timene, deretter hver 6. time. Rettet med interpolering (`sources.weather_interpolate()`). Se STATUS.md.
+
+### 3. Vindpila på spot-skiva ser rotete ut - FERDIG
+
+**Rydd 24.12:** Gjort. Skiva er senere byttet ut i design B 4.0.
+Den gikk tvers gjennom hele skiva, stakk ut på én side, og pilhodet havnet under ratingringen. Rettet: vindpil (vindvimpel) utenfor ratingringen, vindanimasjon klippet til skiva og lagt lavt i z-rekkefølgen, etikett (vindstyrke+type) låst til fire trygge hjørnesoner (ringens radius er for nær skivas egen kant til at en etikett kan følge vindretningen kontinuerlig uten enten å overlappe ringen eller stikke langt utenfor - målt empirisk). Tre runder fysikk-kontrollør: struktur/geometri, pilrotasjon som lekket inn i etiketten + "vind mangler" kunne kollidere med svellets retningsetikett, og et gjenstående smalt kollisjonsvindu i den fiksen. Alle rettet og empirisk re-verifisert. Merget til main. Se STATUS.md.
+
+### 4. Grøtfjord: skill "blåst ut" fra ekte flatt - FERDIG
+
+**Rydd 24.12:** Gjort (05.10.2026).
+Oppfølging 05.10.2026: fire-delt grunn for 0/1 stjerne (Flatt/Blåst ut/Stormsjø/Treffer ikke), samme ord overalt i appen, vind-dominans fanges nå uavhengig av flat-sperren. Se STATUS.md.
+
+### 6. Rett exposure_baseline.py (del C) - FERDIG
+
+**Rydd 24.12:** Gjort.
+Se STATUS.md.
+
+### 7. Koble del C inn i ratingen - FERDIG
+
+**Rydd 24.12:** Gjort.
+Se STATUS.md.
+
+### 8. Kysttoleranse i check_spot.py (oppfølging av Steinkrøssa-funnet i oppgave 7) - FERDIG, RAPPORT
+
+**Rydd 24.12:** Gjort.
+Ingen swell_window endret. Se STATUS.md.
+
+### 9. Del B: eksponering lært fra BarentsWatch - FERDIG
+
+**Rydd 24.12:** Gjort, men lært eksponering står fortsatt i skyggemodus (oppgave O er åpen).
+Se STATUS.md.
+
+### 10. Unstad: hvor ligger BarentsWatch sitt rutepunkt?
+
+**Rydd 24.12:** Utdatert: oppgaven var «sannsynligvis unødvendig» alt da, og punktspørsmålet for Unstad lever videre i oppgave N og i strålefølgingen (S98, PR #80).
+Trigg diagnose-workflowen (gh workflow run) hvis mulig, les ut punktet BarentsWatch valgte for Unstad, og regn avstand og retning fra punktet vi ba om. Bare rapporter, ikke flytt. Sannsynligvis unødvendig nå - oppgave 1 sin `surf_factor_prior`/`ideal_height`-justering løste Unstad (se STATUS.md).
