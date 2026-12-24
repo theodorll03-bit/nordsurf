@@ -2676,7 +2676,9 @@ res39 = {"height_offshore": 2.6, "swell_offshore": 2.5, "swell_model": "standard
          "wind_speed": 1.0, "wind_dir": 203.0, "gust": 2.0}
 assert rate(dict(res39), B39)["uncertain"] and abs(rate(dict(res39), B39)["height"] - rate(dict(res39, period=7.5), B39)["height"]) < 1e-9
 assert rate(dict(res39, dir_offshore=None), B39)["uncertain"]
-assert not rate(dict(res39, dir_offshore=None), RK)["uncertain"]
+# S123 (V1, gjennomgang-rating 24.12.2026): en kyst-spot i reserven er bare usikker ved ukjent retning med bryteren
+# RESERVE_UNKNOWN_DIR_UNCERTAIN på (av i dag = main). Konstruert time, ikke en observasjon.
+assert rate(dict(res39, dir_offshore=None), RK)["uncertain"] is bool(rating.RESERVE_UNKNOWN_DIR_UNCERTAIN)
 for sp39 in (R, L):
     assert rate(dict(res39), sp39)["uncertain"] and rate(dict(res39, dir_offshore=None), sp39)["uncertain"], sp39["id"]
     assert abs(rate(dict(res39), sp39)["height"] - rate(dict(res39, period=7.5), sp39)["height"]) < 1e-9, sp39["id"]
@@ -4277,4 +4279,75 @@ _h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offsh
 assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
 print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
       "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
+
+# 58: S122 og S123 (gjennomgang-rating 24.12.2026, K1 og V1), begge bak brytere som står AV til Theodor sier ja.
+import rating as _r58
+assert _r58.ENERGY_FACTOR_SOFT is False, "S122: bryteren skal stå AV til Theodor sier ja"
+assert _r58.RESERVE_UNKNOWN_DIR_UNCERTAIN is False, "S123: bryteren skal stå AV til Theodor sier ja"
+
+
+def _rate58(h, s, soft=False, unk=False):
+    _r58.ENERGY_FACTOR_SOFT, _r58.RESERVE_UNKNOWN_DIR_UNCERTAIN = soft, unk
+    try:
+        return rate(dict(h), s)
+    finally:
+        _r58.ENERGY_FACTOR_SOFT = _r58.RESERVE_UNKNOWN_DIR_UNCERTAIN = False
+
+
+# 58.1 (S122): avrundingen. Aldri over potensialet, aldri under int(), og lav weight tar ikke poeng.
+from rating import soft_energy_potential as _sep58
+for _p58 in range(0, 5):
+    for _f58 in (0.3, 0.5, 0.6, 0.83, 0.9, 0.95, 0.998):
+        _v58 = _sep58(_p58, _f58)
+        assert int(_p58 * _f58 + 1e-9) <= _v58 <= _p58, (_p58, _f58, _v58)
+        assert _v58 >= _p58 - round(_p58 * (1 - _f58) + 0.5), (_p58, _f58, _v58)
+for _p58 in range(1, 5):
+    assert _sep58(_p58, 1 - 0.05 * 0.7) == _p58           # weight 0,05: tar aldri et poeng
+    assert _sep58(_p58, 0.998) == _p58                    # ingen trinn rett under full-grensa
+assert _sep58(1, 0.5) == 1 and _sep58(1, 0.49) == 0 and _sep58(3, 0.5) == 2
+# 58.2 (S122): Tromvik på standardgrensene: 1 990 kJ og 2 010 kJ gir samme poeng med bryteren på (int()-trinnet: ulikt)
+T58 = spots["tromvik"]
+
+
+def _t58(e):
+    sw = (e * 1000 / (_r58.ENERGY_COEF * (11 * _r58.PEAK_PERIOD_FACTOR_DEFAULT) ** 2)) ** 0.5
+    return {"bw_height": 1.2, "bw_dir": 330, "bw_period": 12, "swell_offshore": sw, "height_offshore": sw, "dir_offshore": 330,
+            "period": 11, "wind_speed": 2, "wind_dir": 150, "swell_model": "gfs"}
+
+
+assert _rate58(_t58(1990), T58)["stars"] < _rate58(_t58(2010), T58)["stars"]
+assert _rate58(_t58(1990), T58, soft=True)["stars"] == _rate58(_t58(2010), T58, soft=True)["stars"]
+for _e58 in (400, 800, 1200, 1600, 1990, 2010, 5000):
+    _a58, _b58 = _rate58(_t58(_e58), T58), _rate58(_t58(_e58), T58, soft=True)
+    assert _b58["stars"] >= _a58["stars"], _e58                       # kan bare løfte
+    assert _b58["stars"] + sum(_b58["zero_losses"].values()) >= _b58["stars"]
+# 58.3 (S123): ukjent svellretning i reserven gjør timen usikker og gir aldri mer enn samme svell midt i vinduet
+U58 = spots["unstad"]
+_h58 = {"swell_offshore": 4.0, "height_offshore": 4.2, "dir_offshore": None, "period": 15, "wind_speed": 2, "wind_dir": 120,
+        "swell_model": "gfs", "tide": {"state": "lav", "level": 0.1, "rising": False}}
+_off58, _on58 = _rate58(_h58, U58), _rate58(_h58, U58, unk=True)
+assert _off58["uncertain"] is False and "reserve_dir_unknown" not in _off58            # main i dag (V1)
+assert _on58["uncertain"] is True and _on58["reserve_dir_unknown"] is True and _on58["stars"] <= 3
+assert any(l.startswith("Svellretning ute mangler") for l in _on58["breakdown"])
+assert "Retning: ukjent (svellretningen ute mangler)" in _on58["breakdown"]
+assert not any("retning utenfor vinduet eller stor dreining" in l for l in _on58["breakdown"])
+# bokføringen: poengene pluss fradragene er potensialet, også når midt-taket tar poeng (Unstad 7 m / 13 s)
+_h58b = dict(_h58, swell_offshore=7.0, height_offshore=7.2, period=13)
+_ob58 = _rate58(_h58b, U58, unk=True)
+assert _ob58["stars"] <= max(_rate58(dict(_h58b, dir_offshore=_m), U58)["stars"] for _m in _r58.window_mid_directions(U58))
+assert _on58["surf_height"] == _off58["surf_height"]                                   # høyden røres ikke, None blir ikke 0
+for _sw58 in (0.8, 1.5, 2.5, 4.0, 6.0):
+    for _sp58 in ("unstad", "tromvik", "grotfjord", "farstadsanden"):
+        _hx58 = dict(_h58, swell_offshore=_sw58, height_offshore=_sw58 + 0.2)
+        _on = _rate58(_hx58, spots[_sp58], unk=True)
+        _mid = max(_rate58(dict(_hx58, dir_offshore=_m), spots[_sp58])["stars"] for _m in _r58.window_mid_directions(spots[_sp58]))
+        assert _on["stars"] <= _mid and _on["stars"] <= _rate58(_hx58, spots[_sp58])["stars"], (_sp58, _sw58)
+        assert _on["uncertain"] is True
+# 58.4 (S123): kjent retning og BarentsWatch-timer røres ikke av bryteren
+for _hx58 in (dict(_h58, dir_offshore=294.0), dict(_h58, bw_height=1.5, bw_dir=295.0, bw_period=14.0)):
+    assert _rate58(_hx58, U58, unk=True) == _rate58(_hx58, U58)
+assert _r58.window_mid_directions({"swell_window": [350, 30]}) == [10.0]
+assert _r58.window_mid_directions({"swell_window": [[200, 240], [300, 320]]}) == [220.0, 310.0]
+print("58: S122 (energifaktoren rundes til nærmeste) og S123 (ukjent svellretning i reserven er usikker, høyst som midt "
+      "i vinduet): bryterne AV gir main, PÅ kan S122 bare løfte og S123 bare kappe - OK")
 print("Alle tester ok")

@@ -418,6 +418,18 @@ LONG_SEA_AS_SWELL = True
 # vet. Gjelder ikke andelshøyden i fjordene eller reserven, for der brukes ikke perioden ved punktet. Regelen kan
 # bare kappe, aldri løfte. AV til Theodor sier ja etter før/etter-tabellen (bw_period_missing_uncertain()).
 BW_PERIOD_MISSING_UNCERTAIN = False
+# S122 (gjennomgang-rating 24.12.2026, K1): energifaktoren ganges på et helt potensial. Med `int()` tar enhver faktor
+# under 1 minst ett helt poeng (1 990 kJ mot 2 000 kJ på standardgrensene), og `weight` («klype salt») demper nesten
+# ingenting. Med bryteren på rundes potensial × faktor til nærmeste hele poeng (0,5 opp): da er det ikke noe trinn
+# rett under full-grensa, og lav weight gir lite eller ingen effekt (weight 0,5 gir aldri mer enn halve potensialet
+# tapt, weight 0,05 tar aldri et poeng). Kan bare gi like mange eller flere poeng enn `int()`. AV til Theodor sier ja.
+ENERGY_FACTOR_SOFT = False
+# S123 (gjennomgang-rating 24.12.2026, V1): i reserven (svell_ute og metno_korrigert) ble en ukjent svellretning ute
+# (dir_offshore None) regnet som «i vinduet» (`(deg_out or 0) > 0`), og timen ble ikke usikker. Exposure(None) gir 0,7,
+# og over ideal_height kunne ukjent retning da gi FLERE poeng enn kjent retning midt i vinduet. Med bryteren på er
+# timen usikker (høyst 3 poeng), og potensialet kappes til det samme svellet fra midten av vinduet ville fått
+# (window_mid_directions()). None blir aldri 0. Regelen kan bare kappe, aldri løfte. AV til Theodor sier ja.
+RESERVE_UNKNOWN_DIR_UNCERTAIN = False
 # Bare Unstad: den eneste spoten med en observasjon av dette (21.11.2026). None betyr alle kyst-spots - prøvd
 # 24.11.2026 på fem lagrede varsler: timer på andre spots (Vikten, Kvalvika, Bøvær, Bunes, Skagsanden, Persfjord,
 # Grøtfjord) flyttet seg 2 poeng eller mer uten noen observasjon. Se STATUS.md.
@@ -2600,7 +2612,28 @@ def local_rules_penalty(hour, spot, wind_type_, wind_speed, potential=None):
     return raw_total, local_wind, lines
 
 
-def rate(hour, spot, _long_sea=True):
+def window_mid_directions(spot):
+    """S123: midten av hver sektor i svellvinduet (fra-retning, 0-360). Sektorer som går over 360 håndteres."""
+    mids = []
+    for start, end in window_sectors(spot):
+        width = (end - start) % 360
+        mids.append((start + width / 2) % 360)
+    return mids
+
+
+def reserve_unknown_dir(hour, source, switch=None):
+    """S123: sann når timen er i reserven (ikke BarentsWatch) og svellretningen ute mangler. Bare med bryteren på."""
+    if not (RESERVE_UNKNOWN_DIR_UNCERTAIN if switch is None else switch):
+        return False
+    return source in ("svell_ute", "metno_korrigert") and hour.get("dir_offshore") is None
+
+
+def soft_energy_potential(potential, factor):
+    """S122: potensial × energifaktor rundet til nærmeste hele poeng (0,5 opp), aldri over potensialet eller under 0."""
+    return max(0, min(potential, math.floor(potential * factor + 0.5 + 1e-9)))
+
+
+def rate(hour, spot, _long_sea=True, _probe_potential=False):
     """Stjerner for én time. Blasse stjerner = det vind og tidevann tar."""
     # S29 c del 2 (LONG_SEA_AS_SWELL, på for Unstad fra S40): lang sjø fra havsiden som GFS kaller vindsjø, regnes som svell
     # i ALLE ledd under (svellandel, energi, periode, retning). Timen selv (det som lagres og vises) røres ikke.
@@ -2737,6 +2770,18 @@ def rate(hour, spot, _long_sea=True):
     ds = direction_score(hour.get("dir_offshore"), spot, source)
     score = hs * ps * ds
     potential = min(4, int(5 * score + 1e-9))  # rund ned; 5 gis bare av porten (five_star_swell_gate, under)
+    if _probe_potential:
+        return potential   # S123: bare potensialet for en kjent retning (se reserve_unknown_dir() under)
+    # S123 (bryter RESERVE_UNKNOWN_DIR_UNCERTAIN): ukjent svellretning i reserven skal aldri gi mer enn samme svell
+    # midt i vinduet. Potensialet regnes på nytt med hver sektors midtretning, og det beste av dem er taket.
+    # Proben regnes uten lang sjø (fysikk-kontrolløren 24.12.2026: reserven får aldri long_sea, og timen kan alt være regnet om).
+    dir_unknown = reserve_unknown_dir(hour, source)
+    mid_lost = 0   # S123: poeng midt-taket tok (bokføres som kapping, ikke som vind eller energi)
+    if dir_unknown:
+        mid_pot = max(rate(dict(hour, dir_offshore=m), spot, _long_sea=False, _probe_potential=True)
+                      for m in window_mid_directions(spot))
+        mid_lost = max(0, potential - mid_pot)
+        potential = min(potential, mid_pot)
 
     deg_out = degrees_outside(hour.get("dir_offshore"), spot)
     # Ærlighet: uten BarentsWatch, med dreining eller utenfor vinduet vet vi
@@ -2758,6 +2803,8 @@ def rate(hour, spot, _long_sea=True):
         # og sources.openmeteo_marine()), ikke en ekte måling. Gjør timen
         # usikker uansett kilde (vanligvis svell_ute/langtid, men prinsippet
         # er generelt).
+        # S123: ukjent svellretning i reserven er ikke «i vinduet» (bare med bryteren på, se reserve_unknown_dir())
+        or dir_unknown
         or hour.get("swell_model") == "total_fallback"
         # 16.11.2026: høyden er løftet til gap-grensa (svell ute × andel),
         # et anslag og ikke kystmodellens eget tall - se gap_floor().
@@ -2885,10 +2932,18 @@ def rate(hour, spot, _long_sea=True):
     # energi = før − etter, lokale regler = det de faktisk tok av det som var
     # igjen, kapping = det kappingen tok. Stjernene er uendret.
     faded_cap = ((disagree_cap - 1) if disagree_cap is not None
-                 else (capped_from - 3) if capped_from is not None else 0)
+                 else (capped_from - 3) if capped_from is not None else 0) + mid_lost
     potential_before_energy = potential
+    energy_rest = 0.0   # S122: resten etter avrundingen (mellom −0,5 og 0,5), regnes inn med vind og tidevann under
     if energy_factor_value < 0.999:
-        potential = int(potential * energy_factor_value + 1e-9)
+        # S122 (bryter ENERGY_FACTOR_SOFT): rund til nærmeste i stedet for ned, se soft_energy_potential(). Resten går inn i
+        # sluttsummen med vind og tidevann (fysikk-kontrolløren 24.12.2026: ellers rundes det opp to ganger, og prinsippet
+        # fra 15.10 om at alle fradrag summeres som flyttall og rundes til slutt brytes).
+        if ENERGY_FACTOR_SOFT:
+            potential = soft_energy_potential(potential, energy_factor_value)
+            energy_rest = potential_before_energy * energy_factor_value - potential
+        else:
+            potential = int(potential * energy_factor_value + 1e-9)
     faded_energy = potential_before_energy - potential
 
     # 15.10.2026: 5-stjerners-porten (del A) - bare når alt annet gir 4
@@ -2918,7 +2973,7 @@ def rate(hour, spot, _long_sea=True):
     if fjord_wind_block:
         wp = max(wp, potential)
     tide_pen = tide_penalty(hour.get("tide"), spot)
-    raw_solid = potential - wp - tide_pen - local_tide_raw
+    raw_solid = potential + energy_rest - wp - tide_pen - local_tide_raw
     solid = max(0, min(potential, math.floor(raw_solid + 0.5)))
     # del B: den femte stjernen er sprø - holdes tilbake hvis vinden eller tidevannet ikke er rent
     five_lost = None
@@ -2931,7 +2986,7 @@ def rate(hour, spot, _long_sea=True):
     # kunne gi «(4 uten vind)» når tidevannsregelen alene tok stjernen), så vind først, så
     # tidevann, så lokalt
     lost_total = potential - solid
-    without_wind = max(0, min(potential, math.floor(potential - tide_pen - local_tide_raw + 0.5)))
+    without_wind = max(0, min(potential, math.floor(potential + energy_rest - tide_pen - local_tide_raw + 0.5)))
     if five_lost == "tide" and without_wind == 5:
         without_wind = 4   # den femte stjernen holdes tilbake av tidevannet også uten vind
     lost_wind = max(0, without_wind - solid)
@@ -2992,6 +3047,15 @@ def rate(hour, spot, _long_sea=True):
         bw_period_missing=bw_period_missing,
     )
 
+    if dir_unknown:
+        # S123 (fysikk-kontrolløren 24.12.2026): retningen er ukjent, ikke «i utkanten av vinduet», og grunnen til kappingen
+        # er at retningen mangler. Linja om regelen står rett før «Totalt». Bare tekst.
+        breakdown[:] = ["Retning: ukjent (svellretningen ute mangler)" if x.startswith("Retning: ") else
+                        x.replace("ingen BarentsWatch, og retning utenfor vinduet eller stor dreining",
+                                  "svellretningen ute mangler") for x in breakdown]
+        at = next((i for i, x in enumerate(breakdown) if x.startswith("Totalt")), len(breakdown))
+        breakdown.insert(at, "Svellretning ute mangler: usikkert varsel, høyst som samme svell midt i vinduet")
+
     if chop_hit:
         # 07.12.2026 (Unstad, coast_chop()): linja står rett før kappingen (eller før «Totalt» når ingenting ble kappet)
         rule = spot["krapp_sjo"]
@@ -3029,6 +3093,8 @@ def rate(hour, spot, _long_sea=True):
         "uncertain": uncertain,
         # S111 a: feltet finnes bare når regelen gjorde timen usikker (bryteren BW_PERIOD_MISSING_UNCERTAIN).
         **({"bw_period_missing": True} if bw_period_missing else {}),
+        # S123: feltet finnes bare når regelen gjorde timen usikker (bryteren RESERVE_UNKNOWN_DIR_UNCERTAIN).
+        **({"reserve_dir_unknown": True} if dir_unknown else {}),
         # S48 a: feltet finnes bare når taket for en ny spot uten observasjon tok poeng i timen (tallet er poengene
         # før taket). Se unconfirmed_cap_applies(). Timen er ikke merket usikker av det.
         **({"unconfirmed_cap_from": unconfirmed_from} if unconfirmed_from is not None else {}),

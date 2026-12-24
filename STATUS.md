@@ -1,5 +1,13 @@
 # Nordsurf: status
 
+## S122 og S123: gren `regel/s122-s123`, 24.12.2026 (gjennomgang-rating K1 og V1), begge bryterne AV
+- **S122 (`rating.ENERGY_FACTOR_SOFT`):** potensial × energifaktor rundes til nærmeste (0,5 opp) i stedet for ned, og resten (±0,5) regnes inn med vind og tidevann før sluttavrundingen. Ingen trinn rett under full-grensa, og lav weight tar ikke poeng. Kan bare løfte.
+- **S123 (`rating.RESERVE_UNKNOWN_DIR_UNCERTAIN`):** ukjent svellretning i reserven (svell_ute, metno_korrigert) gjør timen usikker (høyst 3), og potensialet kappes til samme svell midt i vinduet (`window_mid_directions()`). None blir aldri 0. Kan bare kappe.
+- **Med bryterne av** er hele svaret fra rate() likt origin/main i 1 536 timer i varselet 23.12 kl. 23Z og 75 840 timer i arkivet. Raske tester grønne. Nettlesertestene er ikke kjørt (docs/ er ikke rørt).
+- **Fasiten (343 timer):** S122: 32 opp, 0 ned, ingen ±2. Treff 304 → 300 (Unstad 13.12 og 18.12 går opp, mot fasiten). Grøtfjord 24.09 kl. 12Z (fast observasjon, «helt flatt») 3 → 4. S123: 0 endringer.
+- **Varselet (48 t):** S122: 315 opp av 1 536, 0 ned. S123: 0 timer treffer.
+- **Fysikk-kontrolløren:** S123 i orden etter retting (bokføring av midt-taket, tekst, proben uten lang sjø, test 39.5 følger bryteren). S122: rest-leddet lagt inn etter merknad. Mener S122 ikke bør slås på før Unstads energigrenser (gammel skala) er avgjort. Rapport: privat/kontor/observasjoner/s122-s123-2026-12-24.md.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 
