@@ -44,7 +44,7 @@
     const r = forbudRestr(s).find(r=> !r.fra || !r.til || (r.fra <= r.til ? md >= r.fra && md <= r.til : md >= r.fra || md <= r.til));
     return r ? {tittel: "Surfing forbudt nå", periode: periodeTekst(r), r} : null;
   }
-  const forbudLinje = (s)=>{ const rs = forbudRestr(s); return rs.length ? rs.map(r=> `${r.type==="surfeforbud" ? "Surfing" : "Ferdsel"} forbudt ${periodeTekst(r)}`).join(" · ") : null; };
+  const forbudLinje = (s)=>{ const rs = forbudRestr(s); return rs.length ? rs.map(r=> `${r.type==="surfeforbud" ? "Surfing" : "Ferdsel"} forbudt ${periodeTekst(r)}`).join(STR.sk) : null; };
   // nå-visningen i lister og kort: i forbudsperioden ingen vurdering, ordet «Surfing forbudt nå», ingen høyde.
   // `rute` sier hvorfor ruta er tom: «forbud», «miss» (tallet mangler) eller «mork» (mørk time: sola under −6°,
   // ingen vurdering på skjermen - SPEC §5). Mørke timer får ingen høyde heller, raden sier bare «Mørkt» (S44 3: Søk og
@@ -65,8 +65,8 @@
   const iBesteOkt = (s, t)=> !nyForelopig(s) && !forbudNa(s, t);
   const erForelopig = (s)=> s.status==="forelopig" || !!s.andel_forelopig;   // merkelappen «Foreløpig»: ny spot, eller en andel satt uten observasjon
   const merker = (s)=> [erForelopig(s) ? STR.forelopig : null, forbudRestr(s).length ? forbudLinje(s) : null].filter(Boolean);
-  const omrMerker = (s)=> [s.area, ...merker(s)].filter(Boolean).join(" · ");
-  const stedText = (s)=>{ const r = regionOf(s); return [s.area && s.area!==r ? `${s.area} · ${r}` : (s.area || r), ...merker(s)].join(" · "); };
+  const omrMerker = (s)=> [s.area, ...merker(s)].filter(Boolean).join(STR.sk);
+  const stedText = (s)=>{ const r = regionOf(s); return [s.area && s.area!==r ? `${s.area}${STR.sk}${r}` : (s.area || r), ...merker(s)].join(STR.sk); };
   const regions = ()=> (DATA.regions || []).map(r=>r.name);
   const REGION_KEY = "nordsurf.region";
   function chosenRegion(){
@@ -308,7 +308,7 @@
     const fra = K ? STR.hjem.fra(K.fra.navn) : STR.hjem.innstillinger;
     return `<div class="hjem-linje"><span class="wm">${typeof wordmarkSvg==="function" ? wordmarkSvg() : ""}</span>
       <a class="hjem-fra" href="#innstillinger" id="hjemFra" aria-label="${esc(K ? STR.hjem.fraAria(K.fra.navn) : fra)}">${esc(fra)}${vinkel(12, "ned")}</a>
-      <p class="etikett">${esc([dato, lys].filter(Boolean).join(" · "))}</p></div>`;
+      <p class="etikett">${esc(STR.leddTekst([dato, lys]))}</p></div>`;
   }
   const dagOrd = (d)=> relDay(new Date(d.key + "T11:00:00Z"));   // «i dag», «i morgen» eller ukedagen
   // Overskriften: to korte setninger av de samme dagstallene (dayBest) som ukerutene og favorittradene viser, så den
@@ -419,7 +419,7 @@
     const l = loadLogs().filter(l=> l.spot===s.id && l.t && Date.parse(l.t) <= now && now - Date.parse(l.t) < 7 * 864e5).sort((a, b)=> Date.parse(b.t) - Date.parse(a.t))[0];
     if(!l) return null;
     const t = new Date(l.t);
-    return [`${STR.hjem.obs} ${ukedag2(t)} ${dayKey(t).slice(8, 10).replace(/^0/, "")}.${Number(dayKey(t).slice(5, 7))} ${fmtTime.format(t)}`, l.stars!=null ? STR.starsAria(l.stars, 0) : null, l.size, STR.logWind[l.wind] || l.wind].filter(Boolean).join(" · ");
+    return [`${STR.hjem.obs} ${ukedag2(t)} ${dayKey(t).slice(8, 10).replace(/^0/, "")}.${Number(dayKey(t).slice(5, 7))} ${fmtTime.format(t)}`, l.stars!=null ? STR.starsAria(l.stars, 0) : null, l.size, STR.logWind[l.wind] || l.wind].filter(Boolean).join(STR.sk);
   }
   // Sortering på mobil-Hjem (designrevisjonen fase 2 punkt 1): dagens tall først, så kortest kjøretid (spots uten
   // kjøretid sist), så navnet. En rad uten tall (mangler, mørkt, forbud, over) står etter alle med tall
@@ -432,7 +432,9 @@
   // det følger leddet ned når linja brytes og klippes bort der (feiljegeren 25.11.2026, funn 6: « · » hang sist på linja).
   // Teksten er den samme som før: «Lyngen · Foreløpig · …».
   // Et ledd kan være {html}: ferdig HTML (nå-leddet, der enheten «m» ikke skal stå i versaler).
-  const metaHtml = (deler)=>{ const d = deler.filter(Boolean); return `<span class="meta">${d.map((x, i)=> `<span class="ledd">${i ? `<span class="sk">· </span>` : ""}${x.html != null ? x.html : esc(x)}</span>`).join(" ")}</span>`; };
+  // Uten prikker (variant b-d, svar.md 24.12.2026 kl. 01.15): kommaet står sist i leddet foran, slik komma står i vanlig tekst.
+  const metaHtml = (deler)=>{ const d = deler.filter(Boolean); if(STR.aipreg !== "a") return `<span class="meta meta-komma">${d.map((x, i)=> `<span class="ledd">${x.html != null ? x.html : esc(STR.smaa(x, i))}${i < d.length - 1 ? `<span class="skk">,</span>` : ""}</span>`).join(" ")}</span>`;
+    return `<span class="meta">${d.map((x, i)=> `<span class="ledd">${i ? `<span class="sk">· </span>` : ""}${x.html != null ? x.html : esc(x)}</span>`).join(" ")}</span>`; };
   // «Nå» i regionradene (S38 1 b, svar.md 24.11.2026 kl. 22.25; Theodors ønske 17.11.2026, S15 b): ordet for nå-timen og
   // høyden nå, «Nå Smått 0,6–0,8 m». Er nå-timen mørk, sier raden «Nå Mørkt» uten høyde. Uten nå-time (varselet er for
   // gammelt): null, og raden viser dagens ord som favorittene. Tallet til venstre er fortsatt dagens.
@@ -455,11 +457,11 @@
     // ordet er karakteren, og årsaken er et eget ledd etter den (fase 3 punkt 5): «I dag: Ikke surfbart · Blåst ut · −2 vind»
     const k = h && b.st!=null ? karakter(h) : null, grunn = k ? k.aarsak : null;
     const H = STR.hjem, ord = b.cls==="forbud" ? H.forbud : b.cls==="dark" ? H.morktOrd : b.cls==="over" ? H.over : b.cls==="miss" ? H.mangler : k ? k.ord : ratingWord(h);
-    const tapt = h && b.st!=null ? (lostParts(h).map(p=> p.tekst).join(" · ") || null) : null;
+    const tapt = h && b.st!=null ? (lostParts(h).map(p=> p.tekst).join(STR.sk) || null) : null;
     // «usikkert» på dagens ord som på nå-leddet og i overskriften (feiljegeren, fase 2 runde 5): lang sjø gir et usikkert tall
     const ordU = b.st!=null ? ord + usikkertTillegg(h) : ord;
     // merkene («Foreløpig», forbudet) står etter stedet i alle rader, også favorittene (runde 3, 24.11.2026)
-    const stedDeler = [s.area || regionOf(s), ...merker(s)], sted = stedDeler.join(" · "), kj = kjoreText(s.id), setn = kort ? null : favSetning(s, b), obs = kort ? null : favObs(s);
+    const stedDeler = [s.area || regionOf(s), ...merker(s)], sted = stedDeler.join(STR.sk), kj = kjoreText(s.id), setn = kort ? null : favSetning(s, b), obs = kort ? null : favObs(s);
     // regionradene (kort): dagens tall til venstre, og i metalinja «Nå» med ordet og høyden for nå-timen i stedet for
     // dagens ord (S38 1 b). Bare når raden viser i dag og har et tall: i morgen-radene og rader uten tall er som før.
     const naa = kort && b.st!=null && dagOrd(d0)==="i dag" ? naaLedd(s) : null;
@@ -531,7 +533,7 @@
   }
   // ordet etter tallet er karakteren, og årsaken står med tapte poeng på linja under (fase 3 punkt 5)
   const fsOrd = (b)=> b.cls==="forbud" ? STR.hjem.forbud : b.cls==="dark" ? STR.hjem.morktOrd : b.cls==="over" ? STR.hjem.over : b.cls==="miss" ? STR.hjem.mangler : karakter(b.h).ord + usikkertTillegg(b.h);
-  const fsTapt = (h)=> !h ? "" : [karakter(h).aarsak, ...lostParts(h).map(p=> p.tekst)].filter(Boolean).join(" · ");
+  const fsTapt = (h)=> !h ? "" : [karakter(h).aarsak, ...lostParts(h).map(p=> p.tekst)].filter(Boolean).join(STR.sk);
   // surfehøyden ved spoten, ikke svellet ute (fase 3 punkt 3): «–» når ordet er Flatt eller Treffer ikke
   // Er tallet totalhøyden (Stormsjø, Blåst ut uten surfehøyde), står «sjø» foran det (S45 2)
   const fsSurf = (h)=> (h && hoydeMedMerke(h)) || "–";
@@ -553,7 +555,7 @@
     const aria = [`${s.name}, ${[regionOf(s), kj].filter(Boolean).join(", ")}`, `${n!=null ? starsAriaLost(n, h) + ", " : ""}${fsOrd(b)}${n!=null && karakter(h).aarsak ? ", " + karakter(h).aarsak.toLowerCase() : ""}`, vindu!=="–" ? `${STR.spot.best} ${vindu}` : null, n!=null && fsSurf(h)!=="–" ? (erSjo(h) ? cap(fsSurf(h)) : `${STR.spot.surf} ${fsSurf(h)}`) : null].filter(Boolean).join(". ");
     return `<tr class="s r-${n!=null ? n : 0}" data-spot="${esc(s.id)}" data-href="${esc(href)}">
       <td class="fs-nr">${esc(STR.web.nr(nr))}</td>
-      <td class="fs-nm"><a class="t-navn${s.name.length > 12 ? " lang" : ""}" href="${esc(href)}" aria-label="${esc(aria)}">${esc(s.name)}</a><span class="etikett">${esc([regionOf(s), kj, ...merker(s)].filter(Boolean).join(" · "))}</span></td>
+      <td class="fs-nm"><a class="t-navn${s.name.length > 12 ? " lang" : ""}" href="${esc(href)}" aria-label="${esc(aria)}">${esc(s.name)}</a><span class="etikett">${esc([regionOf(s), kj, ...merker(s)].filter(Boolean).join(STR.sk))}</span></td>
       <td class="fs-dom"><span class="fs-domv">${n!=null ? `<span class="vurd vurd-l t-listetall">${n}</span>` : ""}<span class="ord"><b>${esc(fsOrd(b))}</b>${fsTapt(h) && n!=null ? `<span class="etikett">${esc(fsTapt(h))}</span>` : ""}</span></span></td>
       <td class="fs-bst">${esc(vindu)}</td>
       <td class="fs-sv">${esc(n!=null ? fsSurf(h) : "–")}</td>
@@ -562,9 +564,9 @@
   function fsHeltHtml(r, dag){
     const {s, b} = r, h = b.h, n = min5(b.st), foto = !!(window.Skive && Skive.harBilde(s.id)), id = encodeURIComponent(s.id), kj = kjoreText(s.id), K = window.KJORETID;
     const vindu = fsApent(b) ? vinduKl(b).join("–") : "";   // vinduet er over: ingen «Best», ingen ring
-    const fakta = [fsSurf(h), h && h.wind_speed!=null ? windLabel(h) : null].filter(x=> x && x!=="–").join(" · ");
+    const fakta = [fsSurf(h), h && h.wind_speed!=null ? windLabel(h) : null].filter(x=> x && x!=="–").join(STR.sk);
     // «Foreløpig» står i linja over navnet, som i raden og i overskriften (runde 4 d)
-    const linje = [STR.web.nr(1), STR.web.bestDag(dag), regionOf(s), kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null, erForelopig(s) ? STR.forelopig : null].filter(Boolean).join(" · ");
+    const linje = [STR.utenNr ? null : STR.web.nr(1), STR.web.bestDag(dag), regionOf(s), kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null, erForelopig(s) ? STR.forelopig : null].filter(Boolean).join(STR.sk);
     // den håndtegnede ringen rundt beste vindu (SPEC §6D punkt 3) - bare når dagen har 4 eller 5, i korall. Ellers ren tekst
     const ring = n < 4 ? "" : `<svg class="fs-ring" viewBox="0 0 200 64" preserveAspectRatio="none" aria-hidden="true"><path d="M30 12 C70 2 150 2 182 14 C204 24 196 50 150 58 C100 66 30 62 10 46 C-4 34 12 18 46 9"/></svg>`;
     return `<a class="fs-helt r-${n}${foto ? "" : " uten"}" href="#spot=${id}&t=${encodeURIComponent(b.t)}" aria-label="${esc(`${linje}. ${s.name}: ${starsAriaLost(n, h)}, ${fsOrd(b)}. ${vindu ? `${STR.spot.best} ${vindu}. ` : ""}${STR.hjem.apne}`)}">
@@ -613,8 +615,8 @@
     const spots = DATA.spots.filter(s=> !reg || regionOf(s)===reg);
     const l = K ? lysIDag(K.fra.lat, K.fra.lon) : null;
     const lys = !l ? null : l.start==null ? STR.lightNone : l.hele ? STR.hjem.lysHele : STR.hjem.lys(fmtTime.format(new Date(l.start)), fmtTime.format(new Date(l.end)));
-    const dato = [`${cap(fmtDay.format(now))} ${key.slice(8, 10)}.${key.slice(5, 7)}`, lys, K ? STR.hjem.fra(K.fra.navn) : null,
-      `${STR.spot.oppdatert} ${dayKey(gen)===key ? "" : relDay(gen) + " "}${fmtTime.format(gen)}`, STR.web.antall(DATA.spots.length)].filter(Boolean).join(" · ");
+    const dato = STR.leddTekst([`${cap(fmtDay.format(now))} ${key.slice(8, 10)}.${key.slice(5, 7)}`, lys, K ? STR.hjem.fra(K.fra.navn) : null,
+      `${STR.spot.oppdatert} ${dayKey(gen)===key ? "" : relDay(gen) + " "}${fmtTime.format(gen)}`, STR.web.antall(DATA.spots.length)]);
     const dagNavn = (d)=> cap(relDay(new Date(d.key + "T11:00:00Z")));
     // «Beste i dag», «Beste i morgen» eller «Beste fredag» etter dagen som er valgt (Theodor S20 b, 20.11.2026, og S25, 22.11.2026)
     const rd = dag ? relDay(new Date(dag.key + "T11:00:00Z")) : "i dag";
@@ -639,7 +641,7 @@
       </div>
       <p class="fs-fotokreditt">${esc(STR.web.fotoTheodor)}</p></div>
       ${helt && dag ? fsHeltHtml(helt, relDay(new Date(dag.key + "T11:00:00Z"))) : ""}
-      <section class="sek"><h2 class="h2">${esc(besteTittel)}</h2><p class="sub">${esc(`${STR.web.tallFra} · ${STR.web.bareLyse}`)}</p></section>
+      <section class="sek"><h2 class="h2">${esc(besteTittel)}</h2><p class="sub">${esc(STR.leddTekst([STR.web.tallFra, STR.web.bareLyse]))}</p></section>
       <table class="fs-tabell"><thead><tr><th scope="col" class="fs-nr">${esc(STR.web.kol.nr)}</th><th scope="col">${esc(STR.web.kol.spot)}</th><th scope="col">${esc(dag ? dagNavn(dag) : "")}</th><th scope="col">${esc(STR.web.kol.best)}</th><th scope="col">${esc(STR.web.kol.surf)}</th><th scope="col" class="fs-tim">${esc(STR.web.kol.timer)}</th></tr></thead>
         <tbody>${vis.map((r, i)=> fsRadHtml(r, i + (helt ? 2 : 1), dag.key)).join("")}</tbody></table>
       <div class="fs-bunn">${tegn}<div class="fs-knapper">${vis.length < resten.length ? `<button type="button" class="knapp2" id="fsAlle">${esc(STR.web.visAlle(spots.length))}</button>` : ""}<a class="knapp1" href="#utforsk">${esc(STR.web.apneKart)} <span aria-hidden="true">→</span></a></div></div>
@@ -903,7 +905,7 @@
   function render(behold){
     if(!DATA) return;
     show(S.view);
-    document.title = S.view==="spot" && spotById(S.spotId) ? `${spotById(S.spotId).name} · Nordsurf` : "Nordsurf";
+    document.title = S.view==="spot" && spotById(S.spotId) ? `${spotById(S.spotId).name}${STR.aipreg === "a" ? " · " : " – "}Nordsurf` : "Nordsurf";
     if(S.view==="hjem") renderHome();
     else if(S.view==="sok") renderSok();
     else if(S.view==="utforsk") Utforsk.render(S, behold);

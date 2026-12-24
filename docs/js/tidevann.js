@@ -86,8 +86,8 @@
     if(!lv) return `<div class="tv-les"><span class="tv-h">–</span><span class="tv-neste">Tidevann mangler</span></div>`;
     const nx = nesteEkstrem(ev, ms);
     const neste = !nx ? "" : erNa
-      ? `<b>${cap(nx.type)} ${hm(nx.ms)}</b> · <span class="num">${f1(nx.cm)}&nbsp;m</span> · ${omTekst(nx.ms - nowMs)}`
-      : `Neste: <b>${cap(nx.type)} ${hm(nx.ms)}</b> · <span class="num">${f1(nx.cm)}&nbsp;m</span>`;
+      ? `<b>${cap(nx.type)} ${hm(nx.ms)}</b>${STR.sk}<span class="num">${f1(nx.cm)}&nbsp;m</span>${STR.sk}${omTekst(nx.ms - nowMs)}`
+      : `Neste: <b>${cap(nx.type)} ${hm(nx.ms)}</b>${STR.sk}<span class="num">${f1(nx.cm)}&nbsp;m</span>`;
     return `<div class="tv-les"><span class="tv-h num">${desTall(f1(lv.cm))}<small>m</small></span>
       <span class="tv-trend">${PIL(lv.stiger)}${lv.stiger ? "Stiger" : "Synker"}</span><span class="tv-neste">${neste}</span></div>`;
   }
@@ -106,7 +106,7 @@
       ${lesHtml(s, ev, ms, nowMs, erNa)}
       <div class="tv-graf" id="tideGraf" role="slider" tabindex="0" aria-label="Tidspunkt i tidevannsgrafen" aria-valuemin="0" aria-valuemax="24"
         aria-valuenow="${((ms - d0) / 36e5).toFixed(2)}" aria-valuetext="${esc(ariaTekst(ev, ms))}"></div>
-      <div class="tv-fot"><span>${pref ? `<span class="tv-sw" aria-hidden="true"></span>` : ""}${esc(prefTekst(s))}</span><span>Kilde: Kartverket · høyde over sjøkartnull · beregnet kurve (cosinus) mellom flo og fjære</span></div></div>`;
+      <div class="tv-fot"><span>${pref ? `<span class="tv-sw" aria-hidden="true"></span>` : ""}${esc(prefTekst(s))}</span><span>${esc(["Kilde: Kartverket", "høyde over sjøkartnull", "beregnet kurve (cosinus) mellom flo og fjære"].join(STR.sk))}</span></div></div>`;
   }
 
   /* ---------- tegningen ---------- */
@@ -150,7 +150,7 @@
       const x = X(e.ms), y = Y(e.cm), opp = e.type === "flo", kant = smal ? 48 : 64;
       const anker = x < kant ? "start" : x > W - kant ? "end" : "middle";
       const lx = anker === "start" ? Math.max(L, x - 6) : anker === "end" ? Math.min(R, x + 6) : x;
-      const tekst = smal ? `${hm(e.ms)}<tspan class="t"> ${f1(e.cm)}</tspan>` : `${cap(e.type)} <tspan class="t">${hm(e.ms)} · ${f1(e.cm)} m</tspan>`;
+      const tekst = smal ? `${hm(e.ms)}<tspan class="t"> ${f1(e.cm)}</tspan>` : `${cap(e.type)} <tspan class="t">${hm(e.ms)}${STR.sk}${f1(e.cm)} m</tspan>`;
       return `<g class="tv-ext" style="animation-delay:${(.7 + i * .12).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.5"/>`
         + `<text class="tv-lbl" x="${lx.toFixed(1)}" y="${(opp ? y - 12 : y + 20).toFixed(1)}" text-anchor="${anker}">${tekst}</text></g>`;
     }).join("");

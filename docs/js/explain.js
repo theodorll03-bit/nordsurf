@@ -81,7 +81,7 @@
       title: "Periode",
       what: "Sekunder mellom hver bølge. Lang periode (12 s og mer) betyr at svellet har reist langt, bærer mye energi og reiser seg høyt på grunt vann. Kort periode (under 8 s) gir svake, rotete bølger selv ved samme høyde.",
       numbers: (h) => [["Periode ute", s(h.period)], ["BarentsWatch-periode ved punktet", s(h.bw_period)]],
-      how: () => ["Universell kurve i ratingen: 6 s eller kortere 0,4 · 8 s 0,65 · 10 s 0,85 · 12 s 0,95 · 14 s eller lengre 1,0.",
+      how: () => ["Universell kurve i ratingen: " + ["6 s eller kortere 0,4", "8 s 0,65", "10 s 0,85", "12 s 0,95", "14 s eller lengre 1,0"].join(STR.skTall) + ".",
                   "Perioden i surfehøyde-formelen er svellets periode ute (GFS Wave), ikke BarentsWatch sin ved kysten."],
     },
     energy: {
@@ -109,7 +109,7 @@
       title: "Eksponering",
       what: "Andelen av svellet ute som når spoten for en gitt retning, når geometri (odder, øyer, bukter) er tatt hensyn til. 1,0 midt i vinduet, under 0,67 utenfor.",
       // S37 c: når høyden er andelshøyden, er det andelen gjennom gapet som er brukt i timen, ikke eksponeringskurven
-      numbers: (h) => [["Eksponering denne timen", andelsHoyde(h) ? (andelBrukt(h) ? `${andelBrukt(h)} · ${STR.gapAndel}` : "mangler") : pct(h.directness)], ["Transfer (direkte treff)", h.transfer!=null ? pct(h.transfer) : "mangler"]],
+      numbers: (h) => [["Eksponering denne timen", andelsHoyde(h) ? (andelBrukt(h) ? `${andelBrukt(h)}${STR.sk}${STR.gapAndel}` : "mangler") : pct(h.directness)], ["Transfer (direkte treff)", h.transfer!=null ? pct(h.transfer) : "mangler"]],
       how: () => ["Geometrisk kurve per 10 grader (del C), blandet med lært kurve fra BarentsWatch (del B) der det finnes nok par.",
                   "Transfer er hvor mye av svellet ute som når stranda ved direkte treff: modell mot modell, lært fra BarentsWatch, aldri fra loggene."],
     },

@@ -92,7 +92,7 @@
       return "andelen er ikke brukt";
     };
     const sone = andel && h.zone!=="langtid" ? (fjord ? "havmodell × andel" : "havmodell") : h.zone==="barentswatch" ? (fjord ? `kystmodell 100 m (${fjordGrunn()})` : "kystmodell 100 m") : h.zone==="reserve" ? "havmodell" : h.zone==="langtid" ? "langtidsmodell" : null;
-    return [ord, sone].filter(Boolean).join(" · ") || "–";
+    return [ord, sone].filter(Boolean).join(STR.sk) || "–";
   }
 
   /* ---------- tidevann (bare visning: cosinus mellom to hendelser) ---------- */
@@ -312,7 +312,7 @@
     const g = karakter(h).aarsak;
     const tapt = lostParts(h).map(p=> `<span class="tapt"><i${p.hva === "tidevann" ? ' class="tv"' : ""} aria-hidden="true"></i>${esc(p.tekst)}</span>`);
     const deler = [g ? `<span>${esc(g)}</span>` : null, ...tapt].filter(Boolean);
-    return deler.length ? `<p class="etikett tgrunn">${deler.join(`<span class="sk" aria-hidden="true"> · </span>`)}</p>` : "";
+    return deler.length ? `<p class="etikett tgrunn">${deler.join(`<span class="sk" aria-hidden="true">${STR.aipreg === "a" ? " · " : ", "}</span>`)}</p>` : "";
   }
   function timeHtml(s, h, t, ev){
     const hh = fmtHour.format(t);
@@ -349,15 +349,15 @@
       const inne = dir!=null && visVindu(s) ? inSwellWindow(dir, s) : false;
       const hoy = inne && fire(h);
       const sub = h.period!=null && dir!=null ? STR.spot.svellSub(nf0.format(h.period), compass(dir), Math.round(dir))
-        : [h.period!=null ? `${nf0.format(h.period)} s` : null, dir!=null ? `${STR.fromDir(compass(dir))} ${Math.round(dir)}°` : null].filter(Boolean).join(" · ");
+        : [h.period!=null ? `${nf0.format(h.period)} s` : null, dir!=null ? `${STR.fromDir(compass(dir))} ${Math.round(dir)}°` : null].filter(Boolean).join(STR.sk);
       rader.push(maal(dir!=null ? retningspil(dir, inne, 14, "ik sv" + (inne ? " inne" : "") + (hoy ? " hoy" : "")) : PIL("sv", null, ""), "swell", h.long_sea ? STR.spot.langSjo : STR.spot.svell,
         h.swell_offshore!=null ? esc(nf1.format(h.swell_offshore)) : "–", h.swell_offshore!=null ? "m" : "",
-        esc([h.swell_offshore!=null ? null : cap(STR.spot.mangler), sub || null].filter(Boolean).join(" · ")), h.long_sea ? STR.spot.langSjoNote : "", h.long_sea ? "lang" : ""));
+        esc([h.swell_offshore!=null ? null : cap(STR.spot.mangler), sub || null].filter(Boolean).join(STR.sk)), h.long_sea ? STR.spot.langSjoNote : "", h.long_sea ? "lang" : ""));
     }
     if(h && h.wind_speed!=null){
       const fra = h.wind_dir!=null ? `${STR.fromDir(compass(h.wind_dir))} ${Math.round(h.wind_dir)}°` : "";
       rader.push(maal(h.wind_dir!=null ? retningspil(h.wind_dir, h.wind_type==="offshore", 14, "ik vd") : PIL("", null, ""), "wind", STR.spot.vind, windMsText(h), "m/s",
-        esc([[windLabel(h), fra].filter(Boolean).join(" "), h.gust!=null ? STR.gust(nf0.format(h.gust)) : null].filter(Boolean).join(" · "))));
+        esc([[windLabel(h), fra].filter(Boolean).join(" "), h.gust!=null ? STR.gust(nf0.format(h.gust)) : null].filter(Boolean).join(STR.sk))));
     }
     const lv = window.Tidevann ? Tidevann.nivaa(ev, t.getTime()) : null;
     if(lv){
@@ -399,7 +399,7 @@
     const id = encodeURIComponent(s.id);
     const fra = STR.spot.fra[S.from] || null, K = window.KJORETID, kj = H.kjoreText(s.id);
     const at = midtPaa(d.key), omr = s.area || H.regionOf(s);
-    const meta = [omr, kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null, `${ukedagKort(at)} ${d.key.slice(8, 10)}.${d.key.slice(5, 7)}`].filter(Boolean).join(" · ");
+    const meta = [omr, kj && K ? STR.hjem.kjoreAria(kj, K.fra.navn) : null, `${ukedagKort(at)} ${d.key.slice(8, 10)}.${d.key.slice(5, 7)}`].filter(Boolean).join(STR.sk);
     const merker = H.merker(s);
     const morkeKol = Timestripe.kolonner(s, d, idx, H).some(c=> c.i >= 0 && H.mork(s.hours[c.i]));
     const tilbakeNa = ()=> S.idx!=null ? `<button type="button" class="tilbakena" id="tilbakeNa">${esc(STR.spot.tilbakeNa)}</button>` : "";
@@ -409,7 +409,7 @@
         <div class="sp-navn"><h1 class="t-hero${lengsteOrd(s.name) > 8 ? " lang" : ""}" style="--n:${lengsteOrd(s.name)}">${esc(s.name)}</h1></div>
       </div>
       <div class="sp-inn">
-        <p class="etikett sp-meta">${esc(meta)}</p>${merker.length ? `<p class="etikett sp-merker">${esc(merker.join(" · "))}</p>` : ""}
+        <p class="etikett sp-meta">${esc(meta)}</p>${merker.length ? `<p class="etikett sp-merker">${esc(STR.leddTekst(merker))}</p>` : ""}
         ${foto ? `<p class="kredit linje">${kreditHtml()}</p>` : ""}
         <p class="etikett sp-usikre">${esc(STR.web.usikre)}</p>
         ${dagvelgerHtml(s, dager, d)}
@@ -537,7 +537,7 @@
           <h1 class="t-hero${lengsteOrd(s.name) > 8 ? " lang" : ""}" style="--n:${lengsteOrd(s.name)}">${esc(s.name)}</h1></div>
       </div>
       <div class="spw-inn">
-        <p class="fakta-linje spw-meta" id="spMeta">${meta()}</p>${merker.length ? `<p class="etikett sp-merker">${esc(merker.join(" · "))}</p>` : ""}
+        <p class="fakta-linje spw-meta" id="spMeta">${meta()}</p>${merker.length ? `<p class="etikett sp-merker">${esc(STR.leddTekst(merker))}</p>` : ""}
         ${foto ? `<p class="kredit linje">${kreditHtml()}</p>` : ""}
         <div class="spw-grid">
           <div class="spw-dom">${domHtml(s, d, b)}
@@ -549,7 +549,7 @@
         <div class="sek-spot"><h2 class="h2">${esc(STR.web.neste7)}</h2><p class="sub">${esc(STR.web.usikre)}</p></div>
         <div class="dagvelger sju" role="group" aria-label="${esc(STR.spot.velgDag)}">${sju.map(x=> dagKolHtml(s, x, d.key)).join("")}</div>
         ${resten.length ? `<div class="uke2"><p class="etikett">${esc(STR.web.uke2)}</p>${dagvelgerHtml(s, resten, d)}</div>` : ""}
-        <div class="sek-spot"><h2 class="h2">${esc(STR.web.timeForTime(cap(fmtWd.format(at))))}</h2><p class="sub">${esc([morkeKol ? STR.lightOnly : null, STR.web.holdMusa].filter(Boolean).join(" · "))}</p></div>
+        <div class="sek-spot"><h2 class="h2">${esc(STR.web.timeForTime(cap(fmtWd.format(at))))}</h2><p class="sub">${esc(STR.leddTekst([morkeKol ? STR.lightOnly : null, STR.web.holdMusa]))}</p></div>
         <div id="spStripe">${Timestripe.html(s, d, idx, best, H, {bred: true})}</div>
         <div class="sp-tilbakena" id="spTilbakeNa">${tilbakeNa()}</div>
         <div id="spHvorfor">${hvorfor()}</div>

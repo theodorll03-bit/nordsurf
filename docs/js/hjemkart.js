@@ -31,9 +31,9 @@
       probe.innerHTML = '<text class="hk-navn"></text>'; document.body.appendChild(probe); }
     const t = probe.firstChild; t.innerHTML = lappInnhold(deler);
     try { const b = t.getComputedTextLength(); if(b > 0) return b; } catch(e){}
-    return deler.map(([a, b])=> b ? `${a} ${b}` : a).join(" · ").length * ADV;
+    return deler.map(([a, b])=> b ? `${a} ${b}` : a).join(STR.sk).length * ADV;
   }
-  const lappInnhold = (deler)=> deler.map(([a, b])=> `${esc(a)}${b ? ` <tspan>${esc(b)}</tspan>` : ""}`).join(" · ");
+  const lappInnhold = (deler)=> deler.map(([a, b])=> `${esc(a)}${b ? ` <tspan>${esc(b)}</tspan>` : ""}`).join(STR.sk);
   const KANT = 8;   // minst 8 px luft mellom en lapp og kanten av kartet
   const reduced = ()=> matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -87,7 +87,7 @@
       const best = g.m[0], felles = g.m.every(p=> p.tall!=="" && p.tall===best.tall);
       // tallet står i ruta; bak navnet står bare det ruta ikke sier (ordet uten tall, eller tallet til de andre i gruppa)
       const deler = g.m.length===1 ? [[stor(best.name), best.tall!=="" ? "" : stor(best.ord || "")]]
-        : felles ? [[g.m.map(p=> stor(p.name)).join(" · "), ""]] : g.m.map(p=> [stor(p.name), p.tall!=="" ? p.tall : (stor(p.ord || "") || "–")]);   // «dagens lys er over» står som «–» i en gruppe (fysikk-kontrolløren 07.12.2026, funn 2)
+        : felles ? [[g.m.map(p=> stor(p.name)).join(STR.sk), ""]] : g.m.map(p=> [stor(p.name), p.tall!=="" ? p.tall : (stor(p.ord || "") || "–")]);   // «dagens lys er over» står som «–» i en gruppe (fysikk-kontrolløren 07.12.2026, funn 2)
       const bredde = maal(deler) + 3;   // + glorien (strek 3 px, halvparten på hver side)
       // over og under kan også skyves sidelengs inn fra kanten (smal skjerm), før lappen gis opp
       const inn = (dx)=> Math.min(Math.max(dx, KANT - g.sx), W - KANT - bredde - g.sx);
@@ -180,7 +180,7 @@
     if(!geo) return null;
     const gW = W, gH = H; W = w; H = h;
     try{ const inn = pts.map(p=>{ const [x, y] = proj(p.lat, p.lon); return {...p, x, y}; });
-      return merker(inn, utsnitt(inn, w, h)).map(m=> ({cls: m.cls, tall: m.tall, ids: m.ids, navn: m.lapp ? m.lapp.deler.map(([a, b])=> b ? `${a} ${b}` : a).join(" · ") : null})); }
+      return merker(inn, utsnitt(inn, w, h)).map(m=> ({cls: m.cls, tall: m.tall, ids: m.ids, navn: m.lapp ? m.lapp.deler.map(([a, b])=> b ? `${a} ${b}` : a).join(STR.sk) : null})); }
     finally{ W = gW; H = gH; }
   }
   window.HjemKart = { last, sett, merkerFor, klar: ()=> !!geo, kamera: ()=> kamera && {...kamera}, glir: ()=> !!anim, utsnitt: (pts, w, h)=> geo ? utsnitt(pts.map(p=>{ const [x, y] = proj(p.lat, p.lon); return {...p, x, y}; }), w, h) : null };

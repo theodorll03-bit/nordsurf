@@ -1232,3 +1232,44 @@ html{scroll-padding-top:max(env(safe-area-inset-top,0px), var(--ny-h))}
 .sheet{max-height:calc(92dvh - var(--ny-h))}
 @media (max-width: 1023px){ #viewUtforsk{height:calc(100dvh - var(--ny-plass))} }
 @media (min-width: 1024px){ .topbar{top:var(--ny-plass)} .fs-tabell thead th{top:calc(64px + var(--ny-plass))} }
+
+/* ===== «AI-preg»-variantene (svar.md 24.12.2026 kl. 01.15, lokal gren design/ai-preg, ikke valgt ennå) =====
+   Uten data-aipreg er alt som på main (a). Valget settes av js/strings.js fra ?aipreg=b|c|d.
+   b: ingen «·» mellom ord (tekstene i js/), komma i stedet.
+   c: som b, ingen «01» (js/ui.js og under) og versaler bare der de hjelper å finne fram: seksjonstitlene,
+      spotnavnene, hovedfanene og regionfanene. Alle andre etiketter står med vanlig stor forbokstav.
+   d: som c, med snøhvit bakgrunn (S91, verdiene fra design/farge-2026-12-13, privat/design-b4/farge-2026-12-13/lag_farger.py). */
+:root[data-aipreg] .meta-komma{margin-left:0}
+:root[data-aipreg] .meta-komma .ledd{margin-left:0;max-width:100%}
+:root[data-aipreg] .meta-komma .skk{white-space:pre}
+:root[data-aipreg] .spw-meta span + span::before{content:none}
+:root[data-aipreg] .spw-meta span:not(:last-child)::after{content:",";margin-right:var(--s2)}
+
+:root:is([data-aipreg="c"],[data-aipreg="d"]) *{text-transform:none!important}
+:root:is([data-aipreg="c"],[data-aipreg="d"]){--sperr:0}
+:root:is([data-aipreg="c"],[data-aipreg="d"]) :is(.sek > .h2, .sek-spot > .h2, .t-hero, .t-navn, .srad .nm b, .kartkort .navn, .mk-pill, .fs-matrise tbody th,
+  .tabbar .tabs a span, .faner button, .fs-faner button, .topnav a, #utforskChips .chip),
+:root:is([data-aipreg="c"],[data-aipreg="d"]) :is(.t-hero, .t-navn, .mk-pill, .faner button, .fs-faner button, #utforskChips .chip) *{text-transform:uppercase!important;--sperr:.02em}
+:root:is([data-aipreg="c"],[data-aipreg="d"]) .fs-tabell .fs-nr{display:none}
+
+/* lyst tema: bare når mørketid ikke er valgt, så mørketid-blokken over ikke overstyres */
+@media (prefers-color-scheme: light){ :root[data-aipreg="d"]:not([data-theme="dark"]){
+  --bg:#F1F5F8; --muted:#565E64; --hair:#D0D9DF; --outline:#AEB8C0; --lav:#808991;
+  --paa-god:#F1F5F8; --on-signal:#F1F5F8; --on-kartland:#F1F5F8; --kart-land:#F1F5F8;
+  --dim:#565E64; --swell-miss:#565E64; --sunken:#E0E7EB; --trykk:#CFD8DE; --glass:rgba(241,245,248,.92);
+} }
+:root[data-aipreg="d"][data-theme="light"]{
+  --bg:#F1F5F8; --muted:#565E64; --hair:#D0D9DF; --outline:#AEB8C0; --lav:#808991;
+  --paa-god:#F1F5F8; --on-signal:#F1F5F8; --on-kartland:#F1F5F8; --kart-land:#F1F5F8;
+  --dim:#565E64; --swell-miss:#565E64; --sunken:#E0E7EB; --trykk:#CFD8DE; --glass:rgba(241,245,248,.92);
+}
+@media (prefers-color-scheme: dark){
+  :root[data-aipreg="d"]:not([data-theme="light"]){ --ink:#F1F5F8; --muted:#A9B2B8; --kartland:#D0D6DA; --unreached:rgba(241,245,248,.10); --hatch:rgba(241,245,248,.35); --mk-kant:rgba(241,245,248,.7); }
+}
+:root[data-aipreg="d"][data-theme="dark"]{ --ink:#F1F5F8; --muted:#A9B2B8; --kartland:#D0D6DA; --unreached:rgba(241,245,248,.10); --hatch:rgba(241,245,248,.35); --mk-kant:rgba(241,245,248,.7); }
+@media (prefers-contrast: more) and (prefers-color-scheme: light){
+  :root[data-aipreg="d"]:not([data-theme="dark"]){--muted:#3A4044;--glass:var(--bg);--hair:var(--outline)}
+}
+@media (min-width: 1024px){
+  :root[data-aipreg="d"] .fs-topp{--ink:#F1F5F8; --focus:#F1F5F8; --hover:rgba(241,245,248,.14); --trykk:rgba(241,245,248,.26); --muted:#F1F5F8}
+}

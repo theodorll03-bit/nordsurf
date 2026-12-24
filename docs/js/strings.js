@@ -6,7 +6,26 @@
    Ingen tall regnes her - bare ord. Tallene kommer alltid fra forecast.json
    slik fetcher/rating.py skrev dem. */
 (function(){
+  // «AI-preg»-variantene (svar.md 24.12.2026 kl. 01.15, lokal gren design/ai-preg, ikke valgt ennå). Uten valg er alt som på
+  // main (a). ?aipreg=b|c|d i adressen, eller <html data-aipreg="b|c|d">: b uten «·» mellom ord, c i tillegg uten «01» og med
+  // færre versaler, d som c med snøhvit bakgrunn (S91). Settes én gang ved lasting: tekstene under leser valget da.
+  const AIPREG = (()=>{ try{
+    const r = document.documentElement, q = new URLSearchParams(location.search).get("aipreg");
+    if(q && /^[bcd]$/.test(q)) r.dataset.aipreg = q;
+    const v = r.dataset.aipreg;
+    if(v === "d"){ const m = document.querySelector('meta[name="theme-color"][media*="light"]'); if(m) m.content = "#F1F5F8"; }   // snøhvit (S91)
+    return v && /^[bcd]$/.test(v) ? v : "a";
+  }catch(e){ return "a"; } })();
+  const UTEN_PRIKK = AIPREG !== "a";
   const STR = {
+    aipreg: AIPREG,
+    sk: UTEN_PRIKK ? ", " : " · ",        // skilletegnet mellom ledd
+    skTall: UTEN_PRIKK ? "; " : " · ",    // mellom ledd som slutter på et tall med desimalkomma
+    utenNr: AIPREG === "c" || AIPREG === "d",   // c og d: ingen «01» foran beste spot og i tabellen
+    // c og d: uten versaler står hvert ledd med stor forbokstav («Torsdag 24.12, Lys 09:40»). Appens egne ord etter et komma får
+    // liten forbokstav; stedsnavn og alt annet står som før. leddTekst(deler) slår sammen med skilletegnet.
+    smaa: (x, i) => (AIPREG === "c" || AIPREG === "d") && i > 0 && typeof x === "string" && /^(Lys|Fra|Oppdatert|Foreløpig|Bare|Hold|I dag|I morgen|Mørkt|Surfing|Ferdsel|Høy|Lav)\b/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x,
+    leddTekst: (deler) => deler.filter(Boolean).map((x, i) => STR.smaa(x, i)).join(STR.sk),
     app: "Nordsurf",
     tabs: {varsel:"Varsel", kart:"Kart", logger:"Logger", innstillinger:"Innstillinger"},
     loading: "Henter varsel…",
@@ -186,7 +205,7 @@
       langSjo: "Lang sjø ute", langSjoFra: "Lang sjø fra", langSjoNote: "Regnet som svell. Usikkert varsel.",
       timeLangSjo: (m) => `Lang sjø ute ${m} m, regnet som svell, usikkert`,
       mangler: "mangler data", hoy: "høy", lav: "lav", snur: "snur",
-      svellSub: (s, retning, grader) => `${s} s · fra ${retning} ${grader}°`,
+      svellSub: (s, retning, grader) => `${s} s${STR.sk}fra ${retning} ${grader}°`,
       timeForTime: "Time for time", naa: "Nå", velgTime: "Velg time", velgDag: "Velg dag", tilbakeNa: "Tilbake til nå",
       retning: (hh) => `Retning kl. ${hh}`, svellFra: "Svell fra", vindFra: "Vind fra", vindu: "Vindu",
       timeAria: (hh, dom, rest) => `kl. ${hh}, ${dom}${rest ? ". " + rest : ""}`,
@@ -231,15 +250,15 @@
       fotoTheodor: "Foto: Theodor Lund",
       lagreFav: "Lagre som favoritt", fjernFav: "Fjern fra favoritter",
       neste7: "Neste 7 dager", usikre: "Dag 4–7 er usikre",
-      uke2: "Uke 2 · usikker",                   // etiketten foran dag 8 og utover på spotsiden (designrevisjonen 21.11.2026)
+      uke2: UTEN_PRIKK ? "Uke 2, usikker" : "Uke 2 · usikker",                   // etiketten foran dag 8 og utover på spotsiden (designrevisjonen 21.11.2026)
       timeForTime: (dag) => `${dag} time for time`, holdMusa: "Hold musa over en time",
       rader: {kl: "Kl.", vurdering: "Vurdering", tideSub: "over sjøkartnull"},
       spotten: "Spotten", omSpotten: "Om spotten",
-      fig: (n, navn) => `Fig. ${n} · ${navn}, nord opp.`,
+      fig: (n, navn) => `Fig. ${n}${UTEN_PRIKK ? ": " : " · "}${navn}, nord opp.`,
       // flyfotoet i «Spotten» (07.12.2026, punkt 2): platene oppå bildet, bildeteksten og etiketten skjermleseren leser
       ff: {
         vindu: "Svellvindu", fralands: "Fralands", topp: "Topp",
-        fig: (navn, b, h) => `Fig. 1 · ${navn}, nord opp. Utsnitt ${b} × ${h} km.`,
+        fig: (navn, b, h) => `Fig. 1${UTEN_PRIKK ? ": " : " · "}${navn}, nord opp. Utsnitt ${b} × ${h} km.`,
         aria: (navn, vindu, fra, vender, svell, inne, skala, langSjo) => [`Satellittbilde av ${navn} ovenfra, nord opp.`,
           vindu ? `Svellvinduet ${vindu} er tegnet som en kile fra toppen.` : null, fra ? `Fralands ${fra} er en stiplet bue.` : null,
           vender ? `Den prikkete linja fra toppen viser at stranda vender mot ${vender}.` : null,
@@ -304,7 +323,7 @@
     lightNone: "Mørkt hele dagen", lightSub: (sun) => sun ? "Fra skumring til skumring" : "Mørketid, bare skumring", lightUsable: "Brukbart lys",
     temps: (water, air) => `${water} i vannet, ${air} i lufta`,
     notThisFar: "ikke tilgjengelig så langt frem",
-    confidenceSub: (measured, day, zone) => `${measured?"Målt treff innenfor ett poeng":"Anslag"}, ${day} ${day===1?"dag":"dager"} frem · ${zone}`,
+    confidenceSub: (measured, day, zone) => `${measured?"Målt treff innenfor ett poeng":"Anslag"}, ${day} ${day===1?"dag":"dager"} frem${STR.sk}${zone}`,
     zone: {langtid:"langtid (GFS)", reserve:"reservemodell", barentswatch:"BarentsWatch"},
     gust: (g) => `kast ${g}`,
     windSmoothed: "vind jevnet ut", windGfs: "GFS-vind (langtid)",

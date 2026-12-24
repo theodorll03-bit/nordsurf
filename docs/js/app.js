@@ -132,7 +132,7 @@ function desTall(txt){ return esc(txt).replace(/,/g, '<span class="des">,</span>
 function kredTekst(t){ return esc(t).replace(/\//g, "/<wbr>"); }
 function fotoKreditHtml(hele){
   const B = window.SPOTBILDER; if(!B) return "";
-  const t = hele ? B.kredit : (B.linje || B.kort), i = B.lisens && B.lisens_url ? t.indexOf(B.lisens) : -1;
+  const t = hele ? B.kredit : (B.linje || B.kort).split(" · ").join(STR.sk), i = B.lisens && B.lisens_url ? t.indexOf(B.lisens) : -1;
   if(i < 0) return kredTekst(t);
   return `${kredTekst(t.slice(0, i))}<a href="${esc(B.lisens_url)}" target="_blank" rel="noopener license">${esc(B.lisens)}</a>${kredTekst(t.slice(i + B.lisens.length))}`;
 }
@@ -599,16 +599,16 @@ function detailsGrid(s, h, t){
   const shareN = h.swell_model==="total_fallback" ? esc(STR.totalFallback) : (h.height_offshore!=null ? esc(`av ${nf1.format(h.height_offshore)} m totalt`) : "");
   const treffV = vinduTreff(h, s);
   const dirV = treffV!=null ? `${nf0.format(treffV*100)} %` : "–";
-  const dirN = h.height_source==="barentswatch" ? esc([uteDirectionText(h,s), vedSpotenDirectionText(h)].filter(Boolean).join(" ")) : esc(`${directionHitText(h, s)}${directionHitText(h, s)?" · ":""}${windowText(s)}`);
-  const windN = `${esc(windLabel(h))} ${esc(STR.fromDir(compass(h.wind_dir)))}${h.gust!=null?`, ${esc(STR.gust(nf0.format(h.gust)))}`:""}${h.wind_interpolated?` · ${esc(STR.windSmoothed)}`:""}${h.wind_source==="openmeteo"?` · ${esc(STR.windGfs)}`:""}`;
-  const hsN = `${esc(surfSubtext(h))}${h.bw_height_max!=null?` · ${esc(STR.bwMax(nf1.format(h.bw_height_max)))}`:""}${surfAdjustmentLine(h)?`<br>${esc(surfAdjustmentLine(h))}`:""}`;
+  const dirN = h.height_source==="barentswatch" ? esc([uteDirectionText(h,s), vedSpotenDirectionText(h)].filter(Boolean).join(" ")) : esc(`${directionHitText(h, s)}${directionHitText(h, s)?STR.sk:""}${windowText(s)}`);
+  const windN = `${esc(windLabel(h))} ${esc(STR.fromDir(compass(h.wind_dir)))}${h.gust!=null?`, ${esc(STR.gust(nf0.format(h.gust)))}`:""}${h.wind_interpolated?`${STR.sk}${esc(STR.windSmoothed)}`:""}${h.wind_source==="openmeteo"?`${STR.sk}${esc(STR.windGfs)}`:""}`;
+  const hsN = `${esc(surfSubtext(h))}${h.bw_height_max!=null?`${STR.sk}${esc(STR.bwMax(nf1.format(h.bw_height_max)))}`:""}${surfAdjustmentLine(h)?`<br>${esc(surfAdjustmentLine(h))}`:""}`;
   const confN = h.confidence!=null ? esc(STR.confidenceSub(h.confidence_source==="målt" && !andelsHoyde(h), h.day, andelsHoyde(h) && h.zone!=="langtid" ? STR.zone.reserve : (STR.zone[h.zone]||STR.zone.barentswatch))) : "";
   const water = h.water_temp!=null ? `${nf0.format(h.water_temp)} °C` : (h.zone==="langtid" ? STR.notThisFar : "–");
   const air = h.air_temp!=null ? `${nf0.format(h.air_temp)} °C` : "–";
   const cal = s.calibration || {};
   // Mangler tallet, vises "–" - aldri en standardverdi som ser ut som ekte (fysikk-kontrollør 09.10.2026).
   const trV = (cal.transfer_used ?? h.transfer); const sfV = (cal.surf_factor_used ?? h.surf_factor);
-  const calV = `${trV!=null?`${nf0.format(trV*100)} %`:"–"} · ${sfV!=null?nf1.format(sfV):"–"}`;
+  const calV = `${trV!=null?`${nf0.format(trV*100)} %`:"–"}${STR.skTall}${sfV!=null?nf1.format(sfV):"–"}`;
   const calN = "transfer og surf-faktor";
   return `<div class="grid">
     ${tapCell("surf_height", STR.cell.surf, esc(surfHeadline(h)), "")}
@@ -754,7 +754,7 @@ function energyText(h){
   // siden av, se rating.energy_kj() sin docstring for hvorfor de to kJ-
   // feltene (svell/total) kan avvike.
   const t = kjText(h);  // samme tekst og samme reserve-merking som hovedlinja
-  return t ? ` · ${t}` : "";
+  return t ? `${STR.sk}${t}` : "";
 }
 function visVindu(spot){
   // Vinduet appen VISER (tekst, kompass, skive, kart). 24.11.2026 (feiljegeren, funn 2): for fjord-spots
@@ -1047,7 +1047,7 @@ function renderLogs(){
     const transferPct = nf0.format((cal.transfer_used ?? ((s.hours||[])[0]||{}).transfer ?? 0.6) * 100);
     const transferSrcTxt = cal.transfer_source==="eksponering" ? `Lært fra eksponeringen per retning (del B, ${cal.exposure_buckets_learned_lang} bøtter)`
       : cal.transfer_source==="barentswatch" ? `Lært fra BarentsWatch (${cal.bw_pairs} par over ${cal.bw_days} døgn)`
-      : cal.transfer_source==="spots.json" ? `Satt i spots.json${s.andel_forelopig ? ` · ${STR.forelopig.toLowerCase()}` : ""}`
+      : cal.transfer_source==="spots.json" ? `Satt i spots.json${s.andel_forelopig ? `${STR.sk}${STR.forelopig.toLowerCase()}` : ""}`
       : cal.transfer_source==="logs" ? "Lært fra loggene dine"
       : cal.transfer_source==="skjerming" ? "Geometrisk startverdi fra skjerming (ROADMAP oppgave I), ikke lært ennå"
       : "Standardverdi";

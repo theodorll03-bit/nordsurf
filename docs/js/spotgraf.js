@@ -117,7 +117,7 @@
     const lysKjent = H.usable(bh) && H.known(bh);
     const topTxt = lysKjent && H.stars(bh) >= 1
       ? `Best kl. ${fmtHour.format(new Date(bh.t))}: <b class="r-${Math.min(5,H.stars(bh))}">${esc(ratingWord(bh))}</b>${H.heightText(bh) ? `, ${esc(H.heightText(bh))}&nbsp;m` : ""}`
-      : `Ingen surfbare timer${lysKjent ? ` · ${esc(ratingWord(bh).toLowerCase())}` : d.idxs.every(i=> !H.usable(s.hours[i])) ? " · mørkt" : ""}`;
+      : `Ingen surfbare timer${lysKjent ? `${STR.sk}${esc(ratingWord(bh).toLowerCase())}` : d.idxs.every(i=> !H.usable(s.hours[i])) ? STR.sk + "mørkt" : ""}`;
     const n = cols.length; const H_PX = 120;
     const kol = cols.map(c=>{
       const h = c.i >= 0 ? s.hours[c.i] : null; const st = H.stars(h); const known = H.known(h);

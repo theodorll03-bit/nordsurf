@@ -137,7 +137,7 @@
     const osm = reserve || map.getZoom() < KV_DETALJ_Z, endret = dark();
     if(attrEl.dataset.osm === String(osm) && attrEl.dataset.endret === String(endret)) return;
     attrEl.dataset.osm = String(osm); attrEl.dataset.endret = String(endret);
-    attrEl.innerHTML = (endret ? KV_ATTR_ENDRET : KV_ATTR) + (osm ? " · " + OSM_ATTR : "");
+    attrEl.innerHTML = (endret ? KV_ATTR_ENDRET : KV_ATTR) + (osm ? STR.sk + OSM_ATTR : "");
   }
   // kildemerket skal alltid synes: på mobil ligger kortet for valgt spot (.kartkort, z-index 7) der merket står -
   // da flyttes merket rett over kortet. På PC ligger kortet under kartet, og merket blir stående.
