@@ -4277,4 +4277,41 @@ _h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offsh
 assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
 print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
       "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
+# 58: S127 - kilde som står stille (fetch.stale_source_findings(), bare varsel bak STALE_SOURCE_WARN, AV som standard)
+assert _fetch.STALE_SOURCE_WARN is False
+def _rows58(n, kw=None):
+    kw = kw or {}
+    out = []
+    for i in range(n):
+        h = {"t": f"2026-12-12T{i:02d}:00Z", "bw_interpolated": i % 3 != 0, "bw_height": 0.7 + 0.01 * i,
+             "bw_period": 9.0, "bw_dir": 280.0, "height_spot_model": 1.0 + 0.1 * (i % 2), "height_offshore": 1.5 + 0.1 * (i % 2),
+             "total_height_offshore": 1.5, "total_model": "gfs"}
+        if i % 3 == 0:
+            h["bw_height"] = 0.76   # ekte steg kl. 00, 03, 06, 09 identiske
+        h.update(kw.get(i, {}))
+        out.append(h)
+    return out
+_f58 = _fetch.stale_source_findings(_rows58(12))
+assert [(f["kilde"], f["steg"], f["fra"], f["til"]) for f in _f58] == [("BarentsWatch", 4, "2026-12-12T00:00Z", "2026-12-12T09:00Z")], _f58
+# 58.1: under 0,15 m er stille vann, ikke et varsel
+assert _fetch.stale_source_findings(_rows58(12, {i: {"bw_height": 0.1} for i in (0, 3, 6, 9)})) == []
+# 58.2: None er aldri «stille» - en manglende periode i et ekte steg bryter rekka (3+... blir 1 og 2)
+assert _fetch.stale_source_findings(_rows58(12, {6: {"bw_period": None}})) == []
+assert _fetch.stale_source_findings(_rows58(12, {3: {"bw_height": None}})) == []
+# 58.3: interpolerte timer teller ikke som steg: to ekte like steg er ikke nok
+assert _fetch.stale_source_findings(_rows58(6)) == []
+# 58.4: met.no ved spoten likt i 6 timer mens GFS samlet endres over 0,5 m: varsel; GFS rolig: ingen
+_m58 = {i: {"height_spot_model": 2.4, "total_height_offshore": 1.5 + 0.12 * i, "bw_height": None} for i in range(6)}
+_f58m = _fetch.stale_source_findings(_rows58(8, _m58))
+assert [(f["kilde"], f["steg"]) for f in _f58m] == [("met.no ved spoten", 6)], _f58m
+_m58b = {i: dict(_m58[i], total_height_offshore=1.5) for i in range(6)}
+assert _fetch.stale_source_findings(_rows58(8, _m58b)) == []
+_m58c = {i: dict(_m58[i], height_spot_model=None if i == 3 else 2.4) for i in range(6)}
+assert _fetch.stale_source_findings(_rows58(8, _m58c)) == [], "None bryter met.no-rekka"
+# 58.5: teksten sier at ratingen ikke er endret, og en kjøring med bryteren av legger ingenting i lista
+_w58 = _fetch.stale_source_warning(_rows58(12), "Test58")
+assert _w58 and "Test58" in _w58 and "Ratingen er ikke endret" in _w58 and "0,76 m" in _w58, _w58
+assert _fetch.stale_source_warning(_rows58(6), "Test58") is None
+print("58: S127 - kilde som står stille: BarentsWatch 3+ ekte like steg over 0,15 m, met.no 6 t mens GFS endres > 0,5 m, "
+      "None bryter alltid, bare varsel - OK")
 print("Alle tester ok")

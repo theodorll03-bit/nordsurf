@@ -1,5 +1,10 @@
 # Nordsurf: status
 
+## S127: kilde som står stille, prototype bak bryter (gren `drift/stillestaende-kilde`, 24.12.2026)
+- **Hva:** `fetch.STALE_SOURCE_WARN = False`, `stale_source_findings()` og `stale_source_warning()`. Med bryteren på kommer én linje per spot øverst i kilderapporten (`STALE_SOURCE_WARNINGS`, også fra regionjobbene). Den slår til når BarentsWatch har minst 3 ekte steg på rad med identisk høyde, periode og retning over 0,15 m. For met.no (ved spoten og ute) gjelder 6 timer med lik verdi mens GFS samlet endres over 0,5 m. None bryter alltid rekka. Ratingen, kalibreringen, docs/ og forecast.json røres ikke. Test 58 i `test_rating.py`.
+- **Funn (arkivet 07.10-23.12):** stillstanden er kildens eget tall, ikke et utfall. 12.12 er rolig sjø, og de samme gyldige timene står stille i tre kjøringer (10., 11. og 12.12). BarentsWatch var oppdatert mellom kjøringene, og nabopunktene i samme fil sto ikke stille. met.no har 0,1 m-oppløsning, uten trappemønster eller utfall. Bryteren ville gitt 205 spot-varsler i 38 kjøringer, nesten alle falske, så den står av. Rapport: `privat/kontor/observasjoner/stillestaende-kilde-2026-12-24.md`.
+- **Gjenstår:** S-utkastet i rapporten (anbefaling: la bryteren stå av).
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

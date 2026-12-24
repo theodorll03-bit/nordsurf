@@ -369,6 +369,88 @@ def low_adjustment_warning(hours, name, spot=None):
             f"Mest sannsynlig årsak: {worst}.")
 
 
+# S127 (24.12.2026, prototype, AV som standard): varsel i kilderapporten når en kilde står helt stille. Bakgrunn:
+# privat/kontor/observasjoner/datakvalitet-2026-12-24.md (S-utkast 3) og stillestaende-kilde-2026-12-24.md. Arkivet
+# 07.10-23.12 viser at begge mønstrene stort sett er kildens eget tall (avrunding, rolig sjø), ikke et utfall - derfor
+# bare et varsel, og bare bak bryteren. Endrer ALDRI ratingen, kalibreringen, docs/ eller forecast.json.
+STALE_SOURCE_WARN = False
+STALE_BW_MIN_STEPS = 3        # ekte (ikke-interpolerte) BarentsWatch-steg, 3 t mellom hvert
+STALE_BW_MIN_M = 0.15         # under dette er stillstand stille vann i le (kildens eget, datakvalitet del 1)
+STALE_METNO_MIN_STEPS = 6     # met.no er timevis med 0,1 m oppløsning: 3 like timer er hverdag, 6 er sjekken i R2
+STALE_METNO_GFS_SPAN_M = 0.5  # met.no teller bare som stille når GFS samlet sjø endres mer enn dette i de samme timene
+STALE_SOURCE_WARNINGS = []
+
+
+def _stale_runs(rows, value, step_h, min_steps):
+    """Påfølgende rader (sortert på t, nøyaktig step_h timer mellom) der value(row) er lik og ikke None. None bryter
+    alltid en rekke (manglende data er aldri «stille»). Returnerer lister med rader, hver minst min_steps lang."""
+    out, cur = [], []
+    for r in rows:
+        v = value(r)
+        if v is None:
+            if len(cur) >= min_steps:
+                out.append(cur)
+            cur = []
+            continue
+        same = (cur and value(cur[-1]) == v
+                and (sources.parse_iso(r["t"]) - sources.parse_iso(cur[-1]["t"])).total_seconds() == step_h * 3600)
+        if same:
+            cur.append(r)
+        else:
+            if len(cur) >= min_steps:
+                out.append(cur)
+            cur = [r]
+    if len(cur) >= min_steps:
+        out.append(cur)
+    return out
+
+
+def stale_source_findings(hours):
+    """S127: perioder der en kilde står helt stille i timene (rader) til én spot. To sjekker:
+      - BarentsWatch: minst STALE_BW_MIN_STEPS ekte steg (bw_interpolated ikke sann) på rad med identisk høyde,
+        periode og retning, og høyde over STALE_BW_MIN_M. Mangler ett av de tre feltene, bryter timen rekka.
+      - met.no (height_spot_model ved spoten og height_offshore ute, hver for seg): minst STALE_METNO_MIN_STEPS timer
+        på rad med identisk verdi mens GFS samlet sjø (total_height_offshore, total_model gfs) endres mer enn
+        STALE_METNO_GFS_SPAN_M i de samme timene. NB: height_offshore er pick(met.no, Open-Meteo) - i arkivet har den
+        alltid met.no sin 0,1 m-oppløsning, men feltet kan i prinsippet være Open-Meteo.
+    Returnerer [{"kilde", "felt", "fra", "til", "steg", "verdi"}]. Bare til rapportering."""
+    rows = sorted((h for h in hours if h.get("t")), key=lambda h: h["t"])
+    found = []
+    bw_real = [h for h in rows if h.get("bw_height") is not None and not h.get("bw_interpolated")]
+
+    def bw_val(h):
+        v = (h.get("bw_height"), h.get("bw_period"), h.get("bw_dir"))
+        return v if None not in v and v[0] > STALE_BW_MIN_M else None
+    for run in _stale_runs(bw_real, bw_val, 3, STALE_BW_MIN_STEPS):
+        found.append({"kilde": "BarentsWatch", "felt": "bw_height/bw_period/bw_dir", "fra": run[0]["t"],
+                      "til": run[-1]["t"], "steg": len(run), "verdi": bw_val(run[0])})
+    for felt, sted in (("height_spot_model", "ved spoten"), ("height_offshore", "ute")):
+        for run in _stale_runs(rows, lambda h, f=felt: h.get(f), 1, STALE_METNO_MIN_STEPS):
+            gfs = [h["total_height_offshore"] for h in run
+                   if h.get("total_height_offshore") is not None and h.get("total_model") == "gfs"]
+            if gfs and max(gfs) - min(gfs) > STALE_METNO_GFS_SPAN_M:
+                found.append({"kilde": f"met.no {sted}", "felt": felt, "fra": run[0]["t"], "til": run[-1]["t"],
+                              "steg": len(run), "verdi": run[0][felt], "gfs_spenn": round(max(gfs) - min(gfs), 2)})
+    return found
+
+
+def stale_source_warning(hours, name):
+    """Én varselstekst for spoten (eller None) fra stale_source_findings(). Bare et varsel: ratingen endres ikke."""
+    found = stale_source_findings(hours)
+    if not found:
+        return None
+    parts = []
+    for f in found[:4]:
+        v = f["verdi"]
+        vtxt = (f"{v[0]:.2f} m / {v[1]:.1f} s / {v[2]:.0f}°" if isinstance(v, tuple) else f"{v:.1f} m").replace(".", ",")
+        extra = f", GFS samlet endres {f['gfs_spenn']:.2f} m".replace(".", ",") if "gfs_spenn" in f else ""
+        parts.append(f"{f['kilde']} {f['fra'][8:10]}.{f['fra'][5:7]} kl. {f['fra'][11:13]}Z-{f['til'][8:10]}.{f['til'][5:7]} "
+                     f"kl. {f['til'][11:13]}Z ({f['steg']} {'ekte steg' if f['kilde'] == 'BarentsWatch' else 'timer'}, {vtxt}{extra})")
+    more = f" og {len(found) - 4} til" if len(found) > 4 else ""
+    return (f"Kilde står stille for {name}: " + "; ".join(parts) + more
+            + ". Kan være kildens eget tall (avrunding, rolig sjø). Ratingen er ikke endret.")
+
+
 def safe(spot, label, fn, *args, default=None):
     try:
         res = fn(*args)
@@ -971,6 +1053,11 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
     if bw_lee:
         BW_LEE_WARNINGS.append(bw_lee)
 
+    if STALE_SOURCE_WARN:   # S127, prototype bak bryter: bare et varsel øverst i kilderapporten
+        stale = stale_source_warning(hours, name)
+        if stale:
+            STALE_SOURCE_WARNINGS.append(stale)
+
     # 27.09.2026, andre runde: BarentsWatch-retning over 150 grader fra facing
     # betyr nå bare at bølgene ved punktet faktisk går ut fra land (ordinær
     # straff, retningsfaktor 0 - se rating.spot_direction_factor), IKKE et
@@ -1251,7 +1338,7 @@ def write_report():
     expo = exposure_report_text()
     if expo:
         text += "\n\n" + expo
-    all_warnings = CONVENTION_WARNINGS + LOW_ADJUSTMENT_WARNINGS + BW_LEE_WARNINGS
+    all_warnings = CONVENTION_WARNINGS + LOW_ADJUSTMENT_WARNINGS + BW_LEE_WARNINGS + STALE_SOURCE_WARNINGS
     if all_warnings:
         text = "\n".join(f"**{w}**" for w in all_warnings) + "\n\n" + text
     print("\nKilderapport\n" + text)
@@ -1432,7 +1519,7 @@ def region_job(name, from_dir, out_dir):
            "exposure_learned": {i: ctx["exposure_learned_data"][i] for i in ids if i in ctx["exposure_learned_data"]},
            # loggene hentes i hver jobb - linja om dem står én gang (fra samlejobben)
            "report": [r for r in REPORT if r[1] != "Loggene dine (GitHub)"], "exposure_report": EXPOSURE_REPORT, "convention": CONVENTION_WARNINGS,
-           "low_adjustment": LOW_ADJUSTMENT_WARNINGS, "bw_lee": BW_LEE_WARNINGS}
+           "low_adjustment": LOW_ADJUSTMENT_WARNINGS, "bw_lee": BW_LEE_WARNINGS, "stale_source": STALE_SOURCE_WARNINGS}
     Path(out_dir).mkdir(parents=True, exist_ok=True)
     p = Path(out_dir) / f"region-{region_slug(name)}.json"
     p.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
@@ -1459,6 +1546,7 @@ def samle(regions_dir, from_dir):
         CONVENTION_WARNINGS.extend(r["convention"])
         LOW_ADJUSTMENT_WARNINGS.extend(r["low_adjustment"])
         BW_LEE_WARNINGS.extend(r["bw_lee"])
+        STALE_SOURCE_WARNINGS.extend(r.get("stale_source", []))   # .get: regionfiler fra før S127
     # hemmelige spots: hentes her (aldri i en artifact) - eget Open-Meteo-kall for punktene deres
     hemmelige = [s for s in ctx["enabled"] if s.get("status") == HEMMELIG]
     if hemmelige:

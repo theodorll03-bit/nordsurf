@@ -71,7 +71,8 @@ SEED = {"bw_calibration.json": ROOT / "data" / "bw_calibration.json", "exposure.
 
 def fresh(tmp):
     """Ny prosess: tomme modul-lister og mellomlagre, og læringsdataene som de står i git."""
-    for lst in (fetch.REPORT, fetch.EXPOSURE_REPORT, fetch.CONVENTION_WARNINGS, fetch.LOW_ADJUSTMENT_WARNINGS, fetch.BW_LEE_WARNINGS):
+    for lst in (fetch.REPORT, fetch.EXPOSURE_REPORT, fetch.CONVENTION_WARNINGS, fetch.LOW_ADJUSTMENT_WARNINGS, fetch.BW_LEE_WARNINGS,
+                fetch.STALE_SOURCE_WARNINGS):
         lst.clear()
     sources.openmeteo_clear_cache()
     fetch.OUT = tmp / "docs" / "forecast.json"
