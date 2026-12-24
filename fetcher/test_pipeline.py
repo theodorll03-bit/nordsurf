@@ -8,6 +8,7 @@ fetch.WW3_ENABLED = False
 from rating import DEFAULT_TRANSFER, breaking_height
 
 real_openmeteo_marine = sources.openmeteo_marine  # før noe under mokker den ut
+real_barentswatch_point = sources.barentswatch_point  # S142 (seksjon 20): den ekte, med falske svar under requests
 
 
 def _solve_h_for_hb(target, period):
@@ -1864,3 +1865,186 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# ---------- 20: S142 forarbeid - rå BarentsWatch-svar (fetch.BW_RAW_SAVE), falske svar, uten nett ----------
+assert fetch.BW_RAW_SAVE is False, "bryteren for rå BarentsWatch-svar skal stå AV til Theodor har svart (S142)"
+import gzip as _gz20
+_now20 = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+_TOKEN20, _URL20 = "TESTTOKEN-skal-aldri-lagres", "https://bw.test/hemmelig-adresse/nearest/all?x={lon}&y={lat}"
+_u20 = next(s for s in json.loads(fetch.SPOTS.read_text(encoding="utf-8"))["spots"] if s["id"] == "unstad")
+_ubw20 = (_u20["barentswatch_point"]["lat"], _u20["barentswatch_point"]["lon"])
+_calls20, _mode20 = [], {"m": "ok"}
+
+
+class _Resp20:
+    def __init__(self, status, text, bad_text=False):
+        self.status_code, self._text, self._bad = status, text, bad_text
+        self.headers = {"Date": "Thu, 24 Dec 2026 08:21:13 GMT", "Content-Type": "application/json; charset=utf-8",
+                        "Set-Cookie": "sesjon=skal-ikke-lagres", "X-Request-Id": "skal-ikke-lagres"}
+
+    @property
+    def text(self):
+        if self._bad:
+            raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "falsk dekodingsfeil")
+        return self._text
+
+    def json(self):
+        return json.loads(self._text)
+
+    def raise_for_status(self):
+        if self.status_code >= 400:
+            raise requests.HTTPError(f"{self.status_code} Server Error for url: {_URL20}")
+
+
+def _body20(la, lo):
+    return json.dumps([{"totalSignificantWaveHeight": 0.8, "expectedMaximumWaveHeight": 1.52, "totalMeanWaveDirection": 115,
+                        "totalPeakPeriod": 9.504, "source": "norce", "fileSource": "lofoten2x2v",
+                        "forecastTime": (_now20 + dt.timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M:%S+00:00"),
+                        "longitude": round(lo + 0.0001, 6), "latitude": round(la - 0.0001, 6)} for i in (0, 3, 6, 9)],
+                      separators=(",", ":"))
+
+
+def _get20(url, headers=None, timeout=None, **k):
+    assert url.startswith("https://bw.test/"), url   # ingen ekte nettkall
+    q = dict(x.split("=") for x in url.split("?")[1].split("&"))
+    la, lo = float(q["y"]), float(q["x"])
+    _calls20.append((round(la, 6), round(lo, 6)))
+    if _mode20["m"] == "feil" and (round(la, 6), round(lo, 6)) == (round(_ubw20[0], 6), round(_ubw20[1], 6)):
+        return _Resp20(200, _body20(la, lo), bad_text=True)   # fangsten feiler, kallet selv går
+    if _mode20["m"] == "feil" and lo > 25:   # Øst-Finnmark: tidsavbrudd før noe svar
+        raise requests.Timeout(f"tidsavbrudd for {url}")
+    if _mode20["m"] == "feil" and la < 59.5:   # Jæren: feilside som gjentar adressen (kontrolløren 24.12)
+        return _Resp20(500, f'{{"status":500,"instance":"{url}","host":"bw.test"}}')
+    return _Resp20(200, _body20(la, lo))
+
+
+_saved20 = (sources.barentswatch_point, sources.requests.get, sources._bw_token, os.environ.get("BW_POINT_URL"),
+            os.environ.get("BW_DEBUG"), fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED, notify.STATE, fetch.ARCHIVE_DIR,
+            fetch.LEDGER, fetch.BW_DEEP_DIR, fetch.BW_RAW_DIR, fetch.BW_RAW_SAVE, os.environ.get("NORDSURF_NOW"))
+_res20 = {}
+try:
+    sources.barentswatch_point = real_barentswatch_point
+    sources.requests.get = _get20
+    sources._bw_token = _TOKEN20
+    os.environ["BW_POINT_URL"] = _URL20
+    os.environ.pop("BW_DEBUG", None)
+    os.environ["NORDSURF_NOW"] = _now20.isoformat()
+    for case in ("av", "på", "skrivefeil", "feil", "matrise"):
+        d20 = Path(tempfile.mkdtemp())
+        fetch.OUT, fetch.BW_CALIB, fetch.EXPOSURE_LEARNED = d20 / "forecast.json", d20 / "bw_calibration.json", d20 / "exposure.json"
+        notify.STATE, fetch.ARCHIVE_DIR, fetch.LEDGER = d20 / "notified.json", d20 / "forecast_archive", d20 / "forecast_accuracy.json"
+        fetch.BW_DEEP_DIR, fetch.BW_RAW_DIR = d20 / "bw_deep_points", d20 / "bw_raw"
+        fetch.BW_RAW_SAVE = case != "av"
+        _mode20["m"] = "feil" if case == "feil" else "ok"
+        if case == "skrivefeil":   # en fil der mappa skulle vært: skrivingen feiler
+            fetch.BW_RAW_DIR.write_text("ikke en mappe", encoding="utf-8")
+        if case == "av":
+            assert fetch.bw_point_fn({}, "i_bruk") is sources.barentswatch_point, "bryteren av: samme funksjon som før"
+        _calls20.clear()
+        fetch.REPORT.clear()
+        if case == "matrise":   # regionveien: sidekanalen gjennom regionfilene (artifacts) og samle()
+            _fra20, _til20 = d20 / "forjobb", d20 / "regioner"
+            _fra20.mkdir()
+            _cfg20 = json.loads(fetch.SPOTS.read_text(encoding="utf-8"))
+            _regs20 = fetch.regions_in_order(_cfg20, fetch.offentlige([x for x in _cfg20["spots"] if x.get("enabled")]))
+            (_fra20 / "meta.json").write_text(json.dumps({"now": _now20.isoformat(), "regions": _regs20, "report": []}), encoding="utf-8")
+            (_fra20 / "openmeteo.json").write_text("[]", encoding="utf-8")
+            for _r20 in _regs20:
+                fetch.REPORT.clear()
+                fetch.region_job(_r20, _fra20, _til20)
+            _art20 = b"".join(q.read_bytes() for q in _til20.glob("*.json"))
+            for _bad20 in (_TOKEN20.encode(), b"hemmelig-adresse", b"bw.test", b"Set-Cookie"):
+                assert _bad20 not in _art20, f"{_bad20!r} havnet i regionfilene (artifacts)"
+            assert fetch.BW_RAW_KEY.encode() in _art20, "sidekanalen skal gå gjennom regionfilene"
+            fetch.REPORT.clear()
+            fetch.samle(_til20, _fra20)
+        else:
+            fetch.main()
+        assert sources.BW_RAW_CAPTURE is None, "fangsten skal stå av igjen etter hvert kall"
+        _pub9g.write(json.loads(fetch.OUT.read_text(encoding="utf-8")), d20 / "pub")
+        files = {q.relative_to(d20).as_posix(): q.read_bytes() for q in d20.rglob("*.json")
+                 if not q.relative_to(d20).as_posix().startswith(("bw_deep_points/", "notified", "forecast_accuracy"))}
+        _res20[case] = {"files": files, "calls": list(_calls20),
+                        "raw": sorted(fetch.BW_RAW_DIR.glob("*.json.gz")) if fetch.BW_RAW_DIR.is_dir() else [],
+                        "report": [r for r in fetch.REPORT if r[1] == fetch.BW_RAW_LABEL],
+                        "bw_rows": [r for r in fetch.REPORT if r[1].startswith("BarentsWatch (")]}
+finally:
+    (sources.barentswatch_point, sources.requests.get, sources._bw_token, _env_url20, _env_dbg20, fetch.OUT, fetch.BW_CALIB,
+     fetch.EXPOSURE_LEARNED, notify.STATE, fetch.ARCHIVE_DIR, fetch.LEDGER, fetch.BW_DEEP_DIR, fetch.BW_RAW_DIR,
+     fetch.BW_RAW_SAVE, _env_now20) = _saved20
+    sources.BW_RAW_CAPTURE = None
+    for _k20, _v20 in (("BW_POINT_URL", _env_url20), ("BW_DEBUG", _env_dbg20), ("NORDSURF_NOW", _env_now20)):
+        if _v20 is None:
+            os.environ.pop(_k20, None)
+        else:
+            os.environ[_k20] = _v20
+    fetch.REPORT.clear()
+off20, on20 = _res20["av"], _res20["på"]
+# bryteren av: ingen fil, ingen rad, og de samme kallene
+assert not off20["raw"] and not off20["report"] and off20["calls"], (off20["raw"], off20["report"], len(off20["calls"]))
+# bryteren på: byte-like publiserte filer, arkiv og læringsdata, og ingen ekstra kall
+assert sorted(off20["files"]) == sorted(on20["files"]) and "forecast.json" in off20["files"], sorted(on20["files"])
+_diff20 = [k for k in off20["files"] if off20["files"][k] != on20["files"][k]]
+assert not _diff20, f"rå-lagringen endret publiserte filer/arkiv/læringsdata: {_diff20}"
+assert fetch.BW_RAW_KEY.encode() not in on20["files"]["forecast.json"], "sidekanalen havnet i forecast.json"
+assert sorted(on20["calls"]) == sorted(off20["calls"]), "rå-lagringen skal ikke gjøre ekstra kall"
+assert len(on20["raw"]) == 1 and on20["raw"][0].name == f"{longrange.run_key(_now20)}.json.gz", on20["raw"]
+_bytes20 = _gz20.decompress(on20["raw"][0].read_bytes())
+for _bad20 in (_TOKEN20, "hemmelig-adresse", "bw.test", "Set-Cookie", "skal-ikke-lagres", "Authorization", "Bearer"):
+    assert _bad20.encode() not in _bytes20, f"«{_bad20}» havnet i lagringen"
+_doc20 = json.loads(_bytes20)
+assert _doc20["issued"] == _now20.isoformat()
+_n20 = sum(len(v) for v in _doc20["spots"].values())
+assert _n20 == len(on20["calls"]), (_n20, len(on20["calls"]))   # ett lagret svar per kall
+_ur20 = _doc20["spots"]["unstad"]
+assert {"i_bruk", "dypt_15m", "dypt_20m"} <= set(_ur20), set(_ur20)
+_e20 = _ur20["i_bruk"]
+assert (_e20["lat"], _e20["lon"]) == _ubw20 and _e20["status"] == 200 and _e20["body"] == _body20(*_ubw20), _e20
+assert set(_e20["headers"]) == {"Date", "Content-Type"}, _e20["headers"]   # bare hvitelista
+_rows20 = json.loads(_e20["body"])
+assert _rows20[0]["totalMeanWaveDirection"] == 115 and _rows20[0]["fileSource"] == "lofoten2x2v", "urørt: MOT-retning, fila"
+assert [r[2] for r in on20["report"]] == ["ok"] and str(_n20) in on20["report"][0][3], on20["report"]
+assert not any(s.get("status") == "hemmelig" and s["id"] in _doc20["spots"] for s in json.loads(fetch.SPOTS.read_text(encoding="utf-8"))["spots"])
+# skrivefeil: varselet byte-likt, ingen fil, én feil-rad
+err20 = _res20["skrivefeil"]
+assert not [k for k in off20["files"] if off20["files"].get(k) != err20["files"].get(k)] and sorted(err20["files"]) == sorted(off20["files"])
+assert not err20["raw"] and [r[2] for r in err20["report"]] == ["feil"], err20["report"]
+# fangstfeil og tidsavbrudd: varselet går, fangstfeilen blir «feil», tidsavbruddet bare typen (aldri adressen)
+f20 = _res20["feil"]
+assert len(f20["raw"]) == 1 and [r[2] for r in f20["report"]] == ["delvis"], f20["report"]
+_docf20 = json.loads(_gz20.decompress(f20["raw"][0].read_bytes()))
+assert _docf20["spots"]["unstad"]["i_bruk"] == {"lat": _ubw20[0], "lon": _ubw20[1], "feil": "UnicodeDecodeError"}, _docf20["spots"]["unstad"]["i_bruk"]
+_to20 = [e for v in _docf20["spots"].values() for e in v.values() if e.get("unntak") and "status" not in e]
+assert _to20 and all(e["unntak"] == "Timeout" and "body" not in e for e in _to20), _to20
+assert b"hemmelig-adresse" not in _gz20.decompress(f20["raw"][0].read_bytes()) and b"bw.test" not in _gz20.decompress(f20["raw"][0].read_bytes())
+_500 = [e for v in _docf20["spots"].values() for e in v.values() if e.get("status") == 500]
+assert _500 and all(e["unntak"] == "HTTPError" and "<adresse>" in e["body"] for e in _500), _500
+# regionveien (matrisen): samme lagrede svar som den sekvensielle kjøringen, og samme varsel
+m20 = _res20["matrise"]
+assert len(m20["raw"]) == 1 and [r[2] for r in m20["report"]] == ["ok"], m20["report"]
+_docm20 = json.loads(_gz20.decompress(m20["raw"][0].read_bytes()))
+_strip20 = lambda d: {sid: {k: {kk: vv for kk, vv in e.items() if kk != "hentet"} for k, e in v.items()} for sid, v in d["spots"].items()}
+assert _strip20(_docm20) == _strip20(_doc20), "matrisen lagret andre svar enn den sekvensielle kjøringen"
+assert m20["files"]["forecast.json"] == on20["files"]["forecast.json"], "matrisen med bryteren på ga et annet varsel"
+_u_on20 = json.loads(on20["files"]["forecast.json"])
+_u_f20 = json.loads(f20["files"]["forecast.json"])
+_hu = lambda f: [h.get("bw_height") for h in next(s for s in f["spots"] if s["id"] == "unstad")["hours"]]
+assert _hu(_u_on20) == _hu(_u_f20), "en fangstfeil skal ikke endre punktets egne tall"
+# hemmelige spots: sidekanalen fjernes alltid, men lagres aldri
+fetch.REPORT.clear()
+_sp20 = [{"id": "a", fetch.BW_RAW_KEY: {"i_bruk": {"lat": 1, "lon": 2, "status": 200, "headers": {}, "body": "[]"}}},
+         {"id": "h", fetch.BW_RAW_KEY: {"i_bruk": {"lat": 3, "lon": 4, "status": 200, "headers": {}, "body": "[]"}}}]
+_d20b = Path(tempfile.mkdtemp())
+fetch.BW_RAW_SAVE = True
+try:
+    _p20 = fetch.write_bw_raw_log(_now20, _sp20, skip={"h"}, out_dir=_d20b)
+finally:
+    fetch.BW_RAW_SAVE = False
+assert all(fetch.BW_RAW_KEY not in s for s in _sp20) and list(json.loads(_gz20.decompress(_p20.read_bytes()))["spots"]) == ["a"]
+fetch.REPORT.clear()
+_sp20b = [{"id": "a", fetch.BW_RAW_KEY: {"x": {}}}]
+assert fetch.write_bw_raw_log(_now20, _sp20b) is None and fetch.BW_RAW_KEY not in _sp20b[0] and not fetch.REPORT, "av: bare fjernet"
+_wf20 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
+assert _wf20.count("git add -A data/bw_raw") == 2, "rå-lagringen må med i commiten i både matrisen og reserven"
+print(f"20: rå BarentsWatch-svar (S142, bryteren av): av/på gir byte-like filer ({len(off20['files'])}), ingen ekstra kall, "
+      f"{_n20} svar i én .json.gz uten token/adresse, skrivefeil og fangstfeil stopper aldri varselet, hemmelige lagres ikke - OK")

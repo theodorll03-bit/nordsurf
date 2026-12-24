@@ -65,6 +65,17 @@ BW_DEEP_POINTS = {
 }
 BW_DEEP_DIR = ROOT / "data" / "bw_deep_points"   # overstyres av test_pipeline.py (tmp)
 BW_DEEP_KEY = "_bw_deep_log"   # sidekanal i spot-dicten fra build_spot() til finish(), fjernes før forecast.json
+# S142 forarbeid (24.12.2026, Theodor har ikke svart ennå): lagre de RÅ svarene fra BarentsWatch per punkt og
+# kjøring, så vi senere kan se om hoppene mellom svell og stille sjø (bw-hopp-bom-2026-12-24.md) kommer fra modellen
+# eller fra henteren. AV som standard. Påvirker ALDRI ratingen, kalibreringen, docs/ eller forecast.json og gjør
+# ingen ekstra kall: svarene fanges i sources.barentswatch_point() for kallene som gjøres uansett, går som sidekanal
+# i spot-dicten (også gjennom regionjobbenes artifacts) og skrives av finish() til data/bw_raw/<kjøring>.json.gz
+# (ca. 23 kB per kjøring, ca. 0,18 MB per døgn). Hemmelige spots lagres aldri (repoet er offentlig).
+# En feil i fangsten eller skrivingen gir bare én linje i kilderapporten.
+BW_RAW_SAVE = False
+BW_RAW_DIR = ROOT / "data" / "bw_raw"   # overstyres av test_pipeline.py (tmp)
+BW_RAW_KEY = "_bw_raw_log"   # sidekanal i spot-dicten fra build_spot() til finish(), fjernes før forecast.json
+BW_RAW_LABEL = "BarentsWatch rå svar (S142)"
 EXPOSURE_REPORT = []  # del B per spot: lært vs geometri per retning, med antall par (kilderapporten)
 # Advarsler om at retningskonvensjonen mot BarentsWatch kan ha blitt feil
 # igjen (se build_spot()) - vises ØVERST i kilderapporten, ikke i selve
@@ -629,28 +640,29 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
     # hentes i tillegg og lagres bare til sammenligning (bw_height_near) - se
     # spots.json sin _info. Gir 250 m-punktet ingen data, brukes 150 m-punktet
     # i ratingen for dette spotet også, og det logges i kilderapporten.
+    bw_raw_log = {}   # S142: rå svar per punkt, bare når BW_RAW_SAVE står på (se bw_point_fn())
     bw_raw = {}
     if spot.get("barentswatch_point"):
         p = spot["barentswatch_point"]
-        bw_raw = safe(name, "BarentsWatch (250 m)", sources.barentswatch_point, p["lat"], p["lon"])
+        bw_raw = safe(name, "BarentsWatch (250 m)", bw_point_fn(bw_raw_log, "i_bruk"), p["lat"], p["lon"])
     bw_raw_near = {}
     if spot.get("barentswatch_point_near"):
         pn = spot["barentswatch_point_near"]
-        bw_raw_near = safe(name, "BarentsWatch (150 m)", sources.barentswatch_point, pn["lat"], pn["lon"])
+        bw_raw_near = safe(name, "BarentsWatch (150 m)", bw_point_fn(bw_raw_log, "naer"), pn["lat"], pn["lon"])
     # 14.10.2026 (Theodors oppgave, Farstadsanden): et SKYGGEPUNKT (barentswatch_point_shadow,
     # Theodors egen nål) hentes og logges bare - bw_height_shadow per time og én rad i
     # kilderapporten mot punktet i bruk. Brukes ALDRI i ratingen eller kalibreringen.
     bw_raw_shadow = {}
     if spot.get("barentswatch_point_shadow"):
         ps = spot["barentswatch_point_shadow"]
-        bw_raw_shadow = safe(name, "BarentsWatch (skyggepunkt)", sources.barentswatch_point, ps["lat"], ps["lon"])
+        bw_raw_shadow = safe(name, "BarentsWatch (skyggepunkt)", bw_point_fn(bw_raw_log, "skygge"), ps["lat"], ps["lon"])
 
     # S89 d: dype punkter, bare logging (se BW_DEEP_POINTS_LOG). Rå timer, ikke interpolert.
     bw_raw_deep = {}
     if BW_DEEP_POINTS_LOG:
         for label, pd in BW_DEEP_POINTS.get(spot.get("id"), {}).items():
             bw_raw_deep[label] = safe(name, f"BarentsWatch (dypt punkt {label}, bare logging)",
-                                      sources.barentswatch_point, pd["lat"], pd["lon"]) or {}
+                                      bw_point_fn(bw_raw_log, f"dypt_{label}"), pd["lat"], pd["lon"]) or {}
 
     bw_fallback = not bw_raw and bool(bw_raw_near)
     bw_used = bw_raw_near if bw_fallback else bw_raw
@@ -1059,7 +1071,39 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
            "calibration": calibration, "light_days": light_days}
     if BW_DEEP_POINTS_LOG and spot.get("id") in BW_DEEP_POINTS:
         out[BW_DEEP_KEY] = bw_deep_log(spot, bw_used, bw_raw_shadow, bw_raw_deep, bw_fallback)
+    if BW_RAW_SAVE and bw_raw_log:
+        out[BW_RAW_KEY] = bw_raw_log
     return out
+
+
+def bw_point_fn(raw_log, label):
+    """S142: funksjonen build_spot() henter et BarentsWatch-punkt med. Med BW_RAW_SAVE av er det
+    sources.barentswatch_point selv (alt som før). Med bryteren på fanges det rå svaret og legges i
+    raw_log[label]. Fangsten kaster aldri: punktets egne tall (og «feil»-raden når kallet feiler) er
+    nøyaktig som uten bryteren."""
+    if not BW_RAW_SAVE:
+        return sources.barentswatch_point
+
+    def call(lat, lon):
+        sources.BW_RAW_CAPTURE = []
+        err = None
+        try:
+            return sources.barentswatch_point(lat, lon)
+        except Exception as e:
+            err = type(e).__name__   # bare typen: teksten kan inneholde adressen (BW_POINT_URL er hemmelig)
+            raise
+        finally:
+            try:
+                got = sources.BW_RAW_CAPTURE or []
+                if got:
+                    raw_log[label] = {**got[-1], **({"unntak": err} if err else {})}
+                elif err:
+                    raw_log[label] = {"lat": lat, "lon": lon, "unntak": err}   # f.eks. tidsavbrudd før noe svar
+                # ingen fangst og ingen feil: ingen nøkler eller adresse, punktet hentes ikke (lokalt og i testene)
+            except Exception as e2:  # noqa: BLE001 - lagringen skal aldri stoppe varselet
+                raw_log[label] = {"lat": lat, "lon": lon, "feil": type(e2).__name__}
+            sources.BW_RAW_CAPTURE = None
+    return call
 
 
 def _bw_row(v):
@@ -1097,6 +1141,45 @@ def write_bw_deep_log(now, spots, out_dir=None):
     except Exception as e:  # noqa: BLE001 - ren logging, aldri en grunn til å stoppe varselet
         print(f"  BarentsWatch dype punkter: loggen ble ikke skrevet (varselet går videre): {str(e)[:160]}")
         REPORT.append(("alle", "BarentsWatch dype punkter (S89 d)", "feil", str(e)[:120]))
+        return None
+
+
+def write_bw_raw_log(now, spots, skip=(), out_dir=None):
+    """S142: fjerner sidekanalen fra spotene (alltid, så forecast.json er byte-identisk med bryteren av og på) og
+    skriver data/bw_raw/<kjøring>.json.gz når bryteren står på og minst én spot har et svar. Spots i `skip`
+    (status «hemmelig») lagres aldri. Én rad i kilderapporten; en skrivefeil stopper aldri varselet.
+    Returnerer stien eller None."""
+    logs = {}
+    for s in spots:
+        log = s.pop(BW_RAW_KEY, None)
+        if log and s.get("id") not in skip:
+            logs[s["id"]] = log
+    if not BW_RAW_SAVE:
+        return None
+    try:
+        import gzip
+        n = sum(len(v) for v in logs.values())
+        bad = sum(1 for v in logs.values() for e in v.values() if "feil" in e or "unntak" in e)
+        if not n:
+            REPORT.append(("alle", BW_RAW_LABEL, "tom", "ingen svar å lagre (ingen BarentsWatch-kall i denne kjøringen)"))
+            return None
+        d = out_dir or BW_RAW_DIR
+        d.mkdir(parents=True, exist_ok=True)
+        p = d / f"{longrange.run_key(now)}.json.gz"
+        doc = {"issued": now.isoformat(), "kilde": "BarentsWatch waveforecastpoint/nearest/all",
+               "merknad": ("body er svarteksten urørt (totalMeanWaveDirection er MOT-retning), bortsett fra at adressen byttes "
+                           "med <adresse> om den står der; lat/lon er spørrepunktet; hentet er klokka da svaret kom, ikke "
+                           "kjøringens time (issued)"),
+               "spots": logs}
+        raw = json.dumps(doc, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        p.write_bytes(gzip.compress(raw, compresslevel=9, mtime=0))
+        REPORT.append(("alle", BW_RAW_LABEL, "ok" if not bad else "delvis",
+                       f"{n} svar fra {len(logs)} spots til {p.name} ({p.stat().st_size // 1024} kB)"
+                       + (f", {bad} uten fullt svar" if bad else "") + ", brukes ikke i ratingen"))
+        return p
+    except Exception as e:  # noqa: BLE001 - ren logging, aldri en grunn til å stoppe varselet
+        print(f"  {BW_RAW_LABEL}: ble ikke skrevet (varselet går videre): {type(e).__name__}")
+        REPORT.append(("alle", BW_RAW_LABEL, "feil", f"ble ikke skrevet ({type(e).__name__}), varselet går videre"))
         return None
 
 
@@ -1310,6 +1393,7 @@ def build_spots(ctx, subset):
 def finish(ctx, spots):
     now = ctx["now"]
     deep = write_bw_deep_log(now, spots)   # S89 d: FØR forecast.json - sidekanalen skal aldri dit
+    write_bw_raw_log(now, spots, skip={s["id"] for s in ctx["enabled"] if s.get("status") == HEMMELIG})   # S142: også FØR
     if deep:
         REPORT.append(("alle", "BarentsWatch dype punkter (S89 d)", "ok", f"logget til {deep.name}, brukes ikke i ratingen"))
     forecast = {"generated": now.isoformat(), "spots": spots,

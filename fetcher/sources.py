@@ -642,6 +642,51 @@ def kartverket_tide(lat, lon, start: dt.datetime, end: dt.datetime):
 
 _bw_token = None
 
+# S142 forarbeid (24.12.2026): rå BarentsWatch-svar, bare når fetch.BW_RAW_SAVE står på. None = av (standard):
+# barentswatch_point() fanger da ingenting. fetch.py setter en tom liste rett før ett kall og tar den igjen etterpå.
+# Bare svaret selv lagres: spørrepunktet, tidspunktet, statuskoden, et fast utvalg svar-hoder og teksten. ALDRI
+# adressen (BW_POINT_URL er en hemmelighet), tokenet eller forespørselens hoder.
+BW_RAW_CAPTURE = None
+BW_RAW_HEADERS = ("Date", "Last-Modified", "ETag", "Age", "Expires", "Cache-Control", "Content-Type", "Content-Length")
+BW_RAW_BODY_MAX_ERROR = 2000   # tegn av teksten når svaret ikke er 200 (feilmeldinger kan være lange sider)
+
+
+def _bw_raw_scrub(text, lat, lon):
+    """Fjerner adressen (BW_POINT_URL er en hemmelighet) fra en svartekst før den lagres: hele adressen, vertsnavnet
+    og stien, i tilfelle en feilside gjentar dem (kontrolløren 24.12.2026). Et vanlig 200-svar har dem ikke."""
+    url = os.environ.get("BW_POINT_URL") or ""
+    if not url or not text:
+        return text
+    from urllib.parse import urlsplit
+    try:
+        full = url.format(lat=lat, lon=lon)
+    except Exception:  # noqa: BLE001
+        full = url
+    parts = urlsplit(full)
+    for bit in sorted({full, full.split("?")[0], parts.netloc, parts.path}, key=len, reverse=True):
+        if bit and len(bit) > 3:
+            text = text.replace(bit, "<adresse>")
+    return text
+
+
+def _bw_raw_capture(lat, lon, r):
+    """Legger det rå svaret i BW_RAW_CAPTURE når fangsten står på. Kaster aldri: en feil her blir en «feil»-post
+    i fangsten (fetch.py lager én linje i kilderapporten av den), og kallet går videre som før."""
+    if BW_RAW_CAPTURE is None:
+        return
+    try:
+        status = r.status_code
+        body = r.text
+        if status != 200:
+            body = body[:BW_RAW_BODY_MAX_ERROR]
+        body = _bw_raw_scrub(body, lat, lon)
+        hdr = {k: r.headers[k] for k in BW_RAW_HEADERS if r.headers and r.headers.get(k) is not None}
+        BW_RAW_CAPTURE.append({"lat": lat, "lon": lon,
+                               "hentet": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                               "status": status, "headers": hdr, "body": body})
+    except Exception as e:  # noqa: BLE001 - lagringen skal aldri stoppe varselet
+        BW_RAW_CAPTURE.append({"lat": lat, "lon": lon, "feil": type(e).__name__})
+
 
 def barentswatch_token():
     global _bw_token
@@ -721,6 +766,7 @@ def barentswatch_point(lat, lon):
         headers={**HEADERS, "Authorization": f"Bearer {token}"},
         timeout=TIMEOUT,
     )
+    _bw_raw_capture(lat, lon, r)
     if os.environ.get("BW_DEBUG"):
         print(f"  DEBUG bw {lat},{lon}: status={r.status_code} body={r.text[:400]!r}")
     if r.status_code == 204:  # ingen data for dette punktet
