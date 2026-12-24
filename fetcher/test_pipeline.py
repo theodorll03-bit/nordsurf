@@ -108,6 +108,18 @@ assert len(interp_gap) == 2  # ni timer mellom - ikke fyll, ikke ekstrapoler
 assert sources.hour_key(base - dt.timedelta(hours=1)) not in interp  # 6c: aldri før første punkt
 assert sources.hour_key(base + dt.timedelta(hours=7)) not in interp  # 6c: aldri etter siste punkt
 
+# 6c2 (mutasjonstesten 24.12.2026, S8): grensa er nøyaktig 3 timer. Et hull på 4, 5 eller 6 timer mellom to ekte
+# BarentsWatch-punkter fylles IKKE (timene står uten BarentsWatch, aldri et oppdiktet tall), et på 3 fylles.
+for _gap6 in (4, 5, 6):
+    _raw6 = {sources.hour_key(base): {"height": 0.6, "dir": 300.0, "period": 10.0},
+             sources.hour_key(base + dt.timedelta(hours=_gap6)): {"height": 0.3, "dir": 290.0, "period": 9.0}}
+    _int6 = sources.bw_interpolate(_raw6)
+    assert sorted(_int6) == sorted(_raw6) and not any(v["interpolated"] for v in _int6.values()), (_gap6, sorted(_int6))
+_int6 = sources.bw_interpolate({sources.hour_key(base): {"height": 0.6, "dir": 300.0, "period": 10.0},
+                                sources.hour_key(base + dt.timedelta(hours=3)): {"height": 0.3, "dir": 290.0, "period": 9.0}})
+assert len(_int6) == 4 and _int6[sources.hour_key(base + dt.timedelta(hours=2))]["interpolated"] is True
+print("6c2 hull på 4-6 timer fylles ikke, 3 timer fylles - OK")
+
 # ---------- 6d: BarentsWatch som hovedkilde og bytte ved bw_until ----------
 def bw_hourly_mock(la, lo):
     now2 = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
@@ -482,6 +494,20 @@ one_pair_7f, r_one_7f, s_one_7f = sources.ratio_blend_correction({_k7f(0): 1.0},
 assert r_one_7f is None and s_one_7f is None, "ett par er for lite grunnlag for en median"
 assert one_pair_7f == {_k7f(0): 2.0, _k7f(1): 9.0}
 print("7f for lite overlapp (0/1 par) -> ingen korreksjon, fill returneres uendret, OK")
+
+# 7f2 (mutasjonstesten 24.12.2026, S11): forholdet er MEDIANEN av fill/primary i overlappet (docstringen punkt 2),
+# ikke det minste eller største. Oddetall: midterste; partall: snittet av de to midterste. Rekkefølgen i tid spiller
+# ingen rolle. Korreksjonen etter skjøten deler fill på dette forholdet (bare høyden, se CLAUDE.md).
+_prim7f2 = {_k7f(i): 1.0 for i in range(3)}
+_fill7f2 = {_k7f(0): 3.0, _k7f(1): 1.0, _k7f(2): 2.0, **{_k7f(i): 4.0 for i in range(3, 20)}}
+_c7f2, _r7f2, _s7f2 = sources.ratio_blend_correction(_prim7f2, _fill7f2)
+assert _r7f2 == 2.0 and _s7f2 == _k7f(2), (_r7f2, _s7f2)
+assert abs(_c7f2[_k7f(19)] - 4.0 / 2.0) < 1e-9, _c7f2[_k7f(19)]   # 17 timer etter skjøten: fullt korrigert
+_prim7f2 = {_k7f(i): 1.0 for i in range(4)}
+_fill7f2 = {_k7f(0): 4.0, _k7f(1): 1.0, _k7f(2): 3.0, _k7f(3): 2.0, _k7f(30): 5.0}
+_c7f2, _r7f2, _ = sources.ratio_blend_correction(_prim7f2, _fill7f2)
+assert _r7f2 == 2.5 and abs(_c7f2[_k7f(30)] - 2.0) < 1e-9, (_r7f2, _c7f2[_k7f(30)])
+print("7f2 forholdet er medianen (1, 2, 3 gir 2; 1, 2, 3, 4 gir 2,5), ikke det minste - OK")
 
 # ---------- 7g: openmeteo_marine() - GFS/standard-forholdet BEREGNES,
 # rapporteres i "_meta" OG brukes til å korrigere swell_height etter skjøten

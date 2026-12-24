@@ -71,6 +71,14 @@ jobs:
           python fetcher/test_display_only.py
       - name: Kontrast i fargevariablene (tekst 4,5:1, grafikk 3:1, lys og mørk)
         run: python tools/kontrast.py -q
+      # Gjennomgangen 24.12.2026 funn 5: to testfiler som ikke ble kjørt noe sted. Begge trenger numpy (og Pillow for
+      # spotbildene), ellers ingen nett eller privat/. Lokalt: spotbilder 3 s, strålefølgingen 70-80 s (docstringen sier
+      # «under ett minutt», det stemmer ikke lenger). Jobben bruker ca. 10 av 40 minutter, så det er plass.
+      - run: pip install numpy Pillow
+      - name: Kornfotoene (tools/spotbilder.py, ingen nett)
+        run: timeout 60 python fetcher/test_spotbilder.py
+      - name: Strålefølgingen mot analytiske tilfeller (prototype, ikke i ratingen)
+        run: timeout 240 python fetcher/test_stralefolging.py
       # Delt i to 27.11.2026: én fil brukte 253-294 s av 300 og gikk over grensa på main. Hver fil har sin egen vaktpost
       # (GRENSE_S, 240 s); `timeout` her er bare sikkerhetsnettet over den. Påstandene står i fetcher/spotside_felles.py.
       - name: Nettlesertest for søk, Utforsk og spotsiden, mobil (design/spotside, Playwright)

@@ -4277,4 +4277,45 @@ _h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offsh
 assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
 print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
       "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
+# ---------- 58. Mutasjonstesten 24.12.2026 (privat/kontor/observasjoner/gjennomgang-tester-2026-12-24.md, R3, R5,
+# R13, R14): grensene i retningsfaktoren, bw_confirms, direction_score og flat-sperra låses på selve kanten. Bare
+# låsing av dagens oppførsel (CLAUDE.md og docstringene), ingen endring. Grøtfjord: facing 295, vindu [286, 310],
+# flat_hs_factor 1,0 (ingen startverdi for surf-faktoren). ----------
+G58 = spots["grotfjord"]
+assert rating.flat_hs_factor(G58) == 1.0 and G58["facing"] == 295 and G58["swell_window"] == [286, 310]
+# 58.1 (R3) spot_direction_factor(): 0-30 grader 1,0, 30-60 lineært ned til 0,3, over 60 0, over 150 «ut fra land»
+_sdf = lambda x: rating.spot_direction_factor((G58["facing"] + x) % 360, G58["facing"])
+assert _sdf(0) == (1.0, True, False) and _sdf(30) == (1.0, True, False) and _sdf(-30) == (1.0, True, False)
+assert abs(_sdf(33)[0] - 0.93) < 1e-9 and abs(_sdf(-35)[0] - (1 - 0.7 * 5 / 30)) < 1e-9, (_sdf(33), _sdf(-35))
+assert abs(_sdf(45)[0] - 0.65) < 1e-9 and abs(_sdf(60)[0] - 0.3) < 1e-9 and _sdf(61) == (0.0, True, False)
+assert _sdf(150) == (0.0, True, False) and _sdf(151) == (0.0, True, True)
+assert rating.spot_direction_factor(None, 295) == (1.0, False, False)   # mangler retning: nøytral, men ukjent
+# 58.2 (R13) bw_confirms: BarentsWatch-retningen innen BW_CONFIRM_DIFF_DEG (30) grader av facing, ikke 31-40.
+# Svellet ute er ukjent (ingen eksponeringsoverstyring), så retningsfaktoren gjelder når punktet ikke bekrefter.
+assert rating.BW_CONFIRM_DIFF_DEG == 30
+for _d58, _conf58, _dirfac58 in ((0, True, 1.0), (30, True, 1.0), (-30, True, 1.0), (31, False, 1 - 0.7 / 30),
+                                 (35, False, 1 - 0.7 * 5 / 30), (-38, False, 1 - 0.7 * 8 / 30), (40, False, 1 - 0.7 * 10 / 30)):
+    _h58, _det58 = rating.barentswatch_height({"bw_height": 1.0, "bw_dir": (G58["facing"] + _d58) % 360, "bw_period": 14,
+                                               "dir_offshore": None, "period": 14}, G58)
+    assert _det58["bw_confirms"] is _conf58 and abs(_det58["spot_direction_factor"] - _dirfac58) < 1e-9, (_d58, _det58)
+    assert abs(_h58 - 1.0 * _dirfac58) < 1e-9, (_d58, _h58)
+# 58.3 (R14) direction_score(): bare reserven straffer retningen. Innenfor vinduet 1,0, opptil 20 grader utenfor 0,5,
+# mer enn 20 grader 0,1, ukjent retning 0,5. Svell ute og BarentsWatch har retningen med fra før: 1,0 (ingen dobbelttelling).
+for _d58, _want58 in ((300, 1.0), (310, 1.0), (286, 1.0), (311, 0.5), (330, 0.5), (266, 0.5), (331, 0.1), (335, 0.1),
+                      (265, 0.1), (None, 0.5)):
+    assert rating.direction_score(_d58, G58, "metno_korrigert") == _want58, (_d58, rating.direction_score(_d58, G58, "metno_korrigert"))
+    assert rating.direction_score(_d58, G58) == _want58   # ukjent kilde = reserven
+    assert rating.direction_score(_d58, G58, "svell_ute") == 1.0 and rating.direction_score(_d58, G58, "barentswatch") == 1.0
+# 58.4 (R5) flat-sperra: «Hs ved spoten UNDER 0,35 m gir 0» (CLAUDE.md). Nøyaktig 0,35 m er ikke under, og gir en
+# ekte surfehøyde fra Komar og Gaughan; 0,3499 m er flatt. Samme time som 8.5.
+_flat58 = lambda hs: rate({"bw_height": hs, "dir_offshore": 300, "bw_dir": G58["facing"], "period": 16, "wind_speed": 1,
+                           "wind_dir": 120}, G58)
+_eq58, _und58 = _flat58(0.35), _flat58(0.3499)
+assert _eq58["height"] == 0.35 and _eq58["height_source"] == "barentswatch", _eq58["height"]
+assert not _eq58["likely_flat"] and _eq58["surf_height"] is not None and _eq58["surf_height"] > 0.5 and _eq58["stars"] >= 1, _eq58
+assert abs(_eq58["surf_height"] - round(breaking_height(0.35, 16), 2)) <= 0.011, (_eq58["surf_height"], breaking_height(0.35, 16))
+assert _und58["likely_flat"] and _und58["stars"] == 0 and _und58["surf_height"] == 0.0, _und58
+print(f"58: kantene låst - retningsfaktor 1,0 til 30° (33° gir 0,93), bw_confirms til 30° (35° nei), direction_score 0,5 "
+      f"til 20° utenfor (25° gir 0,1), flat-sperra: 0,35 m gir {_eq58['surf_height']} m/{_eq58['stars']} (ikke flatt), "
+      f"0,3499 m flatt - OK")
 print("Alle tester ok")

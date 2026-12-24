@@ -451,6 +451,37 @@ def main():
     ov15, det15 = publish.split(fc15)
     assert det15[sid15]["hours"][0]["low_reason"] == "flat" and s15["hours"][0]["low_reason"] is None
     print("15: flat time uten grunn får low_reason «flat» i oversikten og detaljfila, varselet er urørt (R3 funn 3) - OK")
+
+    # 16. Mutasjonstesten 24.12.2026 (P3, P4, P8): kantene i known(), timer_kode() og lys_klipp() låses.
+    # 16a known() (samme regel som ui.js known()): 0 poeng MED en grunn er et kjent 0, også uten surfehøyde. Bare 0 poeng
+    # uten grunn og uten surfehøyde er «mangler» (grunnregelen: manglende data er aldri 0).
+    ui16 = (ROOT / "docs" / "js" / "ui.js").read_text(encoding="utf-8")
+    # Synkvakt: eksakt tekst fra ui.js. Knekker også ved ren omformatering der - da skal begge sjekkes og strengen oppdateres.
+    assert "const known = (h)=> !!h && !(!h.stars && !h.low_reason && h.surf_height==null);" in ui16, "appens known() har endret seg"
+    for h16, want in (({"stars": 0, "low_reason": "blown_out", "surf_height": None}, True),
+                      ({"stars": 0, "low_reason": "treffer_ikke"}, True),
+                      ({"stars": 0, "low_reason": None, "surf_height": 0.0}, True),
+                      ({"stars": 2, "surf_height": None}, True),
+                      ({"stars": 0, "low_reason": None, "surf_height": None}, False),
+                      ({"stars": None}, False), ({}, False), (None, False)):
+        assert publish.known(h16) is want, (h16, want)
+    syn16 = [{"t": "2026-10-15T04:00:00+00:00", "stars": 0, "light": "dag", "low_reason": "blown_out", "surf_height": None},
+             {"t": "2026-10-15T05:00:00+00:00", "stars": 5, "light": "dag", "surf_height": 2.4},
+             {"t": "2026-10-15T06:00:00+00:00", "stars": 7, "light": "dag", "surf_height": 3.0},
+             {"t": "2026-10-15T07:00:00+00:00", "stars": 4, "light": "dag", "surf_height": 1.5},
+             {"t": "2026-10-15T08:00:00+00:00", "stars": 0, "light": "dag", "low_reason": None, "surf_height": None}]
+    # 16b timer_kode(): 0 poeng med grunn er «0», ikke «x»; 5 poeng er «5» (kappes på 5, ikke 4); 4 er «4»; uten tall «x»
+    tk16 = publish.timer_kode(syn16, dt.datetime(2026, 10, 15, 0, tzinfo=dt.timezone.utc), dt.date(2026, 10, 15))
+    assert tk16 == "0554xxxxxxxxx", tk16   # kl. 06-10 i Oslo (UTC+2): 0 med grunn, 5, 7 kappet til 5, 4, uten tall
+    # 16c lys_klipp(): vinduet er start til og med slutt, altså til slutt + 1 time. Slutter lyset NØYAKTIG der
+    # vinduet slutter (eller begynner nøyaktig der det begynner), går vinduet ikke forbi lyset: ingenting klippes.
+    lys16 = {"start": "2026-12-10T08:00:00+00:00", "end": "2026-12-10T14:00:00+00:00"}
+    assert publish.lys_klipp("2026-12-10T11:00Z", "2026-12-10T13:00Z", lys16) == {}, "lyset slutter 14:00 = vinduets slutt"
+    assert publish.lys_klipp("2026-12-10T08:00Z", "2026-12-10T10:00Z", lys16) == {}, "lyset begynner 08:00 = vinduets start"
+    assert publish.lys_klipp("2026-12-10T11:00Z", "2026-12-10T14:00Z", lys16) == {"til": "2026-12-10T14:00Z"}
+    assert publish.lys_klipp("2026-12-10T07:00Z", "2026-12-10T10:00Z", lys16) == {"fra": "2026-12-10T08:00Z"}
+    print("16: known() med grunn er kjent 0, timer_kode viser 5 (og 0 med grunn), lys_klipp klipper ikke når lyset "
+          "slutter nøyaktig ved vinduets kant - OK")
     print("Alle tester ok")
 
 

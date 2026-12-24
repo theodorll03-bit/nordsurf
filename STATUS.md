@@ -1,5 +1,13 @@
 # Nordsurf: status
 
+## Mutantene fra testgjennomgangen: gren `test/mutanter`, 24.12.2026
+Gren fra `drift/test-klokke` (a92c119). Bare tester og workflows. rating.py, sources.py, publish.py, spots.json og docs/ er ikke rørt.
+- **Hva:** nye tester dreper de ni mutantene som overlevde i `privat/kontor/observasjoner/gjennomgang-tester-2026-12-24.md` (R3, R5, R13, R14, S8, S11, P3, P4, P8): test_rating 58 (kantene i retningsfaktoren, bw_confirms 30 grader, direction_score 20 grader, flat-sperra ved nøyaktig 0,35 m), test_pipeline 6c2 og 7f2 (hull over 3 timer fylles ikke, forholdet er medianen), test_publish 16 (known(), timer_kode med 5, lys_klipp på kanten). Ny test for `exposure_baseline.py` i test_exposure_learn 11 (stubber for basemap/shapely, så den går i CI).
+- **Workflows:** test_spotbilder og test_stralefolging i test.yml (numpy og Pillow installeres). test_kandidater i forecast.yml, både forjobben og reserven. NB: den er nå en sperre foran «Hent varsel». Et falskt treff stopper varselet. Det er villet, for det er den som vokter publiseringen.
+- **Avvik fra CLAUDE.md:** ingen. Grensene for bw_confirms (30) og direction_score (20) står bare i docstringene.
+- **Fysikk-kontrolløren:** godkjent. Funn 1-3 (bredden: 0,0 og WIDTH_TOL, glatting av en hard kant) og 5 (kommentar på synkvakten mot ui.js) er rettet. Funn 7 (ved nøyaktig 0,35 m viser forklaringen «0,3 m») er kosmetisk og ikke rørt.
+- **Gjenstår:** testlista i CLAUDE.md nevner ikke test_spotbilder og test_stralefolging.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

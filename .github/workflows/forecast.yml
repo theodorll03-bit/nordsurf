@@ -69,6 +69,11 @@ jobs:
         run: python fetcher/test_matrise.py
       - name: Sjekk kallregnskapet mot kildenes vilkår (S6)
         run: python fetcher/test_kallregnskap.py
+      # Gjennomgangen 24.12.2026 funn 5: vokter publiseringen (ingen hemmelige spots i filer git sporer). Ca. 7 s, bare
+      # git ls-files (virker med grunn klon), ingen nett.
+      - name: Ingen hemmelige spots i git (Theodor 16.10)
+        run: python fetcher/test_kandidater.py
+        timeout-minutes: 2
       - name: Tid og Open-Meteo-samlekall for alle punkt
         id: forjobb
         run: python fetcher/fetch.py --forjobb artifacts/forjobb
@@ -240,6 +245,11 @@ jobs:
         run: python fetcher/test_docs_cache.py
       - name: Test de delte datafilene (S2)
         run: python fetcher/test_publish.py
+      # Gjennomgangen 24.12.2026 funn 5: vokter publiseringen (ingen hemmelige spots i filer git sporer). Ca. 7 s, bare
+      # git ls-files (virker med grunn klon), ingen nett.
+      - name: Ingen hemmelige spots i git (Theodor 16.10)
+        run: python fetcher/test_kandidater.py
+        timeout-minutes: 2
       - name: Hent varsel, lær av logger og send varsler
         run: python fetcher/fetch.py
         timeout-minutes: 25

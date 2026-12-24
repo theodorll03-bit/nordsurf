@@ -1,6 +1,6 @@
 """Kornfotoene (tools/spotbilder.py, docs/design/b4/SPEC.md §7): behandlingen, utsnittet, kilden og at hemmelige
-spots aldri får bilde. Ingen nett. Trenger numpy og Pillow (som verktøyet), så den kjøres lokalt før commit og
-står ikke i .github/workflows/test.yml.
+spots aldri får bilde. Ingen nett. Trenger numpy og Pillow (som verktøyet). Kjøres i .github/workflows/test.yml fra
+24.12.2026 (der installeres numpy og Pillow for den).
 
 Kjør: python fetcher/test_spotbilder.py"""
 import math

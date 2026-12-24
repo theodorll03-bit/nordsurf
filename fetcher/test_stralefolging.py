@@ -1,5 +1,5 @@
-"""Tester for strålefølgingen (fetcher/stralefolging.py) mot kjente analytiske tilfeller. Prototype, ikke i CI
-(trenger numpy og pyproj). Kjør: python3 fetcher/test_stralefolging.py   (ingen nett, under ett minutt)
+"""Tester for strålefølgingen (fetcher/stralefolging.py) mot kjente analytiske tilfeller. Prototype. I CI fra
+24.12.2026 (test.yml, trenger bare numpy). Kjør: python3 fetcher/test_stralefolging.py   (ingen nett, 70-80 s lokalt)
 
 1. Dispersjonsrelasjonen: dypt vann L0 = g T^2 / 2 pi, grunt vann c = sqrt(g h), og omega^2 = g k tanh(kh).
 2. Konstant dybde: strålene går rett, Kr = 1.

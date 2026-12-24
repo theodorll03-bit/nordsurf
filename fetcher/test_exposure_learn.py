@@ -178,4 +178,121 @@ assert override_removal_suggestions(overrides, {}, {}) == []
 assert override_removal_suggestions(overrides, {}, {32: 0.5}) == []
 print("10: override_removal_suggestions() foreslår fjerning bare når lært < tak,", sugg)
 
+# 11: exposure_baseline.py (det geometriske utgangspunktet, del C) - de rene regnefunksjonene, uten kartdata.
+# Modulen importerer basemap og shapely øverst (tunge, ikke i CI), så de byttes ut med tomme stubber her. Land er en
+# falsk «prepared geometry» med contains(Point(lon, lat)), og Point er bare (x, y). Gjennomgangen 24.12.2026 funn 6.
+import math as _m11
+import sys as _sys11
+import types as _types11
+_stubs11 = {"mpl_toolkits": {}, "mpl_toolkits.basemap": {"Basemap": None}, "shapely": {},
+            "shapely.geometry": {"Polygon": None, "Point": None}, "shapely.ops": {"unary_union": None},
+            "shapely.prepared": {"prep": None}}
+try:   # ekte basemap/shapely finnes lokalt hos noen; da brukes de til importen (men ikke i testen, se eb.Point under)
+    import mpl_toolkits.basemap, shapely.geometry, shapely.ops, shapely.prepared  # noqa: E401,F401
+except ImportError:
+    for _name11, _attrs11 in _stubs11.items():
+        if _name11 not in _sys11.modules:   # bare det som mangler byttes ut; det som finnes, brukes
+            _sys11.modules[_name11] = _types11.ModuleType(_name11)
+            for _k11, _v11 in _attrs11.items():
+                setattr(_sys11.modules[_name11], _k11, _v11)
+import exposure_baseline as eb  # noqa: E402
+eb.Point = lambda x, y: (x, y)   # også når ekte shapely finnes lokalt: testen bruker bare den falske landmassen
+
+
+class _Land11:
+    """Land der pred(lat, lon) er sann."""
+    def __init__(self, pred):
+        self.pred = pred
+
+    def contains(self, p):
+        return self.pred(p[1], p[0])
+
+
+LAT11, LON11 = 69.0, 18.0
+# 11a pt(): 110,57 km mot nord er én breddegrad; mot øst er lengdegraden kortere med cos(breddegrad)
+assert all(abs(a - b) < 1e-9 for a, b in zip(eb.pt(LAT11, LON11, 0, 110.57), (LAT11 + 1, LON11)))
+_la11, _lo11 = eb.pt(LAT11, LON11, 90, 10.0)
+assert abs(_la11 - LAT11) < 1e-9 and abs(_lo11 - (LON11 + 10.0 / (111.32 * _m11.cos(_m11.radians(LAT11))))) < 1e-9
+# 11b first_land_distance(): land 5 km nord for spoten -> treff ved 5 km (0,5 km steg); åpent hav sørover -> None
+# (ingen hindring, ALDRI 0); spoten midt inne i land (ikke vann innen COAST_FUZZ) -> 0,0 (blokkert fra start)
+_north11 = _Land11(lambda la, lo: la > LAT11 + 5.0 / 110.57)
+assert abs(eb.first_land_distance(_north11, LAT11, LON11, 0) - 5.0) <= eb.STEP + 1e-9
+assert eb.first_land_distance(_north11, LAT11, LON11, 180) is None
+assert eb.first_land_distance(_Land11(lambda la, lo: True), LAT11, LON11, 0) == 0.0
+# stranda selv (land de første 0,1 km) hoppes over innen kysttoleransen, hindringen 5 km ut finnes fortsatt
+_beach11 = _Land11(lambda la, lo: la < LAT11 + 0.1 / 110.57 or la > LAT11 + 5.0 / 110.57)
+_d11 = eb.first_land_distance(_beach11, LAT11, LON11, 0)
+assert _d11 is not None and abs(_d11 - 5.0) <= eb.STEP + 1e-9, _d11
+# 11c obstacle_width_deg(): nabogradene som treffer land på omtrent samme avstand (WIDTH_TOL 2 km), også rundt 0/360
+_hits11 = [None] * 360
+for _b11 in range(10, 20):
+    _hits11[_b11] = 5.0
+_hits11[20] = 8.0   # 3 km lenger ut: en annen hindring, ikke med i bredden
+assert eb.obstacle_width_deg(_hits11, 15) == 10 and eb.obstacle_width_deg(_hits11, 10) == 10
+_hits11w = [None] * 360
+for _b11 in list(range(355, 360)) + list(range(0, 5)):
+    _hits11w[_b11] = 3.0 + (0.1 if _b11 % 2 else 0.0)
+assert eb.obstacle_width_deg(_hits11w, 0) == 10
+# «blokkert fra start» (0,0, stranda eller neset selv) er ingen del av hindringen: tas den med, kan en nær hindring se
+# bred ut og sperre bw_confirms feilaktig (fysikk-kontrolløren 24.12.2026)
+# (treffet må ligge under WIDTH_TOL fra land, ellers stopper avstandskravet alene: 1,5 km her)
+_hits11b = [None] * 360
+for _b11 in range(10, 20):
+    _hits11b[_b11] = 1.5
+for _b11 in range(0, 10):
+    _hits11b[_b11] = 0.0
+assert eb.obstacle_width_deg(_hits11b, 15) == 10
+# WIDTH_TOL 2 km: 7,0 km ved et treff på 5,0 er samme hindring, 7,1 km er ikke
+assert eb.WIDTH_TOL == 2.0
+_hits11t = list(_hits11)
+_hits11t[20] = 7.0
+assert eb.obstacle_width_deg(_hits11t, 15) == 11
+_hits11t[20] = 7.1
+assert eb.obstacle_width_deg(_hits11t, 15) == 10
+# 11d shadow_exposure(): åpent = 1,0; blokkert fra start = 0,0 med avstand 0,0 (ikke None); ellers skyggelengden
+# L = W^2 / lambda (lambda 0,225 km, ca. 12 s svell): spoten innenfor L står i dyp skygge (0), utenfor 1 - L/avstand
+assert eb.WAVELENGTH == 0.225 and abs(9.81 * 12 ** 2 / (2 * _m11.pi) / 1000 - eb.WAVELENGTH) < 0.001
+assert eb.shadow_exposure(_hits11, 100) == (1.0, None, None, None)
+_hits11z = [None] * 360
+_hits11z[50] = 0.0
+assert eb.shadow_exposure(_hits11z, 50) == (0.0, 0.0, None, None)
+# nær og bred (60 grader på 2 km, som et nes): W = 2,09 km, L = 19,5 km > 2 km -> dyp skygge
+_hits11n = [None] * 360
+for _b11 in range(300, 360):
+    _hits11n[_b11] = 2.0
+_raw11, _dist11, _w11, _L11 = eb.shadow_exposure(_hits11n, 330)
+assert _raw11 == 0.0 and _dist11 == 2.0 and abs(_w11 - _m11.radians(60) * 2.0) < 1e-9 and abs(_L11 - _w11 ** 2 / 0.225) < 1e-9
+# langt og smalt (ett skjær, 1 grad på 20 km): W = 0,35 km, L = 0,54 km -> nesten åpent, 1 - L/20
+_hits11s = [None] * 360
+_hits11s[200] = 20.0
+_raw11, _, _w11, _L11 = eb.shadow_exposure(_hits11s, 200)
+assert abs(_raw11 - (1 - (_m11.radians(1) * 20) ** 2 / 0.225 / 20)) < 1e-9 and 0.97 < _raw11 < 0.98, _raw11
+# 11e gaussian_smooth(): bevarer et jevnt felt og summen, er symmetrisk, og går rundt 0/360 (sirkulært)
+assert all(abs(v - 0.4) < 1e-12 for v in eb.gaussian_smooth([0.4] * 360))
+_spike11 = [0.0] * 360
+_spike11[0] = 1.0
+_sm11 = eb.gaussian_smooth(_spike11)
+assert abs(sum(_sm11) - 1.0) < 1e-9 and max(_sm11) == _sm11[0] and all(abs(_sm11[k] - _sm11[-k]) < 1e-12 for k in range(1, 40))
+assert _sm11[359] > 0 and _sm11[1] == _sm11[359] and _sm11[180] == 0.0
+# en hard kant (0 til 1 ved 180 grader) gir omtrent halvparten på kanten, ikke et sprang
+_step11 = eb.gaussian_smooth([0.0] * 180 + [1.0] * 180)
+assert 0.45 <= _step11[180] <= 0.55 and _step11[150] < 0.01 and _step11[210] > 0.99, (_step11[150], _step11[180], _step11[210])
+# 11f build_spot_baseline(): samme felt som data/exposure_baseline.json, avstand 0,0 lagres som 0,0 (ikke None),
+# åpent hav som None, og sjekksummen er exposure.spot_checksum(spot)
+from exposure import spot_checksum as _cs11  # noqa: E402
+_orig11 = eb.build_land
+eb.build_land = lambda la, lo: _Land11(lambda a, o: a > LAT11 + 5.0 / 110.57)
+try:
+    _spot11 = {"spot": {"lat": LAT11, "lon": LON11}, "swell_window": [180, 300], "facing": 240}
+    _bl11 = eb.build_spot_baseline(_spot11)
+finally:
+    eb.build_land = _orig11
+assert set(_bl11) == {"checksum", "raw", "smoothed", "distance_km", "width_km"} and _bl11["checksum"] == _cs11(_spot11)
+assert all(len(_bl11[k]) == 360 for k in ("raw", "smoothed", "distance_km", "width_km"))
+assert _bl11["raw"][180] == 1.0 and _bl11["distance_km"][180] is None and _bl11["width_km"][180] is None
+assert _bl11["distance_km"][0] is not None and abs(_bl11["distance_km"][0] - 5.0) <= eb.STEP and _bl11["raw"][0] == 0.0
+assert all(0.0 <= v <= 1.0 for v in _bl11["raw"] + _bl11["smoothed"])
+print("11: exposure_baseline - pt, first_land_distance (None = åpent, 0,0 = blokkert fra start), bredde på tvers, "
+      "skyggelengde W²/λ (nær og bred: skygge, langt og smalt: nesten åpent), sirkulær glatting - OK")
+
 print("Alle tester ok")
