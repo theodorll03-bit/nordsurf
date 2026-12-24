@@ -24,7 +24,7 @@
     utenNr: AIPREG === "c" || AIPREG === "d",   // c og d: ingen «01» foran beste spot og i tabellen
     // c og d: uten versaler står hvert ledd med stor forbokstav («Torsdag 24.12, Lys 09:40»). Appens egne ord etter et komma får
     // liten forbokstav; stedsnavn og alt annet står som før. leddTekst(deler) slår sammen med skilletegnet.
-    smaa: (x, i) => (AIPREG === "c" || AIPREG === "d") && i > 0 && typeof x === "string" && /^(Lys|Fra|Oppdatert|Foreløpig|Bare|Hold|I dag|I morgen|Mørkt|Surfing|Ferdsel|Høy|Lav)\b/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x,
+    smaa: (x, i) => (AIPREG === "c" || AIPREG === "d") && i > 0 && typeof x === "string" && /^(Lys|Fra|Oppdatert|Foreløpig|Bare|Hold|I dag|I morgen|Mørkt|Surfing|Ferdsel|Høy|Lav)(?=[\s:]|$)/.test(x) ? x.charAt(0).toLowerCase() + x.slice(1) : x,
     leddTekst: (deler) => deler.filter(Boolean).map((x, i) => STR.smaa(x, i)).join(STR.sk),
     app: "Nordsurf",
     tabs: {varsel:"Varsel", kart:"Kart", logger:"Logger", innstillinger:"Innstillinger"},

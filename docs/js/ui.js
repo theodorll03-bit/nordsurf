@@ -461,7 +461,7 @@
     // «usikkert» på dagens ord som på nå-leddet og i overskriften (feiljegeren, fase 2 runde 5): lang sjø gir et usikkert tall
     const ordU = b.st!=null ? ord + usikkertTillegg(h) : ord;
     // merkene («Foreløpig», forbudet) står etter stedet i alle rader, også favorittene (runde 3, 24.11.2026)
-    const stedDeler = [s.area || regionOf(s), ...merker(s)], sted = stedDeler.join(STR.sk), kj = kjoreText(s.id), setn = kort ? null : favSetning(s, b), obs = kort ? null : favObs(s);
+    const stedDeler = [s.area || regionOf(s), ...merker(s)], sted = STR.leddTekst(stedDeler), kj = kjoreText(s.id), setn = kort ? null : favSetning(s, b), obs = kort ? null : favObs(s);
     // regionradene (kort): dagens tall til venstre, og i metalinja «Nå» med ordet og høyden for nå-timen i stedet for
     // dagens ord (S38 1 b). Bare når raden viser i dag og har et tall: i morgen-radene og rader uten tall er som før.
     const naa = kort && b.st!=null && dagOrd(d0)==="i dag" ? naaLedd(s) : null;
@@ -555,7 +555,7 @@
     const aria = [`${s.name}, ${[regionOf(s), kj].filter(Boolean).join(", ")}`, `${n!=null ? starsAriaLost(n, h) + ", " : ""}${fsOrd(b)}${n!=null && karakter(h).aarsak ? ", " + karakter(h).aarsak.toLowerCase() : ""}`, vindu!=="–" ? `${STR.spot.best} ${vindu}` : null, n!=null && fsSurf(h)!=="–" ? (erSjo(h) ? cap(fsSurf(h)) : `${STR.spot.surf} ${fsSurf(h)}`) : null].filter(Boolean).join(". ");
     return `<tr class="s r-${n!=null ? n : 0}" data-spot="${esc(s.id)}" data-href="${esc(href)}">
       <td class="fs-nr">${esc(STR.web.nr(nr))}</td>
-      <td class="fs-nm"><a class="t-navn${s.name.length > 12 ? " lang" : ""}" href="${esc(href)}" aria-label="${esc(aria)}">${esc(s.name)}</a><span class="etikett">${esc([regionOf(s), kj, ...merker(s)].filter(Boolean).join(STR.sk))}</span></td>
+      <td class="fs-nm"><a class="t-navn${s.name.length > 12 ? " lang" : ""}" href="${esc(href)}" aria-label="${esc(aria)}">${esc(s.name)}</a><span class="etikett">${esc(STR.leddTekst([regionOf(s), kj, ...merker(s)]))}</span></td>
       <td class="fs-dom"><span class="fs-domv">${n!=null ? `<span class="vurd vurd-l t-listetall">${n}</span>` : ""}<span class="ord"><b>${esc(fsOrd(b))}</b>${fsTapt(h) && n!=null ? `<span class="etikett">${esc(fsTapt(h))}</span>` : ""}</span></span></td>
       <td class="fs-bst">${esc(vindu)}</td>
       <td class="fs-sv">${esc(n!=null ? fsSurf(h) : "–")}</td>
