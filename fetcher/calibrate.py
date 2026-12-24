@@ -110,6 +110,9 @@ def bw_pairs_for_run(hours, run_id, spot):
             continue
         if blocked_by_near_obstacle(h.get("dir_offshore"), spot):
             continue
+        # height_offshore er met.no sin totalhøyde ute først (GFS sin bare når met.no mangler, fetch.py), så
+        # terskelen sammenligner GFS-svell med en annen modells totalhøyde - samme blanding som
+        # rating.swell_share(), åpent spørsmål (S140).
         total = h.get("height_offshore")
         if total is not None and swell < 0.7 * total:
             continue
