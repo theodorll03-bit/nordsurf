@@ -34,7 +34,6 @@ import testserver  # noqa: E402
 import publish  # noqa: E402
 from maal_3d_hakk import BEVEGELSER, INSTALLER  # noqa: E402
 
-SPOT, UT, BILDER = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
 STEG_MS, GRENSE_S = 15_000, 240
 FELT = ("id", "name", "area", "region", "status", "spot", "offshore", "barentswatch_point", "barentswatch_point_near",
         "barentswatch_point_shadow", "swell_window", "swell_window_tegnet", "offshore_wind", "ideal_height", "max_height", "facing")
@@ -61,6 +60,8 @@ def varsel():
 
 
 def main():
+    global SPOT
+    SPOT, UT, BILDER = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3])
     threading.Timer(GRENSE_S, lambda: (print("TIDSAVBRUDD maal_3d_lofoten.py"), os._exit(124))).start()
     BILDER.mkdir(parents=True, exist_ok=True)
     srv, port = testserver.serve(tk.DOCS)

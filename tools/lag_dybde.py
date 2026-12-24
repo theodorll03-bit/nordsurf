@@ -92,11 +92,13 @@ def poslist(el):
 
 def les(raa):
     raa = Path(raa)
-    pk = []
+    pk, aar = [], []
     for f in raa.glob("*Dybdepunkt*.gml"):
         for a in ET.parse(f).getroot().iter(APP + "Dybdepunkt"):
             e, n = map(float, a.find(f".//{GML}pos").text.split())
             pk.append((e, n, float(a.find(APP + "dybde").text)))
+            od = a.find(f".//{APP}oppdateringsdato")
+            aar.append(int(od.text[:4]) if od is not None and od.text else None)
     kurver = []
     for f in raa.glob("*Dybdekurve*.gml"):
         for a in ET.parse(f).getroot().iter(APP + "Dybdekurve"):
@@ -110,6 +112,7 @@ def les(raa):
             ext = [poslist(p) for p in a.findall(f".//{GML}exterior//{GML}posList")]
             ints = [poslist(p) for p in a.findall(f".//{GML}interior//{GML}posList")]
             arealer.append((float(mn.text) if mn is not None else None, ext, ints))
+    les.aar = aar   # oppdateringsåret per dybdepunkt, i samme rekkefølge som pk (None når det mangler)
     return np.array(pk), kurver, arealer
 
 
@@ -302,6 +305,12 @@ def main():
         ce, cn = (round(v) for v in TIL_UTM.transform(s0["spot"]["lon"], s0["spot"]["lat"]))
         x0, y0, x1, y1 = ce - OMRAADE_HALV, cn - OMRAADE_HALV, ce + OMRAADE_HALV, cn + OMRAADE_HALV
     pk, kurver, arealer = les(o.raa)
+    # «målt …» i tegnforklaringen (S4, 24.12.2026): oppdateringsåret (app:oppdateringsdato) på dybdepunktene i området,
+    # som spenn fra eldste til nyeste år. Det er Kartverkets oppdateringsdato, ikke nødvendigvis året det ble loddet.
+    inne = (pk[:, 0] >= x0) & (pk[:, 0] <= x1) & (pk[:, 1] >= y0) & (pk[:, 1] <= y1)
+    aar_inne = [a for a, i in zip(les.aar, inne) if i and a is not None]
+    aar_telt = {str(a): aar_inne.count(a) for a in sorted(set(aar_inne))}
+    maalt = None if not aar_inne else {"fra": min(aar_inne), "til": max(aar_inne)}
     px = np.arange(x0 + RES / 2, x1, RES)
     py = np.arange(y1 - RES / 2, y0, -RES)   # rad 0 = nord
     shape = (len(py), len(px))
@@ -345,10 +354,12 @@ def main():
     # så Unstad og de andre er uendret; 5 cm er langt under rutenettet på 10 m.
     _, u = np.unique(np.round(alle[:, :2], 1), axis=0, return_index=True)
     stotte = alle[np.sort(u)]
+    forskjovet = False
     try:
         tri = Triangulation(stotte[:, 0], stotte[:, 1])
         dyp = np.asarray(LinearTriInterpolator(tri, stotte[:, 2])(gx, gy).filled(np.nan))
     except RuntimeError:
+        forskjovet = True
         rng = np.random.default_rng(0)
         xy = stotte[:, :2] + rng.uniform(-0.05, 0.05, size=(len(stotte), 2))
         tri = Triangulation(xy[:, 0], xy[:, 1])
@@ -447,9 +458,9 @@ def main():
             p.write_bytes(data)
             kb[tema] = kb.get(tema, 0) + len(data)
 
-    konfig = {"bw": bw, "merker": merker}
+    konfig = {"bw": bw, "merker": merker, "maalt": maalt}
     print(json.dumps({"spot": o.spot, "loddskudd": int(len(pk)), "kurvepunkter": int(len(kv)), "kystpunkter_0m": int(len(kyst)),
-                      "stottepunkter": int(len(stotte)), "sjo_celler": int(sjo.sum()), "sjo_uten_dybde": hull,
+                      "stottepunkter": int(len(stotte)), "forskjovet": forskjovet, "oppdateringsaar": aar_telt, "sjo_celler": int(sjo.sum()), "sjo_uten_dybde": hull,
                       "dybde_maks_m": round(float(np.nanmax(dyp)), 1), "kurvebiter": {str(k): v for k, v in sorted(tall.items())},
                       "relieff_fliser_per_tema": len(set(relieff) | dybde_fliser), "med_dybde": n_med, "uten_relieff_fra_for": len(mangler),
                       "kB": {k: round(v / 1024) for k, v in kb.items()}, "dybdeomraade": [round(v, 4) for v in bounds], "punkter": punkter, "kryssinger_m": langs,

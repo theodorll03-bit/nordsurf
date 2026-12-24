@@ -274,11 +274,17 @@
       farge: "Blått er grunt vann, dybde under sjøkartnull",
       kurver: "Dybdekurver 5, 10 og 20\u00a0m",
       kurve2: "2\u00a0m, anslag (finnes ikke i dataene)",
-      bwIdag: (m, d) => `BarentsWatch-punktet i dag: ${m}\u00a0m ut, ca. ${d}\u00a0m dypt`,
-      bwMulig: (m, d) => `Mulig nytt punkt: ${m}\u00a0m ut, ca. ${d}\u00a0m dypt (ikke i bruk)`,
+      // d er null når idw() har færre enn 3 dybdepunkter innen 100 m av punktet (S4, 24.12.2026): da står det at dybden mangler,
+      // aldri et tall. Dybden er under sjøkartnull (omtrent laveste tidevann), derfor «ved laveste tidevann» (fysikk-kontrolløren 24.12.2026)
+      bwIdag: (m, d) => `BarentsWatch-punktet i dag: ${m}\u00a0m ut, ${d == null ? "dybde mangler (for få dybdepunkter innen 100\u00a0m)" : `ca. ${d}\u00a0m dypt ved laveste tidevann`}`,
+      bwMulig: (m, d) => `Mulig nytt punkt: ${m}\u00a0m ut, ${d == null ? "dybde mangler (for få dybdepunkter innen 100\u00a0m)" : `ca. ${d}\u00a0m dypt ved laveste tidevann`} (ikke i bruk)`,
+      // når punktet ligger langt ute (700 m eller mer), måler BarentsWatch før bølgene grunner opp (kontrolløren 24.12.2026)
+      bwLangt: "Bølgehøyden der er før bølgene grunner opp og bryter. Ved stranda kan den være en annen.",
       // den ærlige linja (bestillingen): dataene er grove og viser ikke sandbanker eller rev
       // S93 bestemte ordlyden (13.12.2026)
-      grovt: "Dybdene er grove: vist i punkter ca. 50\u00a0m fra hverandre (målt 2007). Små sandbanker og rev synes ikke.",
+      // året per spot er Kartverkets oppdateringsdato på dybdepunktene i området (tools/lag_dybde.py, feltet maalt), ikke
+      // loddeåret, som ikke står i dataene (fysikk-kontrolløren 24.12.2026, ordlyden hennes); mangler det, står ingen år
+      grovt: (m) => `Dybdene er grove: vist i punkter ca. 50\u00a0m fra hverandre${m ? ` (sist oppdatert hos Kartverket ${m.fra === m.til ? m.fra : `${m.fra}\u2013${m.til}`}, loddeåret er ikke oppgitt)` : ""}. Små sandbanker og rev synes ikke.`,
       // havet ut til åpent hav og strålene (svar.md 14.12.2026 kl. 22.35, R2; PROTOTYPE, venter på Theodors ja).
       // Strålene: privat/kontor/observasjoner/stralefolging-2026-12-15.md (84 av 106 viste stråler stopper mot land, 22 går ut av området, ingen når bukta)
       // Fysikk-kontrolløren 15.12.2026 (kontrollor-3d-hav-2026-12-15.md): de viste strålene er figurkjøringen (korridor 4,75 km);

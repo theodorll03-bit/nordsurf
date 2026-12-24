@@ -31,54 +31,54 @@
     unstad: {bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
       // havbunnen (tools/lag_dybde.py skriver dette ut og bygger relieff/lys|mork): BarentsWatch-punktene fra spots.json med
       // avstand fra spoten (nærmeste 10 m) og dybde (hel meter), og hvor merkelappene på kurvene står
-      dybde: {
+      dybde: {maalt: {fra: 2007, til: 2007},
         bw: [{t: "idag", ll: [13.575278, 68.270164], m: 250, d: 4}, {t: "mulig", ll: [13.565367, 68.271871], m: 700, d: 11}],
         merker: [{d: 5, ll: [13.56899, 68.2691]}, {d: 10, ll: [13.56179, 68.26903]}, {d: 20, ll: [13.5404, 68.26881]}]},
       // havet ut til åpent hav (tools/lag_havdybde.py, 15.12.2026; EMODnet-dekningen emodnet__mean er DTM 2024 ifølge metadataene cf51df64): EMODnet og Kartverkets 50 m-rutenett som ett bilde i Web Mercator,
       // og strålene fra strålefølgingen (14 s fra 225°, hver 15. stråle). Lastes først når «Havet» eller «Strålene» velges.
-      hav: {bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+      hav: {bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson", fra: 225}},
     // De andre Lofoten-spotene (S4, 24.12.2026, PROTOTYPE): egne fliser fra tools/lag_terreng.py og tools/lag_dybde.py
     // (Sjøkart - Dybdedata hentet ±3,5 km rundt hver spot, privat/dybde/lofoten/KILDER.md). Unstad Left/Right og
     // Søppelplassen ligger under 1 km fra Unstad og bruker Unstads fliser (mappe). Havet (EMODnet og 50 m-rutenettet)
     // er ett bilde for hele Lofoten og deles; strålene finnes bare for Unstadbukta.
     "unstad-left": {mappe: "unstad", bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.568434, 68.273657], m: 710, d: 10}], merker: [{d: 5, ll: [13.56504, 68.26784]}, {d: 10, ll: [13.55432, 68.26774]}, {d: 20, ll: [13.54038, 68.2676]}]},
-      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [13.568434, 68.273657], m: 710, d: 10}], merker: [{d: 5, ll: [13.56504, 68.26784]}, {d: 10, ll: [13.55432, 68.26774]}, {d: 20, ll: [13.54038, 68.2676]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson", fra: 225}},
     "unstad-right": {mappe: "unstad", bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.562945, 68.270129], m: 700, d: 10}], merker: [{d: 5, ll: [13.57336, 68.27336]}, {d: 10, ll: [13.56736, 68.2733]}, {d: 20, ll: [13.55035, 68.27313]}]},
-      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [13.562945, 68.270129], m: 700, d: 10}], merker: [{d: 5, ll: [13.57336, 68.27336]}, {d: 10, ll: [13.56736, 68.2733]}, {d: 20, ll: [13.55035, 68.27313]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson", fra: 225}},
     "soppelplassen": {mappe: "unstad", bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.555641, 68.269442], m: 400, d: 15}], merker: [{d: 5, ll: [13.551, 68.26589]}, {d: 10, ll: [13.54819, 68.26586]}, {d: 20, ll: [13.53785, 68.26575]}]},
-      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [13.555641, 68.269442], m: 400, d: 15}], merker: [{d: 5, ll: [13.551, 68.26589]}, {d: 10, ll: [13.54819, 68.26586]}, {d: 20, ll: [13.53785, 68.26575]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson", fra: 225}},
     bunes: {bounds: [12.3378,  67.7487,  13.5716,  68.2116], fin: [12.7873,  67.9163,  13.1328,  68.0459], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [12.954839, 67.985151], m: 500, d: 9}], merker: [{d: 5, ll: [12.95664, 67.98217]}, {d: 10, ll: [12.95166, 67.98348]}, {d: 20, ll: [12.94372, 67.98557]}]},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [12.954839, 67.985151], m: 500, d: 9}], merker: [{d: 5, ll: [12.95664, 67.98217]}, {d: 10, ll: [12.95166, 67.98348]}, {d: 20, ll: [12.94372, 67.98557]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     eggum: {bounds: [13.0296,  68.0806,  14.2681,  68.5387], fin: [13.481,  68.2465,  13.8277,  68.3747], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.64172, 68.319372], m: 1110, d: 19}], merker: [{d: 5, ll: [13.64781, 68.31247]}, {d: 10, ll: [13.64149, 68.31407]}, {d: 20, ll: [13.63541, 68.31561]}]},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [13.64172, 68.319372], m: 1110, d: 19}], merker: [{d: 5, ll: [13.64781, 68.31247]}, {d: 10, ll: [13.64149, 68.31407]}, {d: 20, ll: [13.63541, 68.31561]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     haukland: {bounds: [12.9021,  67.967,  14.1369,  68.426], fin: [13.3521,  68.1332,  13.6978,  68.2617], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.51855, 68.194957], m: 400, d: 8}], merker: [{d: 5, ll: [13.52468, 68.19673]}, {d: 10, ll: [13.52224, 68.19404]}]},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [13.51855, 68.194957], m: 400, d: 8}], merker: [{d: 5, ll: [13.52468, 68.19673]}, {d: 10, ll: [13.52224, 68.19404]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     horseid: {bounds: [12.3631,  67.7942,  13.5989,  68.2569], fin: [12.8133,  67.9617,  13.1593,  68.0913], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [12.978899, 68.028625], m: 400, d: 9}], merker: [{d: 5, ll: [12.97567, 68.02714]}, {d: 10, ll: [12.95841, 68.02807]}, {d: 20, ll: [12.9579, 68.02809]}]},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [12.978899, 68.028625], m: 400, d: 9}], merker: [{d: 5, ll: [12.97567, 68.02714]}, {d: 10, ll: [12.95841, 68.02807]}, {d: 20, ll: [12.9579, 68.02809]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     kvalnes: {bounds: [13.3065,  68.1158,  14.5416,  68.5719], fin: [13.7566,  68.281,  14.1024,  68.4087], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.928249, 68.347537], m: 300, d: null}], merker: [{d: 5, ll: [13.92727, 68.34611]}, {d: 10, ll: [13.9228, 68.34809]}, {d: 20, ll: [13.90507, 68.35594]}]},
+      dybde: {maalt: {fra: 2005, til: 2007}, bw: [{t: "idag", ll: [13.928249, 68.347537], m: 300, d: null}], merker: [{d: 5, ll: [13.92727, 68.34611]}, {d: 10, ll: [13.9228, 68.34809]}, {d: 20, ll: [13.90507, 68.35594]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     kvalvika: {bounds: [12.4683,  67.8452,  13.7048,  68.3072], fin: [12.9189,  68.0124,  13.2651,  68.1418], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.080912, 68.080482], m: 600, d: 11}], merker: [{d: 5, ll: [13.08461, 68.07774]}, {d: 10, ll: [13.07847, 68.07816]}, {d: 20, ll: [13.06693, 68.07895]}]},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [13.080912, 68.080482], m: 600, d: 11}], merker: [{d: 5, ll: [13.08461, 68.07774]}, {d: 10, ll: [13.07847, 68.07816]}, {d: 20, ll: [13.06693, 68.07895]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     ramberg: {bounds: [12.6158,  67.8655,  13.8506,  68.3265], fin: [13.0657,  68.0324,  13.4114,  68.1615], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.218344, 68.099482], m: 900, d: 9}], merker: [{d: 5, ll: [13.2359, 68.09683]}, {d: 10, ll: [13.20887, 68.09524]}]},
+      dybde: {maalt: {fra: 2007, til: 2008}, bw: [{t: "idag", ll: [13.218344, 68.099482], m: 900, d: 9}], merker: [{d: 5, ll: [13.2359, 68.09683]}, {d: 10, ll: [13.20887, 68.09524]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     skagsanden: {bounds: [12.6679,  67.8757,  13.9023,  68.3364], fin: [13.1177,  68.0425,  13.4633,  68.1715], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.283045, 68.110503], m: 500, d: null}], merker: [{d: 10, ll: [13.27762, 68.10915]}]},
+      dybde: {maalt: {fra: 2007, til: 2008}, bw: [{t: "idag", ll: [13.283045, 68.110503], m: 500, d: null}], merker: [{d: 10, ll: [13.27762, 68.10915]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     utakleiv: {bounds: [12.8795,  67.9826,  14.1155,  68.4417], fin: [13.3299,  68.1488,  13.676,  68.2774], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.496685, 68.214214], m: 300, d: 10}], merker: [{d: 5, ll: [13.50008, 68.21309]}, {d: 10, ll: [13.49775, 68.21303]}]},
+      dybde: {maalt: {fra: 2007, til: 2007}, bw: [{t: "idag", ll: [13.496685, 68.214214], m: 300, d: 10}], merker: [{d: 5, ll: [13.50008, 68.21309]}, {d: 10, ll: [13.49775, 68.21303]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
     vikten: {bounds: [12.6868,  67.9093,  13.9227,  68.3699], fin: [13.1371,  68.0761,  13.4831,  68.205], minzoom: 9, maxzoom: 12,
-      dybde: {bw: [{t: "idag", ll: [13.303437, 68.141023], m: 300, d: null}], merker: [{d: 5, ll: [13.30667, 68.14014]}, {d: 10, ll: [13.3028, 68.13967]}, {d: 20, ll: [13.26417, 68.13497]}]},
+      dybde: {maalt: {fra: 2007, til: 2008}, bw: [{t: "idag", ll: [13.303437, 68.141023], m: 300, d: null}], merker: [{d: 5, ll: [13.30667, 68.14014]}, {d: 10, ll: [13.3028, 68.13967]}, {d: 20, ll: [13.26417, 68.13497]}]},
       hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
   };
   const KILE_M = 1800, PIL_FRA_M = 2300, PIL_TIL_M = 250;
@@ -172,9 +172,11 @@
     return o;
   }
   // «Havet»: kameraet over havet sørvest for spoten, mot land (strålene går samme vei); «Stranda»: tilbake til sluttbildet
+  // Kameraet står på havsiden langs spotens facing og ser mot land (S4, 24.12.2026). Der strålene finnes, står det i
+  // strålenes retning i stedet (hav.fra, Unstadbukta: 225°), så strålene går samme vei som blikket.
   function havMot(s){
-    const w = st && st.el ? st.el.clientWidth : 390;
-    return {center: ut(s.spot.lat, s.spot.lon, 225, w >= 700 ? 60000 : 75000), zoom: w >= 700 ? 7.7 : 6.75, pitch: 50, bearing: 40};
+    const w = st && st.el ? st.el.clientWidth : 390, t = TERRENG[st.id], fra = t.hav && t.hav.fra != null ? t.hav.fra : (s.facing != null ? s.facing : 225);
+    return {center: ut(s.spot.lat, s.spot.lon, fra, w >= 700 ? 60000 : 75000), zoom: w >= 700 ? 7.7 : 6.75, pitch: 50, bearing: (fra + 180) % 360};
   }
   function velgHav(pa){
     if(!st || !st.map || !TERRENG[st.id].hav || !!st.havPa === pa) return;
@@ -283,13 +285,14 @@
   }
   function tegnforklaring(s, dyp){
     const t = S(), esc = (x)=> String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;");
-    const bw = dyp.bw.filter((p)=> p.d != null).map((p)=> `<li><svg class="t3d-prikk ${p.t}" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/></svg>${esc(p.t === "idag" ? t.bwIdag(p.m, p.d) : t.bwMulig(p.m, p.d))}</li>`).join("");
+    const bw = dyp.bw.map((p)=> `<li><svg class="t3d-prikk ${p.t}" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.5"/></svg>${esc(p.t === "idag" ? t.bwIdag(p.m, p.d) : t.bwMulig(p.m, p.d))}</li>`).join("");
+    const langt = dyp.bw.some((p)=> p.t === "idag" && p.m >= 700) ? `<p class="sub t3d-grovt">${esc(t.bwLangt)}</p>` : "";
     return `<ul class="t3d-tegn">
         <li><span class="t3d-farge" aria-hidden="true"></span>${esc(t.farge)}</li>
         <li><span class="t3d-strek" aria-hidden="true"></span>${esc(t.kurver)}</li>
         <li><span class="t3d-strek prikket" aria-hidden="true"></span>${esc(t.kurve2)}</li>${bw}
       </ul>
-      <p class="sub t3d-grovt">${esc(t.grovt)}</p>`;
+      ${langt}<p class="sub t3d-grovt">${esc(t.grovt(dyp.maalt))}</p>`;
   }
 
   function mottrykk(map){
