@@ -302,6 +302,7 @@ BW_PERIOD_FACTOR_POINTS = [(6, 0.3), (8, 0.6)]  # deretter 1.0 fra og med 8s
 # ved 10 s. 8-10 s er sonen der toppen er en blanding av lokal sjø og kort svell; fra 10 s (bølgelengde ca. 156 m på
 # dypt vann) er det svell - vindsjø med 10 s toppperiode krever storm over lang strøk, ikke en fjord. Kurven kan bare
 # senke faktoren for 8-10 s, aldri heve den. AV til Theodor har sagt ja (flytter stjerner). Med False: uendret.
+# Slås den på: oppdater også speilet bwPeriodFactor() i docs/js/app.js (brukes når bw_period_factor mangler i dataene).
 BW_PERIOD_FACTOR_SMOOTH = False
 BW_PERIOD_FACTOR_SMOOTH_POINTS = [(6, 0.3), (8, 0.6), (10, 1.0)]
 
@@ -1074,6 +1075,8 @@ def coast_chop(hour, spot):
     # (bw_swell_dominates()), settes den korte perioden ved punktet til side som ellers (Unstad 28.11 kl. 09Z i varselet
     # fra 27.11 kl. 01Z: 5,3 m med 16,5 s ute, 1,16 m med 6,7 s ved punktet og 12,4 s tre timer senere). rate() sender
     # timen slik den var FØR omregningen til lang sjø: med lang sjø regnet som svell ville 3.12 også blitt «svell».
+    # V4 (fysikk-kontrolløren 24.12.2026): bevisst ja/nei også med BW_SWELL_DOMINATES_SMOOTH på. I rampesonen løftes
+    # faktoren delvis, men krapp sjø kan fortsatt gjøre timen usikker - forsiktig retning, aldri et løft.
     return not bw_swell_dominates(hour, spot)
 
 
@@ -2015,6 +2018,11 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
                 items.append(f"BarentsWatch-periode {bw_p_txt}: kort, høyst halve energien regnes som lang sjø")
             else:
                 items.append(f"BarentsWatch-periode {bw_p_txt}: lang, perioden kutter ikke")
+        elif hour.get("bw_period") is not None and bw_detail.get("bw_period_basis") == "ute_delvis":
+            # V4 (BW_SWELL_DOMINATES_SMOOTH): faktoren er løftet av svellet ute, så ordet skal ikke lese den løftede faktoren
+            share_txt = round(bw_detail["swell_share"] * 100)
+            items.append(f"BarentsWatch-periode {hour['bw_period']:.0f} s: delvis satt til side. "
+                         + f"Svellandel {share_txt} %, svellperiode ute {period:.1f} s".replace(".", ","))
         elif hour.get("bw_period") is not None:
             items.append(f"BarentsWatch-periode {hour['bw_period']:.0f} s: {_bw_period_word(bw_detail['bw_period_factor'])}")
         if bw_detail["spot_direction_offshore"]:

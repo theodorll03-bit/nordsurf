@@ -4304,6 +4304,8 @@ _rv4.BW_SWELL_DOMINATES_SMOOTH = True
 try:
     _pfv4, _bv4 = bw_period_factor_for(_hv4, R29)
     assert _bv4 == "ute_delvis" and abs(_pfv4 - (BW29[0] + (1 - BW29[0]) * 0.25)) < 1e-6, (_pfv4, _bv4)
+    _rdv4 = rate(dict(_hv4), R29)
+    assert any("delvis satt til side" in l for l in _rdv4["breakdown"]) and not any("i grenseland" in l for l in _rdv4["breakdown"]), _rdv4["breakdown"]
     assert bw_period_factor_for(rus_1611, R29) == (1.0, "ute")
     assert bw_period_factor_for(dict(rus_1611, height_offshore=2.42 / 0.79), R29) == BW29
     assert bw_period_factor_for(dict(rus_1611, period=5.9), R29) == BW29
