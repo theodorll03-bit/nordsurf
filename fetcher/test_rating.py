@@ -4320,6 +4320,32 @@ for _t58 in (5, 18, None):
     for _on58 in (False, True):
         _f58r = _rate58(_hf58, spots["farstadsanden"], _on58)
         assert _f58r["stars"] <= 1 and _f58r["low_reason"] == "treffer_ikke", (_t58, _on58, _f58r["stars"], _f58r["low_reason"])
+# 58.4b (fysikk-kontrolløren 24.12.2026): med produksjonsgeometrien (backtest.prepare_spot, eksponeringskurvene) går
+# ingen time i Grøtfjord sin override-sone (311-330) eller Farstadsanden bak Nordneset (330-358) opp med bryteren på
+import warnings as _w58
+_w58.filterwarnings("ignore")
+import backtest as _bt58, calibrate as _cal58  # noqa: E402
+_sp58 = _bt58.load_spots()
+_ex58 = json.loads(_bt58.EXPOSURE_BASELINE.read_text()) if _bt58.EXPOSURE_BASELINE.exists() else {}
+_bw58 = json.loads(_bt58.BW_CALIB.read_text()) if _bt58.BW_CALIB.exists() else {}
+def _prep58(sid):
+    return _bt58.prepare_spot(sid, _sp58, _ex58, _bw58, _cal58.learn(sid, []), exposure_learned={})
+_G58, _F58 = _prep58("grotfjord"), _prep58("farstadsanden")
+for _sid58, _sp, _dirs, _hs in (("grotfjord", _G58, range(311, 331), (1.5, 1.9, 2.5)), ("farstadsanden", _F58, range(330, 359), (2.0, 3.0, 4.0))):
+    for _d58 in _dirs:
+        for _h58v in _hs:
+            for _t58 in (None, 0, 15, 25):
+                for _p58 in (9.2, 11, 14):
+                    _hh = {"height_spot_model": _h58v, "dir_offshore": _d58, "turn": _t58, "period": _p58, "wind_speed": 2,
+                           "wind_dir": (_sp["facing"] + 180) % 360}
+                    _x, _y = _rate58(_hh, _sp, False), _rate58(_hh, _sp, True)
+                    assert _y["stars"] <= _x["stars"], (_sid58, _d58, _h58v, _t58, _p58, _x["stars"], _y["stars"])
+# Grøtfjord 24.09 (begge met.no-timene) og Farstadsanden 338 grader med produksjonsgeometrien
+for _hg58 in ({"height_spot_model": 1.9, "dir_offshore": 311, "turn": 32, "period": 11, "wind_speed": 3, "wind_dir": 180},
+              {"height_spot_model": 1.7, "dir_offshore": 267, "turn": None, "period": 11, "wind_speed": 3, "wind_dir": 120}):
+    assert _rate58(_hg58, _G58, True)["stars"] == 0
+_f58p = _rate58({"height_spot_model": 3.0, "dir_offshore": 338, "turn": 5, "period": 14, "wind_speed": 2, "wind_dir": 130}, _F58, True)
+assert _f58p["stars"] <= 1 and _f58p["low_reason"] == "treffer_ikke"
 # 58.5: andre kilder er urørt av bryteren
 for _hk58 in ({"swell_offshore": 1.0, "dir_offshore": 300, "turn": 5, "period": 11, "wind_speed": 3, "wind_dir": 120},
               {"bw_height": 1.2, "dir_offshore": 300, "bw_dir": G["facing"], "turn": 5, "period": 10, "wind_speed": 3, "wind_dir": 120}):

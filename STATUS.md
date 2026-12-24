@@ -1,5 +1,12 @@
 # Nordsurf: status
 
+## V6: gren `regel/v6-metno-retning`, 24.12.2026 (gjennomgang-rating-2026-12-24, V6/V1/L2)
+- **Hva:** bryteren `rating.METNO_DIRECTION_ONCE = False`. På: i metno_korrigert teller retningen én gang, på h: `metno_direction_factor()` = min(exposure(retning ute), refraction_factor(turn)). Ingen ekstra Hb-demping (bortsett fra diffraksjonsdempingen ved rå eksponering 0, som i svell_ute), direction_score() 1,0. Ukjent retning gir ingen faktor og usikker time (høyst 3). Ikke i override-soner eller bak en nær, bred hindring (`metno_direction_once()`): der gjelder main.
+- **Hvor ofte:** 0 av 76 608 arkivtimer, 0 av 6 496 timer i varselet 24.12 kl. 02Z, 1 av 343 fasittimer (den rekonstruerte Windy-timen, 0 → 0). Effekten i dag er null.
+- **Faste observasjoner:** holder med bryteren på (test_rating 1-57, test_backtest, test_fasit_regresjon). Test 58.
+- **Fysikk-kontrolløren:** fant at Grøtfjord 311-325 (0 → 2) og Farstadsanden 330-337 (1 → 2) gikk opp med bryteren på. Rettet: de sonene er unntatt bryteren, og test 58.4b sveiper dem med produksjonsgeometrien. Åpent for Theodor: ukjent retning med met.no-totalhøyde løfter 1-2 → 2-3 (usikker). Hoppet i refraction_factor ved 25 grader (L2) er uendret (kurven krever ja).
+- **Gjenstår:** Theodor avgjør om bryteren slås på. Rapport: privat/kontor/observasjoner/v6-metno-retning-2026-12-24.md.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 
