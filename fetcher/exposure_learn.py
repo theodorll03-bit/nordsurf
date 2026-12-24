@@ -100,8 +100,9 @@ def exposure_pairs_for_run(hours, run_id, spot, stats=None):
         pg = period_group(period)
         if None in (swell, share, dir_off, bw, pg):
             rej("mangler"); continue
-        # share er rating.swell_share(): GFS-svell delt på height_offshore (met.no først, så GFS-total) - to
-        # modeller blandet, åpent spørsmål (S140).
+        # share er rating.swell_share(): svellet ute delt på height_offshore (met.no først, så Open-Meteo
+        # sin totalhøyde (GFS, ellers standardmodellen)) - to modeller blandet, se rating.swell_share() sin docstring,
+        # åpent spørsmål (S140).
         if swell < 0.5 or share < 0.7:
             rej("lite_svell"); continue
         if blocked_by_near_obstacle(dir_off, spot):

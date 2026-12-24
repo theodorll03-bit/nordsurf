@@ -282,13 +282,17 @@ def blocked_by_near_obstacle(d, spot):
 
 def swell_share(hour):
     """Andel av totalhøyden ute (swell_offshore / height_offshore) som er
-    ekte svell - resten er vindsjø. Telleren er GFS sitt svell (skalert og
-    glattet i sources.py), nevneren er height_offshore, som fetch.py tar fra
-    met.no Oceanforecast ute først og Open-Meteo sin totalhøyde (GFS) bare
-    når met.no mangler. Andelen blander altså to modeller i de fleste timer,
-    og er ikke GFS sin egen deling i svell og vindsjø (unntak: long_sea(),
-    som bytter nevneren til GFS sin egen totalhøyde). Hvilken nevner som er
-    riktig, er et åpent spørsmål (S140). BarentsWatch måler TOTALHØYDE (svell +
+    ekte svell - resten er vindsjø. Telleren er svellet ute (GFS,
+    standardmodellen når GFS mangler svellfelt, totalhøyden ved
+    total_fallback; skalert etter skjøten i sources.py). Nevneren er
+    height_offshore, som fetch.py tar fra met.no Oceanforecast ute først og
+    Open-Meteo sin totalhøyde (GFS, ellers standardmodellen) bare når met.no
+    mangler. Andelen blander altså to modeller i de fleste timer, og er ikke
+    GFS sin egen deling i svell og vindsjø (unntak: i timer der long_sea()
+    slår til (bare spots med bryteren på, f.eks. Unstad fra S40), byttes både
+    telleren (svell og vindsjø samlet, maks GFS-totalen, se «combined» (M3) i long_sea())
+    og nevneren (GFS sin egen totalhøyde)). Hvilken nevner som er riktig, er
+    et åpent spørsmål (S140). BarentsWatch måler TOTALHØYDE (svell +
     vindsjø sammen), så dette brukes til å anslå hvor mye av en
     BarentsWatch-høyde som faktisk er svell. Avgrenset til 0,2-1,0 (under
     0,2 sier forholdet for lite til å stole på). Mangler en av høydene:
@@ -406,8 +410,9 @@ def bw_swell_dominates(hour, spot):
 # Open-Meteo 24.11.2026). Svellandelen (0,2), energien (under 200 kJ) og «kildene uenige» leser alle den delingen.
 #
 # HVA REGELEN RETTER (fysikk-kontrolløren 24.11.2026): SVELLANDELEN, ikke svellvinduet. Feilen ligger i
-# swell_share(), som deler GFS sitt svell på height_offshore (met.no sin totalhøyde først, GFS sin bare når
-# met.no mangler - to modeller blandet, åpent spørsmål S140). Vinduet og geometrien står: Unstad
+# swell_share(), som deler svellet ute (se swell_share() sin docstring) på height_offshore (met.no sin totalhøyde
+# først, Open-Meteo sin totalhøyde (GFS, ellers standardmodellen) bare når met.no mangler - to modeller blandet,
+# åpent spørsmål S140). Vinduet og geometrien står: Unstad
 # ligger fortsatt i skygge for sjø fra nord (eksponering 0,01-0,04 ved 355-0 grader, bak en smal odde 0,4 km
 # bred), og det er BarentsWatch sin egen retning ved punktet (312-324 grader) som sier at sjøen bøyer seg inn.
 #
@@ -1451,7 +1456,7 @@ def local_wind(spot):
     23.11.2026 (svar.md 23.11.2026 kl. 11.20, S27; kilde: observasjon 17.11.2026, Theodor: vindstille på stranda
     mens varselet sa 4-5,5 m/s pålands med kast 9-10,5). Breivikeidet og Unstad (S29 a, 23.11.2026) har feltet.
     Under "calm_below_ms" MIDDELVIND tar vinden ingen poeng, og vinden alene gir aldri «Blåst ut» (lav svellandel
-    ute, GFS-svell delt på height_offshore - met.no først, se swell_share() og S140 - gjør det fortsatt, som for alle spots). Fra grensa brukes spotens egne kurver ("curves") på
+    ute, svellet ute delt på height_offshore - met.no først, se swell_share() sin docstring og S140 - gjør det fortsatt, som for alle spots). Fra grensa brukes spotens egne kurver ("curves") på
     MIDDELVINDEN, uten kasttillegget (effective_wind()): da avgjør ikke kastene om grensa er nådd, og observasjonen
     gjaldt vinden på stranda, ikke kastene i varselet. Dempingen fra svellenergien gjelder som før. Ukjent
     vindstyrke er fortsatt ukjent (1 poeng, se wind_penalty()), aldri «svak vind».
@@ -2239,8 +2244,9 @@ def is_blown_out(hour, spot, source, bw_detail, low_hs):
     speed = hour.get("wind_speed")
     wt = wind_type(hour.get("wind_dir"), spot, speed, hour.get("gust"))
     # 23.11.2026 (S27, se local_wind()): en spot med egen vindkurve er ikke blåst ut AV VINDEN under grensa
-    # (blown_out_wind_ms()). Lav svellandel (share_low) gjelder som før: den er GFS sitt svell ute delt på
-    # height_offshore (met.no sin totalhøyde først, GFS sin bare når met.no mangler, se swell_share()), ikke vinden
+    # (blown_out_wind_ms()). Lav svellandel (share_low) gjelder som før: den er svellet ute delt på
+    # height_offshore (met.no sin totalhøyde først, Open-Meteo sin totalhøyde (GFS, ellers standardmodellen) bare
+    # når met.no mangler, se swell_share() sin docstring), ikke vinden
     # på stranda (fysikk-kontrolløren 23.11.2026). Nevneren blander to modeller, åpent spørsmål (S140).
     # Ukjent vindstyrke er ikke sterk vind (S22).
     strong_onshore = wt in ("onshore", "sideonshore") and speed is not None and speed >= blown_out_wind_ms(spot)
