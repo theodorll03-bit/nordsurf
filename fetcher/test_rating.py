@@ -4277,4 +4277,61 @@ _h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offsh
 assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
 print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
       "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
+# ---------- 58. V5 (gjennomgangen av rating.py 24.12.2026): svellperioden ute mangler, bak bryteren
+# PERIOD_MISSING_UNCERTAIN (AV). Uten periode finnes ingen surfehøyde og ingen score (height_score(None) = 0), så 0 er
+# ikke en vurdering: med bryteren på er timen usikker, med low_reason «periode_mangler» og feltet period_missing.
+# Bare merking: poengene er de samme. Flat-sperra og en time uten høyde treffes ikke. ----------
+import os as _os58
+import rating as _r58
+# kjor.sh (privat/kontor/observasjoner/v5-periode-mangler-2026-12-24) kjører hele fila med bryteren på (V5_PAA=1)
+assert _r58.PERIOD_MISSING_UNCERTAIN is False or _os58.environ.get("V5_PAA") == "1", "V5: bryteren skal stå AV til Theodor sier ja"
+_r58_saved = _r58.PERIOD_MISSING_UNCERTAIN
+def _rate58(h, sp, on):
+    _r58.PERIOD_MISSING_UNCERTAIN = on
+    try:
+        return rate(dict(h), sp)
+    finally:
+        _r58.PERIOD_MISSING_UNCERTAIN = _r58_saved
+T58 = dict(spots["tromvik"])
+T58.setdefault("transfer", _r58.DEFAULT_TRANSFER); T58.setdefault("surf_factor", _r58.SURF_FACTOR_DEFAULT)
+# 58.1: gjennomgangens eksempel (09_periode_mangler_null_poeng.py): 1,2 m fra BarentsWatch, perioden ute mangler
+_h58 = {"bw_height": 1.2, "bw_dir": 330, "bw_period": 12, "swell_offshore": 2.5, "height_offshore": 2.6,
+        "dir_offshore": 330, "period": None, "wind_speed": 2, "wind_dir": 150, "swell_model": "gfs"}
+_off58, _on58 = _rate58(_h58, T58, False), _rate58(_h58, T58, True)
+assert _off58["height_source"] == "barentswatch" and _off58["height"] is not None and _off58["surf_height"] is None
+assert _off58["stars"] == 0 and _off58["uncertain"] is False and _off58["low_reason"] is None and "period_missing" not in _off58
+assert _on58["stars"] == 0 and _on58["uncertain"] is True and _on58["low_reason"] == "periode_mangler", _on58["low_reason"]
+assert _on58["period_missing"] is True and _on58["surf_height"] is None and _on58["surf_height_sets"] is None   # mangler, aldri 0
+_l58 = "Usikkert varsel: svellperioden ute mangler, så surfehøyden og poengene kan ikke regnes (0 er ikke en vurdering)"
+assert _l58 in _on58["breakdown"] and _l58 not in _off58["breakdown"]
+assert _on58["breakdown"][-1].startswith("Totalt:") and _on58["breakdown"].index(_l58) == len(_on58["breakdown"]) - 2
+# bortsett fra merkingen er svaret det samme som med bryteren av
+_strip58 = lambda r: {k: v for k, v in r.items() if k not in ("uncertain", "low_reason", "period_missing", "breakdown")}
+assert _strip58(_on58) == _strip58(_off58)
+# 58.2: reserven (svell ute, ingen BarentsWatch) uten periode treffes på samme måte
+_res58 = dict(_h58, bw_height=None, bw_dir=None, bw_period=None)
+_ro = _rate58(_res58, T58, True)
+assert _ro["height_source"] == "svell_ute" and _ro["period_missing"] and _ro["low_reason"] == "periode_mangler" and _ro["stars"] == 0
+# 58.3: med periode, under flat-sperra (0,0 m er da en ekte vurdering) og uten høyde gjør bryteren ingenting
+for _over in ({"period": 12}, {"bw_height": 0.2}, {"bw_height": None, "bw_dir": None, "bw_period": None, "swell_offshore": None}):
+    _hx = dict(_h58, **_over)
+    assert _rate58(_hx, T58, True) == _rate58(_hx, T58, False), _over
+    assert "period_missing" not in _rate58(_hx, T58, True), _over
+assert _rate58(dict(_h58, bw_height=0.2), T58, True)["low_reason"] == "flat"
+# 58.4: en annen grunn som alt forklarer 0-1 poeng, står (bare None blir «periode_mangler»)
+_r58_cls = _r58.classify_low_rating
+try:
+    _r58.classify_low_rating = lambda *a, **k: "stormsjo"
+    _st58 = _rate58(_h58, T58, True)
+finally:
+    _r58.classify_low_rating = _r58_cls
+assert _st58["low_reason"] == "stormsjo" and _st58["period_missing"] and _st58["uncertain"]
+# 58.5: regelen flytter aldri poengene (ekte timer fra 26.09 og 03.10, med og uten periode ute)
+for _h in h_0310 + [_h56, _h58]:
+    for _pp in (_h.get("period"), None):
+        _hh = dict(_h, period=_pp)
+        for _sp in (U16, T58):
+            assert _rate58(_hh, _sp, True)["stars"] == _rate58(_hh, _sp, False)["stars"]
+print("58: V5 - svellperioden ute mangler: bryteren AV gir main, PÅ merker timen usikker med «periode_mangler» "
+      "(poengene uendret, surfehøyden None), aldri flat-sperra eller en time uten høyde - OK")
 print("Alle tester ok")

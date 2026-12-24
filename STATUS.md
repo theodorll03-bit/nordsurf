@@ -1,5 +1,12 @@
 # Nordsurf: status
 
+## V5: svellperioden ute mangler, bak bryteren `PERIOD_MISSING_UNCERTAIN` (AV), 24.12.2026
+Gren `regel/v5-periode-mangler` fra main. Ingen PR. docs/ og spots.json er ikke rørt. Rapport: `privat/kontor/observasjoner/v5-periode-mangler-2026-12-24.md` (skript og `kjor.sh` ved siden av).
+- **Hva:** mangler `period` (svellet ute), gir `breaking_height()` None og `height_score(None)` 0. Timen fikk 0 poeng uten `uncertain` og uten `low_reason`, også med 1,2 m fra BarentsWatch (gjennomgangen av rating.py, V5). Med bryteren på (`rating.period_missing_uncertain()`): en time med høyde over flat-sperra, men uten periode ute, blir `uncertain`, får `period_missing: True`, `low_reason` `periode_mangler` (bare når ingen annen grunn er satt) og en linje i «Hvorfor». Poengene står som heltallet 0 (helsesjekken i fetch.py krever et heltall 0-5); kapping til 3 gir ingenting, for uten periode finnes ingen score å kappe. Alle kilder (BarentsWatch, svell ute, reserven), samme mønster som S111 a.
+- **Telling** (bryteren av → på, og av mot main felt for felt): arkivet 39 bilder / 76 608 timer, fasiten 343 timer, dagens varsel 24.12 kl. 02Z (kjøringen 51490029031) 2 304 timer i inndata-bildet (1 536 de neste 48 t) og 6 496 i forecast.json: **0 timer uten periode ute, 0 treff, 0 stjerner endret, 0 avvik fra main**. Faste observasjoner: `test_rating.py` og `test_fasit_regresjon.py` passerer med bryteren på.
+- **Appen:** i dag viser den slike timer som «–» / «mangler» (`known()` i ui.js: 0 poeng uten grunn og uten surfehøyde). Med bryteren på blir `known()` sann (low_reason satt), og ordet faller tilbake til «Flatt» (`STR.lowReason` har ikke `periode_mangler`). Bryteren må derfor ikke slås på før docs/ leser `periode_mangler`/`period_missing` som «mangler» (og `publish.known()`/`spotside_felles.known()` likt).
+- **Test:** seksjon 58 i `fetcher/test_rating.py`.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

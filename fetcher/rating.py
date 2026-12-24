@@ -418,6 +418,16 @@ LONG_SEA_AS_SWELL = True
 # vet. Gjelder ikke andelshøyden i fjordene eller reserven, for der brukes ikke perioden ved punktet. Regelen kan
 # bare kappe, aldri løfte. AV til Theodor sier ja etter før/etter-tabellen (bw_period_missing_uncertain()).
 BW_PERIOD_MISSING_UNCERTAIN = False
+# V5 (gjennomgangen av rating.py 24.12.2026): mangler svellperioden UTE («period», GFS/standardmodellen), gir
+# breaking_height() None, surfehøyden blir None og height_score(None) 0 - timen fikk 0 poeng uten «uncertain» og uten
+# low_reason, også med 1,2 m fra BarentsWatch. Med bryteren på merkes en slik time (høyde over flat-sperra, men ingen
+# periode ute) usikker, med low_reason «periode_mangler» (når ingen annen grunn alt forklarer 0-1 poeng) og feltet
+# «period_missing». Poengene står fortsatt som heltallet 0 (helsesjekken i fetch.py og alle lesere krever et heltall),
+# men 0 er da ikke en vurdering: «mangler» bæres av low_reason og period_missing, og surfehøyden er None. Kapping til
+# 3 hjelper ikke her, for uten periode finnes ingen score å kappe (height_score(None) = 0). Samme mønster som S111 a
+# (bw_period_missing_uncertain()). AV til Theodor sier ja: appen (docs/, known() i ui.js) må først lese
+# «periode_mangler» som «mangler», ellers viser den «Flatt» der den i dag viser «–». Se period_missing_uncertain().
+PERIOD_MISSING_UNCERTAIN = False
 # Bare Unstad: den eneste spoten med en observasjon av dette (21.11.2026). None betyr alle kyst-spots - prøvd
 # 24.11.2026 på fem lagrede varsler: timer på andre spots (Vikten, Kvalvika, Bøvær, Bunes, Skagsanden, Persfjord,
 # Grøtfjord) flyttet seg 2 poeng eller mer uten noen observasjon. Se STATUS.md.
@@ -929,6 +939,15 @@ def bw_period_missing_uncertain(hour, spot, source, switch=None):
         return False
     return (source == "barentswatch" and hour.get("bw_height") is not None
             and hour.get("bw_period") is None and fjord_share_height(hour, spot) is None)
+
+
+def period_missing_uncertain(h, low_hs, period, surf_height, switch=None):
+    """V5: sann når bryteren er på, timen har en høyde ved spoten over flat-sperra, og surfehøyden mangler fordi
+    svellperioden ute mangler. En time under flat-sperra er flat uansett periode (0,0 m er da en ekte vurdering),
+    og en time uten høyde er ikke dette tilfellet (None, aldri 0)."""
+    if not (PERIOD_MISSING_UNCERTAIN if switch is None else switch):
+        return False
+    return h is not None and h > 0 and not low_hs and period is None and surf_height is None
 
 
 def fjord_share_height(hour, spot):
@@ -3153,6 +3172,17 @@ def rate(hour, spot, _long_sea=True):
     # timen i docs/data/forecast.json, som publiseres hel (uten hemmelige spots) fordi verktøyene, arkivet og
     # læringen leser den. Samme praksis som surf_height_shadow og total_model. Det sier bare at regelen traff uten
     # å gi flere poeng, ingenting om spoten som ikke alt står i timen.
+    # V5 (bryter, av): uten svellperiode ute finnes ingen surfehøyde og ingen score. 0 er da ikke en vurdering: timen
+    # merkes usikker, med grunnen, og står som «mangler» (se PERIOD_MISSING_UNCERTAIN). Bare merking, poengene er de
+    # samme (0), så regelen kan aldri løfte eller senke en time.
+    if period_missing_uncertain(h, low_hs, period, surf_height):
+        result["uncertain"] = True
+        result["period_missing"] = True
+        if result["low_reason"] is None:
+            result["low_reason"] = "periode_mangler"
+        at = next((i for i, x in enumerate(breakdown) if x.startswith("Totalt")), len(breakdown))
+        breakdown.insert(at, "Usikkert varsel: svellperioden ute mangler, så surfehøyden og poengene kan ikke regnes "
+                             "(0 er ikke en vurdering)")
     if long_sea_base is not None and result["stars"] <= long_sea_base["stars"]:
         return {**long_sea_base, "long_sea_seen": True}
     return result
