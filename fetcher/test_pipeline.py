@@ -1947,3 +1947,232 @@ assert sources._total_and_wind_wave({"height": 2.0, "total_dir": 0, "total_perio
                                      "wind_wave_period": 8.0}, {}, p_mixed=True)["wind_wave_dir"] is None
 assert '"Svell (retning 0 som mangler)"' in open(Path(__file__).parent / "fetch.py", encoding="utf-8").read()
 print("20: retning 0 fra et blandet Open-Meteo-svar er «mangler» med DIR_ZERO_MISSING på (hele trippelen fra neste kilde), ekte nordsvell står, bryteren står av - OK")
+
+# ---------- 21: S147 variant a - blandet GFS-svar hentes på nytt én gang (bryteren fetch.GFS_MIXED_RETRY, står AV) ----------
+# Falske svar, ingen nett: det blandede svaret er de ekte tallene fra test 20 (kl. 05Z 24.12.2026), det hele er samme
+# høyder og perioder med retningene fra kallet kl. 05:37Z (254-256°, vindsjø 0 m med retning 0).
+assert fetch.GFS_MIXED_RETRY is False, "bryteren skal stå av til Theodor har sagt ja"
+_api21 = {"height": "wave_height", "total_dir": "wave_direction", "total_period": "wave_period", "swell_height": "swell_wave_height",
+          "swell_dir": "swell_wave_direction", "swell_period": "swell_wave_period", "swell_peak_period": "swell_wave_peak_period",
+          "secondary_swell_height": "secondary_swell_wave_height", "secondary_swell_dir": "secondary_swell_wave_direction",
+          "secondary_swell_period": "secondary_swell_wave_period", "wind_wave_height": "wind_wave_height",
+          "wind_wave_dir": "wind_wave_direction", "wind_wave_period": "wind_wave_period"}
+_full21 = {k: dict(v, swell_dir={10: 254, 11: 255, 12: 255, 13: 256}.get(int(k[11:13]), v["swell_dir"]), wind_wave_dir=0)
+           for k, v in _g20.items()}
+assert sources.mixed_response_hours(_g20) >= sources.MIXED_MIN_HOURS and sources.mixed_response_hours(_full21) == 0
+
+
+def _hourly21(rows):
+    ks = sorted(rows)
+    return {"time": [k[:16] for k in ks], **{a: [rows[k][f] for k in ks] for f, a in _api21.items()}}
+
+
+_pA, _pB, _pC = (68.3134, 13.3148), (69.5, 17.0), (70.0, 18.0)
+_gk = lambda p: sources._om_key("marine", p[0], p[1], sources.OPENMETEO_SWELL_MODEL)
+_calls21, _sleeps21 = [], []
+_answer21 = {}   # breddegrad -> rader det nye kallet svarer med
+
+
+def _gd21(url, params, deadline, clock=None):
+    _calls21.append((url, params.get("latitude"), params.get("models"), deadline))
+    lats, lons = str(params["latitude"]).split(","), str(params["longitude"]).split(",")
+    posts = [{"latitude": float(la), "longitude": float(lo), "location_id": i, "hourly": _hourly21(_answer21[float(la)])}
+             for i, (la, lo) in enumerate(zip(lats, lons))]
+    return posts if len(posts) > 1 else posts[0]
+
+
+class _Clock21:
+    def __init__(self, jump=0): self.t, self.jump = 1000.0, jump
+    def __call__(self): return self.t
+    def sleep(self, s): _sleeps21.append(s); self.t += s + self.jump
+
+
+def _seed21(mixed_points, full_points=()):
+    sources.openmeteo_clear_cache()
+    sources.set_gfs_run_mixed(None)
+    for p in mixed_points:
+        sources._OM_CACHE[_gk(p)] = dict(_g20)
+    for p in full_points:
+        sources._OM_CACHE[_gk(p)] = dict(_full21)
+    sources._OM_CACHE[sources._om_key("marine", _pA[0], _pA[1], None)] = dict(_s20)   # standardmodellen: røres aldri
+
+
+_gd_before21 = sources._get_deadline
+sources._get_deadline = _gd21
+try:
+    # (1) A og B har kjennetegnet, C ikke (men er fra samme blandede svar): ALLE hentes på nytt, i ett samlekall.
+    # A og C blir hele, B er fortsatt blandet - kjøringen står som blandet.
+    _seed21([_pA, _pB], [_pC]); _answer21.update({_pA[0]: _full21, _pB[0]: _g20, _pC[0]: _full21}); _calls21.clear(); _sleeps21.clear()
+    _c = _Clock21()
+    assert sources.gfs_run_mixed()
+    _st = sources.openmeteo_retry_mixed([_pA, _pB, _pC, _pA], sleep=_c.sleep, clock=_c)
+    assert _st == {"points": 3, "mixed": 2, "fixed": 2, "still": 1, "calls": 1, "failed": 0, "skipped": 0, "seconds": 60}, _st
+    assert _sleeps21 == [sources.GFS_MIXED_RETRY_PAUSE_S] and len(_calls21) == 1   # ÉN pause for hele kjøringen, ett samlekall
+    assert _calls21[0][1] == "68.3134,69.5,70.0" and _calls21[0][2] == sources.OPENMETEO_SWELL_MODEL
+    assert _calls21[0][3] == 1000.0 + sources.GFS_MIXED_RETRY_BUDGET_S   # ett tak på veggklokka, pausen medregnet
+    assert not sources.gfs_response_mixed(*_pA) and sources.gfs_response_mixed(*_pB) and sources.gfs_run_mixed()
+    assert sources._OM_CACHE[_gk(_pA)]["2026-12-26T10:00Z"]["swell_dir"] == 254
+    assert sources._OM_CACHE[sources._om_key("marine", _pA[0], _pA[1], None)] == _s20
+    # det hele svaret gir GFS med ekte retning (254°), også med DIR_ZERO_MISSING av - ingen retning 0 igjen
+    sources._openmeteo_fetch = real_openmeteo_fetch
+    _m21 = real_openmeteo_marine(*_pA, apply_ratio_correction=False)
+    assert (_m21["2026-12-26T10:00Z"]["swell_model"], _m21["2026-12-26T10:00Z"]["dir"]) == ("gfs", 254)
+    # alle blir hele: kjøringen er ikke lenger blandet
+    _seed21([_pA, _pB], [_pC]); _answer21.update({_pB[0]: _full21}); _calls21.clear()
+    _st = sources.openmeteo_retry_mixed([_pA, _pB, _pC], sleep=lambda s: None, clock=_Clock21())
+    assert _st["fixed"] == 3 and _st["still"] == 0 and not sources.gfs_run_mixed()
+    # (2) ingen kjennetegn: ingen pause, ingen kall, kjøringen er hel
+    _seed21([], [_pA, _pB]); _calls21.clear(); _sleeps21.clear()
+    _st = sources.openmeteo_retry_mixed([_pA, _pB], sleep=_Clock21().sleep, clock=_Clock21())
+    assert _st["mixed"] == 0 and _st["calls"] == 0 and _sleeps21 == [] and _calls21 == [] and not sources.gfs_run_mixed()
+    # (3) taket er nådd etter pausen (klokka hopper): ingen kall, det gamle svaret står, kjøringen er blandet
+    _seed21([_pA]); _calls21.clear(); _sleeps21.clear()
+    _c = _Clock21(jump=55)
+    _st = sources.openmeteo_retry_mixed([_pA], sleep=_c.sleep, clock=_c)
+    assert _st["calls"] == 0 and _st["skipped"] == 1 and _st["still"] == 1 and _calls21 == [] and sources.gfs_run_mixed()
+    # (4) det nye kallet feiler: det gamle svaret står, ingen unntak, ingen enkeltkall i reserve
+    _seed21([_pA], [_pC]); _calls21.clear()
+    def _gd_fail21(*a, **k): raise requests.Timeout("hang")
+    sources._get_deadline = _gd_fail21
+    _st = sources.openmeteo_retry_mixed([_pA, _pC], sleep=lambda s: None)
+    assert _st["failed"] == 1 and _st["still"] == 2 and sources.gfs_response_mixed(*_pA) and sources.gfs_run_mixed()
+    sources._get_deadline = _gd21
+    # (5) mange punkt: fortsatt ÉN pause; samlekall på OPENMETEO_BATCH punkt
+    _many = [(60.0 + i / 10, 10.0) for i in range(sources.OPENMETEO_BATCH + 3)]
+    _seed21(_many); _answer21.update({p[0]: _full21 for p in _many}); _calls21.clear(); _sleeps21.clear()
+    _st = sources.openmeteo_retry_mixed(_many, sleep=_Clock21().sleep, clock=_Clock21())
+    assert len(_sleeps21) == 1 and _st["calls"] == 2 and _st["fixed"] == len(_many), _st
+finally:
+    sources._get_deadline = _gd_before21
+    sources.set_gfs_run_mixed(None)
+
+# (5b) _get_deadline: taket gjelder veggklokka for hele svaret, også når serveren drypper det (ingen nett)
+class _Stream21:
+    def __init__(self, chunks, clock): self.chunks, self.clock = chunks, clock
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def raise_for_status(self): pass
+    def iter_content(self, chunk_size=None):
+        for c in self.chunks:
+            self.clock.t += 30
+            yield c
+_rget21 = sources.requests.get
+try:
+    _c = _Clock21()
+    sources.requests.get = lambda url, params=None, headers=None, timeout=None, stream=False: _Stream21([b'{"a":', b' 1}'], _c)
+    assert sources._get_deadline("u", {}, _c.t + 100, _c) == {"a": 1}
+    _c = _Clock21()
+    sources.requests.get = lambda url, params=None, headers=None, timeout=None, stream=False: _Stream21([b"{"] * 10, _c)
+    try:
+        sources._get_deadline("u", {}, _c.t + 100, _c)
+        raise AssertionError("dryppende svar skulle stoppes av taket")
+    except requests.Timeout:
+        assert _c.t <= 1000 + 130   # gir opp i første bit etter taket
+    try:
+        sources._get_deadline("u", {}, _c.t - 1, _c)
+        raise AssertionError("brukt frist skal ikke gi kall")
+    except requests.Timeout:
+        pass
+finally:
+    sources.requests.get = _rget21
+
+# (6) fetch.prefetch_openmeteo: av = sources.openmeteo_retry_mixed kalles aldri og kilderapporten er som før.
+# På: krever DIR_ZERO_MISSING på.
+_retry_before21 = sources.openmeteo_retry_mixed
+_retry_calls21 = []
+sources.openmeteo_retry_mixed = lambda pts, **k: _retry_calls21.append(list(pts)) or {
+    "points": 3, "mixed": 1, "fixed": 0, "still": 1, "calls": 1, "failed": 0, "skipped": 0, "seconds": 61}
+_cfg21 = json.loads((Path(__file__).resolve().parent.parent / "spots.json").read_text(encoding="utf-8"))
+_en21 = [s for s in _cfg21["spots"] if s.get("enabled")][:3]
+try:
+    fetch.REPORT.clear()
+    fetch.prefetch_openmeteo(_en21)
+    assert _retry_calls21 == [] and not any(r[1] == "GFS Wave, blandet svar" for r in fetch.REPORT)
+    fetch.GFS_MIXED_RETRY = True
+    try:
+        fetch.prefetch_openmeteo(_en21)
+        raise AssertionError("GFS_MIXED_RETRY uten DIR_ZERO_MISSING skal stoppe")
+    except RuntimeError:
+        pass
+    sources.DIR_ZERO_MISSING = True
+    fetch.REPORT.clear()
+    fetch.prefetch_openmeteo(_en21)
+    assert len(_retry_calls21) == 1 and len(_retry_calls21[0]) >= 3
+    _line21 = next(r for r in fetch.REPORT if r[1] == "GFS Wave, blandet svar")
+    assert _line21[2] == "advarsel" and "1 av 3 havpunkt" in _line21[3] and "kjøringen er blandet" in _line21[3], _line21
+    fetch.prefetch_openmeteo(_en21, retry=False)   # de hemmelige i samlejobben: fristen er brukt i forjobben
+    assert len(_retry_calls21) == 1
+    # forjobbens avgjørelse går via meta.json til region- og samlejobben; med bryteren av leses den ikke
+    _md21 = Path(tempfile.mkdtemp())
+    (_md21 / "meta.json").write_text(json.dumps({"now": "2026-12-24T05:00:00+00:00", "gfs_mixed": True}), encoding="utf-8")
+    _env21 = os.environ.get("NORDSURF_NOW")
+    sources.set_gfs_run_mixed(None); sources.openmeteo_clear_cache()
+    fetch._meta(_md21)
+    assert sources.gfs_run_mixed() is True
+    fetch.GFS_MIXED_RETRY = False
+    sources.set_gfs_run_mixed(None)
+    fetch._meta(_md21)
+    assert sources.gfs_run_mixed() is False
+    if _env21 is None:
+        os.environ.pop("NORDSURF_NOW", None)
+    else:
+        os.environ["NORDSURF_NOW"] = _env21
+finally:
+    fetch.GFS_MIXED_RETRY = False
+    sources.DIR_ZERO_MISSING = False
+    sources.openmeteo_retry_mixed = _retry_before21
+    sources.set_gfs_run_mixed(None)
+
+# (7) læringen: med bryteren på og et blandet svar for havpunktet tas ingen NYE par; eksisterende par står urørt.
+# Av: nøyaktig som før, selv med samme blandede svar i mellomlageret.
+_bw_before21, _ex_before21 = fetch.calibrate.bw_pairs_for_run, fetch.exposure_learn.exposure_pairs_for_run
+_NOW21 = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+_old_pair21 = {"t": sources.hour_key(_NOW21 - dt.timedelta(days=1)), "ratio": 0.5, "run": "gammel"}
+fetch.calibrate.bw_pairs_for_run = lambda hours, run_id, spot: [{"t": hours[0]["t"], "ratio": 0.6, "run": run_id}]
+_orig_ex21 = _ex_before21
+
+
+def _ex21(hours, run_id, spot, stats=None):
+    if stats is not None:
+        stats["par"] = 1
+    return [{"t": hours[0]["t"], "run": run_id, "bucket": 30, "period_group": "lang", "value": 0.5}]
+
+
+fetch.exposure_learn.exposure_pairs_for_run = _ex21
+
+
+def _build21(on, how="cache"):
+    fetch.GFS_MIXED_RETRY = on
+    sources.openmeteo_clear_cache()
+    sources.set_gfs_run_mixed(True if how == "flag" else None)
+    if how == "cache":   # et ANNET punkt har kjennetegnet: hele kjøringen er blandet
+        sources._OM_CACHE[_gk(_pB)] = dict(_g20)
+    fetch.REPORT.clear()
+    bw, ex = {grot_spot["id"]: [dict(_old_pair21)]}, {}
+    try:
+        fetch.build_spot(json.loads(json.dumps(grot_spot)), _NOW21, {}, bw, "test-run-21", {}, ex)
+    finally:
+        fetch.GFS_MIXED_RETRY = False
+        sources.set_gfs_run_mixed(None)
+    return bw[grot_spot["id"]], ex.get(grot_spot["id"]), list(fetch.REPORT)
+
+
+try:
+    _bw_off, _ex_off, _rep_off = _build21(False)
+    _bw_on, _ex_on, _rep_on = _build21(True)
+    _bw_flag, _ex_flag, _rep_flag = _build21(True, "flag")
+    _bw_clean, _ex_clean, _rep_clean = _build21(True, "none")
+finally:
+    fetch.calibrate.bw_pairs_for_run, fetch.exposure_learn.exposure_pairs_for_run = _bw_before21, _ex_before21
+    sources.openmeteo_clear_cache()
+assert any(p["run"] == "test-run-21" for p in _bw_off) and any(p["run"] == "test-run-21" for p in (_ex_off or []))
+assert not any(r[1] == "Læring (blandet GFS-svar)" for r in _rep_off)
+assert not any(p["run"] == "test-run-21" for p in _bw_on) and not any(p["run"] == "test-run-21" for p in (_ex_on or []))
+assert any(p["run"] == "gammel" for p in _bw_on), "eksisterende par skal stå"
+assert not any(p["run"] == "test-run-21" for p in _bw_flag) and not any(p["run"] == "test-run-21" for p in (_ex_flag or []))
+assert any(p["run"] == "test-run-21" for p in _bw_clean) and not any(r[1] == "Læring (blandet GFS-svar)" for r in _rep_clean)
+_lr21 = next(r for r in _rep_on if r[1] == "Læring (blandet GFS-svar)")
+assert _lr21[2] == "advarsel" and "1 transfer-par og 1 eksponeringspar" in _lr21[3], _lr21
+print("21: blandet GFS-svar gjelder hele kjøringen og hentes på nytt én gang for alle havpunkt (én pause, tak 120 s på "
+      "veggklokka), helt svar erstatter blandet, fortsatt blandet står til DIR_ZERO_MISSING (påkrevd), læringen tar ingen "
+      "nye par, avgjørelsen følger meta.json, linje i kilderapporten, bryteren står av - OK")

@@ -1,5 +1,6 @@
 """Henter rådata fra kildene. Alle tider i UTC, nøkkel = 'YYYY-MM-DDTHH:00Z'."""
 
+import json
 import os
 import time
 import datetime as dt
@@ -412,6 +413,111 @@ def dir_zero_missing_hours(rows, check_mixed=True):
         if nb and all(abs((d + 180) % 360 - 180) > DIR_ZERO_NB_DEG for d in nb):
             out.add(k)
     return out, mixed
+
+
+# Variant a fra S147 (24.12.2026, privat/kontor/observasjoner/retning-null-2026-12-24.md): et blandet GFS-svar
+# hentes på nytt én gang etter en kort pause (bryteren fetch.GFS_MIXED_RETRY, står AV). Samme kjennetegn som over
+# (mixed_response_hours() >= MIXED_MIN_HOURS). Fysikk-kontrolløren 24.12.2026: blandingen gjelder HELE svaret fra
+# Open-Meteo (kl. 05Z var retningene like kl. 02Z i 10 607 av 10 607 timer, alle 32 punkt), men kjennetegnet traff
+# bare 30 av 32 punkt - de to andre hadde gamle retninger uten en del med høyde 0. «Blandet» avgjøres derfor for hele
+# kjøringen: treffer kjennetegnet ett GFS-punkt, hentes ALLE GFS-punktene på nytt, og kjøringen står som blandet til
+# hvert punkt har fått et nytt svar uten kjennetegnet. Pausen og alle nye kall deler ÉN frist på veggklokka for hele
+# kjøringen (GFS_MIXED_RETRY_BUDGET_S), ikke én per punkt.
+GFS_MIXED_RETRY_PAUSE_S = 60
+GFS_MIXED_RETRY_BUDGET_S = 120
+_GFS_RUN_MIXED = None   # None: ikke avgjort i denne prosessen (se gfs_run_mixed()); settes av retry og fra forjobbens meta.json
+
+
+def gfs_response_mixed(lat, lon):
+    """True når GFS-svaret for havpunktet i mellomlageret har kjennetegnet (se mixed_response_hours()). False når
+    punktet ikke er hentet."""
+    rows = _OM_CACHE.get(_om_key("marine", lat, lon, OPENMETEO_SWELL_MODEL))
+    return bool(rows) and mixed_response_hours(rows) >= MIXED_MIN_HOURS
+
+
+def gfs_run_mixed():
+    """True når GFS-svarene i denne kjøringen er blandet: avgjort av openmeteo_retry_mixed() (eller lest fra forjobbens
+    meta.json i regionjobbene og samlejobben), eller fordi et GFS-svar i mellomlageret har kjennetegnet."""
+    return bool(_GFS_RUN_MIXED) or any(k[0] == "marine" and k[3] == OPENMETEO_SWELL_MODEL and rows
+                                        and mixed_response_hours(rows) >= MIXED_MIN_HOURS for k, rows in _OM_CACHE.items())
+
+
+def set_gfs_run_mixed(value):
+    global _GFS_RUN_MIXED
+    _GFS_RUN_MIXED = value
+
+
+def _get_deadline(url, params, deadline, clock=time.monotonic):
+    """Ett forsøk, med et tak på veggklokka (`deadline` på `clock`): svaret leses i biter, og kallet gir opp med
+    requests.Timeout når taket er nådd, også når serveren drypper svaret (lesefristen i requests gjelder hver lesing,
+    ikke hele svaret - fysikk-kontrolløren 24.12.2026). Oppkoblingen har sin egen frist på 5 s per forsøk på
+    oppkobling. Returnerer den tolkede JSON-en."""
+    left = deadline - clock()
+    if left <= 0:
+        raise requests.Timeout("fristen for nytt forsøk er brukt opp")
+    with requests.get(url, params=params, headers=HEADERS, timeout=(5, max(1.0, left)), stream=True) as r:
+        r.raise_for_status()
+        buf = bytearray()
+        for chunk in r.iter_content(chunk_size=65536):
+            buf.extend(chunk)
+            if clock() > deadline:
+                raise requests.Timeout("fristen for nytt forsøk nådd midt i svaret")
+    return json.loads(bytes(buf).decode("utf-8"))
+
+
+def openmeteo_retry_mixed(marine_points, pause=None, budget=None, batch=None, sleep=time.sleep, clock=time.monotonic):
+    """Henter GFS Wave på nytt når kjøringen er blandet (se over): ÉN pause (`pause` s), så ett samlekall per `batch`
+    punkt for ALLE havpunktene, ett forsøk hvert, alt innenfor `budget` s på veggklokka (pausen medregnet). Et nytt svar
+    uten kjennetegnet erstatter det gamle i mellomlageret. Et punkt som ikke fikk et slikt svar (fortsatt blandet,
+    kallet feilet, fristen brukt opp) beholder det gamle, og da står hele kjøringen som blandet (set_gfs_run_mixed()):
+    DIR_ZERO_MISSING tar retning 0, og læringen tar ingen nye par (fetch.py). Henter aldri standardmodellen på nytt.
+    Returnerer tall til kilderapporten: {"points", "mixed", "fixed", "still", "calls", "failed", "skipped", "seconds"}
+    ("mixed" = punkt med kjennetegnet før nytt forsøk, "still" = punkt uten et nytt helt svar)."""
+    pause = GFS_MIXED_RETRY_PAUSE_S if pause is None else pause
+    budget = GFS_MIXED_RETRY_BUDGET_S if budget is None else budget
+    batch = batch or OPENMETEO_BATCH
+    um = _unique_points(marine_points)
+    mixed = [p for p in um if gfs_response_mixed(*p)]
+    stats = {"points": len(um), "mixed": len(mixed), "fixed": 0, "still": 0, "calls": 0, "failed": 0, "skipped": 0, "seconds": 0}
+    if not mixed:
+        set_gfs_run_mixed(False)
+        return stats
+    start = clock()
+    deadline = start + budget
+    sleep(min(pause, budget))
+    for i in range(0, len(um), batch):
+        chunk = um[i:i + batch]
+        if deadline - clock() < 10:   # ikke nok tid igjen til et ordentlig forsøk: det gamle svaret står
+            stats["skipped"] += len(chunk)
+            stats["still"] += len(chunk)
+            continue
+        stats["calls"] += 1
+        try:
+            data = _get_deadline(OPENMETEO_MARINE_URL, _marine_params([p[0] for p in chunk], [p[1] for p in chunk], OPENMETEO_SWELL_MODEL),
+                                 deadline, clock)
+            arr = data if isinstance(data, list) else [data]
+            if len(arr) != len(chunk):
+                raise ValueError(f"nytt forsøk ga {len(arr)} poster for {len(chunk)} punkt")
+            parsed_all = []
+            for j, loc in enumerate(arr):
+                lat, lon = chunk[int(loc.get("location_id", j))]
+                if abs(float(loc.get("latitude", 999)) - float(lat)) > 0.3 or abs(float(loc.get("longitude", 999)) - float(lon)) > 0.3:
+                    raise ValueError(f"nytt forsøk svarte for ({loc.get('latitude')},{loc.get('longitude')}) der vi spurte om ({lat},{lon})")
+                parsed_all.append((lat, lon, _parse_marine_hourly(loc["hourly"])))
+        except (requests.Timeout, requests.ConnectionError, requests.HTTPError, ValueError, KeyError, IndexError, TypeError) as e:
+            stats["failed"] += 1
+            stats["still"] += len(chunk)
+            print(f"  GFS Wave, nytt forsøk for blandet svar ({len(chunk)} punkt) feilet, de gamle svarene står: {e}")
+            continue
+        for lat, lon, parsed in parsed_all:
+            if parsed and mixed_response_hours(parsed) < MIXED_MIN_HOURS:
+                _OM_CACHE[_om_key("marine", lat, lon, OPENMETEO_SWELL_MODEL)] = parsed
+                stats["fixed"] += 1
+            else:
+                stats["still"] += 1
+    stats["seconds"] = round(clock() - start)
+    set_gfs_run_mixed(stats["still"] > 0)
+    return stats
 
 
 RATIO_BLEND_HOURS = 12  # Theodors instruks 07.10.2026: glidende overgang, ikke et hopp

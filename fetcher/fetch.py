@@ -57,6 +57,19 @@ EXPOSURE_LEARNED_IN_RATING = False
 # Koster to BarentsWatch-kall per kjøring (tools/kallregnskap.py teller dem når bryteren er på).
 # PÅ fra 18.12.2026 (S99 a, svar 15.12 kl. 07.40 og 18.12 kl. 12.10: slås på etter at PR 80 er flettet).
 BW_DEEP_POINTS_LOG = True
+# S147 variant a (24.12.2026, privat/kontor/observasjoner/retning-null-2026-12-24.md): Open-Meteo leverer av og til et
+# blandet GFS Wave-svar (høyder og perioder fra den nye kjøringen, svellretningene fra den forrige; der den forrige
+# ikke hadde svell står fyllverdien 0°). Med bryteren på (1) kjennes et blandet svar igjen (samme kjennetegn som
+# sources.DIR_ZERO_MISSING), og det gjelder HELE kjøringen (sources.gfs_run_mixed(), fysikk-kontrolløren 24.12.2026:
+# kjennetegnet traff 30 av 32 punkt som alle hadde gamle retninger), (2) hentes GFS på nytt ÉN gang for alle havpunkt
+# etter en kort pause, med ett tak på høyst 120 s på veggklokka for hele kjøringen (sources.openmeteo_retry_mixed()),
+# (3) er kjøringen fortsatt blandet, tar DIR_ZERO_MISSING retning 0 (data/ har ikke noe forrige hele GFS-svar per
+# punkt). NB: de andre gamle retningene (≠ 0) blir da stående i ratingen - det er ikke løst her. (4) Læringen
+# (calibrate.bw_pairs_for_run(), exposure_learn.exposure_pairs_for_run()) tar ingen nye par i en blandet kjøring.
+# Eksisterende par røres ikke. Kilderapporten får linja «GFS Wave, blandet svar». Krever DIR_ZERO_MISSING på
+# (sjekkes i prefetch_openmeteo()). Å slå den på endrer ratingen: tabell før og etter og Theodors ja først.
+# AV: nøyaktig som før.
+GFS_MIXED_RETRY = False
 BW_DEEP_POINTS = {
     "unstad": {
         "15m": {"lat": 68.273009, "lon": 13.55876, "dybde_m": 15.0, "m_fra_spot": 1000},
@@ -990,6 +1003,13 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
         CONVENTION_WARNINGS.append(warning)
 
     new_pairs = calibrate.bw_pairs_for_run(hours, run_id, spot)
+    # GFS_MIXED_RETRY: er kjøringen fortsatt blandet (etter et ev. nytt forsøk), kan ALLE GFS-retningene være fra en
+    # annen modellkjøring enn høydene - ingen nye par i denne kjøringen. Eksisterende
+    # par i data/ røres ikke (merge med en tom liste, som en kjøring uten par).
+    gfs_mixed_skip = GFS_MIXED_RETRY and sources.gfs_run_mixed()
+    if gfs_mixed_skip:
+        n_skipped_bw = len(new_pairs)
+        new_pairs = []
     merged_pairs = calibrate.merge_bw_pairs(bw_pairs_existing, new_pairs, now)
     bw_calib[spot["id"]] = merged_pairs
     bw_days = len({p["t"][:10] for p in merged_pairs})
@@ -999,6 +1019,12 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
     # KJØRING (se kommentaren over exposure_pairs_existing lenger opp).
     pair_stats = {}
     new_exposure_pairs = exposure_learn.exposure_pairs_for_run(hours, run_id, spot, stats=pair_stats)
+    if gfs_mixed_skip:
+        pair_stats["blandet"] = len(new_exposure_pairs)
+        REPORT.append((name, "Læring (blandet GFS-svar)", "advarsel",
+                       f"GFS-svarene i kjøringen er blandet - {n_skipped_bw} transfer-par og {len(new_exposure_pairs)} "
+                       f"eksponeringspar fra denne kjøringen er hoppet over (eksisterende par er urørt)"))
+        new_exposure_pairs = []
     merged_exposure_pairs = exposure_learn.merge_pairs(exposure_pairs_existing, new_exposure_pairs, now)
     exposure_shadow_report(name, spot, le, exposure_smoothed, exposure_pairs_existing, new_exposure_pairs, pair_stats, transfer_value)
     exposure_learned_data[spot["id"]] = merged_exposure_pairs
@@ -1289,7 +1315,7 @@ def prepare(now):
     }
 
 
-def prefetch_openmeteo(enabled):
+def prefetch_openmeteo(enabled, retry=True):
     # S1 (ROADMAP oppgave S): Open-Meteo hentes i samlekall FØR spot-løkka
     # (ett kall per modell for alle havpunkt, ett for alle vindpunkt) og
     # mellomlagres - spot-løkka under finner svarene i mellomlageret og gjør
@@ -1306,6 +1332,25 @@ def prefetch_openmeteo(enabled):
     except Exception as e:  # noqa: BLE001 - samlekallet er bare en snarvei, løkka henter enkeltvis
         REPORT.append(("alle", "Open-Meteo samlekall", "feil", str(e)[:120]))
         print(f"  Open-Meteo samlekall feilet: {e}")
+    # GFS_MIXED_RETRY (av = ingenting her). retry=False for de hemmelige spotene i samlejobben: fristen på 120 s
+    # gjelder hele kjøringen, og forjobben har allerede brukt den. Et blandet svar der får likevel læringsstoppen.
+    if GFS_MIXED_RETRY and not sources.DIR_ZERO_MISSING:
+        raise RuntimeError("fetch.GFS_MIXED_RETRY krever sources.DIR_ZERO_MISSING på (ellers står retning 0 fra et blandet svar)")
+    if GFS_MIXED_RETRY and retry:
+        sources.set_gfs_run_mixed(None)   # ny kjøring
+        try:
+            st = sources.openmeteo_retry_mixed(marine_points)
+            REPORT.append(("alle", "GFS Wave, blandet svar", "ok" if not st["still"] else "advarsel",
+                           f"{st['mixed']} av {st['points']} havpunkt hadde kjennetegnet på et blandet svar (retningene fra "
+                           f"en annen modellkjøring enn høydene)" + (
+                               f"; alle {st['points']} hentet på nytt, {st['seconds']} s i {st['calls']} kall: {st['fixed']} "
+                               f"ble hele, {st['still']} uten nytt helt svar ({st['failed']} kall feilet, {st['skipped']} "
+                               f"punkt rakk ikke fristen)" + (" - kjøringen er blandet: retning 0 regnes som mangler, de "
+                                                               "andre retningene kan være gamle, og læringen tar ingen nye par"
+                                                               if st["still"] else "")
+                               if st["mixed"] else "")))
+        except Exception as e:  # noqa: BLE001 - nytt forsøk er bare en forbedring, varselet skal lages uansett
+            REPORT.append(("alle", "GFS Wave, blandet svar", "feil", str(e)[:120]))
 
 
 def build_spots(ctx, subset):
@@ -1412,7 +1457,10 @@ def forjobb(out_dir):
     enabled = offentlige([s for s in config["spots"] if s.get("enabled")])
     prefetch_openmeteo(enabled)
     regions = regions_in_order(config, enabled)
-    (out_dir / "meta.json").write_text(json.dumps({"now": now.isoformat(), "regions": regions, "report": REPORT}, ensure_ascii=False), encoding="utf-8")
+    meta = {"now": now.isoformat(), "regions": regions, "report": REPORT}
+    if GFS_MIXED_RETRY:   # regionjobbene og samlejobben (de hemmelige) arver forjobbens avgjørelse
+        meta["gfs_mixed"] = sources.gfs_run_mixed()
+    (out_dir / "meta.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
     (out_dir / "openmeteo.json").write_text(json.dumps(_om_cache_dump(), ensure_ascii=False), encoding="utf-8")
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
@@ -1423,6 +1471,8 @@ def forjobb(out_dir):
 def _meta(from_dir):
     m = json.loads((Path(from_dir) / "meta.json").read_text(encoding="utf-8"))
     os.environ["NORDSURF_NOW"] = m["now"]
+    if GFS_MIXED_RETRY and "gfs_mixed" in m:
+        sources.set_gfs_run_mixed(m["gfs_mixed"])
     return m
 
 
@@ -1468,7 +1518,7 @@ def samle(regions_dir, from_dir):
     # hemmelige spots: hentes her (aldri i en artifact) - eget Open-Meteo-kall for punktene deres
     hemmelige = [s for s in ctx["enabled"] if s.get("status") == HEMMELIG]
     if hemmelige:
-        prefetch_openmeteo(hemmelige)
+        prefetch_openmeteo(hemmelige, retry=False)
         for sp in build_spots(ctx, hemmelige):
             by_id[sp["id"]] = sp
     # en region som feilet: spotene tas med uten timer (grunnregelen - mangler, aldri 0), så de ikke forsvinner

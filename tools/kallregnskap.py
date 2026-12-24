@@ -74,6 +74,19 @@ def regnskap(spots, jobs=1, bw_deep=None):
     }
 
 
+def gfs_retry_worst(spots):
+    """S147 variant a (fetch.GFS_MIXED_RETRY): verste fall er at kjøringen er blandet, og da hentes ALLE havpunktenes GFS-svar på nytt
+    én gang i samme kjøring - ett GFS-kall (13 variabler) per havpunkt i samlekall på OM_BATCH punkt, ett forsøk hver.
+    Standardmodellen og vinden hentes ikke på nytt. Ekstra kall per kjøring: {"http", "punkt", "vektet"}."""
+    marine = {_key(s["offshore"]) for s in spots} | {_key(s["offshore_longrange"]) for s in spots if s.get("offshore_longrange")}
+    return {"http": math.ceil(len(marine) / OM_BATCH), "punkt": len(marine), "vektet": round(len(marine) * om_weight(OM_MARINE_VARS_GFS), 1)}
+
+
+def with_extra(r, extra):
+    om = r["Open-Meteo"]
+    return {**r, "Open-Meteo": {k: round(om[k] + extra[k], 1) if k == "vektet" else om[k] + extra[k] for k in om}}
+
+
 def per_day(r):
     om = r["Open-Meteo"]["vektet"]
     return {"minutt": om, "time": om, "døgn": om * RUNS_PER_DAY, "måned": om * RUNS_PER_DAY * 30}

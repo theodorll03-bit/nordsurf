@@ -4,6 +4,7 @@ Feiler testen, må henteren pace eller dele mer FØR flere spots legges inn (ROA
 
 Kjør: python fetcher/test_kallregnskap.py   (ingen nett)"""
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -46,4 +47,14 @@ assert base["BarentsWatch"] == (on if fetch.BW_DEEP_POINTS_LOG else off)["Barent
 print(f"Dype punkter (S89 d): BarentsWatch {off['BarentsWatch']} → {on['BarentsWatch']} kall per kjøring "
       f"({off['BarentsWatch'] * k.RUNS_PER_DAY} → {on['BarentsWatch'] * k.RUNS_PER_DAY} per døgn), bryteren "
       f"{'på' if fetch.BW_DEEP_POINTS_LOG else 'av'}; Open-Meteo uendret - OK")
+# S147 variant a (fetch.GFS_MIXED_RETRY): verste fall er at alle havpunktenes GFS-svar er blandet og hentes på nytt én
+# gang i HVER kjøring. Også da skal regnskapet ligge under 50 % av grensene, i dag og for 30 spots.
+extra = k.gfs_retry_worst(enabled)
+for r, ex in ((base, extra), (k.scaled(base, 30), {kk: (math.ceil if kk == "http" else round)(v * 30 / base["spots"]) if kk != "vektet"
+                                                   else round(v * 30 / base["spots"], 1) for kk, v in extra.items()})):
+    u = k.utnyttelse(k.with_extra(r, ex))
+    over = {g: f"{v:.0%}" for g, v in u.items() if v > 0.5}
+    assert not over, f"{r['spots']} spots med nytt GFS-forsøk for alle punkt: Open-Meteo over 50 %: {over}"
+    print(f"{r['spots']} spots, nytt GFS-forsøk for alle havpunkt i hver kjøring (verste fall, +{ex['http']} HTTP, +{ex['punkt']} punkt, "
+          f"+{ex['vektet']} vektet): " + ", ".join(f"{g} {v:.0%}" for g, v in u.items()) + " - OK")
 print("Alle tester ok")
