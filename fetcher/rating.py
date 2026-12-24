@@ -1973,7 +1973,7 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         share_pct = round(bw_detail["swell_share"] * 100)
         items.append(f"Svellandel: {share_pct} % ({'lang sjø regnet som svell' if long_sea_used else _share_word(bw_detail['swell_share'])})")
         if hour.get("bw_period") is not None and bw_detail.get("bw_period_basis") == "ute":
-            items.append(f"BarentsWatch-periode {hour['bw_period']:.0f} s: ikke brukt. "
+            items.append(f"BarentsWatch-periode {period_s_text(hour['bw_period'], (BW_PERIOD_FACTOR_POINTS[-1][0],))} s: ikke brukt. "
                          + f"Nesten alt ute er svell med periode {period:.1f} s".replace(".", ","))
         elif long_sea_used:
             # M4 og K1 (fysikk-kontrolløren 25.11.2026): regelen leser toppperioden ved punktet I SELVE TIMEN, også når

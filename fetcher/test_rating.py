@@ -4294,5 +4294,19 @@ assert "Periode 13,7 s (ute): god uttelling" in _r58["breakdown"], _r58["breakdo
 _r58b = rate(dict(_h58, bw_period=8.0, period=14.2), spots["tromvik"])
 assert "BarentsWatch-periode 8 s: lang nok til å være ekte svell" in _r58b["breakdown"]
 assert "Periode 14 s (ute): full uttelling" in _r58b["breakdown"]
+# 58 b (fysikk-kontrolløren 24.12.2026): linja for grunnlag «ute» (grensa 8 s) og linja for lang sjø (grensa 7 s), med
+# ekte timer fra data/backtest/inputs (Berlevåg 17.11 kl. 03Z, bilde 16.11 kl. 12; Unstad 03.12 kl. 21Z, bilde 02.12 kl. 02).
+_h58u = {"bw_height": 1.9, "bw_dir": 26.0, "bw_period": 7.8, "swell_offshore": 2.12, "height_offshore": 2.3, "dir_offshore": 16,
+         "period": 10.1, "swell_model": "gfs", "height_spot_model": 1.8, "turn": 6.4, "wind_speed": 4.4, "wind_dir": 30.0,
+         "gust": 6.6, "wind_source": "metno", "tide": {"level": 0.1, "state": "lav", "rising": True}, "light": "mørkt", "daylight": False}
+assert "BarentsWatch-periode 7,8 s: ikke brukt. Nesten alt ute er svell med periode 10,1 s" in \
+    rate(dict(_h58u), spots["berlevag-sandfjorden"])["breakdown"]
+_h58l = {"bw_height": 0.82, "bw_dir": 273.0, "bw_period": 6.7, "swell_offshore": 2.1, "height_offshore": 3.3, "dir_offshore": 299,
+         "period": 10.3, "swell_model": "gfs", "height_spot_model": 2.7, "turn": 19.0, "wind_speed": 9.6, "wind_dir": 229.0,
+         "gust": 15.8, "wind_source": "metno", "tide": {"level": 0.78, "state": "høy", "rising": False, "cm": 181}, "light": "mørkt",
+         "daylight": False, "total_model": "gfs", "bw_period_real_max_3h": 7.1, "total_height_offshore": 3.06, "total_dir_offshore": 277,
+         "total_period_offshore": 10.35, "wind_wave_height_offshore": 2.22, "wind_wave_dir_offshore": 249, "wind_wave_period_offshore": 11.0}
+assert "BarentsWatch-periode 6,7 s: kort, høyst halve energien regnes som lang sjø" in rate(dict(_h58l), spots["unstad"])["breakdown"]
+assert "BarentsWatch-periode 7 s: lang, perioden kutter ikke" in rate(dict(_h58l, bw_period=7.04), spots["unstad"])["breakdown"]
 print("58: L4 - periodeteksten viser aldri en grense perioden ikke har nådd (7,9 s, ikke 8 s: kort) - OK")
 print("Alle tester ok")
