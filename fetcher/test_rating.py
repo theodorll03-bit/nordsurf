@@ -1156,6 +1156,27 @@ assert abs(r_2609["surf_height"] - 2.4) < 0.1
 assert any(line.startswith("Surf-faktor 1,45 (startverdi fra 2 observasjoner)") for line in r_2609["breakdown"])
 assert r_2609["energy_swell_kj"] is not None and r_2609["energy_swell_kj"] >= 2000  # full energifaktor
 
+# 16.1b: Unstad 26.09.2026, de EKTE varseltimene (24.12.2026, svellandel-rapporten). 16.1 over er Theodors
+# rekonstruksjon med en konstruert periode ved punktet (bw_period 15,0 s, bw_dir = facing). Den ekte perioden ved
+# punktet var 10,5 s, mot 15,35-15,55 s ute. En regel som leser perioden ved punktet (svellandel-varianten S2, kort
+# topp ved punktet kapper andelen) slapp derfor gjennom 16.1, men bryter den faste observasjonen: kl. 12Z 2,45 -> 1,93 m
+# (fortsatt 4 stjerner, så det er høydekravet som fanger den).
+# 16.1 står urørt. Storyen ble lagt ut 12:46-12:47Z (14:45 norsk tid), så timene er kl. 12Z og 13Z (data/observasjoner/
+# unstad.json). Kopiert felt for felt fra data/observasjoner/unstad_timer.json (kjøringen 26.09 kl. 12Z, commit 5b06fb5,
+# bw_dir allerede +180, sekundærsvell 0/0 satt til None), sjekket mot fila av test_faste_ekte.py.
+# Krav fra CLAUDE.md: surfehøyde ca. 2,4 m (samme toleranse som 16.1, under 0,1 m) og 4 stjerner (minst 4; 16.1 krever
+# bare minst 3). Dagens kode gir 4 og 2,45 m kl. 12Z, 4 og 2,43 m kl. 13Z.
+h_2609 = [
+    {"t": "12:00", "bw_height": 0.94, "bw_dir": 296.0, "bw_period": 10.496, "bw_height_max": 1.786, "bw_interpolated": False, "swell_offshore": 3.72, "height_offshore": 3.9, "dir_offshore": 254, "period": 15.55, "swell_model": "gfs", "height_spot_model": 3.8, "turn": 42.4, "wind_speed": 5.5, "wind_dir": 217.0, "gust": 9.8, "tide": {"level": 0.93, "state": "høy", "rising": False}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 10.496},
+    {"t": "13:00", "bw_height": 0.9333, "bw_dir": 296.0, "bw_period": 10.496, "bw_height_max": 1.7733, "bw_interpolated": True, "swell_offshore": 3.64, "height_offshore": 3.8, "dir_offshore": 254, "period": 15.35, "swell_model": "gfs", "height_spot_model": 3.7, "turn": 42.2, "wind_speed": 5.6, "wind_dir": 220.0, "gust": 9.5, "tide": {"level": 0.75, "state": "høy", "rising": False}, "light": "dag", "daylight": True, "bw_period_real_max_3h": 10.496},
+]
+for h in h_2609:
+    r = rate(dict(h), U16)
+    show(f"16.1b: Unstad 26.09 kl. {h['t']}Z (ekte time)", r)
+    assert r["stars"] >= 4, f"16.1b: Unstad 26.09 kl. {h['t']}Z ga {r['stars']} stjerner, observert 4 (fast observasjon)"
+    assert r["surf_height"] is not None and abs(r["surf_height"] - 2.4) < 0.1, \
+        f"16.1b: Unstad 26.09 kl. {h['t']}Z ga surfehøyde {r['surf_height']} m, observert ca. 2,4 m (fast observasjon)"
+
 # 16.2: Unstad 27.09.2026 kl. 06-08Z (fast observasjon i CLAUDE.md) - minst 2 stjerner. Datoen og timene er rettet
 # 09.12.2026 (svar.md 09.12 kl. 14.45 og 21.30, oppgave 5; Theodors ja til rettede datoer): kilden er Lofoten
 # Surfsenters story «Update! Offshore and big», lagt ut 06:54-07:53Z (RAPPORT_tider.md i

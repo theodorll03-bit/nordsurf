@@ -1,5 +1,13 @@
 # Nordsurf: status
 
+## Test 16.1b: Unstad 26.09 med de ekte timene, gren `test/faste-ekte`, 24.12.2026
+Bare tester. rating.py, spots.json, docs/ og data/ er ikke rørt. Test 16.1 står urørt.
+- **Hvorfor:** svellandel-rapporten (`privat/kontor/observasjoner/svellandel-2026-12-24.md`) fant at 16.1 har en konstruert periode ved punktet (15,0 s, bw_dir = facing). Den ekte var 10,5 s. Variant S2 brøt derfor 26.09 i fasiten uten at test_rating.py merket det.
+- **Hva:** ny 16.1b rett etter 16.1 med de ekte timene kl. 12Z og 13Z (storyen lagt ut 12:46-12:47Z, altså 14:45 norsk tid), kopiert fra `data/observasjoner/unstad_timer.json` (kjøringen 26.09 kl. 12Z, commit 5b06fb5). Krav: minst 4 stjerner og surfehøyde innen 0,1 m av 2,4 m (samme toleranse som 16.1). test_faste_ekte.py sjekker kopien mot fila (46 -> 48 timer).
+- **Tall i dag:** 4 stjerner og 2,45 m kl. 12Z, 4 stjerner og 2,43 m kl. 13Z. Består.
+- **Bevis:** med S2 lappet inn i minnet består 16.1, mens 16.1b feiler: kl. 12Z gir 1,93 m (fortsatt 4 stjerner). Uten lappen består alt.
+- **Fysikk-kontrolløren:** godkjent. Den nevnte at `>= 4` er slapt oppover (fasiten er nøyaktig 4), men det må ikke rettes. Kommentaren om 1,9 m er presisert til kl. 12Z.
+
 ## Mutantene fra testgjennomgangen: gren `test/mutanter`, 24.12.2026
 Gren fra `drift/test-klokke` (a92c119). Bare tester og workflows. rating.py, sources.py, publish.py, spots.json og docs/ er ikke rørt.
 - **Hva:** nye tester dreper de ni mutantene som overlevde i `privat/kontor/observasjoner/gjennomgang-tester-2026-12-24.md` (R3, R5, R13, R14, S8, S11, P3, P4, P8): test_rating 58 (kantene i retningsfaktoren, bw_confirms 30 grader, direction_score 20 grader, flat-sperra ved nøyaktig 0,35 m), test_pipeline 6c2 og 7f2 (hull over 3 timer fylles ikke, forholdet er medianen), test_publish 16 (known(), timer_kode med 5, lys_klipp på kanten). Ny test for `exposure_baseline.py` i test_exposure_learn 11 (stubber for basemap/shapely, så den går i CI).

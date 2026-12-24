@@ -16,7 +16,8 @@ Ingen nett, ingen git (CI sjekker ut med dybde 1).
 
 IKKE SJEKKET, fordi inndataene i testen er konstruerte og ikke kopiert fra en lagret time (se KONSTRUERTE):
   Grøtfjord 24.09, Grøtfjord 25.09, Lenangsøyra 26.09, Unstad 26.09 kl. 14:45 (test 16.1) og Farstadsanden 338 grader
-  (Nordneset, test 20.3).
+  (Nordneset, test 20.3). Unstad 26.09 har fra 24.12.2026 også de ekte timene kl. 12Z og 13Z (test 16.1b, h_2609),
+  og de sjekkes her.
 IKKE SJEKKET, fordi ingen lagret kjøring i data/ har timen (se UTEN_LAGRET): Breivikeidet 17.11 kl. 07Z og 10Z,
   22.11 kl. 07Z og 11-13Z, 26.11 kl. 07Z, 09Z og 11Z.
 
@@ -89,7 +90,7 @@ def _inline_rate_arg(name):
     raise AssertionError(f"fant ikke {name} = rate(...) i test_rating.py")
 
 
-NS = _run_defs(["h_2709", "h_0310", "H27", "rus_1611", "bre_1711", "_dt36", "_tide36", "ev36", "tide36", "rad36",
+NS = _run_defs(["h_2609", "h_2709", "h_0310", "H27", "rus_1611", "bre_1711", "_dt36", "_tide36", "ev36", "tide36", "rad36",
                 "bre_2211", "rad46", "bre_2611", "H38"])
 
 
@@ -157,6 +158,9 @@ def _cases():
     c = []   # (navn, spot, tid, kopi, [(kildenavn, lagret time)])
     c.append(("Grøtfjord 26.09 kl. 15Z (test 8, g26)", "grotfjord", "2026-09-26T15:00Z", _inline_rate_arg("g26"),
               [("grotfjord_timer.json", _timer("grotfjord", "2026-09-26T15:00Z"))]))
+    for h in NS["h_2609"]:
+        t = f"2026-09-26T{h['t']}Z"
+        c.append((f"Unstad 26.09 kl. {h['t']}Z (test 16.1b, h_2609)", "unstad", t, h, [("unstad_timer.json", _timer("unstad", t))]))
     for h in NS["h_2709"]:
         t = f"2026-09-27T{h['t']}Z"
         c.append((f"Unstad 27.09 kl. {h['t']}Z (test 16.2, h_2709)", "unstad", t, h, [("unstad_timer.json", _timer("unstad", t))]))
@@ -282,8 +286,8 @@ def test_diff_selv():
 def test_tilfellene_finnes():
     navn = [c[0] for c in _cases()]
     assert len(navn) == len(set(navn)), "to tilfeller har samme navn"
-    # Grøtfjord 1, Unstad 27.09 3 og 03.10 4, Farstadsanden 1, Russelv 1, Breivikeidet 2 + 3 + 2, Unstad des. 29
-    assert len(navn) == 46, len(navn)
+    # Grøtfjord 1, Unstad 26.09 2 (test 16.1b), 27.09 3 og 03.10 4, Farstadsanden 1, Russelv 1, Breivikeidet 2 + 3 + 2, Unstad des. 29
+    assert len(navn) == 48, len(navn)
 
 
 if __name__ == "__main__":
