@@ -37,6 +37,49 @@
       // havet ut til åpent hav (tools/lag_havdybde.py, 15.12.2026; EMODnet-dekningen emodnet__mean er DTM 2024 ifølge metadataene cf51df64): EMODnet og Kartverkets 50 m-rutenett som ett bilde i Web Mercator,
       // og strålene fra strålefølgingen (14 s fra 225°, hver 15. stråle). Lastes først når «Havet» eller «Strålene» velges.
       hav: {bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+    // De andre Lofoten-spotene (S4, 24.12.2026, PROTOTYPE): egne fliser fra tools/lag_terreng.py og tools/lag_dybde.py
+    // (Sjøkart - Dybdedata hentet ±3,5 km rundt hver spot, privat/dybde/lofoten/KILDER.md). Unstad Left/Right og
+    // Søppelplassen ligger under 1 km fra Unstad og bruker Unstads fliser (mappe). Havet (EMODnet og 50 m-rutenettet)
+    // er ett bilde for hele Lofoten og deles; strålene finnes bare for Unstadbukta.
+    "unstad-left": {mappe: "unstad", bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.568434, 68.273657], m: 710, d: 10}], merker: [{d: 5, ll: [13.56504, 68.26784]}, {d: 10, ll: [13.55432, 68.26774]}, {d: 20, ll: [13.54038, 68.2676]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+    "unstad-right": {mappe: "unstad", bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.562945, 68.270129], m: 700, d: 10}], merker: [{d: 5, ll: [13.57336, 68.27336]}, {d: 10, ll: [13.56736, 68.2733]}, {d: 20, ll: [13.55035, 68.27313]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+    "soppelplassen": {mappe: "unstad", bounds: [12.956, 68.0389, 14.1937, 68.4975], fin: [13.407, 68.2049, 13.7536, 68.3333], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.555641, 68.269442], m: 400, d: 15}], merker: [{d: 5, ll: [13.551, 68.26589]}, {d: 10, ll: [13.54819, 68.26586]}, {d: 20, ll: [13.53785, 68.26575]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7], straler: "straler_14s_225.geojson"}},
+    bunes: {bounds: [12.3378,  67.7487,  13.5716,  68.2116], fin: [12.7873,  67.9163,  13.1328,  68.0459], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [12.954839, 67.985151], m: 500, d: 9}], merker: [{d: 5, ll: [12.95664, 67.98217]}, {d: 10, ll: [12.95166, 67.98348]}, {d: 20, ll: [12.94372, 67.98557]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    eggum: {bounds: [13.0296,  68.0806,  14.2681,  68.5387], fin: [13.481,  68.2465,  13.8277,  68.3747], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.64172, 68.319372], m: 1110, d: 19}], merker: [{d: 5, ll: [13.64781, 68.31247]}, {d: 10, ll: [13.64149, 68.31407]}, {d: 20, ll: [13.63541, 68.31561]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    haukland: {bounds: [12.9021,  67.967,  14.1369,  68.426], fin: [13.3521,  68.1332,  13.6978,  68.2617], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.51855, 68.194957], m: 400, d: 8}], merker: [{d: 5, ll: [13.52468, 68.19673]}, {d: 10, ll: [13.52224, 68.19404]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    horseid: {bounds: [12.3631,  67.7942,  13.5989,  68.2569], fin: [12.8133,  67.9617,  13.1593,  68.0913], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [12.978899, 68.028625], m: 400, d: 9}], merker: [{d: 5, ll: [12.97567, 68.02714]}, {d: 10, ll: [12.95841, 68.02807]}, {d: 20, ll: [12.9579, 68.02809]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    kvalnes: {bounds: [13.3065,  68.1158,  14.5416,  68.5719], fin: [13.7566,  68.281,  14.1024,  68.4087], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.928249, 68.347537], m: 300, d: null}], merker: [{d: 5, ll: [13.92727, 68.34611]}, {d: 10, ll: [13.9228, 68.34809]}, {d: 20, ll: [13.90507, 68.35594]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    kvalvika: {bounds: [12.4683,  67.8452,  13.7048,  68.3072], fin: [12.9189,  68.0124,  13.2651,  68.1418], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.080912, 68.080482], m: 600, d: 11}], merker: [{d: 5, ll: [13.08461, 68.07774]}, {d: 10, ll: [13.07847, 68.07816]}, {d: 20, ll: [13.06693, 68.07895]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    ramberg: {bounds: [12.6158,  67.8655,  13.8506,  68.3265], fin: [13.0657,  68.0324,  13.4114,  68.1615], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.218344, 68.099482], m: 900, d: 9}], merker: [{d: 5, ll: [13.2359, 68.09683]}, {d: 10, ll: [13.20887, 68.09524]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    skagsanden: {bounds: [12.6679,  67.8757,  13.9023,  68.3364], fin: [13.1177,  68.0425,  13.4633,  68.1715], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.283045, 68.110503], m: 500, d: null}], merker: [{d: 10, ll: [13.27762, 68.10915]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    utakleiv: {bounds: [12.8795,  67.9826,  14.1155,  68.4417], fin: [13.3299,  68.1488,  13.676,  68.2774], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.496685, 68.214214], m: 300, d: 10}], merker: [{d: 5, ll: [13.50008, 68.21309]}, {d: 10, ll: [13.49775, 68.21303]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
+    vikten: {bounds: [12.6868,  67.9093,  13.9227,  68.3699], fin: [13.1371,  68.0761,  13.4831,  68.205], minzoom: 9, maxzoom: 12,
+      dybde: {bw: [{t: "idag", ll: [13.303437, 68.141023], m: 300, d: null}], merker: [{d: 5, ll: [13.30667, 68.14014]}, {d: 10, ll: [13.3028, 68.13967]}, {d: 20, ll: [13.26417, 68.13497]}]},
+      hav: {mappe: "unstad", bounds: [8.5, 67.0, 16.5, 69.7]}},
   };
   const KILE_M = 1800, PIL_FRA_M = 2300, PIL_TIL_M = 250;
   const OVERDRIV = 1.25;   // terrenget forsterkes litt (1,25x), så fjellene leses på en liten skjerm
@@ -73,7 +116,7 @@
   }
   function style(){
     const c = farger(), d = dark(), abs = (f)=> new URL(f, location.href).href;
-    const t = TERRENG[st.id], dem = {type: "raster-dem", tiles: [abs(`geo/terreng/${st.id}/dem/`) + "{z}/{x}/{y}.png"], encoding: "terrarium",
+    const t = TERRENG[st.id], mp = t.mappe || st.id, dem = {type: "raster-dem", tiles: [abs(`geo/terreng/${mp}/dem/`) + "{z}/{x}/{y}.png"], encoding: "terrarium",
       tileSize: 256, minzoom: t.minzoom, maxzoom: t.maxzoom, bounds: t.bounds};
     return {
       version: 8,
@@ -85,7 +128,7 @@
         // flis på nytt under bevegelse og ga bilder på 0,5-1 s i målingene (4x struping) - et rasterlag koster nesten ingenting
         // med havbunnen (tools/lag_dybde.py): relieffet med dybdefarge og kurver bakt inn under, én flis per tema (relieff/lys|mork,
         // mørketid bakt inn), så kartet har like mange lag og kilder som før
-        skygge: {type: "raster", tiles: [abs(t.dybde ? `geo/terreng/${st.id}/relieff/${d ? "mork" : "lys"}/` : `geo/terreng/${st.id}/skygge/`) + "{z}/{x}/{y}.png"],
+        skygge: {type: "raster", tiles: [abs(t.dybde ? `geo/terreng/${mp}/relieff/${d ? "mork" : "lys"}/` : `geo/terreng/${mp}/skygge/`) + "{z}/{x}/{y}.png"],
           tileSize: 256, minzoom: t.minzoom, maxzoom: t.maxzoom, bounds: t.bounds},
         figur: {type: "geojson", data: figur()},
         ...havKilder(t, d, abs),
@@ -103,7 +146,7 @@
         {id: "relieff", type: "raster", source: "skygge", paint: {"raster-fade-duration": 0, "raster-opacity": d && !t.dybde ? 0.9 : 1, "raster-brightness-max": d && !t.dybde ? 0.45 : 1}},
         // med havbunnen er kilen svakere (0,3), så dybdetrinnene under synes; kanten og frontene viser den fortsatt
         // strålene (modell, ikke målinger): tynne blekklinjer, under kilen og merket
-        ...(st.stralerPa && t.hav ? [{id: "straler", type: "line", source: "straler", layout: {"line-join": "round", "line-cap": "round"},
+        ...(st.stralerPa && t.hav && t.hav.straler ? [{id: "straler", type: "line", source: "straler", layout: {"line-join": "round", "line-cap": "round"},
           paint: {"line-color": c.blekk, "line-opacity": d ? 0.3 : 0.35, "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.5, 12, 1.4]}}] : []),
         {id: "kile", type: "fill", source: "figur", filter: ["==", ["get", "k"], "kile"], paint: {"fill-color": c.fyll, "fill-opacity": t.dybde ? 0.3 : 0.5}},
         {id: "kile-kant", type: "line", source: "figur", filter: ["==", ["get", "k"], "kile"], paint: {"line-color": c.blekk, "line-width": 1.2, "line-dasharray": [3, 3]}},
@@ -123,9 +166,9 @@
 
   function havKilder(t, d, abs){
     if(!t.hav) return {};
-    const o = {}, mappe = abs(`geo/terreng/${st.id}/hav/`), [v, s, ø, n] = t.hav.bounds;
+    const o = {}, mappe = abs(`geo/terreng/${t.hav.mappe || t.mappe || st.id}/hav/`), [v, s, ø, n] = t.hav.bounds;
     if(st.havPa) o.havbunn = {type: "image", url: mappe + (d ? "mork.png" : "lys.png"), coordinates: [[v, n], [ø, n], [ø, s], [v, s]]};
-    if(st.stralerPa) o.straler = {type: "geojson", data: mappe + t.hav.straler};
+    if(st.stralerPa && t.hav.straler) o.straler = {type: "geojson", data: mappe + t.hav.straler};
     return o;
   }
   // «Havet»: kameraet over havet sørvest for spoten, mot land (strålene går samme vei); «Stranda»: tilbake til sluttbildet
@@ -150,7 +193,7 @@
     }
   }
   function velgStraler(pa){
-    if(!st || !st.map || !TERRENG[st.id].hav) return;
+    if(!st || !st.map || !TERRENG[st.id].hav || !TERRENG[st.id].hav.straler) return;
     st.stralerPa = pa; knapper();
     st.map.setStyle(style(), {diff: true});
     const f = st.el.querySelector(".t3d-stralertekst");
@@ -318,6 +361,9 @@
     mottrykk(map);
     window.__t3d = map;   // målingene leser kameraet herfra
     window.__t3dOppsettMs = performance.now() - t0;
+    // tid til første ramme (S4-målingene, 24.12.2026): fra kartet bes om til MapLibre har tegnet sitt første bilde
+    window.__t3dForsteMs = null;
+    map.once("render", ()=>{ if(st && st.map === map) window.__t3dForsteMs = performance.now() - st.t0; });
     // Forvarming: flisene til sluttbildet lastes (usynlig) før flyturen. Ellers kommer nye terreng- og relieff-fliser inn
     // midt i flyturen, og hver av dem koster et langt bilde (målt 0,4-2,7 s i SwiftShader med 4x struping, se rapporten).
     const start = {center: [s.spot.lon, s.spot.lat], zoom: 11.6, pitch: 0, bearing: 0};
@@ -360,16 +406,16 @@
     el.className = "t3d-fig";
     const t = S(), dyp = !!TERRENG[s.id].dybde, esc = (x)=> String(x).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
     const tegn = dyp ? tegnforklaring(s, TERRENG[s.id].dybde) : "";
-    const hav = !!TERRENG[s.id].hav;
+    const hav = !!TERRENG[s.id].hav, str = hav && !!TERRENG[s.id].hav.straler;
     const valg = hav ? `<div class="chips t3d-valg" role="group" aria-label="${esc(t.valgAria)}">
         <button type="button" data-v="strand" aria-pressed="true">${esc(t.valgStrand)}</button>
         <button type="button" data-v="hav" aria-pressed="false">${esc(t.valgHav)}</button>
-        <button type="button" data-v="straler" aria-pressed="false">${esc(t.valgStraler)}</button></div>` : "";
+        ${str ? `<button type="button" data-v="straler" aria-pressed="false">${esc(t.valgStraler)}</button>` : ""}</div>` : "";
     const havTegn = hav ? `<ul class="t3d-tegn t3d-havtegn">
         <li><span class="t3d-farge hav" aria-hidden="true"></span>${esc(t.havbunn)}</li>
-        <li><span class="t3d-strek straale" aria-hidden="true"></span>${esc(t.straler)}</li></ul>
+        ${str ? `<li><span class="t3d-strek straale" aria-hidden="true"></span>${esc(t.straler)}</li>` : ""}</ul>
       <p class="sub t3d-havgrovt">${esc(t.havGrovt)}</p>
-      <p class="sub t3d-stralertekst" hidden>${esc(t.stralerModell)}</p>` : "";
+      ${str ? `<p class="sub t3d-stralertekst" hidden>${esc(t.stralerModell)}</p>` : ""}` : "";
     el.innerHTML = `${valg}<div class="t3d-kart" role="img" aria-label="${esc(dyp ? t.ariaDybde(s.name) : t.aria(s.name))}"></div>${tegn}${havTegn}
       <figcaption class="kredit">Høydemodell <a href="https://hoydedata.no" target="_blank" rel="noopener">© Kartverket</a> (DTM 10&nbsp;m, CC BY 4.0)${dyp ? ` · Dybdedata <a href="https://kartkatalog.geonorge.no/metadata/2751aacf-5472-4850-a208-3532a51c529a" target="_blank" rel="noopener">© Kartverket</a> (CC BY 4.0)` : ""}${hav ? ` og <a href="https://kartkatalog.geonorge.no/metadata/67a3a191-49cc-45bc-baf0-eaaf7c513549" target="_blank" rel="noopener">50 m-rutenett © Kartverket</a> (CC BY 4.0) · EMODnet Bathymetry Consortium (2024): EMODnet Digital Bathymetry (DTM 2024), <a href="https://doi.org/10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1" target="_blank" rel="noopener" title="doi:10.12770/cf51df64-56f9-4a99-b1aa-36b8d7b743a1">DOI</a>, CC BY 4.0` : ""} · Kyst <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></figcaption>`;
     plass.appendChild(el);

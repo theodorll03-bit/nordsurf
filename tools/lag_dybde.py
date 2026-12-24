@@ -58,6 +58,8 @@ APP = "{http://skjema.geonorge.no/SOSI/produktspesifikasjon/Dybdedata/20201001}"
 GML = "{http://www.opengis.net/gml/3.2}"
 # området dataene ble hentet for (WFS-bbox i KILDER.md, EPSG:25833): dybdepunktene finnes bare her
 OMRAADE = {"unstad": (437000, 7571000, 444000, 7577500)}
+# de andre Lofoten-spotene (S4, 24.12.2026): hentet ±OMRAADE_HALV m rundt spoten (privat/dybde/lofoten/KILDER.md)
+OMRAADE_HALV = 3500
 RES = 10            # rutenettet i meter
 KURVE_STEG = 20     # punkter langs dybdekurvene
 KYST_FRA_KURVE = 15  # en hjørne i 0,5-5 m-arealet lenger enn dette fra en kurve er kysten (0 m)
@@ -287,8 +289,18 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("spot")
     ap.add_argument("--raa", required=True)
+    # spots som deler en annen spots fliser (Unstad Left/Right og Søppelplassen ligger i Unstads fliser): bare konfigurasjonen
+    ap.add_argument("--mappe", help="flismappa i docs/geo/terreng (standard: spoten selv)")
+    ap.add_argument("--bare-konfig", action="store_true", help="skriv ingen fliser, bare BarentsWatch-punktene og merkelappene")
     o = ap.parse_args()
-    x0, y0, x1, y1 = OMRAADE[o.spot]
+    spots0 = json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))
+    spots0 = spots0 if isinstance(spots0, list) else spots0["spots"]
+    if (o.mappe or o.spot) in OMRAADE:
+        x0, y0, x1, y1 = OMRAADE[o.mappe or o.spot]
+    else:
+        s0 = next(x for x in spots0 if x["id"] == (o.mappe or o.spot))
+        ce, cn = (round(v) for v in TIL_UTM.transform(s0["spot"]["lon"], s0["spot"]["lat"]))
+        x0, y0, x1, y1 = ce - OMRAADE_HALV, cn - OMRAADE_HALV, ce + OMRAADE_HALV, cn + OMRAADE_HALV
     pk, kurver, arealer = les(o.raa)
     px = np.arange(x0 + RES / 2, x1, RES)
     py = np.arange(y1 - RES / 2, y0, -RES)   # rad 0 = nord
@@ -326,11 +338,21 @@ def main():
     kyst = kyst[dmin > KYST_FRA_KURVE]
     stotte = np.vstack([pk, kv, np.column_stack([kyst, np.zeros(len(kyst))])])
     # like punkter gir en ugyldig triangulering
-    _, u = np.unique(np.round(stotte[:, :2], 1), axis=0, return_index=True)
-    stotte = stotte[np.sort(u)]
-    tri = Triangulation(stotte[:, 0], stotte[:, 1])
+    alle = stotte
     gx, gy = np.meshgrid(px, py)
-    dyp = np.asarray(LinearTriInterpolator(tri, stotte[:, 2])(gx, gy).filled(np.nan))
+    # punkter på rett linje (langs kurver og kysten) kan gi en ugyldig triangulering (Ramberg, 24.12.2026). Da flyttes
+    # støttepunktene høyst 5 cm, tilfeldig men fast (frø 0), og trianguleringen gjøres på nytt. Bare der det trengs,
+    # så Unstad og de andre er uendret; 5 cm er langt under rutenettet på 10 m.
+    _, u = np.unique(np.round(alle[:, :2], 1), axis=0, return_index=True)
+    stotte = alle[np.sort(u)]
+    try:
+        tri = Triangulation(stotte[:, 0], stotte[:, 1])
+        dyp = np.asarray(LinearTriInterpolator(tri, stotte[:, 2])(gx, gy).filled(np.nan))
+    except RuntimeError:
+        rng = np.random.default_rng(0)
+        xy = stotte[:, :2] + rng.uniform(-0.05, 0.05, size=(len(stotte), 2))
+        tri = Triangulation(xy[:, 0], xy[:, 1])
+        dyp = np.asarray(LinearTriInterpolator(tri, stotte[:, 2])(gx, gy).filled(np.nan))
     dyp = np.where(sjo, np.maximum(dyp, 0.0), np.nan)
     hull = int(np.sum(sjo & np.isnan(np.where(sjo, dyp, 0))))
 
@@ -396,11 +418,13 @@ def main():
     lo0, la0 = TIL_LL.transform([x0, x1, x0, x1], [y0, y0, y1, y1])
     bounds = [min(lo0), min(la0), max(lo0), max(la0)]
     dybde_fliser = {(zz, x, y) for zz in ZOOM for x, y in tiles_for(zz, *bounds)}
-    rot = ROOT / "docs" / "geo" / "terreng" / o.spot
+    rot = ROOT / "docs" / "geo" / "terreng" / (o.mappe or o.spot)
+    if o.bare_konfig:
+        dybde_fliser = set()
     relieff = {tuple(int(v) for v in (f.parent.parent.name, f.parent.name, f.stem)): f for f in (rot / "skygge").glob("*/*/*.png")}
     mangler = sorted(dybde_fliser - set(relieff))
     kb, n_med = {}, 0
-    for (zz, x, y) in sorted(set(relieff) | dybde_fliser):
+    for (zz, x, y) in ([] if o.bare_konfig else sorted(set(relieff) | dybde_fliser)):
         r = np.asarray(Image.open(relieff[(zz, x, y)]).convert("RGBA"), dtype=np.float32) if (zz, x, y) in relieff else np.zeros((TILE, TILE, 4), np.float32)
         if (zz, x, y) in dybde_fliser:
             lo, la = tile_lonlat(zz, x, y)
