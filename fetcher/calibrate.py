@@ -12,6 +12,7 @@ tidevann/stjerne-bias som før."""
 import datetime as dt
 from statistics import median
 
+from sources import bw_zero_is_missing
 from rating import breaking_height, FLAT_HS_THRESHOLD, SURF_FACTOR_MIN, SURF_FACTOR_MAX, blocked_by_near_obstacle
 
 DIRECTNESS_MIN_FOR_SURF_FACTOR = 0.667  # se learn()
@@ -106,6 +107,8 @@ def bw_pairs_for_run(hours, run_id, spot):
         bw, swell, dn = h.get("bw_height"), h.get("swell_offshore"), h.get("directness")
         if bw is None or swell is None or dn is None:
             continue
+        if bw_zero_is_missing(bw, h.get("bw_period")):
+            continue  # F4 (sources.ZERO_AS_MISSING): 0,0 m / høyst 1,2 s er «ingen data», aldri et par med forhold 0
         if swell < 0.3 or dn < 0.3:
             continue
         if blocked_by_near_obstacle(h.get("dir_offshore"), spot):

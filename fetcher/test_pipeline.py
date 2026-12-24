@@ -8,6 +8,7 @@ fetch.WW3_ENABLED = False
 from rating import DEFAULT_TRANSFER, breaking_height
 
 real_openmeteo_marine = sources.openmeteo_marine  # før noe under mokker den ut
+real_barentswatch_point = sources.barentswatch_point  # seksjon 21 (6d/6i mokker den ut)
 
 
 def _solve_h_for_hb(target, period):
@@ -1864,3 +1865,118 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# ---------- 21: ZERO_AS_MISSING (F3/F4/F5, 24.12.2026) - 0 fra kilden som «mangler», bryteren AV og PÅ ----------
+# Se sources.ZERO_AS_MISSING og privat/kontor/observasjoner/null-som-mangler-2026-12-24.md. AV skal gi nøyaktig
+# dagens tall; PÅ: GFS-svell med periode 0/None faller til standardmodellen (hele trippelen), BarentsWatch 0,0 m med
+# høyst 1,2 s er ingen data, BarentsWatch-periode 0 blir None, og læringsparene får aldri slike timer.
+import exposure_learn as _el21
+_t21 = ["2026-12-21T09:00Z", "2026-12-21T10:00Z", "2026-12-21T11:00Z", "2026-12-21T12:00Z"]
+def _om21(lat, lon, model=None):
+    if model == sources.OPENMETEO_SWELL_MODEL:
+        return {
+            _t21[0]: {"height": 3.3, "swell_height": 0.48, "swell_dir": 0, "swell_period": 0.0,   # rutenett-mønsteret 21.12
+                      "secondary_swell_height": 0.34, "secondary_swell_dir": 0, "secondary_swell_period": 0.0},
+            _t21[1]: {"height": 3.3, "swell_height": 0.5, "swell_dir": 265, "swell_period": None},  # periode None, ekte retning
+            _t21[2]: {"height": 3.3, "swell_height": 1.1, "swell_dir": 0, "swell_period": 10.65},  # fra nord: gyldig
+            _t21[3]: {"height": 3.3, "swell_height": 0.4, "swell_dir": 0, "swell_period": 0.0},   # standardmodellen også 0 s
+        }
+    return {
+        _t21[0]: {"height": 3.2, "swell_height": 1.2, "swell_dir": 280, "swell_period": 11.0,
+                  "secondary_swell_height": 0.3, "secondary_swell_dir": 330, "secondary_swell_period": 7.0},
+        _t21[1]: {"height": 3.2, "swell_height": 1.3, "swell_dir": 282, "swell_period": 11.2},
+        _t21[2]: {"height": 3.2, "swell_height": 1.0, "swell_dir": 5, "swell_period": 10.0},
+        _t21[3]: {"height": 3.2, "swell_height": 0.4, "swell_dir": 0, "swell_period": 0.0, "total_dir": 290, "total_period": 9.0},
+    }
+
+class _BwResp21:
+    status_code = 200
+    def raise_for_status(self): pass
+    def json(self):
+        return [
+            {"forecastTime": "2026-12-24T00:00:00Z", "totalSignificantWaveHeight": 0.02, "totalMeanWaveDirection": 40, "totalPeakPeriod": 1.2},
+            {"forecastTime": "2026-12-24T03:00:00Z", "totalSignificantWaveHeight": 0.0, "totalMeanWaveDirection": 42, "totalPeakPeriod": 1.2},
+            {"forecastTime": "2026-12-24T06:00:00Z", "totalSignificantWaveHeight": 0.0, "totalMeanWaveDirection": 42, "totalPeakPeriod": 1.1},
+            {"forecastTime": "2026-12-24T09:00:00Z", "totalSignificantWaveHeight": 0.0, "totalMeanWaveDirection": 102, "totalPeakPeriod": 2.1},
+            {"forecastTime": "2026-12-24T12:00:00Z", "totalSignificantWaveHeight": 0.4, "totalMeanWaveDirection": 110, "totalPeakPeriod": 0.0},
+            {"forecastTime": "2026-12-24T15:00:00Z", "totalSignificantWaveHeight": 0.0, "totalMeanWaveDirection": 42, "totalPeakPeriod": 0.0},
+            {"forecastTime": "2026-12-24T18:00:00Z", "totalSignificantWaveHeight": 0.01, "totalMeanWaveDirection": 42, "totalPeakPeriod": 1.2},
+        ]
+
+def _bw21():
+    _env = {k: os.environ.get(k) for k in ("BW_CLIENT_ID", "BW_CLIENT_SECRET", "BW_POINT_URL")}
+    os.environ["BW_CLIENT_ID"], os.environ["BW_CLIENT_SECRET"] = "x", "y"
+    os.environ["BW_POINT_URL"] = "https://example.test/{lat}/{lon}"
+    _old = (requests.get, sources._bw_token)
+    requests.get, sources._bw_token = (lambda *a, **k: _BwResp21()), "test-token"
+    try:
+        return real_barentswatch_point(69.0, 19.0)
+    finally:
+        requests.get, sources._bw_token = _old[0], _old[1]
+        for k, v in _env.items():
+            if v is None: os.environ.pop(k, None)
+            else: os.environ[k] = v
+
+def _pairs21():
+    h = {"t": "2026-12-24T06:00Z", "height_source": "barentswatch", "bw_interpolated": False, "bw_height": 0.0,
+         "bw_period": 1.2, "swell_offshore": 1.16, "directness": 1.0, "height_offshore": 1.2, "sources_disagree": False,
+         "spot_direction_factor": 1.0, "dir_offshore": 20, "swell_share": 0.97, "period": 11.0}
+    h_ok = {**h, "t": "2026-12-24T09:00Z", "bw_height": 0.3, "bw_period": 8.0}
+    h_21s = {**h, "t": "2026-12-24T12:00Z", "bw_period": 2.1}  # 0,0 m med 2,1 s er IKKE signaturen - står som før
+    spot = {"exposure_raw": [1.0] * 360, "exposure_distance_km": [None] * 360, "exposure_width_km": [None] * 360}
+    st = {}
+    return (calibrate.bw_pairs_for_run([h, h_ok, h_21s], "run21", spot),
+            _el21.exposure_pairs_for_run([h, h_ok, h_21s], "run21", spot, stats=st), st)
+
+_old21 = (sources._openmeteo_fetch, sources.ZERO_AS_MISSING)
+try:
+    sources._openmeteo_fetch = _om21
+    # --- AV: dagens oppførsel ---
+    sources.ZERO_AS_MISSING = False
+    off = real_openmeteo_marine(69.0, 19.0, apply_ratio_correction=False)
+    assert off[_t21[0]]["swell_model"] == "gfs" and off[_t21[0]]["period"] == 0.0 and off[_t21[0]]["dir"] == 0, off[_t21[0]]
+    assert off[_t21[0]]["secondary_swell_height"] == 0.34 and off[_t21[0]]["secondary_swell_period"] == 0.0
+    assert off[_t21[1]]["swell_model"] == "gfs" and off[_t21[1]]["period"] is None
+    assert off[_t21[3]]["swell_model"] == "gfs" and off[_t21[3]]["period"] == 0.0
+    bw_off = _bw21()
+    assert len(bw_off) == 7 and bw_off["2026-12-24T03:00Z"]["height"] == 0.0 and bw_off["2026-12-24T03:00Z"]["period"] == 1.2
+    assert bw_off["2026-12-24T12:00Z"]["period"] == 0.0 and bw_off["2026-12-24T15:00Z"]["height"] == 0.0
+    p_off, e_off, _ = _pairs21()
+    assert [p["ratio"] for p in p_off] == [0.0, 0.2586, 0.0], p_off  # dagens 0-par (Breivikeidet 24.12)
+    assert len(e_off) == 3 and e_off[0]["ratio"] == 0.0, e_off
+    # --- PÅ ---
+    sources.ZERO_AS_MISSING = True
+    on = real_openmeteo_marine(69.0, 19.0, apply_ratio_correction=False)
+    a = on[_t21[0]]
+    assert (a["swell_model"], a["swell_height"], a["dir"], a["period"]) == ("standard", 1.2, 280, 11.0), a  # hele trippelen
+    assert (a["secondary_swell_height"], a["secondary_swell_dir"], a["secondary_swell_period"]) == (0.3, 330, 7.0), a
+    b = on[_t21[1]]
+    assert (b["swell_model"], b["swell_height"], b["dir"], b["period"]) == ("standard", 1.3, 282, 11.2), b
+    c = on[_t21[2]]
+    assert (c["swell_model"], c["dir"], c["period"]) == ("gfs", 0, 10.65), c  # retning 0 alene er ikke «mangler»
+    d = on[_t21[3]]
+    assert d["swell_model"] == "total_fallback" and d["period"] is not None and d["period"] > 0, d  # aldri 0 s
+    _om21_tp0 = lambda lat, lon, model=None: {k: ({**v, "total_period": 0.0} if k == _t21[3] and model != sources.OPENMETEO_SWELL_MODEL else v)
+                                               for k, v in _om21(lat, lon, model).items()}
+    sources._openmeteo_fetch = _om21_tp0
+    d0 = real_openmeteo_marine(69.0, 19.0, apply_ratio_correction=False)[_t21[3]]
+    assert d0["swell_model"] == "total_fallback" and d0["period"] is None, d0  # totalperiode 0 er også «mangler»
+    sources.ZERO_AS_MISSING = False
+    assert real_openmeteo_marine(69.0, 19.0, apply_ratio_correction=False)[_t21[3]]["period"] == 0.0  # av: som main
+    sources.ZERO_AS_MISSING = True
+    sources._openmeteo_fetch = _om21
+    bw_on = _bw21()
+    assert set(bw_on) == {"2026-12-24T00:00Z", "2026-12-24T09:00Z", "2026-12-24T12:00Z", "2026-12-24T18:00Z"}, sorted(bw_on)
+    assert bw_on["2026-12-24T18:00Z"]["height"] == 0.01  # bare nøyaktig 0,0 m er signaturen (kjent brå kant, se rapporten)
+    assert bw_on["2026-12-24T09:00Z"]["height"] == 0.0 and bw_on["2026-12-24T09:00Z"]["period"] == 2.1  # 2,1 s står
+    assert bw_on["2026-12-24T12:00Z"]["height"] == 0.4 and bw_on["2026-12-24T12:00Z"]["period"] is None  # F5
+    interp_on = sources.bw_interpolate(bw_on)
+    assert not any(k in interp_on for k in ("2026-12-24T01:00Z", "2026-12-24T03:00Z", "2026-12-24T07:00Z")), sorted(interp_on)
+    assert interp_on["2026-12-24T10:00Z"]["period"] is None  # nabotimen til en manglende periode trekkes ikke mot 0
+    p_on, e_on, st_on = _pairs21()
+    assert [p["ratio"] for p in p_on] == [0.2586, 0.0], p_on
+    assert len(e_on) == 2 and st_on.get("mangler") == 1, (e_on, st_on)
+finally:
+    sources._openmeteo_fetch, sources.ZERO_AS_MISSING = _old21
+assert sources.ZERO_AS_MISSING is False, "bryteren skal stå AV i main"
+print("21: ZERO_AS_MISSING av = dagens tall; på = GFS 0 s til standardmodellen, BarentsWatch 0,0 m/≤1,2 s og periode 0 til «mangler», ingen 0-par - OK")

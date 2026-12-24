@@ -1,5 +1,13 @@
 # Nordsurf: status
 
+## F3/F4/F5: gren `fiks/null-som-mangler`, 24.12.2026 (bryteren AV)
+Gren fra origin/main (7808adc). Ingen PR. rating.py, spots.json og docs/ er ikke rørt. Rapport: `privat/kontor/observasjoner/null-som-mangler-2026-12-24.md`.
+- **Hva:** `sources.ZERO_AS_MISSING = False`. Med bryteren på skjer fire ting. (F3) GFS- og standardmodell-svell med periode 0 eller None regnes som «ingen ekte svell» i `_has_real_swell()` og `_secondary()`, og hele trippelen faller til neste kilde. Totalperiode 0 i total_fallback blir None. (F4) BarentsWatch-rader med 0,0 m og høyst 1,2 s hoppes over. (F5) BarentsWatch-periode 0 blir None. Læringsparene (`calibrate`, `exposure_learn`) hopper over slike timer via `sources.bw_zero_is_missing()`. Med bryteren av er alt som i main.
+- **Før og etter** (`python3 tools/null_som_mangler_tabell.py`, 9 bilder 16.–23.12): F3 treffer 3 timer med hovedsvell og 53 med bare sekundærsvell, og endrer 0 stjerner. F4 treffer 44 modelltimer og 170 timer, F5 104 timer. 6 timer får +1 stjerne, alle i mørke: Russelv ×2, Tromvik ×1, Steinkrøssa ×3. Ingen timer får −1, og ingen endres med 2 eller mer. Eksponeringsparene for Breivikeidet går fra 74 til 66. De 3 nullparene i bw_calibration.json (Breivikeidet 24.12) er 0,0 m / 1,2 s-rader. Breivikeidet har `transfer_locked`, så de har ingen effekt.
+- **Test:** seksjon 21 i `test_pipeline.py`, for begge stillingene av bryteren.
+- **Fysikk-kontrolløren (24.12):** bryteren av kan committes. Rettet: totalperiode 0 i total_fallback og testhull (0,01 m står). Ikke rettet, til Theodor: F4 snur S102 a og lar reserven overstyre BarentsWatch (anbefalt nei). F4 gir en brå kant mellom 0,00 og 0,01 m. F5 dobler S107 (PR 82), og F3 dobler S124 (`fiks/gfs-periode-null`). Lagrede 0-par fjernes ikke, fordi det ville vært sletting av data.
+- **Gjenstår:** Theodor avgjør F3 (denne grenen eller S124), F4 (anbefalt nei) og F5 (via PR 82/S111 a).
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

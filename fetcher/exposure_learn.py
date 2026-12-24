@@ -29,6 +29,7 @@ Metode, kort:
 import datetime as dt
 from statistics import median
 
+from sources import bw_zero_is_missing
 from rating import in_sector, PERIOD_SHORT_MAX, blocked_by_near_obstacle
 
 BUCKET_DEG = 10
@@ -98,8 +99,8 @@ def exposure_pairs_for_run(hours, run_id, spot, stats=None):
         bw = h.get("bw_height")
         period = h.get("period")
         pg = period_group(period)
-        if None in (swell, share, dir_off, bw, pg):
-            rej("mangler"); continue
+        if None in (swell, share, dir_off, bw, pg) or bw_zero_is_missing(bw, h.get("bw_period")):
+            rej("mangler"); continue  # F4 (sources.ZERO_AS_MISSING): 0,0 m / høyst 1,2 s er «ingen data»
         if swell < 0.5 or share < 0.7:
             rej("lite_svell"); continue
         if blocked_by_near_obstacle(dir_off, spot):

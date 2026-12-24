@@ -24,6 +24,31 @@ def parse_iso(s: str) -> dt.datetime:
 RETRYABLE_STATUS = {429, 500, 502, 503, 504}
 
 
+# F3/F4/F5 (24.12.2026, gjennomgang av blandede kilder, privat/kontor/observasjoner/blanding-2026-12-24.md og
+# null-som-mangler-2026-12-24.md): tre steder der en kilde svarer med bokstavelig 0 for noe den ikke har, og der
+# tallet i dag går videre som en ekte verdi (grunnregelen i CLAUDE.md). ÉN bryter for alle tre:
+#   F3: Open-Meteo-svell (GFS Wave og standardmodellen) med periode 0 eller None regnes som «ingen ekte svell»
+#       i _has_real_swell() og _secondary(). Hele trippelen høyde/retning/periode faller da til neste kilde
+#       (standardmodellen, ellers total_fallback, ellers None), så de tre tallene fortsatt kommer fra samme modell.
+#       Retning 0 alene er en gyldig retning (fra nord) og gjør ALDRI svellet til «mangler».
+#   F4: en BarentsWatch-rad med 0,0 m og toppperiode høyst 1,2 s (modellens høyeste frekvensbinge, samme
+#       signatur som den kjente fyllverdien med retning None) hoppes over i barentswatch_point() - timen har
+#       ingen BarentsWatch, og bw_interpolate() fyller ikke over hullet.
+#   F5: en BarentsWatch-toppperiode på 0 (med høyde over 0) blir None; høyden og retningen står.
+# Også calibrate.bw_pairs_for_run() og exposure_learn.exposure_pairs_for_run() hopper over slike timer (se
+# bw_zero_is_missing()). Kan flytte stjerner og strider mot S102 a (0,0 m er NORCEs eget tall), så bryteren
+# står AV til Theodor har sett før/etter-tabellen. False = nøyaktig dagens oppførsel.
+ZERO_AS_MISSING = False
+BW_ZERO_MAX_PERIOD = 1.2  # s, F4: 0,0 m med periode høyst dette er «ingen data» (1,1 s vesteralen2x2v, 1,2 s kvaloya3x2v)
+
+
+def bw_zero_is_missing(height, period):
+    """F4 (bare med ZERO_AS_MISSING på): True når BarentsWatch-høyden er 0,0 og toppperioden er høyst
+    BW_ZERO_MAX_PERIOD (eller 0). Brukes i barentswatch_point() og i læringsparene."""
+    return (ZERO_AS_MISSING and height is not None and float(height) == 0
+            and period is not None and float(period) <= BW_ZERO_MAX_PERIOD + 1e-9)
+
+
 # S1 (ROADMAP oppgave S, 10.10.2026): Open-Meteo hang til 45 s-fristen på ca.
 # halvparten av kallene fra GitHub sine runnere (måleworkflowen «Mål
 # skalering» 09.10.2026: 90 av 94 s per spot var Open-Meteo-venting), uten
@@ -283,7 +308,7 @@ def _total_and_wind_wave(p, f):
 
 def _secondary(src):
     h, d, p = src.get("secondary_swell_height"), src.get("secondary_swell_dir"), src.get("secondary_swell_period")
-    if h in (None, 0) or d is None or (h == 0 and d == 0):
+    if h in (None, 0) or d is None or (h == 0 and d == 0) or (ZERO_AS_MISSING and p in (None, 0)):
         return {"secondary_swell_height": None, "secondary_swell_dir": None, "secondary_swell_period": None}
     return {"secondary_swell_height": h, "secondary_swell_dir": d, "secondary_swell_period": p}
 
@@ -348,8 +373,14 @@ def _has_real_swell(v):
     """True hvis kilden faktisk har svelldata for punktet. Enkelte modellpunkt
     (sett i smale fjordløp der GFS Wave sitt 0.25-graders rutenett ikke har
     gyldig sjødekning) svarer med bokstavelig 0.0/0 på alt i stedet for null -
-    skilles fra en ekte flau/stille sjø ved at retningen da også er nøyaktig 0."""
-    return v.get("swell_height") not in (None, 0) and v.get("swell_dir") is not None
+    skilles fra en ekte flau/stille sjø ved at retningen da også er nøyaktig 0.
+    Med ZERO_AS_MISSING på (F3, se øverst) kreves også en periode over 0: GFS ga 21.12.2026 kl. 11Z
+    0,38-0,48 m med 0° og 0,0 s (Bøvær, Ducks, Ersfjordstranda) - periode 0 finnes ikke."""
+    if v.get("swell_height") in (None, 0) or v.get("swell_dir") is None:
+        return False
+    if ZERO_AS_MISSING and v.get("swell_period") in (None, 0):
+        return False
+    return True
 
 
 RATIO_BLEND_HOURS = 12  # Theodors instruks 07.10.2026: glidende overgang, ikke et hopp
@@ -532,6 +563,8 @@ def openmeteo_marine(lat, lon, apply_ratio_correction=True):
             total_period = p.get("total_period") if p.get("height") else None
             if total_dir is None:
                 total_dir, total_period = f.get("total_dir"), f.get("total_period")
+            if ZERO_AS_MISSING and total_period == 0:
+                total_period = None  # F3 (fysikk-kontrolløren 24.12.2026): reserven skal heller ikke vise 0 s
             if height:  # har i det minste en totalhøyde å bruke som reserve
                 out[k] = {
                     "height": height, "swell_height": height, "dir": total_dir, "period": total_period,
@@ -746,6 +779,10 @@ def barentswatch_point(lat, lon):
         d = row.get("totalMeanWaveDirection")
         d_from = (float(d) + 180) % 360 if d is not None else None  # mot -> fra, se docstring
         p = row.get("totalPeakPeriod")
+        if bw_zero_is_missing(h, p):
+            continue  # F4 (bryteren ZERO_AS_MISSING): 0,0 m / høyst 1,2 s er «ingen data», ikke flatt hav
+        if ZERO_AS_MISSING and p is not None and float(p) == 0:
+            p = None  # F5: en toppperiode på 0 s finnes ikke - perioden mangler, høyden og retningen står
         hmax = row.get("expectedMaximumWaveHeight")
         out[hour_key(parse_iso(t))] = {
             "height": float(h),
