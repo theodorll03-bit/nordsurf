@@ -54,6 +54,14 @@ def degrees_inside(d, spot):
 
 # ---------- Høyde på spoten ----------
 
+# V6 (gjennomgang-rating-2026-12-24, bryter, AV): i metno_korrigert (reservens reserve: ingen BarentsWatch og intet
+# svellfelt ute) teller retningen i dag tre ganger: refraction_factor(turn) på h, hb_damping = dir_hit på Hb og
+# direction_score() på poengene. PÅ: ett ledd, på h, som i svell_ute: metno_direction_factor() (under). Hb dempes ikke
+# en gang til, og direction_score() gir 1,0. Ukjent retning gir ingen faktor (None, ikke 0,7 eller 0,5), og timen
+# blir usikker (høyst 3 poeng). AV til Theodor sier ja (før/etter i observasjoner/v6-metno-retning-2026-12-24.md).
+METNO_DIRECTION_ONCE = False
+
+
 def refraction_factor(turn):
     """Din dreiningsregel. Liten dreining: modellen treffer.
     Stor dreining: svellet må bøye seg inn, modellen overdriver.
@@ -65,6 +73,25 @@ def refraction_factor(turn):
     if turn <= 25:
         return 1.0 - 0.4 * (turn - 10) / 15  # 1.0 ned til 0.6
     return 0.15
+
+
+def metno_direction_factor(hour, spot):
+    """V6 (METNO_DIRECTION_ONCE): én retningsfaktor for met.no-høyden ved spoten, eller None når retningen er ukjent.
+
+    Den laveste av to anslag på det SAMME tapet (hvor mye av sjøen i met.no sin rute som faktisk når brytesonen):
+    exposure() for svellretningen ute (spotens geometri, samme mål som svell_ute) og refraction_factor(turn)
+    (dreiningen mellom svellet ute og met.no sin sjø ved spoten). Produktet av dem ville telt tapet to ganger;
+    den laveste bruker det sterkeste av de to tegnene én gang. Begge trengs for de faste observasjonene:
+    Grøtfjord 24.09.2026 med met.no 1,9 m (311 grader i override-sonen, tak 0,2, men dreining 32) er flat bare med
+    dreiningen, og Windy-timen samme dag (267 grader, dreining ukjent) er flat bare med geometrien.
+    turn finnes bare når dir_offshore finnes (fetch.py), så None her betyr at svellretningen ute mangler."""
+    turn, d = hour.get("turn"), hour.get("dir_offshore")
+    anslag = []
+    if turn is not None:
+        anslag.append(refraction_factor(turn))
+    if d is not None:
+        anslag.append(exposure(d, spot, hour.get("period")))
+    return min(anslag) if anslag else None
 
 
 DEFAULT_TRANSFER = 0.6  # andel av svellet ute som når stranda ved DIREKTE treff
@@ -1073,6 +1100,9 @@ def spot_height(hour, spot=None):
     h = hour.get("height_spot_model")
     if h is None:
         return None, None, None
+    if METNO_DIRECTION_ONCE:   # V6: retningen teller bare her (se metno_direction_factor())
+        f = metno_direction_factor(hour, spot or {})
+        return (h if f is None else h * f), "metno_korrigert", None
     return h * refraction_factor(hour.get("turn")), "metno_korrigert", None
 
 
@@ -1324,6 +1354,8 @@ def direction_score(d, spot, source=None):
     ukjent kilde) bruker den egentlige retningsstraffen."""
     if source in ("svell_ute", "barentswatch"):
         return 1.0
+    if METNO_DIRECTION_ONCE and source == "metno_korrigert":
+        return 1.0   # V6: retningen er alt i h (metno_direction_factor())
     if d is None:
         return 0.5
     off = degrees_outside(d, spot)
@@ -2667,7 +2699,9 @@ def rate(hour, spot, _long_sea=True):
     # reservemodellen (svell_ute) - BarentsWatch sin egen kystmodell har
     # allerede regnet ut den ekte bøyingen inn mot punktet, og dempes aldri
     # en gang til her. metno_korrigert (reserven sin reserve) har ingen
-    # retningsfaktor i h i det hele tatt, og dempes derfor alltid med dir_hit.
+    # exposure() i h, og dempes derfor alltid med dir_hit. (V6, 24.12.2026: h har
+    # likevel refraction_factor(turn), og direction_score() straffer en tredje gang -
+    # se METNO_DIRECTION_ONCE.)
     #
     # 27.09.2026, funnet av fysikk-kontrollør ved gjennomgang av tredje runde:
     # exposure_override (manuelt, kalibrert tak - se exposure_override_cap())
@@ -2720,6 +2754,8 @@ def rate(hour, spot, _long_sea=True):
                 hb_damping = hb_fri / hb_raw
     elif source == "barentswatch":
         hb_damping = 1.0
+    elif METNO_DIRECTION_ONCE and source == "metno_korrigert":
+        hb_damping = 1.0   # V6: retningen er alt i h (metno_direction_factor()), ikke en gang til på Hb
     else:
         hb_damping = dir_hit
     hb = None if hb_raw is None else hb_raw * hb_damping
@@ -2752,6 +2788,8 @@ def rate(hour, spot, _long_sea=True):
         (source != "barentswatch" and ((hour.get("turn") or 0) >= 10 or (deg_out or 0) > 0))
         or (source == "barentswatch" and bw_detail is not None
             and not bw_detail["spot_direction_known"])
+        # V6 (bryter, av): ukjent svellretning i metno_korrigert er ukjent, ikke «i vinduet» (deg_out None blir ikke 0)
+        or (METNO_DIRECTION_ONCE and source == "metno_korrigert" and metno_direction_factor(hour, spot) is None)
         # 06.10.2026, Theodors rettelse (manglende svelldata, se CLAUDE.md):
         # ingen kilde hadde et ekte, utskilt svellfelt for timen - svellet
         # ute er et forsiktig anslag fra totalhøyden (se fetch.build_spot()

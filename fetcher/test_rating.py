@@ -4277,4 +4277,46 @@ _h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offsh
 assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
 print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
       "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
+# 58: V6 (gjennomgang-rating-2026-12-24) - i metno_korrigert teller retningen bare én gang når METNO_DIRECTION_ONCE
+# står på. Av: som main (refraction_factor på h, dir_hit på Hb, direction_score på poengene).
+import rating as _r58
+assert _r58.METNO_DIRECTION_ONCE is False, "V6: bryteren skal stå AV til Theodor sier ja"
+def _rate58(h, sp, on):
+    _r58.METNO_DIRECTION_ONCE = on
+    try:
+        return rate(dict(h), sp)
+    finally:
+        _r58.METNO_DIRECTION_ONCE = False
+T58 = spots["tromvik"]
+_ute58 = T58["swell_window"][0] - 8
+_h58 = {"height_spot_model": 1.6, "dir_offshore": _ute58, "turn": 18, "period": 12, "wind_speed": 2, "wind_dir": 150}
+_a58, _b58 = _rate58(_h58, T58, False), _rate58(_h58, T58, True)
+assert _a58["height_source"] == _b58["height_source"] == "metno_korrigert"
+# 58.1: av = tre ledd (h × refraksjon, Hb × dir_hit, poeng × 0,5); på = ett ledd på h, den laveste av de to anslagene
+assert abs(_a58["height"] - round(1.6 * _r58.refraction_factor(18), 2)) < 0.006
+_f58 = _r58.metno_direction_factor(_h58, T58)
+assert abs(_f58 - min(_r58.refraction_factor(18), _r58.exposure(_ute58, T58, 12))) < 1e-12
+assert abs(_b58["height"] - round(1.6 * _f58, 2)) < 0.006
+assert _r58.direction_score(_ute58, T58, "metno_korrigert") == 0.5      # av: straffen på poengene som før
+_r58.METNO_DIRECTION_ONCE = True
+assert _r58.direction_score(_ute58, T58, "metno_korrigert") == 1.0
+assert _r58.direction_score(_ute58, T58, None) == 0.5                   # ukjent kilde er urørt
+_r58.METNO_DIRECTION_ONCE = False
+# 58.2: ukjent retning (svellet ute mangler, da mangler retningen også) - None, ingen fast straff, usikker, høyst 3
+_hu58 = {"height_spot_model": 2.0, "period": 15, "wind_speed": 2, "wind_dir": 120}
+assert _r58.metno_direction_factor(_hu58, T58) is None
+_au58, _bu58 = _rate58(_hu58, spots["unstad"], False), _rate58(_hu58, spots["unstad"], True)
+assert _au58["uncertain"] is False                                      # main: V1, ukjent blir «i vinduet»
+assert _bu58["uncertain"] is True and _bu58["stars"] <= 3 and _bu58["height"] == 2.0
+# 58.3: de to faste Grøtfjord-timene 24.09 med met.no-høyde er flate også med bryteren på
+for _hg58 in ({"height_spot_model": 1.9, "dir_offshore": 311, "turn": 32, "period": 11, "wind_speed": 3, "wind_dir": 180},
+              {"height_spot_model": 1.7, "dir_offshore": 267, "turn": None, "period": 11, "wind_speed": 3, "wind_dir": 120}):
+    _g58 = _rate58(_hg58, G, True)
+    assert _g58["stars"] == 0 and _g58["low_reason"] == "flat", (_hg58, _g58["stars"], _g58["low_reason"])
+# 58.4: andre kilder er urørt av bryteren
+for _hk58 in ({"swell_offshore": 1.0, "dir_offshore": 300, "turn": 5, "period": 11, "wind_speed": 3, "wind_dir": 120},
+              {"bw_height": 1.2, "dir_offshore": 300, "bw_dir": G["facing"], "turn": 5, "period": 10, "wind_speed": 3, "wind_dir": 120}):
+    assert _rate58(_hk58, G, True) == _rate58(_hk58, G, False)
+print("58: V6 - metno_korrigert med METNO_DIRECTION_ONCE: av gir main, på teller retningen én gang (på h), ukjent "
+      "retning er usikker og ikke en fast straff, Grøtfjord 24.09 er flatt - OK")
 print("Alle tester ok")
