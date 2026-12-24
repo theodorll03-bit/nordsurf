@@ -1,5 +1,21 @@
 # Nordsurf: status
 
+## T1 Stad og Nordfjord: Hoddevik og Ervik, gren `region/stad`, 24.12.2026 (svar.md 23.12 kl. 23.45, S3)
+Utkast-PR, Theodor fletter. Ingen endring i rating.py eller i eksisterende spots.
+
+- **Hva:** to nye spots i spots.json med status `forelopig` og standardhøyder [0.8, 2.0] / 3.5, ny region «Stad og Nordfjord» (order 7; Jæren flyttet fra 7 til 8, nord til sør). S48-taket gjelder dem (test 49 oppdatert).
+  - **Hoddevik** 62.122763, 5.157319, facing 308,3, vindu [285, 316], fralandsvind [83, 173], havpunkt 62.1962, 4.8925, BarentsWatch 600 m ut / 8,5 m.
+  - **Ervik** 62.166036, 5.110241, facing 328,8, vindu [283, 335], fralandsvind [104, 194], havpunkt 62.24, 4.9159, BarentsWatch 400 m ut / 8,7 m.
+- **Kilder** (ingen varseltjenester): Hoddevik - Wikipedia (Hoddevika), finn.no/reise, Wavelength 2014, surf-norge.no; Ervik - nordfjord.no («Ervikstranda … where you'll find most of the waves»), finn.no/reise, Wavelength. Detaljer i `data/kandidater/stad-lista-forarbeid.md` på grenen `region/stad-lista-forarbeid`.
+- **BarentsWatch:** snittet hentet med find_bw_point.yml (`gh workflow run`, kjøring 51462968352, `data/bw_point_search/result_2026-12-23T2324_kandidater_stad.json`), punktet valgt med tools/velg_bw_punkt.py (regelen fra 15.10).
+- **Vern:** Stad marine verneområde (forskrift 2024-12-20-3357) dekker sjøen ved begge, uten ferdselsforbud; Statsforvalteren: «surfing kan halde fram». Høgfjellet naturreservat (1993-05-28-457, ferdselsforbud 1.4-31.7 på land og 50 m fra land i reservatet) ligger 1,3 km fra Ervik og gjelder ikke stranda.
+- **Parkert:** Refviksanden (bare én surfekilde), Eltvika, Drage, Seljesanden (ingen kilde), hoddevik-right (point ved moloen).
+- **Kallbudsjett** (tools/kallregnskap.py): 32 → 34 spots, Open-Meteo vektet 966 → 1 026 per døgn (10 % av 10 000), BarentsWatch 52 → 54 per kjøring.
+- **Spotansvarlig:** godkjent begge (runde 1 og 2). Valgfritt: Ervik-vinduet kan strammes til [286, 337] etter OSM.
+- **Fysikk-kontrolløren:** ingen funn som stopper Stad. Merknad: i Hoddevik kommer GFS-svellet ofte fra 257-264°, der GSHHS har land 0,5-1,6 km unna (nær og bred hindring), men BarentsWatch gir 302° ved punktet og full høyde. Samme type som Nordneset ved Farstadsanden: den første observasjonen bør gjelde SV-svell.
+- **Feiljegeren 24.12.2026 (runde 1):** Erviks `beskrivelse` (strøm og vrakrester, fra finn.no) er flyttet til `_beskrivelse_forslag`, fordi Theodor skriver beskrivelsene (spot.js). `area` er «Stadlandet» (før «Stad», som ga «STAD · STAD OG NORDFJORD»). BarentsWatch-snittet heter nå `result_2026-12-23T2324_kandidater_stad.json`, så det ikke kolliderer med region/lista. main (7808adc) er flettet inn med `git merge`.
+- **Gjenstår:** ingen observasjon; posisjonene er ikke sett på flyfoto (bare OSM og Sentinel-2). Skjermbilder: `privat/design-b4/stad-lista-2026-12-24/stad/` (forhåndsvisning uten nøkler, så BarentsWatch mangler).
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

@@ -139,6 +139,20 @@
   ],
   "hentet": "2026-11-16"
  },
+ "ervik": {
+  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
+  "aar": 2025,
+  "lisens": "CC BY 4.0",
+  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
+  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
+  "utsnitt": [
+   5.05579,
+   62.14684,
+   5.16469,
+   62.18523
+  ],
+  "hentet": "2026-12-24"
+ },
  "farstadsanden": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
   "aar": 2025,
@@ -194,6 +208,20 @@
    58.86168
   ],
   "hentet": "2026-12-14"
+ },
+ "hoddevik": {
+  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
+  "aar": 2025,
+  "lisens": "CC BY 4.0",
+  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
+  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
+  "utsnitt": [
+   5.10295,
+   62.10357,
+   5.21169,
+   62.14196
+  ],
+  "hentet": "2026-12-24"
  },
  "horseid": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
