@@ -1374,12 +1374,40 @@ function updateLogTimeText(){
   // Norsk, 24-timers visning av valgt tidspunkt under feltet - selve
   // <input type="datetime-local"> følger nettleserens språk, ikke sidens
   // lang="nb", så dette er garantien for norsk format (punkt 6, 09.10.2026).
-  // Formateres i ENHETENS tidssone (samme som feltet og som lagringen
-  // tolker verdien i), ikke Europe/Oslo - ellers viser teksten en annen
-  // time enn feltet utenfor norsk tid (fysikk-kontrollør 09.10.2026).
+  // Feltet er norsk tid (Europe/Oslo) uansett hvilken tidssone enheten
+  // står i: det fylles i Oslo-tid (localInputValue), leses som Oslo-tid ved
+  // lagring (osloInputDate), og teksten under formateres derfor også i
+  // Oslo-tid (gjennomgang 24.12.2026 V1: før ble feltet fylt i Oslo-tid,
+  // men lest i enhetens tid - en PC på UTC lagret loggen 1 t feil, New York 6 t).
   const el = $("#logTimeText"); if(!el) return;
-  const v = $("#logTime").value; const d = v ? new Date(v) : null;
-  el.textContent = d && !isNaN(d) ? cap(new Intl.DateTimeFormat("nb-NO",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false}).format(d)) : "";
+  const d = osloInputDate($("#logTime").value);
+  el.textContent = d ? cap(new Intl.DateTimeFormat("nb-NO",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit",hour12:false,timeZone:TZ}).format(d)) : "";
+}
+// Hvor mange ms Europe/Oslo ligger foran UTC i øyeblikket ms (3 600 000 vintertid, 7 200 000 sommertid).
+function osloOffsetMs(ms){
+  const p = {};
+  for(const x of new Intl.DateTimeFormat("en-US",{timeZone:TZ,hourCycle:"h23",year:"numeric",month:"numeric",day:"numeric",hour:"numeric",minute:"numeric",second:"numeric"}).formatToParts(new Date(ms))) p[x.type] = x.value;
+  return Date.UTC(+p.year, +p.month-1, +p.day, +p.hour % 24, +p.minute, +p.second) - Math.floor(ms/1000)*1000;
+}
+// Et veggklokke-tidspunkt i Europe/Oslo (år, måned 1-12, dag, time, minutt, sekund) som et ekte øyeblikk (Date),
+// uavhengig av enhetens tidssone. Rundt sommertid, likt med det nettleseren selv gjør for sin egen tidssone: en time
+// som ikke finnes (02:xx natt til siste søndag i mars) blir 03:xx sommertid, og en time som finnes to ganger (02:xx
+// natt til siste søndag i oktober) blir den første (sommertid). En enhet på norsk tid lagrer derfor det samme som før.
+function osloWallDate(y, mo, d, h, mi, s){
+  const wall = Date.UTC(y, mo-1, d, h, mi, s||0);
+  if(isNaN(wall)) return null;
+  const foer = osloOffsetMs(wall - 432e5), etter = osloOffsetMs(wall + 432e5);   // 12 t før og etter
+  let t = wall - foer;                                                       // tid som ikke finnes: forskyvningen før byttet
+  for(const o of [Math.max(foer, etter), Math.min(foer, etter)]){            // tidligste øyeblikk først
+    if(osloOffsetMs(wall - o) === o){ t = wall - o; break; }
+  }
+  const r = new Date(t);
+  return isNaN(r.getTime()) ? null : r;
+}
+// Verdien i <input type="datetime-local"> ("2026-12-24T00:32", ev. med sekunder) lest som norsk tid.
+function osloInputDate(v){
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2}))?/.exec(v || "");
+  return m ? osloWallDate(+m[1], +m[2], +m[3], +m[4], +m[5], +(m[6]||0)) : null;
 }
 function localInputValue(d){
   const p = new Intl.DateTimeFormat("sv-SE",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}).format(d);
@@ -1442,7 +1470,8 @@ document.addEventListener("keydown", e=>{ if(e.key==="Escape"){ closeSheet(); } 
    bildet) lagres, akkurat som en vanlig økt. */
 function parseExifDate(buf){
   // EXIF sitt DateTimeOriginal (helst) eller DateTime, fra JPEG sin APP1-
-  // seksjon. Returnerer en lokal Date, eller null (ikke JPEG, ingen EXIF,
+  // seksjon. Tiden i EXIF har ingen tidssone; den leses som norsk tid
+  // (Europe/Oslo), samme som feltet den skrives inn i. Returnerer en Date, eller null (ikke JPEG, ingen EXIF,
   // eller feltet mangler - svært vanlig for skjermbilder, som sjelden har
   // EXIF i det hele tatt).
   try{
@@ -1492,8 +1521,7 @@ function parseExifTiff(view, tiffStart){
   if(!s) return null;
   const m = s.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
   if(!m) return null;
-  const d = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6]);
-  return isNaN(d.getTime()) ? null : d;
+  return osloWallDate(+m[1], +m[2], +m[3], +m[4], +m[5], +m[6]);
 }
 function parseFilenameDate(name){
   // Reserve når EXIF mangler: vanlige filnavn-mønstre fra telefon-kameraer
@@ -1501,8 +1529,7 @@ function parseFilenameDate(name){
   // 14-30-22.png, 2026-10-06 14.30.22.jpg).
   const m = name.match(/(\d{4})-?(\d{2})-?(\d{2})[ _T-](\d{2})[.:-]?(\d{2})[.:-]?(\d{2})/);
   if(!m) return null;
-  const d = new Date(+m[1], +m[2]-1, +m[3], +m[4], +m[5], +m[6]);
-  return isNaN(d.getTime()) ? null : d;
+  return osloWallDate(+m[1], +m[2], +m[3], +m[4], +m[5], +m[6]);
 }
 $("#logFromPhotoBtn").onclick = ()=>$("#logPhotoInput").click();
 $("#logPhotoInput").onchange = async ()=>{
@@ -1581,7 +1608,8 @@ function breakdownTabellHtml(lines){
 }
 $("#saveLog").onclick = async ()=>{
   const spot = $("#logSpot").value;
-  const t = new Date($("#logTime").value);
+  const t = osloInputDate($("#logTime").value);
+  if(!t){ toast("Velg når økta var"); $("#logTime").focus(); return; }   // tomt eller ugyldig felt: ingen logg med «Invalid Date»
   const {f, ok: full} = await forecastForLog(spot, t);   // S2: varselets tall for timen fra spotens detaljfil
   const entry = {id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()), spot, t: t.toISOString(),
     stars: logDraft.stars, size: logDraft.size, wind: logDraft.wind,

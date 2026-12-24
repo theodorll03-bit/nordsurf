@@ -85,6 +85,10 @@ jobs:
       # S51 a: bytter faktisk utgave (to sw.js etter hverandre) med ekte service worker. Egen vaktpost på 120 s i fila.
       - name: Linja «Ny utgave. Trykk for å oppdatere» (service worker, Playwright)
         run: timeout 150 python fetcher/test_ny_utgave_browser.py
+      - name: Loggtid er norsk tid på enheter i UTC og New York, også rundt sommertid (Playwright)
+        run: timeout 150 python fetcher/test_loggtid_browser.py
+      - name: Service workeren legger ikke 404/5xx for varseldata over reserven (Playwright)
+        run: timeout 120 python fetcher/test_sw_data_browser.py
       - name: Last opp designskjermbilder (til feilsøking, selv om testen bestod)
         if: always()
         uses: actions/upload-artifact@v4

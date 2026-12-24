@@ -1,5 +1,15 @@
 # Nordsurf: status
 
+## S128: gren `fiks/app-s128`, 24.12.2026 (gjennomgangen av appen 24.12, V1, V2 og V4)
+Gren fra main. Ingen PR ennå. rating.py, spots.json og docs/data/ er ikke rørt.
+
+- **V1, loggtid:** feltet «Når» i loggarket ble fylt i norsk tid, men lest i enhetens tidssone ved lagring. En PC på UTC lagret loggen 1 t feil, New York 6 t, og loggen fikk varselets tall for en annen time (det surf_factor-læringen bruker). Nå leses feltet, teksten under det, EXIF-tiden og tiden i filnavnet som Europe/Oslo (`osloWallDate()`/`osloInputDate()` i docs/js/app.js). Rundt sommertid gjør den det samme som nettleseren på norsk tid: 02:30 natt til siste søndag i mars blir 03:30 sommertid, og 02:30 natt til siste søndag i oktober blir den første (sommertid). En enhet på norsk tid lagrer altså det samme som før. Et tomt felt gir en melding i stedet for en feil.
+- **V2, service workeren:** data-svar (data/oversikt.json, data/spots/<id>.json) legges i cachen bare når `r.ok`. Ved 404/5xx får siden reserven fra cachen hvis den finnes, ellers feilsvaret.
+- **V4, Supabase:** låst til `@supabase/supabase-js@2.121.0/dist/umd/supabase.js` (det `@2` løste til 24.12) med `integrity` (sha384, regnet fra fila på jsDelivr og lik npm-pakken) og `crossorigin="anonymous"`. `supabase.min.js` på jsDelivr lages av jsDelivr selv fra supabase.js, så den ekte fila brukes. Ny versjon krever ny hash.
+- **Tester:** nye `fetcher/test_loggtid_browser.py` (Playwright med timezone_id Europe/Oslo, UTC og America/New_York: nå, ni tider for hånd rundt sommertid og årsskiftet, EXIF og filnavn) og `fetcher/test_sw_data_browser.py` (ekte service worker: 404 og 503 legger seg ikke over reserven, siden får reserven, og Unstad virker uten nett etterpå). Begge feiler på gammel kode. `test_docs_cache.py` sjekker at eksterne skript har eksakt versjon, SRI og crossorigin. Begge nye filer står i test.yml. De står ikke i testlista i CLAUDE.md ennå.
+- **Feiljegeren:** ingen feil. To merknader er rettet: melding ved tomt tidsfelt, og reserven fra cachen ved feilsvar.
+- **Gjenstår:** V3 (uten nett finnes bare de spotene du åpnet etter siste kjøring) og L1-L4 fra gjennomgangen. Fysikk-kontrolløren er ikke kjørt, fordi endringen ikke rører ratingen eller tallene.
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

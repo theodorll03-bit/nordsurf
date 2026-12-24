@@ -4,7 +4,7 @@
 // hånd. Må stemme med filene, ellers oppdager ikke nettleseren at
 // sw.js-scriptet er likt som før og lar være å hente nytt innhold, sjøl om
 // siden er pushet (se CLAUDE.md sin arbeidsmåte og STATUS.md, 26.09-03.10.2026).
-const CACHE = "nordsurf-91124856db75";
+const CACHE = "nordsurf-98d6dd2eb312";
 const TILES = CACHE + "-fliser";   // detaljflisene (range-biter), eget tak - byttes sammen med CACHE
 const TILES_MAX_ENTRIES = 600;      // ca. 600 range-biter à 1-60 KB: under ca. 15 MB
 // S3 (16.10.2026): listen hadde to filer som ikke finnes (css/kart.css, js/front.js) - da feiler
@@ -89,7 +89,12 @@ self.addEventListener("fetch", e => {
   const url = new URL(e.request.url);
   // varseldata (S2: data/oversikt.json og data/spots/<id>.json): alltid ferskt når nett finnes, cache som reserve
   if (url.pathname.includes("/data/")) {
-    e.respondWith(fetch(e.request).then(r => { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }).catch(() => caches.match(e.request)));
+    // bare gode svar i cachen: et 404/5xx (f.eks. under en halvferdig Pages-publisering) skal ikke legge seg over reserven,
+    // og da får siden reserven fra cachen hvis den finnes, ellers feilsvaret (gjennomgang 24.12.2026 V2)
+    e.respondWith(fetch(e.request).then(r => {
+      if (r.ok) { const c = r.clone(); caches.open(CACHE).then(x => x.put(e.request, c)); return r; }
+      return caches.match(e.request).then(m => m || r);
+    }).catch(() => caches.match(e.request)));
     return;
   }
   if (url.pathname.endsWith(".pmtiles")) {

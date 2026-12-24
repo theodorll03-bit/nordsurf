@@ -103,4 +103,15 @@ for _s in _pub:
     _r = _hk["rammer"][_s.get("region") or _s.get("area")]
     assert _r[0] <= _x <= _r[2] and _r[1] <= _y <= _r[3], f"{_s['id']} ligger utenfor rammen for sin region i hjemkart.json - kjør tools/lag_hjemkart.py"
 print(f"Kartet på Hjem: {len(_pub)} publiserte spots i {len(_regioner)} regioner, i takt med spots.json - OK")
+# skript fra andre verter (gjennomgang 24.12.2026 V4): eksakt versjon, SRI-hash og crossorigin, aldri en flytende versjon (@2)
+import re as _re
+_html = (_docs / "index.html").read_text(encoding="utf-8")
+_fremmede = _re.findall(r'<script\b[^>]*\bsrc="(?:https?:)?//[^"]*"[^>]*>', _html)
+assert _fremmede, "fant ingen eksterne skript i index.html - er Supabase flyttet? Oppdater testen"
+for _tag in _fremmede:
+    _src = _re.search(r'src="([^"]*)"', _tag).group(1)
+    assert _re.search(r"@\d+\.\d+\.\d+/", _src), f"eksternt skript uten eksakt versjon: {_src}"
+    assert _re.search(r'integrity="sha(256|384|512)-[A-Za-z0-9+/]+={0,2}"', _tag), f"eksternt skript uten integrity (SRI): {_tag}"
+    assert 'crossorigin="anonymous"' in _tag, f"eksternt skript med integrity må ha crossorigin=\"anonymous\": {_tag}"
+print(f"{len(_fremmede)} eksternt skript med eksakt versjon og SRI - OK")
 print("Alle tester ok")
