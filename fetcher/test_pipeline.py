@@ -1716,7 +1716,10 @@ with _tmp18.TemporaryDirectory() as _d18:
                                                      {"id": "skjult", "status": "hemmelig", "hours": _h18},
                                                      {"id": "ny", "status": "forelopig", "hours": _h18[:5]}]}
     (_d18 / "fc.json").write_text(json.dumps(_fc18("2026-11-21T03:00:00+00:00")), encoding="utf-8")
-    _p18 = backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn")
+    # 24.12.2026 (fysikk-kontrolløren): egne spots.json og logg-mappe i tmp, så testen ikke følger repoets data
+    (_d18 / "spots.json").write_text(json.dumps({"spots": [{"id": "unstad", "barentswatch_point_shadow": {"lat": 68.271871, "lon": 13.565367}}]}), encoding="utf-8")
+    _kw18 = {"spots_path": _d18 / "spots.json", "deep_dir": _d18 / "ingen-dyp"}
+    _p18 = backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn", **_kw18)
     # S52 a (27.11.2026): bildet skrives komprimert (.json.gz) - innholdet er det samme (test 9 i test_backtest.py)
     assert _p18 is not None and _p18.name == "2026-11-21T03.json.gz"
     import gzip as _gzip18
@@ -1727,7 +1730,8 @@ with _tmp18.TemporaryDirectory() as _d18:
     assert "skjult" not in _raa18
     _t18 = _o18["spots"]["unstad"]["2026-11-21T05:00:00Z"]
     # bare inndata (ikke resultatet), og det som mangler lagres ikke - aldri som 0
-    assert _t18 == {"bw_height": 0.4, "wind_wave_height_offshore": 2.6}, _t18
+    # 24.12.2026: Unstad har skyggepunkt i spots.json, så bw_height_shadow lagres - som null når timen ikke har tallet
+    assert _t18 == {"bw_height": 0.4, "wind_wave_height_offshore": 2.6, "bw_height_shadow": None}, _t18
     assert len(_h18[:backtest_inputs.INPUT_HOURS]) == 72
     # K3 (fysikk-kontrolløren 25.11.2026): merket for glattet svell følger med (regelen for lang sjø hopper over slike timer),
     # og fila har time_axis_verified, så testlaben faktisk leser den (uten merket hoppet load_inputs_archive() over alt)
@@ -1743,15 +1747,15 @@ with _tmp18.TemporaryDirectory() as _d18:
     assert set(_ark18) == {"unstad", "ny"} and _ark18["unstad"]["2026-11-21T05:00:00Z"] == _t18, "testlaben skal lese inndata-bildet"
     # senere kjøring samme døgn: ingenting skrives. Nytt døgn: ny fil. Uten --daglig (mandagens testlab): skriver alltid.
     (_d18 / "fc.json").write_text(json.dumps(_fc18("2026-11-21T09:00:00+00:00")), encoding="utf-8")
-    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn") is None
+    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn", **_kw18) is None
     assert sorted(f.name for f in (_d18 / "inn").iterdir()) == ["2026-11-21T03.json.gz"]
-    assert backtest_inputs.main([], _d18 / "fc.json", _d18 / "inn").name == "2026-11-21T09.json.gz"
+    assert backtest_inputs.main([], _d18 / "fc.json", _d18 / "inn", **_kw18).name == "2026-11-21T09.json.gz"
     (_d18 / "fc.json").write_text(json.dumps(_fc18("2026-11-22T03:00:00+00:00")), encoding="utf-8")
-    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn").name == "2026-11-22T03.json.gz"
+    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "inn", **_kw18).name == "2026-11-22T03.json.gz"
     # døgnregelen gjelder også når døgnets bilde ligger ukomprimert fra før S52 (som 2026-11-27T01.json): ingenting skrives
     (_d18 / "gml").mkdir()
     (_d18 / "gml" / "2026-11-22T01.json").write_text("{}", encoding="utf-8")
-    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "gml") is None
+    assert backtest_inputs.main(["--daglig"], _d18 / "fc.json", _d18 / "gml", **_kw18) is None
     assert [f.name for f in (_d18 / "gml").iterdir()] == ["2026-11-22T01.json"] and (_d18 / "gml" / "2026-11-22T01.json").read_text(encoding="utf-8") == "{}"
 # «Hent varsel» kjører det daglige bildet i begge veier (matrise og sekvensiell), ETTER publish.py (som tar ut hemmelige
 # spots av forecast.json), og fila går i den samme commiten som læringsdataene (ingen ekstra commit fra boten)

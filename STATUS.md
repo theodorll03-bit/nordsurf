@@ -1,5 +1,14 @@
 # Nordsurf: status
 
+## Skyggehøyden og de dype punktene lagres i inndata-arkivet: gren `drift/lagre-skygge`, 24.12.2026 (S114/S129 a, S89 a ii)
+- **Hva:** `fetcher/backtest_inputs.py` lagrer nå i `data/backtest/inputs/*.json.gz` (a) `bw_height_shadow` for hver spot med `barentswatch_point_shadow` i spots.json (i hver time, null når tallet mangler), og (b) de dype punktene på Unstad (15m, 20m) som `bw_height_deep_<p>`, `bw_dir_deep_<p>` (fra-retning) og `bw_period_deep_<p>` (toppperiode), lest fra `data/bw_deep_points/<kjøring>.json` for samme kjøring. Bare rå modelltimer for de dype (timene imellom er null). Mangler loggen, mangler feltene helt (= ikke logget). Punktene med koordinater står i `punkter_bare_lagring` øverst i bildet. Ren lagring: rate(), ratingen og docs/ er ikke rørt.
+- **Hvorfor:** S89 og S5 kunne ikke prøves bakover. Den rå skyggehøyden og de dype punktene fantes bare i artifactene (7 dager).
+- **Størrelse** (varselet 23.12 kl. 23Z, ekte artifact): 131 000 → 133 712 byte, +2,7 KB (+2,1 %) per daglige bilde, ca. 1 MB i året. Godt innenfor fotavtrykket (data/ i alt ca. 8,8 MB i git, docs/drift/github-fotavtrykk.md).
+- **Gamle og nye filer:** leses om hverandre. Ingen leser feltene ennå (`load_inputs_archive()`, treffrapporten og verktøyene leser bare `spots` med `.get()`).
+- **Tester:** ny test 11 i `test_backtest.py`: null aldri 0 (en ekte 0.0 forblir 0.0), ikke logget = uten felt, feil kjøring/kolonner avvises, hemmelige spots utelatt, gammel og ny fil i samme mappe, og rate()/treffrapporten gir samme svar med og uten feltene. Test 9 (test_backtest) og 18 (test_pipeline) er tilpasset. Alle de raske testene består.
+- **Fysikk-kontrolløren:** godkjent, ingen alvorlige funn. Rettet: docstringen sier nå at `bw_interpolated` gjelder punktet i bruk, ikke skyggepunktet, og at null ikke skiller «kallet feilet» fra «utenfor horisonten». Test 18 og test 9 bruker tmp for spots.json/loggmappa. Merknad: backtest.yml (ukentlig) får de dype feltene bare når loggen for samme kjøring ligger i git. Det er riktig oppførsel.
+- **Gjenstår:** ingen PR ennå (driftsrettelse, rører ikke rating.py, spots.json, docs/ eller data/).
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 

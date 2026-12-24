@@ -195,11 +195,11 @@ with _tmp9.TemporaryDirectory() as _d9:
             {"t": "2026-10-14T20:00Z", "bw_height": 1, "bw_period": 1.0, "wind_speed": 0, "gust": 5e-324, "tide": {"level": 0, "state": None}}]
     fc9["spots"].append({"id": "vrien", "hours": vri9})
     (_d9 / "fc.json").write_text(json.dumps(fc9), encoding="utf-8")
-    bilde9 = backtest_inputs.snapshot(fc9)
+    bilde9 = backtest_inputs.snapshot(fc9, backtest_inputs.shadow_points())   # main() lagrer skyggehøyden for spots med skyggepunkt (24.12.2026)
     stamp9 = fc9["generated"][:13]
     (_d9 / "ukomp").mkdir()
     (_d9 / "ukomp" / f"{stamp9}.json").write_text(_gammel9(bilde9), encoding="utf-8")
-    sti9 = backtest_inputs.main([], _d9 / "fc.json", _d9 / "komp")
+    sti9 = backtest_inputs.main([], _d9 / "fc.json", _d9 / "komp", deep_dir=_d9 / "ingen-dyp")
     assert sti9.name == f"{stamp9}.json.gz" and [f.name for f in (_d9 / "komp").iterdir()] == [sti9.name], "bare én fil, og den er komprimert"
     ark_u9, logg_u9 = _les9(_d9 / "ukomp")
     ark_k9, logg_k9 = _les9(_d9 / "komp")
@@ -243,10 +243,11 @@ with _tmp9.TemporaryDirectory() as _d9:
     assert raa9[:2] == b"\x1f\x8b" and raa9[3] == 0 and raa9[4:8] == b"\x00\x00\x00\x00", raa9[:10]
     assert backtest_inputs.encode(bilde9) == raa9
     snudd9 = {"spots": {sid: dict(reversed(list(h.items()))) for sid, h in reversed(list(bilde9["spots"].items()))},
-              "time_axis_verified": True, "generated": bilde9["generated"]}
+              "time_axis_verified": True, "generated": bilde9["generated"],
+              **{k: bilde9[k] for k in ("punkter_bare_lagring",) if k in bilde9}}   # 24.12.2026: punktene med skygge-/dyp-høyde
     assert list(snudd9) != list(bilde9) and backtest_inputs.encode(snudd9) == raa9
     mtid9 = sti9.stat().st_mtime_ns
-    assert backtest_inputs.main([], _d9 / "fc.json", _d9 / "komp") == sti9 and sti9.read_bytes() == raa9 and sti9.stat().st_mtime_ns == mtid9
+    assert backtest_inputs.main([], _d9 / "fc.json", _d9 / "komp", deep_dir=_d9 / "ingen-dyp") == sti9 and sti9.read_bytes() == raa9 and sti9.stat().st_mtime_ns == mtid9
     assert len(raa9) * 4 < len(_gammel9(bilde9).encode("utf-8")), "den komprimerte fila skal være klart mindre"
 
     # samme tidsstempel i begge slag: leses én gang, den komprimerte brukes, og loggen sier fra
@@ -324,7 +325,7 @@ with _tmp9.TemporaryDirectory() as _d9:
         m9.mkdir()
         (m9 / f"{stamp9}.json").write_text("{\"gammel\": true}", encoding="utf-8")
         with contextlib.redirect_stdout(io.StringIO()):
-            assert backtest_inputs.main(flagg9, _d9 / "fc.json", m9) is None
+            assert backtest_inputs.main(flagg9, _d9 / "fc.json", m9, deep_dir=_d9 / "ingen-dyp") is None
         assert [f.name for f in m9.iterdir()] == [f"{stamp9}.json"] and (m9 / f"{stamp9}.json").read_text(encoding="utf-8") == "{\"gammel\": true}"
     assert backtest_inputs.has_day(_d9 / "ukomp", fc9["generated"]) and backtest_inputs.has_day(_d9 / "komp", fc9["generated"])
     assert not backtest_inputs.has_day(_d9 / "tom", fc9["generated"]) and not backtest_inputs.has_day(_d9 / "komp", "2026-10-15T03:00:00+00:00")
@@ -373,4 +374,81 @@ _alle10 = {sid: (treffrapport.vurder(sid), treffrapport.vurder_regler(sid)) for 
 assert "## grotfjord" in treffrapport.rapport_alle(_alle10) and "rekonstruert (ikke telt)" in treffrapport.rapport_alle(_alle10)
 print(f"10: treffrapporten - telleregler, «mangler», modellrad og fasit-regler OK; Unstad i dag: eksakt {_n10['eksakt']}/{_n10['timer_stjerner']}, "
       f"±1 {_n10['pm1']}/{_n10['timer_stjerner']}, høyde {_n10['hoyde']}/{_n10['timer_hoyde']} (rapport, ikke krav)")
+# ---------- 11: skyggepunktet og de dype punktene lagres i inndata-bildet (24.12.2026, S114/S129 a, S89 a ii) ----------
+# Bare lagring: bw_height_shadow (spots med skyggepunkt i spots.json) og bw_*_deep_<punkt> (loggen fra samme kjøring,
+# data/bw_deep_points/). Mangler = null, aldri 0; ikke logget = feltet finnes ikke (som i filene fra før). Gamle filer
+# uten feltene og nye med dem leses om hverandre, og rate()/treffrapporten gir samme svar med og uten feltene.
+with _tf10.TemporaryDirectory() as _d11:
+    _d11 = Path(_d11)
+    _t11 = ["2026-12-20T09:00Z", "2026-12-20T10:00Z", "2026-12-20T11:00Z", "2026-12-20T12:00Z"]
+    _basis11 = {"bw_height": 0.9, "bw_dir": 294.8, "bw_period": 12.0, "swell_offshore": 2.0, "height_offshore": 2.0, "dir_offshore": 290,
+                "period": 12.0, "wind_speed": 3.0, "wind_dir": 120.0, "daylight": True, "light": "lyst"}
+    _sh11 = [1.8, 0.0, None, 2.1]   # 0.0 er en ekte verdi fra kilden og skal bli 0.0; None skal bli null
+    _fc11 = {"generated": "2026-12-20T09:00:00+00:00", "spots": [
+        {"id": "unstad", "hours": [{"t": t, **_basis11, "bw_height_shadow": v} for t, v in zip(_t11, _sh11)]},
+        {"id": "grotfjord", "hours": [{"t": t, **_basis11, "bw_height_shadow": None} for t in _t11]},   # uten skyggepunkt her
+        {"id": "hemmelig1", "status": "hemmelig", "hours": [{"t": _t11[0], **_basis11, "bw_height_shadow": 1.0}]}]}
+    (_d11 / "fc.json").write_text(json.dumps(_fc11), encoding="utf-8")
+    (_d11 / "spots.json").write_text(json.dumps({"spots": [
+        {"id": "unstad", "barentswatch_point_shadow": {"lat": 68.271871, "lon": 13.565367}},
+        {"id": "grotfjord"}, {"id": "hemmelig1", "status": "hemmelig", "barentswatch_point_shadow": {"lat": 1, "lon": 2}}]}), encoding="utf-8")
+    _dyp11 = {"issued": "2026-12-20T09:00:00+00:00", "spots": {"unstad": {
+        "felt": ["hoyde", "retning_fra", "periode_topp", "maks", "source", "file_source"],
+        "punkter": {"i_bruk": {"lat": 68.27, "lon": 13.57}, "skygge": {"lat": 68.271871, "lon": 13.565367},
+                    "15m": {"lat": 68.273009, "lon": 13.55876, "dybde_m": 15.0, "m_fra_spot": 1000},
+                    "20m": {"lat": 68.274147, "lon": 13.552152, "dybde_m": 20.3, "m_fra_spot": 1300}},
+        "timer": {"i_bruk": {_t11[0]: [0.8, 294.0, 9.5, 1.5, "norce", "x"]}, "skygge": {_t11[0]: [1.7, 273.0, 9.3, 3.2, "norce", "x"]},
+                  "15m": {_t11[0]: [1.92, 266.0, 9.0, 3.6, "norce", "x"], _t11[3]: [None, 265.0, None, None, "norce", "x"]},
+                  "20m": {}}}}}   # 20m: punktet svarte ikke i denne kjøringen
+    (_d11 / "dyp").mkdir()
+    (_d11 / "dyp" / "2026-12-20T09.json").write_text(json.dumps(_dyp11), encoding="utf-8")
+    _p11 = backtest_inputs.main([], _d11 / "fc.json", _d11 / "inn", spots_path=_d11 / "spots.json", deep_dir=_d11 / "dyp")
+    _b11 = backtest_inputs.read_snapshot(_p11)
+    _u11 = _b11["spots"]["unstad"]
+    assert [_u11[t]["bw_height_shadow"] for t in _t11] == [1.8, 0.0, None, 2.1] and type(_u11[_t11[1]]["bw_height_shadow"]) is float
+    assert all("bw_height_shadow" in _u11[t] for t in _t11), "null lagres (ikke utelatt) for en spot med skyggepunkt"
+    assert all("bw_height_shadow" not in h and not any("deep" in k for k in h) for h in _b11["spots"]["grotfjord"].values()), "spot uten punkt: ingen felt"
+    assert "hemmelig1" not in _b11["spots"] and "hemmelig1" not in _b11["punkter_bare_lagring"]
+    assert (_u11[_t11[0]]["bw_height_deep_15m"], _u11[_t11[0]]["bw_dir_deep_15m"], _u11[_t11[0]]["bw_period_deep_15m"]) == (1.92, 266.0, 9.0)
+    assert all(_u11[t][f"bw_{f}_deep_15m"] is None for t in _t11[1:3] for f in ("height", "dir", "period")), "timer uten modelltime: null, aldri interpolert eller 0"
+    assert _u11[_t11[3]]["bw_height_deep_15m"] is None and _u11[_t11[3]]["bw_dir_deep_15m"] == 265.0
+    assert all(_u11[t][f"bw_{f}_deep_20m"] is None for t in _t11 for f in ("height", "dir", "period")), "punkt uten svar: null i alle timer"
+    assert not any(k.startswith("bw_") and ("i_bruk" in k or "deep_skygge" in k) for h in _u11.values() for k in h)
+    assert _b11["punkter_bare_lagring"]["unstad"]["20m"]["dybde_m"] == 20.3 and set(_b11["punkter_bare_lagring"]["unstad"]) == {"skygge", "15m", "20m"}
+    # uten skygge og dyp logg er bildet nøyaktig som før endringen (samme INPUT_KEYS, ingen nye toppnøkler)
+    _gml11 = backtest_inputs.snapshot(_fc11)
+    assert set(_gml11) == {"generated", "time_axis_verified", "spots"} and not any("shadow" in k or "deep" in k for h in _gml11["spots"]["unstad"].values() for k in h)
+    # en logg fra en annen kjøring, eller med andre kolonner, brukes ikke (feltene mangler da helt = ikke logget)
+    (_d11 / "dyp2").mkdir()
+    (_d11 / "dyp2" / "2026-12-20T09.json").write_text(json.dumps({**_dyp11, "issued": "2026-12-20T06:00:00+00:00"}), encoding="utf-8")
+    assert backtest_inputs.read_deep_log("2026-12-20T09:00:00+00:00", _d11 / "dyp2") is None
+    _feil11 = json.loads(json.dumps(_dyp11)); _feil11["spots"]["unstad"]["felt"] = ["retning_fra", "hoyde", "periode_topp"]
+    (_d11 / "dyp2" / "2026-12-20T09.json").write_text(json.dumps(_feil11), encoding="utf-8")
+    assert backtest_inputs.read_deep_log("2026-12-20T09:00:00+00:00", _d11 / "dyp2") is None
+    assert backtest_inputs.read_deep_log("2026-12-20T09:00:00+00:00", _d11 / "finnes-ikke") is None
+    # gammel fil (uten feltene, ukomprimert som før S52) og ny fil i samme mappe: begge leses, senere tidsstempel vinner per time
+    _old11 = {"generated": "2026-12-19T09:00:00+00:00", "time_axis_verified": True,
+              "spots": {"unstad": {"2026-12-19T09:00Z": dict(_basis11), _t11[0]: dict(_basis11)}}}
+    (_d11 / "inn" / "2026-12-19T09.json").write_text(_gammel9(_old11), encoding="utf-8")
+    _ark11, _logg11 = _les9(_d11 / "inn")
+    assert _logg11 == "", _logg11
+    assert "bw_height_shadow" not in _ark11["unstad"]["2026-12-19T09:00Z"] and _ark11["unstad"]["2026-12-19T09:00Z"].get("bw_height_shadow") is None
+    assert _ark11["unstad"][_t11[0]]["bw_height_shadow"] == 1.8 and _ark11["unstad"][_t11[2]]["bw_height_shadow"] is None
+    # ratingen leser ikke feltene: samme svar med og uten dem, i hver time (også testlabens og treffrapportens vei)
+    for _t in _t11:
+        _med11 = dict(_ark11["unstad"][_t])
+        _uten11 = {k: v for k, v in _med11.items() if k != "bw_height_shadow" and "deep" not in k}
+        assert _kanon9(backtest.rate(dict(_med11), sp8)) == _kanon9(backtest.rate(dict(_uten11), sp8)), _t
+    (_d11 / "obs").mkdir()
+    (_d11 / "obs" / "unstad.json").write_text(json.dumps({"observasjoner": [
+        {"id": "a", "dato": "2026-12-20", "sagt": "x", "timer": _t11, "stjerner": {"min": 0, "max": 5}, "hoyde_m": None, "fasit": True}]}))
+
+    def _tr11(inn):
+        (_d11 / "obs" / "unstad_timer.json").write_text(json.dumps({"timer": {t: {"inndata": inn(t)} for t in _t11}}))
+        return treffrapport.vurder("unstad", obs_dir=_d11 / "obs", spot=sp8)
+    _a11 = _tr11(lambda t: _ark11["unstad"][t])
+    _c11 = _tr11(lambda t: {k: v for k, v in _ark11["unstad"][t].items() if k != "bw_height_shadow" and "deep" not in k})
+    assert _kanon9(_a11) == _kanon9(_c11) and all(not x["mangler"] for x in _a11[0]["timer"])
+print("11: skyggehøyden og de dype punktene lagres i inndata-bildet (null når de mangler, aldri 0; ikke logget = uten felt), "
+      "gamle og nye filer leses om hverandre, og rate()/treffrapporten er uendret med feltene OK")
 print("Alle tester ok")
