@@ -1,5 +1,21 @@
 # Nordsurf: status
 
+## T1 Dalane og Lista: regionen med tre parkerte spots (Store Havika, Pisserenna, Østhassel), gren `region/lista`, 24.12.2026 (svar.md 23.12 kl. 23.45, S3; feiljegerens runde 24.12)
+Utkast-PR, Theodor fletter. Ingen endring i rating.py, i eksisterende spots eller i docs/ (docs/ er byte-likt med main).
+
+- **Hva:** ny region «Dalane og Lista» (order 9, etter Jæren) og tre nye spots med status `forelopig`, alle **av** (`enabled` false). Appen viser ingen av dem, og ingen filer om dem ligger i docs/.
+  - **Store Havika** (id `havika`) 58.0652, 6.7360, facing 163,8, vindu [139, 192] (halvøya vest for bukta stenger mot SV), fralandsvind [299, 29], BarentsWatch 58.062026, 6.735695 (valgt for hånd, lav sikkerhet). Standardhøyder.
+  - **Pisserenna** (id `renna-pisserenna`) 58.099, 6.5776, facing 230 (bølgeretning, rev/point), vindu [178, 300], BarentsWatch 400 m / 16 m.
+  - **Østhassel** (id `osthassel`) 58.065465, 6.642036, facing 210 (point), vindu [119, 300], BarentsWatch 700 m / 18,3 m.
+- **Hvorfor Store Havika er parkert (teknisk leder, feiljegeren 24.12.2026):** fuglefredningen er uavklart (S131). Havika fuglefredningsområde (1987-08-28-724) dekker begge buktene i Naturbase, og forvaltningsplanen stenger fuglefredningsområdene for brettsport hele året. Høringsutkastet 2017 sier at den østligste fjerdedelen av Store Havika (landskapsvernområdet) er lovlig, og at planen ville åpne hele Store Havika, men den vedtatte planen er ikke lest (bak innlogging). Nålen står 22 m utenfor fredningsgrensa. Teksten om fuglefredningen var en `beskrivelse`, som ikke vises på mobil og som Theodor skal skrive selv; den står nå som `_beskrivelse_forslag`.
+- **Hvorfor Pisserenna og Østhassel er av (fysikk-kontrolløren 24.12.2026):** standardhøydene for strand belønner de dagene spotene ikke virker (LBF: fra ca. 2 m og 3 m svell), og facing ligger under bølgeretningen ved BarentsWatch-punktet på vestlige dager (255-286° og 238-272°), så retningsfaktoren (0-0,79) straffer de store dagene. **SPØR THEODOR:** høyder (forslag [1.5, 3.5] / 5.0 og [2.0, 4.0] / 5.5) og facing (ca. 250, eller et grunnere punkt).
+- **tools/spotbilder.py** lager ikke lenger kornfoto av avslåtte spots, verken med `--alle` eller ved navn, og `--js` tar dem ikke med. Test 5 og 6 i fetcher/test_spotbilder.py sjekker det, også at docs/img/spots/ ikke har bilder av avslåtte spots.
+- **Kilder:** Lista Bølgerytterforening (listaspotguide.no), Lister Friluftsråd, Statsforvalterens forvaltningsplan (høringsutkast 2017), Ecofact 944 (2023), Friflyt 2024. Kviljo, Nesheim, Husebysanden og Bispen er flatvann ifølge LBF og er ikke tatt med.
+- **BarentsWatch:** find_bw_point.yml (kjøring 51462973049, maks 3000 m), `data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json` (eget navn per gren, så den ikke kolliderer med region/stad).
+- **Kallbudsjett:** uendret mot main så lenge alle tre er av (32 spots på).
+- **Spotansvarlig:** runde 2 - Pisserenna godkjent, Havika og Østhassel rettet (vern og vindu).
+- **Skjermbilder:** `privat/design-b4/stad-lista-2026-12-24/lista/` og feiljegerens i `.../feiljeger/lista/` (fra før parkeringen).
+
 ## S99, S111 og S110: gren `regel/usikker-periode`, 18.12.2026 (svar.md 18.12 kl. 12.10)
 Gren fra main etter at PR 80 og 81 ble flettet. Egen PR etter PR 82. docs/ er ikke rørt.
 
