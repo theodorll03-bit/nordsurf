@@ -296,15 +296,33 @@ def swell_share(hour):
 
 BW_PERIOD_FACTOR_POINTS = [(6, 0.3), (8, 0.6)]  # deretter 1.0 fra og med 8s
 
+# V4 (gjennomgang-rating 24.12.2026): kurven over hopper fra 0,6 til 1,0 ved 8 s, og toppperioden ved punktet vipper
+# ofte mellom to systemer rundt 8 s (og er jevnet ut mellom modelltimer i to av tre timer). Med bryteren på er kurven
+# kontinuerlig: uendret opp til 8 s (det som i dag regnes som vindsjø, straffes likt), så lineær 0,6 ved 8 s til 1,0
+# ved 10 s. 8-10 s er sonen der toppen er en blanding av lokal sjø og kort svell; fra 10 s (bølgelengde ca. 156 m på
+# dypt vann) er det svell - vindsjø med 10 s toppperiode krever storm over lang strøk, ikke en fjord. Kurven kan bare
+# senke faktoren for 8-10 s, aldri heve den. AV til Theodor har sagt ja (flytter stjerner). Med False: uendret.
+BW_PERIOD_FACTOR_SMOOTH = False
+BW_PERIOD_FACTOR_SMOOTH_POINTS = [(6, 0.3), (8, 0.6), (10, 1.0)]
+
 
 def bw_period_factor(period):
     """Periodefaktor fra BarentsWatch sin egen periode (totalPeakPeriod -
     TOPPPERIODE, bekreftet mot BarentsWatch sin OpenAPI-spec 26.09.2026,
     derfor ingen nedjustering av grensene, som middelperiode ville trengt).
     Ekstra, uavhengig sjekk på om det er vindsjø: kort periode er vindsjø
-    uansett hva swell_share sier. Mangler periode: 1,0 (nøytralt)."""
+    uansett hva swell_share sier. Mangler periode: 1,0 (nøytralt).
+    BW_PERIOD_FACTOR_SMOOTH (V4): kontinuerlig kurve, se over."""
     if period is None:
         return 1.0
+    if BW_PERIOD_FACTOR_SMOOTH:
+        pts = BW_PERIOD_FACTOR_SMOOTH_POINTS
+        if period <= pts[0][0]:
+            return pts[0][1]
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            if period < x1:
+                return y0 + (y1 - y0) * (period - x0) / (x1 - x0)
+        return pts[-1][1]
     (x0, y0), (x1, y1) = BW_PERIOD_FACTOR_POINTS
     if period < x0:
         return y0
@@ -364,7 +382,7 @@ def bw_swell_dominates(hour, spot):
     ute er høy og vinden er under grensa. Regelen ser bare vinden i samme time
     og på spoten, ikke gammel vindsjø eller vinden ute i fjorden. Bråkanter:
     ved andel 0,9, periode 7,0 s og vindgrensa hopper faktoren fra 0,3 til
-    1,0. Glidende overganger er en oppfølger."""
+    1,0. Glidende overganger: BW_SWELL_DOMINATES_SMOOTH (V4, av)."""
     share, share_known = swell_share(hour)
     period = hour.get("period")
     if not share_known or share < BW_SWELL_SHARE_MIN:
@@ -374,6 +392,22 @@ def bw_swell_dominates(hour, spot):
         return False
     if period is None or period < BW_SWELL_PERIOD_MIN_S:
         return False
+    return _bw_swell_dir_wind_ok(hour, spot)
+
+
+# V4 del 2 (gjennomgang-rating 24.12.2026): bw_swell_dominates() er et ja/nei, så faktoren hopper fra
+# bw_period_factor() (ned til 0,3) til 1,0 ved svellandel 0,9 og svellperiode 7,0 s. Med bryteren på glir løftet inn
+# UNDER de to grensene: andel 0,8 -> 0,9 og periode 6,0 -> 7,0 s (vekten er produktet av de to rampene). Der regelen
+# slår til i dag (andel 0,9 og 7 s eller mer), er alt som før, så observasjonen 17.11.2026 (andel 93-97 %, 7,75 s)
+# står. Retningen ved punktet og vindgrensa er fortsatt ja/nei (andre variabler, andre spørsmål). Regelen kan bare
+# løfte, aldri senke. AV til Theodor har sagt ja. Med False: uendret.
+BW_SWELL_DOMINATES_SMOOTH = False
+BW_SWELL_SHARE_RAMP_FROM = 0.8
+BW_SWELL_PERIOD_RAMP_FROM_S = 6.0
+
+
+def _bw_swell_dir_wind_ok(hour, spot):
+    """Retnings- og vinddelen av bw_swell_dominates() (se der)."""
     bw_dir, facing = hour.get("bw_dir"), spot.get("facing")
     if bw_dir is None or facing is None or angle_diff(bw_dir, facing) >= BW_SWELL_SEAWARD_DEG:
         return False
@@ -570,6 +604,25 @@ def long_sea(hour, spot):
     }
 
 
+def bw_swell_dominates_weight(hour, spot):
+    """0 til 1: hvor mye av vindsjø-straffen ved punktet som settes til side. Med BW_SWELL_DOMINATES_SMOOTH av er
+    dette 1,0 når bw_swell_dominates() er sann og ellers 0,0. På: rampene over (V4 del 2). Mangler svellandelen,
+    svellperioden, retningen eller vinden: 0,0, som i bw_swell_dominates()."""
+    if bw_swell_dominates(hour, spot):
+        return 1.0
+    if not BW_SWELL_DOMINATES_SMOOTH:
+        return 0.0
+    share, share_known = swell_share(hour)
+    period = hour.get("period")
+    if not share_known or hour.get("swell_model") == "total_fallback" or period is None:
+        return 0.0
+    ws = min(1.0, max(0.0, (share - BW_SWELL_SHARE_RAMP_FROM) / (BW_SWELL_SHARE_MIN - BW_SWELL_SHARE_RAMP_FROM)))
+    wp = min(1.0, max(0.0, (period - BW_SWELL_PERIOD_RAMP_FROM_S) / (BW_SWELL_PERIOD_MIN_S - BW_SWELL_PERIOD_RAMP_FROM_S)))
+    if ws * wp <= 0 or not _bw_swell_dir_wind_ok(hour, spot):
+        return 0.0
+    return ws * wp
+
+
 def bw_period_factor_for(hour, spot):
     """Periodefaktoren slik barentswatch_height() bruker den, og hvilken
     periode den bygger på: "bw" (BarentsWatch sin toppperiode), "ute"
@@ -593,6 +646,11 @@ def bw_period_factor_for(hour, spot):
         return pf, None
     if pf < 1.0 and bw_swell_dominates(hour, spot):
         return 1.0, "ute"
+    if pf < 1.0 and BW_SWELL_DOMINATES_SMOOTH:
+        w = bw_swell_dominates_weight(hour, spot)
+        if w > 0:
+            # delvis satt til side: teksten leser faktoren som før (_bw_period_word)
+            return pf + (1.0 - pf) * w, "ute_delvis"
     return pf, "bw"
 
 

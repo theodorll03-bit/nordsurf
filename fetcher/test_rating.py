@@ -4277,4 +4277,43 @@ _h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offsh
 assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
 print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
       "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
+# V4 (gjennomgang-rating 24.12.2026) - periodefaktoren ved BarentsWatch-punktet uten sprang ved 8 s, og et glidende
+# svell-unntak (bw_swell_dominates()). Begge brytere står AV til Theodor har sagt ja; med av er alt som main.
+import rating as _rv4
+assert _rv4.BW_PERIOD_FACTOR_SMOOTH is False and _rv4.BW_SWELL_DOMINATES_SMOOTH is False, "V4: bryterne skal stå av"
+# V4.1: av = sprang ved 8 s, som før
+assert abs(bw_period_factor(7.99) - 0.5985) < 1e-9 and bw_period_factor(8.0) == 1.0 and bw_period_factor(None) == 1.0
+_v4_off = rate(dict(rus_1611, bw_period=7.9, height_offshore=2.42 / 0.83), R29)
+_rv4.BW_PERIOD_FACTOR_SMOOTH = True
+try:
+    # V4.2: på = kontinuerlig, lik under 8 s, 0,6 ved 8 s og 1,0 fra 10 s; mangler periode: fortsatt nøytral 1,0
+    for _pv4 in (5.0, 6.0, 7.0, 7.5):
+        assert abs(bw_period_factor(_pv4) - (0.3 if _pv4 <= 6 else 0.3 + 0.15 * (_pv4 - 6))) < 1e-9, _pv4
+    assert abs(bw_period_factor(8.0) - 0.6) < 1e-9 and abs(bw_period_factor(9.0) - 0.8) < 1e-9
+    assert bw_period_factor(10.0) == 1.0 and bw_period_factor(14.0) == 1.0 and bw_period_factor(None) == 1.0
+    _gridv4 = [6 + i / 100 for i in range(500)]
+    assert max(abs(bw_period_factor(b) - bw_period_factor(a)) for a, b in zip(_gridv4, _gridv4[1:])) < 0.003
+    # V4.3: 7,9 s gir samme time som av (kurven er lik under 8 s)
+    assert rate(dict(rus_1611, bw_period=7.9, height_offshore=2.42 / 0.83), R29)["height"] == _v4_off["height"]
+finally:
+    _rv4.BW_PERIOD_FACTOR_SMOOTH = False
+# V4.4: svell-unntaket glir inn under grensene (andel 0,8-0,9, periode 6-7 s), og er uendret der det slår til i dag
+_hv4 = dict(rus_1611, height_offshore=2.42 / 0.85, period=6.5)   # andel 0,85 og 6,5 s: vekt 0,5 × 0,5
+assert bw_period_factor_for(_hv4, R29) == BW29
+_rv4.BW_SWELL_DOMINATES_SMOOTH = True
+try:
+    _pfv4, _bv4 = bw_period_factor_for(_hv4, R29)
+    assert _bv4 == "ute_delvis" and abs(_pfv4 - (BW29[0] + (1 - BW29[0]) * 0.25)) < 1e-6, (_pfv4, _bv4)
+    assert bw_period_factor_for(rus_1611, R29) == (1.0, "ute")
+    assert bw_period_factor_for(dict(rus_1611, height_offshore=2.42 / 0.79), R29) == BW29
+    assert bw_period_factor_for(dict(rus_1611, period=5.9), R29) == BW29
+    # manglende data og retning/vind er fortsatt ja/nei: aldri et løft
+    for _ov4 in ({"wind_speed": None}, {"period": None}, {"swell_offshore": None}, {"swell_model": "total_fallback"},
+                 {"bw_dir": None}, {"bw_dir": 200.0}):
+        assert bw_period_factor_for(dict(_hv4, **_ov4), R29) == BW29, _ov4
+finally:
+    _rv4.BW_SWELL_DOMINATES_SMOOTH = False
+assert bw_period_factor_for(_hv4, R29) == BW29
+print("V4: BarentsWatch-periodefaktoren: av = sprang ved 8 s som main, på = kontinuerlig 0,6 (8 s) til 1,0 (10 s); "
+      "svell-unntaket glir inn under grensene når den andre bryteren er på - OK")
 print("Alle tester ok")
