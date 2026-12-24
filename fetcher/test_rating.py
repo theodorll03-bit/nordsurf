@@ -4332,6 +4332,21 @@ for _h in h_0310 + [_h56, _h58]:
         _hh = dict(_h, period=_pp)
         for _sp in (U16, T58):
             assert _rate58(_hh, _sp, True)["stars"] == _rate58(_hh, _sp, False)["stars"]
+# 58.6 (fysikk-kontrolløren 24.12.2026): lang sjø (Unstad, S40/S110 b) og taket i reserven (Bøvær, Seines) uten periode ute.
+# Merket følger alltid vilkåret: period_missing bare når surfehøyden mangler og høyden er over flat-sperra.
+_sp586 = [U16, U57] + [dict(spots[_k], transfer=spots[_k].get("transfer", _r58.DEFAULT_TRANSFER),
+                            surf_factor=spots[_k].get("surf_factor", _r58.SURF_FACTOR_DEFAULT))
+                       for _k in ("bovaer", "seines") if _k in spots]
+assert len(_sp586) == 4, "Bøvær og Seines skal finnes i spots.json"
+for _h in [_h57, _h57g, _h58, _res58]:
+    for _sp in _sp586:
+        _hh = dict(_h, period=None)
+        _a6, _b6 = _rate58(_hh, _sp, False), _rate58(_hh, _sp, True)
+        assert _a6["stars"] == _b6["stars"], (_sp["id"], _a6["stars"], _b6["stars"])
+        _skal = _b6["surf_height"] is None and _b6["height"] is not None and not _b6["likely_flat"]
+        assert bool(_b6.get("period_missing")) == _skal, (_sp["id"], _b6["surf_height"], _b6.get("period_missing"))
+        if _b6.get("long_sea"):
+            assert _b6["surf_height"] is not None and "period_missing" not in _b6   # den lange sjøen ga en periode
 print("58: V5 - svellperioden ute mangler: bryteren AV gir main, PÅ merker timen usikker med «periode_mangler» "
       "(poengene uendret, surfehøyden None), aldri flat-sperra eller en time uten høyde - OK")
 print("Alle tester ok")
