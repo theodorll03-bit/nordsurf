@@ -1864,3 +1864,86 @@ fetch.REPORT.clear()
 _wf19 = (Path(__file__).resolve().parent.parent / ".github" / "workflows" / "forecast.yml").read_text(encoding="utf-8")
 assert _wf19.count("git add -A data/ww3/runs") == 2, "WW3-lageret må med i commiten i både matrisen og reserven"
 print("19: WW3 lagres per utstedelse (66 t, alle partisjoner, gzip), leses igjen uten 0, feil stopper aldri varselet, hemmelige hoppes over - OK")
+
+# ---------- 20: retning 0 fra et blandet Open-Meteo-svar (24.12.2026, bryteren sources.DIR_ZERO_MISSING, står AV) ----------
+# Tallene er de rå svarene kjøringen «Hent varsel» kl. 05Z 24.12.2026 fikk for Unstads havpunkt (artifacten forjobb,
+# openmeteo.json): høyder og perioder fra ny GFS-kjøring, retningene i de tre delene fra den forrige. Der den forrige
+# ikke hadde svell (0/0°/0 s), ble det 4,4 m og 15,25 s «fra 0°» midt i et system fra 253-255° (riktig retning,
+# hentet 20 min senere med samme høyder: 254-256°). Se privat/kontor/observasjoner/retning-null-2026-12-24.md.
+assert sources.DIR_ZERO_MISSING is False, "bryteren skal stå av til Theodor har sett før/etter-tabellen"
+_g20cols = ("height", "swell_height", "swell_dir", "swell_period", "total_dir", "total_period", "secondary_swell_height",
+            "secondary_swell_dir", "secondary_swell_period", "wind_wave_height", "wind_wave_dir", "wind_wave_period")
+_g20 = {f"2026-12-26T{h:02d}:00Z": dict(zip(_g20cols, r), swell_peak_period=None) for h, r in (
+    (8, (4.72, 4.72, 254, 15.4, 260, 15.4, 0.0, 0, 0.0, 0.0, 0, 0.0)),
+    (9, (4.52, 4.52, 253, 15.35, 260, 15.35, 0.0, 0, 0.0, 0.0, 0, 0.0)),
+    (10, (4.4, 4.4, 0, 15.25, 260, 15.25, 0.0, 0, 0.0, 0.0, 253, 0.0)),
+    (11, (4.26, 4.26, 0, 15.15, 259, 15.15, 0.0, 0, 0.0, 0.0, 253, 0.0)),
+    (12, (4.1, 4.1, 0, 14.9, 258, 14.9, 0.0, 0, 0.0, 0.0, 253, 0.0)),
+    (13, (3.98, 3.98, 0, 14.55, 258, 14.55, 0.0, 0, 0.0, 0.0, 253, 0.0)),
+    (14, (3.84, 3.84, 255, 14.4, 258, 14.4, 0.0, 0, 0.0, 0.0, 252, 0.0)))}
+_s20 = {f"2026-12-26T{h:02d}:00Z": dict(zip(_g20cols, r), swell_peak_period=None) for h, r in (
+    (8, (4.16, 3.84, 260, 11.15, 254, 12.3, 0.18, 19, 7.7, None, None, None)),
+    (9, (4.18, 3.74, 261, 11.25, 253, 12.1, 0.16, 19, 7.8, None, None, None)),
+    (10, (4.1, 3.72, 260, 11.05, 252, 11.9, 0.16, 20, 7.75, None, None, None)),
+    (11, (4.04, 3.7, 259, 10.75, 252, 11.75, 0.16, 20, 7.6, None, None, None)),
+    (12, (3.96, 3.68, 258, 10.45, 251, 11.55, 0.16, 21, 7.5, None, None, None)),
+    (13, (3.88, 3.58, 258, 10.3, 250, 11.35, 0.16, 21, 7.5, None, None, None)),
+    (14, (3.78, 3.46, 257, 10.25, 248, 11.15, 0.16, 22, 7.4, None, None, None)))}
+assert sources.mixed_response_hours(_g20) == 5 and sources.mixed_response_hours(_s20) == 0   # vindsjø 0 m med 253°/252°
+
+
+def _run20(g, s, on):
+    sources._openmeteo_fetch = lambda lat, lon, model=None: g if model == sources.OPENMETEO_SWELL_MODEL else s
+    sources.DIR_ZERO_MISSING, _rb = on, sources.ROBUST_SWELL
+    sources.ROBUST_SWELL = False
+    try:
+        return real_openmeteo_marine(68.3134, 13.3148, apply_ratio_correction=False)
+    finally:
+        sources._openmeteo_fetch, sources.DIR_ZERO_MISSING, sources.ROBUST_SWELL = real_openmeteo_fetch, False, _rb
+
+
+# av: nøyaktig dagens oppførsel (retning 0 går videre som GFS)
+_off20 = _run20(_g20, _s20, False)
+assert "_meta" not in _off20 or "dir_zero_missing" not in _off20["_meta"]
+assert [(_off20[k]["swell_model"], _off20[k]["dir"]) for k in sorted(_g20)] == \
+    [("gfs", 254), ("gfs", 253), ("gfs", 0), ("gfs", 0), ("gfs", 0), ("gfs", 0), ("gfs", 255)]
+assert _off20["2026-12-26T10:00Z"]["wind_wave_dir"] is None   # vindsjø 0 m: «mangler» allerede i dag
+# på, blandet svar: hele trippelen fra standardmodellen (samme modell for høyde, retning og periode)
+_on20 = _run20(_g20, _s20, True)
+for _k in ("2026-12-26T10:00Z", "2026-12-26T11:00Z", "2026-12-26T12:00Z", "2026-12-26T13:00Z"):
+    _r = _on20[_k]
+    assert _r["swell_model"] == "standard" and (_r["swell_height"], _r["dir"], _r["period"]) == \
+        (_s20[_k]["swell_height"], _s20[_k]["swell_dir"], _s20[_k]["swell_period"]), _r
+for _k in ("2026-12-26T08:00Z", "2026-12-26T09:00Z", "2026-12-26T14:00Z"):
+    assert _on20[_k]["swell_model"] == "gfs" and _on20[_k]["dir"] == _g20[_k]["swell_dir"]
+assert _on20["_meta"]["dir_zero_missing"] == {"gfs": 4, "standard": 0, "gfs_mixed": True, "standard_mixed": False}
+# på, ingen kilde å falle til: ekte None (ikke totalhøyde-reserven, totalretningen er ikke svellets), aldri 0 og aldri tallet fra 0°
+_on20b = _run20(_g20, {}, True)
+assert _on20b["2026-12-26T10:00Z"]["swell_model"] is None and _on20b["2026-12-26T10:00Z"]["swell_height"] is None \
+    and _on20b["2026-12-26T10:00Z"]["dir"] is None
+assert _on20b["2026-12-26T09:00Z"]["swell_model"] == "gfs"
+# standardmodellen: bare naboregelen, aldri «blandet» (fysikk-kontrolløren 24.12.2026)
+sources.DIR_ZERO_MISSING = True
+_z20, _m20 = sources.dir_zero_missing_hours(_g20, check_mixed=False)
+_z20d, _m20d = sources.dir_zero_missing_hours(dict(_g20, **{"2026-12-26T09:00Z": dict(_g20["2026-12-26T09:00Z"], swell_dir=2)}), check_mixed=False)
+sources.DIR_ZERO_MISSING = False
+assert _m20 is False and _z20 == {f"2026-12-26T{h}:00Z" for h in (10, 11, 12, 13)}   # naboene 253°/255°
+assert _m20d is False and _z20d == set()   # én nabo nær nord (2°): retning 0 står
+# på, IKKE blandet (vindsjø-retningene satt til 0): naboregelen alene - naboene 253° og 255° er > 45° fra nord
+_g20c = {k: dict(v, wind_wave_dir=0) for k, v in _g20.items()}
+assert sources.mixed_response_hours(_g20c) == 0
+_on20c = _run20(_g20c, _s20, True)
+assert all(_on20c[k]["swell_model"] == "standard" for k in ("2026-12-26T10:00Z", "2026-12-26T13:00Z"))
+assert _on20c["_meta"]["dir_zero_missing"]["gfs_mixed"] is False
+# på, ekte nordsvell (naboene 359° og 2°, ikke blandet): retning 0 er en gyldig retning og står
+_g20d = {k: dict(v, wind_wave_dir=0, swell_dir={8: 358, 9: 359, 14: 2}.get(int(k[11:13]), v["swell_dir"])) for k, v in _g20.items()}
+_on20d = _run20(_g20d, _s20, True)
+assert all(_on20d[k]["swell_model"] == "gfs" and _on20d[k]["dir"] == 0 for k in ("2026-12-26T10:00Z", "2026-12-26T13:00Z"))
+assert "_meta" not in _on20d or "dir_zero_missing" not in _on20d["_meta"]
+# sekundærsvell og vindsjø med retning 0 i et blandet svar er «mangler»; utenfor et blandet svar står 0
+assert sources._secondary({"secondary_swell_height": 0.5, "secondary_swell_dir": 0, "secondary_swell_period": 9.0}, mixed=True)["secondary_swell_dir"] is None
+assert sources._secondary({"secondary_swell_height": 0.5, "secondary_swell_dir": 0, "secondary_swell_period": 9.0})["secondary_swell_dir"] == 0
+assert sources._total_and_wind_wave({"height": 2.0, "total_dir": 0, "total_period": 9.0, "wind_wave_height": 1.5, "wind_wave_dir": 0,
+                                     "wind_wave_period": 8.0}, {}, p_mixed=True)["wind_wave_dir"] is None
+assert '"Svell (retning 0 som mangler)"' in open(Path(__file__).parent / "fetch.py", encoding="utf-8").read()
+print("20: retning 0 fra et blandet Open-Meteo-svar er «mangler» med DIR_ZERO_MISSING på (hele trippelen fra neste kilde), ekte nordsvell står, bryteren står av - OK")

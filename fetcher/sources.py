@@ -245,7 +245,7 @@ def _parse_marine_hourly(h):
     return out
 
 
-def _total_and_wind_wave(p, f):
+def _total_and_wind_wave(p, f, p_mixed=False):
     """S29 c del 1 (24.11.2026): den samlede sjøen ute (høyde, retning, middelperiode) og GFS sin vindsjø-del,
     slik de skal lagres per time. Bare lagring, ratingen bruker dem ikke.
 
@@ -269,7 +269,7 @@ def _total_and_wind_wave(p, f):
     th, tp = src.get("height"), src.get("total_period")
     total_ok = bool(th) and bool(tp) and src.get("total_dir") is not None
     wh, wp, wd = p.get("wind_wave_height"), p.get("wind_wave_period"), p.get("wind_wave_dir")
-    ww_ok = bool(wh) and bool(wp) and wd is not None
+    ww_ok = bool(wh) and bool(wp) and wd is not None and not (p_mixed and wd == 0)   # p_mixed: se DIR_ZERO_MISSING
     return {
         "total_model": ("gfs" if src is p else "standard") if th else None,
         "total_height": th if th else None,
@@ -281,9 +281,9 @@ def _total_and_wind_wave(p, f):
     }
 
 
-def _secondary(src):
+def _secondary(src, mixed=False):
     h, d, p = src.get("secondary_swell_height"), src.get("secondary_swell_dir"), src.get("secondary_swell_period")
-    if h in (None, 0) or d is None or (h == 0 and d == 0):
+    if h in (None, 0) or d is None or (h == 0 and d == 0) or (mixed and d == 0):   # mixed: se DIR_ZERO_MISSING
         return {"secondary_swell_height": None, "secondary_swell_dir": None, "secondary_swell_period": None}
     return {"secondary_swell_height": h, "secondary_swell_dir": d, "secondary_swell_period": p}
 
@@ -350,6 +350,68 @@ def _has_real_swell(v):
     gyldig sjødekning) svarer med bokstavelig 0.0/0 på alt i stedet for null -
     skilles fra en ekte flau/stille sjø ved at retningen da også er nøyaktig 0."""
     return v.get("swell_height") not in (None, 0) and v.get("swell_dir") is not None
+
+
+# Retning 0 fra et blandet svar (24.12.2026, morgensjekken, privat/kontor/observasjoner/retning-null-2026-12-24.md).
+# Kjøringen kl. 05Z 24.12 fikk et svar fra Open-Meteo der ALLE høyder og perioder (og totalretningen) var fra den
+# nye GFS-kjøringen, mens retningene i de tre delene (svell, vindsjø, sekundærsvell) fortsatt var fra den forrige.
+# Der den forrige kjøringen ikke hadde noe svell (fyllverdien 0/0°/0 s), ble resultatet ekte høyde og periode med
+# retning 0: Unstad 26.12 kl. 10-13Z 4,4 m og 15 s «fra N 0°» midt i et system fra 253-255°. 20 minutter senere
+# svarte Open-Meteo med riktige retninger (254-256°) for de samme høydene. Samme svar 23.12 kl. 23Z.
+# Kjennetegnet på et blandet svar: en del har høyde nøyaktig 0, men en retning ≠ 0 (fyllverdien sitter i feil
+# felt). Det skjer aldri i et helt svar (0 av 7 kjøringer 23.-24.12), og i tusenvis av timer i de to blandede.
+# Med bryteren på regnes retning nøyaktig 0 med høyde og periode over 0 som «mangler» når (a) svaret for punktet
+# og modellen er blandet (minst MIXED_MIN_HOURS timer med kjennetegnet), eller (b) nærmeste time med retning ≠ 0
+# på hver side (innen DIR_ZERO_NB_HOURS) ligger mer enn DIR_ZERO_NB_DEG fra nord. Hele trippelen faller da til
+# neste kilde (standardmodellen, ellers None - ikke total_fallback, totalretningen er ikke svellets), så høyde, retning og periode kommer
+# fra samme modell. Retning 0 er ellers en gyldig retning (rett fra nord) og står. Vindsjø- og sekundærdelen med
+# retning 0 i et blandet svar blir None (bare lagring/visning). Kan flytte stjerner: står AV til Theodor har sett
+# før/etter-tabellen (stopperegelen i CLAUDE.md). False = nøyaktig dagens oppførsel.
+DIR_ZERO_MISSING = False
+MIXED_MIN_HOURS = 3
+DIR_ZERO_NB_DEG = 45
+DIR_ZERO_NB_HOURS = 6
+_PARTS = (("swell_height", "swell_dir"), ("wind_wave_height", "wind_wave_dir"), ("secondary_swell_height", "secondary_swell_dir"))
+
+
+def mixed_response_hours(rows):
+    """Antall timer i et svar (time → felt) der en del har høyde nøyaktig 0 og en retning ≠ 0 (se over)."""
+    return sum(1 for k, v in rows.items() if not k.startswith("_")
+               and any(v.get(h) == 0 and v.get(d) not in (None, 0) for h, d in _PARTS))
+
+
+def _dir_zero(v):
+    return v.get("swell_dir") == 0 and (v.get("swell_height") or 0) > 0 and (v.get("swell_period") or 0) > 0
+
+
+def dir_zero_missing_hours(rows, check_mixed=True):
+    """Timene der svellretningen 0 skal regnes som «mangler» (se DIR_ZERO_MISSING). Tom mengde når bryteren er av.
+    Returnerer (mengde, blandet). check_mixed=False (standardmodellen, fysikk-kontrolløren 24.12.2026): bare
+    naboregelen - standardmodellen er satt sammen av flere modeller med skjøter, og kjennetegnet er bare sett hos GFS."""
+    if not DIR_ZERO_MISSING or not rows:
+        return set(), False
+    mixed = check_mixed and mixed_response_hours(rows) >= MIXED_MIN_HOURS
+    keys = sorted(k for k in rows if not k.startswith("_"))
+    times = [parse_iso(k) for k in keys]
+    out = set()
+    for i, k in enumerate(keys):
+        if not _dir_zero(rows[k]):
+            continue
+        if mixed:
+            out.add(k)
+            continue
+        nb = []
+        for step in (-1, 1):
+            j = i + step
+            while 0 <= j < len(keys) and abs((times[j] - times[i]).total_seconds()) <= DIR_ZERO_NB_HOURS * 3600:
+                v = rows[keys[j]]
+                if v.get("swell_dir") not in (None, 0) and v.get("swell_height"):
+                    nb.append(v["swell_dir"])
+                    break
+                j += step
+        if nb and all(abs((d + 180) % 360 - 180) > DIR_ZERO_NB_DEG for d in nb):
+            out.add(k)
+    return out, mixed
 
 
 RATIO_BLEND_HOURS = 12  # Theodors instruks 07.10.2026: glidende overgang, ikke et hopp
@@ -507,15 +569,20 @@ def openmeteo_marine(lat, lon, apply_ratio_correction=True):
     out = {}
     gfs_swell_series = {}       # bare timer med ekte GFS-svell, til ratio_blend_correction()
     standard_swell_series = {}  # bare timer med ekte standardmodell-svell
+    # DIR_ZERO_MISSING (av = tomme mengder, dagens oppførsel): retning 0 fra et blandet svar er «mangler»
+    p_zero, p_mixed = dir_zero_missing_hours(primary)
+    f_zero, f_mixed = dir_zero_missing_hours(fallback, check_mixed=False)
     for k in sorted(set(primary) | set(fallback)):
         p, f = primary.get(k, {}), fallback.get(k, {})
-        if _has_real_swell(p):
+        p_real = _has_real_swell(p) and k not in p_zero
+        f_real = _has_real_swell(f) and k not in f_zero
+        if p_real:
             gfs_swell_series[k] = p["swell_height"]
-        if _has_real_swell(f):
+        if f_real:
             standard_swell_series[k] = f["swell_height"]
-        if _has_real_swell(p):
+        if p_real:
             src, model = p, "gfs"
-        elif _has_real_swell(f):
+        elif f_real:
             src, model = f, "standard"
         else:
             src, model = p, None
@@ -532,20 +599,25 @@ def openmeteo_marine(lat, lon, apply_ratio_correction=True):
             total_period = p.get("total_period") if p.get("height") else None
             if total_dir is None:
                 total_dir, total_period = f.get("total_dir"), f.get("total_period")
+            # DIR_ZERO_MISSING (fysikk-kontrolløren 24.12.2026): er svellet fjernet fordi retningen 0 var «mangler»,
+            # er totalretningen ikke svellets retning (vindsjø, Bore 07.01 kl. 12Z: 215° mot riktig 291°) - timen
+            # står da som ekte None, ikke som totalhøyde-reserve
+            if k in p_zero or k in f_zero:
+                height = None
             if height:  # har i det minste en totalhøyde å bruke som reserve
                 out[k] = {
                     "height": height, "swell_height": height, "dir": total_dir, "period": total_period,
                     "peak_period": None,  # ingen topperiode for en TOTALHØYDE-reserve - se energy_period()
                     "swell_model": "total_fallback",
                     "secondary_swell_height": None, "secondary_swell_dir": None, "secondary_swell_period": None,
-                    **_total_and_wind_wave(p, f),
+                    **_total_and_wind_wave(p, f, p_mixed),
                 }
             else:  # ingenting i det hele tatt for dette punktet/timen - ekte None, ikke 0
                 out[k] = {
                     "height": None, "swell_height": None, "dir": None, "period": None, "peak_period": None,
                     "swell_model": None,
                     "secondary_swell_height": None, "secondary_swell_dir": None, "secondary_swell_period": None,
-                    **_total_and_wind_wave(p, f),
+                    **_total_and_wind_wave(p, f, p_mixed),
                 }
             continue
         out[k] = {
@@ -560,9 +632,9 @@ def openmeteo_marine(lat, lon, apply_ratio_correction=True):
             "swell_model": model,
             # 16.10.2026: GFS svarer bokstavelig 0,0 m fra 0° når det ikke finnes noe sekundærsvell - det er
             # «mangler», ikke en måling (grunnregelen). Bare et ekte sekundærsvell (høyde > 0 og kjent retning) lagres.
-            **(_secondary(src)),
+            **(_secondary(src, p_mixed if src is p else f_mixed)),
             # S29 c del 1 (24.11.2026): samlet sjø og vindsjø-del ute, bare lagring (se _total_and_wind_wave())
-            **_total_and_wind_wave(p, f),
+            **_total_and_wind_wave(p, f, p_mixed),
         }
     # 07.10.2026, Theodors instruks (bekreftet etter fysikk-kontrollørens
     # funn samme dag): korriger GFS sin svellhøyde etter at standardmodellen
@@ -597,6 +669,9 @@ def openmeteo_marine(lat, lon, apply_ratio_correction=True):
                 if k > seam and out.get(k, {}).get("swell_model") == "gfs":
                     out[k]["swell_height"] = round(v, 3)
             out["_meta"] = {"gfs_standard_ratio": round(ratio, 3), "ratio_seam": seam}
+    if p_zero or f_zero or p_mixed or f_mixed:
+        out.setdefault("_meta", {})["dir_zero_missing"] = {"gfs": len(p_zero), "standard": len(f_zero),
+                                                            "gfs_mixed": p_mixed, "standard_mixed": f_mixed}
     if ROBUST_SWELL:
         n = despike_swell(out)
         if n:

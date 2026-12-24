@@ -503,6 +503,12 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
         if ratio_seam and sources.parse_iso(ratio_seam) - now < dt.timedelta(hours=48):
             detail += " - ADVARSEL: skjøten er innenfor 48-timersvinduet, sjekk stoppregelen før commit"
         REPORT.append((name, "Svell (GFS/standard-forhold)", "ok", detail))
+    dz = marine_meta.get("dir_zero_missing")   # bare med sources.DIR_ZERO_MISSING på
+    if dz:
+        REPORT.append((name, "Svell (retning 0 som mangler)", "advarsel" if dz["gfs_mixed"] or dz["standard_mixed"] else "ok",
+                       f"{dz['gfs']} GFS-time(r) og {dz['standard']} standardtime(r) med retning 0 midt i høyde og periode er "
+                       f"regnet som mangler" + (" - Open-Meteo-svaret er blandet (retningene er fra en annen modellkjøring "
+                                                "enn høydene)" if dz["gfs_mixed"] or dz["standard_mixed"] else "")))
     despiked = marine_meta.get("despiked_hours")
     if despiked:
         REPORT.append((name, "Svell (robust, enkelttimer)", "ok",
