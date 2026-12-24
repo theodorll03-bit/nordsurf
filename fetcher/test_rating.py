@@ -4313,7 +4313,14 @@ for _hg58 in ({"height_spot_model": 1.9, "dir_offshore": 311, "turn": 32, "perio
               {"height_spot_model": 1.7, "dir_offshore": 267, "turn": None, "period": 11, "wind_speed": 3, "wind_dir": 120}):
     _g58 = _rate58(_hg58, G, True)
     assert _g58["stars"] == 0 and _g58["low_reason"] == "flat", (_hg58, _g58["stars"], _g58["low_reason"])
-# 58.4: andre kilder er urørt av bryteren
+# 58.4: Farstadsanden, svell fra 338 grader over Nordneset (fast observasjon: høyst 1 poeng, treffer_ikke), også med
+# met.no-høyden alene. Diffraksjonsdempingen ved rå eksponering 0 gjelder som i svell_ute.
+for _t58 in (5, 18, None):
+    _hf58 = {"height_spot_model": 3.0, "dir_offshore": 338, "turn": _t58, "period": 14, "wind_speed": 2, "wind_dir": 130}
+    for _on58 in (False, True):
+        _f58r = _rate58(_hf58, spots["farstadsanden"], _on58)
+        assert _f58r["stars"] <= 1 and _f58r["low_reason"] == "treffer_ikke", (_t58, _on58, _f58r["stars"], _f58r["low_reason"])
+# 58.5: andre kilder er urørt av bryteren
 for _hk58 in ({"swell_offshore": 1.0, "dir_offshore": 300, "turn": 5, "period": 11, "wind_speed": 3, "wind_dir": 120},
               {"bw_height": 1.2, "dir_offshore": 300, "bw_dir": G["facing"], "turn": 5, "period": 10, "wind_speed": 3, "wind_dir": 120}):
     assert _rate58(_hk58, G, True) == _rate58(_hk58, G, False)
