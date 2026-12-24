@@ -29,7 +29,7 @@
    "lat": 58.062026,
    "lon": 6.735695
   },
-  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json): snitt 400m@163.8, 400 m ut, dybde 9,5 m, Hs 1,57 m (226°) kl. 2026-12-24T12:00Z. Regelen fra 15.10 fant ingen time: svellet ute lå utenfor vinduet [139, 192] i alle 48 timene. Valgt for hånd etter samme regel uten retningskravet: første punkt med dybde ≥ 8 m der Hs flater ut (1,57 m ved 400 og 500 m), i munningen av bukta innenfor holmene. Lavere sikkerhet. Nålen er flyttet 160 m øst etter valget; punktet ligger i munningen av bukta, ca. 370 m sør for nålen, og står.",
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json): snitt 400m@163.8, 400 m ut, dybde 9,5 m, Hs 1,57 m (226°) kl. 2026-12-24T12:00Z. Regelen fra 15.10 fant ingen time: svellet ute lå utenfor vinduet [139, 192] i alle 48 timene. Valgt for hånd etter samme regel uten retningskravet: første punkt med dybde ≥ 8 m der Hs flater ut (1,57 m ved 400 og 500 m), i munningen av bukta innenfor holmene. Lavere sikkerhet. Nålen er flyttet 160 m øst etter valget; punktet ligger i munningen av bukta, ca. 370 m sør for nålen, og står.",
   "tidevann": {
    "name": "Tregde",
    "code": "TRG",
@@ -47,7 +47,7 @@
    "posisjon": "24.12.2026: flyttet fra 58.066635, 6.726168 (vest for halvøya, bukta mot Hanangersanden - helt i Havika fuglefredningsområde) til bukta Store Havika øst for halvøya (Kartverkets stedsnavn «Store Havika», Vik i sjø, 58.06541, 6.73395). Statsforvalterens forvaltningsplan (høringsutkast 2017 s. 65) og Ecofact 944 (2023) s. 33: bølgesurfing og SUP er tillatt i den østlige delen av Store Havika. Facing 163,8 stemmer med LBF «picks up fast as long as there is south in the swell». Spotansvarligs retting fra 24.12 (facing 215, vindu [184, 252]) gjaldt den gamle nålen og er erstattet.",
    "vern": "spotansvarlig 24.12.2026 (runde 2): nålen 58.0655, 6.7338 lå inne i Havika fuglefredningsområde (Naturbase), 99 m vest for østgrensa. Det er ikke bekreftet at den vedtatte forvaltningsplanen (2021) åpnet hele Store Havika, så nålen er flyttet til 58.0652, 6.7360: i sjø, 22 m utenfor fredningsgrensa, i Listastrendene landskapsvernområde (der surfing var lovlig alt i 2017). facing, vindu og havpunkt står fra midten av bukta (strandnormalen ved den nye nålen, 233, er østveggen av bukta, ikke stranda)."
   },
-  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json"
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json"
  },
  "snitt": [
   {

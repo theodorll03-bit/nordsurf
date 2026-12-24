@@ -181,20 +181,6 @@
   ],
   "hentet": "2026-11-16"
  },
- "havika": {
-  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
-  "aar": 2025,
-  "lisens": "CC BY 4.0",
-  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
-  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
-  "utsnitt": [
-   6.68794,
-   58.046,
-   6.78406,
-   58.0844
-  ],
-  "hentet": "2026-12-24"
- },
  "hellesto": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
   "aar": 2025,
@@ -279,20 +265,6 @@
   ],
   "hentet": "2026-11-16"
  },
- "osthassel": {
-  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
-  "aar": 2025,
-  "lisens": "CC BY 4.0",
-  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
-  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
-  "utsnitt": [
-   6.59397,
-   58.04627,
-   6.6901,
-   58.08466
-  ],
-  "hentet": "2026-12-24"
- },
  "persfjord": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
   "aar": 2025,
@@ -306,20 +278,6 @@
    70.44052
   ],
   "hentet": "2026-11-16"
- },
- "renna-pisserenna": {
-  "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",
-  "aar": 2025,
-  "lisens": "CC BY 4.0",
-  "lisens_url": "https://creativecommons.org/licenses/by/4.0/",
-  "kreditering": "Laget av Sentinel-2 (2025) bilder fra Copernicus-programmet til EU, bearbeidet av Kartverket, basert på metoder utviklet fra CESBIO og CNES. CC BY 4.0. Farger og korn: Nordsurf.",
-  "utsnitt": [
-   6.52949,
-   58.0798,
-   6.62571,
-   58.1182
-  ],
-  "hentet": "2026-12-24"
  },
  "russelv": {
   "kilde": "Satellittdata - Sentinel-2 - Skyfritt opptak Norge 2025 (Kartverket)",

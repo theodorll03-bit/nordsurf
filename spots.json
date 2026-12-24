@@ -1796,7 +1796,7 @@
     {
       "id": "havika",
       "name": "Store Havika",
-      "enabled": true,
+      "enabled": false,
       "status": "forelopig",
       "region": "Dalane og Lista",
       "spot": {
@@ -1823,7 +1823,7 @@
         "lat": 58.062026,
         "lon": 6.735695
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json): snitt 400m@163.8 fra den første nålen (58.0655, 6.7338), 400 m ut, dybde 9,5 m. Regelen fra 15.10 fant ingen time (svellet ute lå utenfor vinduet [139, 192] i alle 48 timene), så punktet er valgt for hånd i munningen av bukta. Hs flater IKKE ut: 400 og 500 m er samme BarentsWatch-rute, og Hs stiger jevnt utover (1,34 m i snitt ved 400 m, 1,54 ved 600 m, 2,08 ved 3000 m; fysikk-kontrolløren 24.12.2026). Retningen ved punktet er 216-242° ved vestlig svell, så retningsfaktoren blir 0-0,48 da - i tråd med LBF («south in the swell»). Nålen er flyttet 160 m øst etter valget; punktet står. Lav sikkerhet.",
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json): snitt 400m@163.8 fra den første nålen (58.0655, 6.7338), 400 m ut, dybde 9,5 m. Regelen fra 15.10 fant ingen time (svellet ute lå utenfor vinduet [139, 192] i alle 48 timene), så punktet er valgt for hånd i munningen av bukta. Hs flater IKKE ut: 400 og 500 m er samme BarentsWatch-rute, og Hs stiger jevnt utover (1,34 m i snitt ved 400 m, 1,54 ved 600 m, 2,08 ved 3000 m; fysikk-kontrolløren 24.12.2026). Retningen ved punktet er 216-242° ved vestlig svell, så retningsfaktoren blir 0-0,48 da - i tråd med LBF («south in the swell»). Nålen er flyttet 160 m øst etter valget; punktet står. Lav sikkerhet.",
       "ideal_height": [
         0.8,
         2.0
@@ -1834,16 +1834,15 @@
         "posisjon": "24.12.2026: flyttet fra 58.066635, 6.726168 (vest for halvøya, bukta mot Hanangersanden - helt i Havika fuglefredningsområde) til bukta Store Havika øst for halvøya (Kartverkets stedsnavn «Store Havika», Vik i sjø, 58.06541, 6.73395). Statsforvalterens forvaltningsplan (høringsutkast 2017 s. 65) og Ecofact 944 (2023) s. 33: bølgesurfing og SUP er tillatt i den østlige delen av Store Havika. Facing 163,8 stemmer med LBF «picks up fast as long as there is south in the swell». Spotansvarligs retting fra 24.12 (facing 215, vindu [184, 252]) gjaldt den gamle nålen og er erstattet.",
         "vern": "spotansvarlig 24.12.2026 (runde 2): nålen 58.0655, 6.7338 lå inne i Havika fuglefredningsområde (Naturbase), 99 m vest for østgrensa. Det er ikke bekreftet at den vedtatte forvaltningsplanen (2021) åpnet hele Store Havika, så nålen er flyttet til 58.0652, 6.7360: i sjø, 22 m utenfor fredningsgrensa, i Listastrendene landskapsvernområde (der surfing var lovlig alt i 2017). facing, vindu og havpunkt står fra midten av bukta (strandnormalen ved den nye nålen, 233, er østveggen av bukta, ikke stranda)."
       },
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json",
       "_ideal_height": "standard for strand, ubekreftet",
       "area": "Farsund",
       "aliases": [
-        "Havika",
-        "Store Havika"
+        "Havika"
       ],
-      "beskrivelse": "Fuglefredning: Havika fuglefredningsområde dekker begge buktene ved Havika. Bølgesurfing og SUP er lovlig i den østligste delen av Store Havika (østre bukt, i landskapsvernområdet). Forvaltningsplanen kan ha åpnet hele Store Havika, men det er ikke bekreftet. Den vestre bukta mot Hanangersanden er stengt for brettsport hele året. Kiting og brettseiling er ikke tillatt i Havika.",
+      "_beskrivelse_forslag": "Forslag fra Claude ut fra andre nettsider (24.12.2026), ikke vist i appen - beskrivelser skriver Theodor (spot.js). Tekst: Fuglefredning: Havika fuglefredningsområde dekker begge buktene ved Havika. Bølgesurfing og SUP er lovlig i den østligste delen av Store Havika (østre bukt, i landskapsvernområdet). Forvaltningsplanen kan ha åpnet hele Store Havika, men det er ikke bekreftet. Den vestre bukta mot Hanangersanden er stengt for brettsport hele året. Kiting og brettseiling er ikke tillatt i Havika.",
       "forelopig_fra": "2026-12-24",
-      "_venter": "Posisjonen er et forslag (claude-stad-lista-2026-12-24, data/kandidater/posisjoner.json), sett på OSM-kart og Kartverkets Sentinel-2-mosaikk, ikke flyfoto. Kilder og vern: data/kandidater/stad-lista-forarbeid.md."
+      "_venter": "PARKERT (teknisk leder 24.12.2026, feiljegeren): fuglefredningen i Store Havika er uavklart (S131) - Naturbase-polygonet dekker begge buktene, og den vedtatte forvaltningsplanen er ikke lest. Slås på når det er avklart hvor surfing er lovlig. Posisjonen er et forslag (claude-stad-lista-2026-12-24, data/kandidater/posisjoner.json), sett på OSM-kart og Kartverkets Sentinel-2-mosaikk, ikke flyfoto. Kilder og vern: data/kandidater/stad-lista-forarbeid.md."
     },
     {
       "id": "renna-pisserenna",
@@ -1875,7 +1874,7 @@
         "lat": 58.096675,
         "lon": 6.572391
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json): snitt 400m@230.0, 400 m ut, dybde 16,0 m, Hs 2,73 m (272°) kl. 2026-12-24T15:00Z. Dypere enn regelens 8 m (den ga 200 m / 10,2 m): spoten virker først fra ca. 2 m svell (LBF), så punktet skal ligge utenfor brytesonen, minst ca. 13 m dypt (spotansvarlig 24.12.2026, Farstadsanden 15.10). Hs flater ut (2,73 → 2,74 m).",
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json): snitt 400m@230.0, 400 m ut, dybde 16,0 m, Hs 2,73 m (272°) kl. 2026-12-24T15:00Z. Dypere enn regelens 8 m (den ga 200 m / 10,2 m): spoten virker først fra ca. 2 m svell (LBF), så punktet skal ligge utenfor brytesonen, minst ca. 13 m dypt (spotansvarlig 24.12.2026, Farstadsanden 15.10). Hs flater ut (2,73 → 2,74 m).",
       "ideal_height": [
         0.8,
         2.0
@@ -1896,15 +1895,14 @@
           ]
         }
       },
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json",
       "_ideal_height": "standard for strand, ubekreftet: rev/point (LBF: «Experts only», virker 2-4 m svell). Forslag fra spotansvarlig 24.12.2026: [1.5, 3.5] / 5.0 - venter på Theodors ja",
       "area": "Farsund",
       "aliases": [
         "Renna",
-        "Pisserenna",
         "Borhaug"
       ],
-      "beskrivelse": "Bare for eksperter (Lista Bølgerytterforening): bratte bølger nær steinene og strøm langs moloen. Virker fra ca. 2 m svell.",
+      "_beskrivelse_forslag": "Forslag fra Claude ut fra andre nettsider (24.12.2026), ikke vist i appen - beskrivelser skriver Theodor (spot.js). Tekst: Bare for eksperter (Lista Bølgerytterforening): bratte bølger nær steinene og strøm langs moloen. Virker fra ca. 2 m svell.",
       "forelopig_fra": "2026-12-24",
       "_venter": "AV til Theodor har svart (fysikk-kontrolløren 24.12.2026): standardhøydene for strand belønner de dagene spoten ikke virker (LBF: virker fra ca. 2-3 m), og facing er lavere enn bølgeretningen ved BarentsWatch-punktet på vestlige dager (255-286° Pisserenna, 238-272° Østhassel), så retningsfaktoren straffer nettopp de store dagene. Theodor må velge høyder og facing (ca. 250 eller et grunnere punkt). Posisjonen er et forslag (claude-stad-lista-2026-12-24, data/kandidater/posisjoner.json), sett på OSM-kart og Kartverkets Sentinel-2-mosaikk, ikke flyfoto. Kilder og vern: data/kandidater/stad-lista-forarbeid.md."
     },
@@ -1923,7 +1921,7 @@
         119,
         300
       ],
-      "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[112, 281]]; rettet til [119, 300] etter OSM (spotansvarlig 24.12.2026 runde 2: 107-118 treffer land 1,5-2 km unna, 282-300 fri linje til 60 km).",
+      "_vindu": "Spotfabrikken 2026-12-24 ga [112, 281] over GSHHS f (fri linje 150 km, 300 m kysttoleranse). OSM viser at GSHHS bommer på begge kanter (spotansvarlig 24.12.2026 runde 2): 107-118 treffer land 1,5-2 km unna, og 282-300 er fri linje til 60 km. Brukt: [119, 300].",
       "offshore_wind": [
         345,
         75
@@ -1938,7 +1936,7 @@
         "lat": 58.059982,
         "lon": 6.636092
       },
-      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater.json): snitt 700m@210.0, 700 m ut, dybde 18,3 m, Hs 2,47 m (261°) kl. 2026-12-24T15:00Z. Dypere enn regelens 8 m (den ga 300 m / 9,1 m): spoten virker først fra ca. 3 m svell (LBF), så punktet skal ligge utenfor brytesonen, 17-22 m dypt (spotansvarlig 24.12.2026). Hs flater ut (2,47 → 2,52 m).",
+      "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json): snitt 700m@210.0, 700 m ut, dybde 18,3 m, Hs 2,47 m (261°) kl. 2026-12-24T15:00Z. Dypere enn regelens 8 m (den ga 300 m / 9,1 m): spoten virker først fra ca. 3 m svell (LBF), så punktet skal ligge utenfor brytesonen, 17-22 m dypt (spotansvarlig 24.12.2026). Hs flater ut (2,47 → 2,52 m).",
       "ideal_height": [
         0.8,
         2.0
@@ -1946,7 +1944,7 @@
       "max_height": 3.5,
       "kilde": "liste 15.10 + spotfabrikken",
       "_rettet": {
-        "facing/vindu/offshore_wind": "spotansvarlig 24.12.2026: point - facing 165,5 var strandnormalen på tuppen; bølgeretningen ved breaket ca. 210, lav sikkerhet (LBF: «bigger days of westerly directions»). Vinduet [112, 281] står. Snittet til 3000 m: spoten virker først fra ca. 3 m svell (LBF).",
+        "facing/vindu/offshore_wind": "spotansvarlig 24.12.2026: point - facing 165,5 var strandnormalen på tuppen; bølgeretningen ved breaket ca. 210, lav sikkerhet (LBF: «bigger days of westerly directions»). Vinduet er rettet til [119, 300] i runde 2 (se `_vindu`). Snittet til 3000 m: spoten virker først fra ca. 3 m svell (LBF).",
         "for": {
           "facing": 165.5,
           "swell_window": [
@@ -1959,14 +1957,14 @@
           ]
         }
       },
-      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater.json",
+      "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json",
       "_ideal_height": "standard for strand, ubekreftet: point (LBF: virker fra 3 m svell, viderekommende og eksperter). Forslag fra spotansvarlig 24.12.2026: [2.0, 4.0] / 5.5 - venter på Theodors ja",
       "area": "Farsund",
       "aliases": [
         "Østhasselneset",
         "Marka"
       ],
-      "beskrivelse": "Bare for viderekommende og eksperter (Lista Bølgerytterforening). Virker først på store dager, fra ca. 3 m svell.",
+      "_beskrivelse_forslag": "Forslag fra Claude ut fra andre nettsider (24.12.2026), ikke vist i appen - beskrivelser skriver Theodor (spot.js). Tekst: Bare for viderekommende og eksperter (Lista Bølgerytterforening). Virker først på store dager, fra ca. 3 m svell.",
       "forelopig_fra": "2026-12-24",
       "_venter": "AV til Theodor har svart (fysikk-kontrolløren 24.12.2026): standardhøydene for strand belønner de dagene spoten ikke virker (LBF: virker fra ca. 2-3 m), og facing er lavere enn bølgeretningen ved BarentsWatch-punktet på vestlige dager (255-286° Pisserenna, 238-272° Østhassel), så retningsfaktoren straffer nettopp de store dagene. Theodor må velge høyder og facing (ca. 250 eller et grunnere punkt). Posisjonen er et forslag (claude-stad-lista-2026-12-24, data/kandidater/posisjoner.json), sett på OSM-kart og Kartverkets Sentinel-2-mosaikk, ikke flyfoto. Kilder og vern: data/kandidater/stad-lista-forarbeid.md."
     }
