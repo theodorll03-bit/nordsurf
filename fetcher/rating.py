@@ -1772,14 +1772,29 @@ def _height_word(score):
     return "veldig god"
 
 
+PERIOD_WORD_LIMITS = (1.0, 0.85, 0.6)   # periodepoeng der ordet i _period_word() skifter (L4: også grensene i period_s_text())
+
+
 def _period_word(score):
-    if score >= 1.0:
+    if score >= PERIOD_WORD_LIMITS[0]:
         return "full uttelling"
-    if score >= 0.85:
+    if score >= PERIOD_WORD_LIMITS[1]:
         return "god uttelling"
-    if score >= 0.6:
+    if score >= PERIOD_WORD_LIMITS[2]:
         return "redusert"
     return "sterkt redusert"
+
+
+def _period_word_limits_s():
+    """Periodene (s) der _period_word(period_score(p)) skifter ord: 7,6, 10 og 14 s med dagens kurve.
+    Regnet fra PERIOD_SCORE_POINTS, så tallene følger kurven om den endres."""
+    out = []
+    for score in PERIOD_WORD_LIMITS:
+        for (x0, y0), (x1, y1) in zip(PERIOD_SCORE_POINTS, PERIOD_SCORE_POINTS[1:]):
+            if y0 < score <= y1:
+                out.append(round(x0 + (x1 - x0) * (score - y0) / (y1 - y0), 6))
+                break
+    return tuple(out)
 
 
 def _direction_word(dir_hit):
@@ -1852,6 +1867,21 @@ def wind_ms_text(speed, calm_ms=None):
     if calm_ms is not None and speed < calm_ms and float(txt) >= calm_ms:
         return f"{math.floor(speed * 10) / 10:.1f}".replace(".", ",")
     return txt
+
+
+def period_s_text(p, limits):
+    """L4 (gjennomgangen 24.12.2026): periode i hele sekunder, som før. Når avrundingen ellers ville vist en grense
+    (limits, s) som perioden ikke har nådd, står én desimal, rundet ned: 7,96 s ved punktet blir «7,9 s: kort,
+    trolig vindsjø», ikke «8 s: kort», når 8 s gir full faktor. Samme regel som wind_ms_text() for vinden. Bare tekst."""
+    txt = f"{p:.0f}"
+    if not any(p < g <= float(txt) for g in limits):
+        return txt
+    t = math.floor(p * 10 + 1e-9) / 10
+    if any(p < g <= t for g in limits):
+        # 7,999999999999999 s (jevnet ut mellom to modelltimer, sett i arkivet) gir faktoren under grensa, men
+        # _fmt_s_floor() sin lille margin ville vist «8,0». Da står 7,9: tallet skal aldri vise grensa.
+        t = math.floor(p * 10) / 10
+    return f"{t:.1f}".replace(".", ",")
 
 
 def _fmt_s_floor(p):
@@ -1952,13 +1982,15 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
             # (F2, etterkontrollen 25.11.2026: linja sa «hele høyden ved punktet regnes som lang sjø», men høyden kan
             # fortsatt inneholde lokal sjø, og svellandelen kan være under 1. Bare tekst).
             jevnet = " (jevnet ut mellom to modelltimer)" if hour.get("bw_interpolated") else ""
-            bw_p_txt = f"{hour['bw_period']:.0f} s{jevnet}" if hour.get("bw_period") is not None else "ukjent"
+            bw_p_txt = f"{period_s_text(hour['bw_period'], (LONG_SEA_BW_PERIOD_MIN_S,))} s{jevnet}" if hour.get("bw_period") is not None else "ukjent"
             if bw_detail.get("bw_period_basis") == "lang_sjo_kort_topp":
                 items.append(f"BarentsWatch-periode {bw_p_txt}: kort, høyst halve energien regnes som lang sjø")
             else:
                 items.append(f"BarentsWatch-periode {bw_p_txt}: lang, perioden kutter ikke")
         elif hour.get("bw_period") is not None:
-            items.append(f"BarentsWatch-periode {hour['bw_period']:.0f} s: {_bw_period_word(bw_detail['bw_period_factor'])}")
+            # L4: grensa for full faktor (8 s) vises aldri for en periode under den. Samme i linjene for lang sjø og «Periode».
+            items.append(f"BarentsWatch-periode {period_s_text(hour['bw_period'], (BW_PERIOD_FACTOR_POINTS[-1][0],))} s: "
+                         f"{_bw_period_word(bw_detail['bw_period_factor'])}")
         if bw_detail["spot_direction_offshore"]:
             items.append("Bølgene ved spoten går ut fra land. Trolig vindsjø fra land, ikke svell inn.")
         elif bw_detail.get("spot_direction_overridden"):
@@ -1996,7 +2028,7 @@ def build_breakdown(hour, spot, h, source, bw_detail, hb, surf_factor, surf_heig
         if period is None:
             items.append("Periode (ute): ukjent")
         else:
-            items.append(f"Periode {period:.0f} s (ute): {_period_word(ps)}")
+            items.append(f"Periode {period_s_text(period, _period_word_limits_s())} s (ute): {_period_word(ps)}")
         # 06.10.2026, Theodors oppgave (andre runde): energifaktoren er nå
         # universell (alle spots) - egen linje her i stedet for bare i
         # local_rules sin egen seksjon (som fortsatt bare viser Farstadsanden

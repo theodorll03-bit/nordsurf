@@ -4277,4 +4277,22 @@ _h57g = dict(_h57, swell_model="gfs", swell_offshore=1.2, period=11.0, dir_offsh
 assert _rate57(_h57g, U57, True) == _rate57(_h57g, U57, False)
 print("57: S110 b - lang sjø når GFS sitt svellfelt er tomt: bryteren AV gir main, PÅ bruker bare GFS sin vindsjø-del "
       "(fyller totalen, høyst 3, usikker), sperrene fra S40 gjelder - OK")
+
+# 58: L4 (gjennomgangen 24.12.2026, 08_sma_funn.py d): periodeteksten runder aldri opp over en grense den ikke har nådd.
+# BarentsWatch 7,9 s sto som «8 s: kort, trolig vindsjø» mens 8 s gir full faktor. Bare tekst: stjerner og tall uendret.
+from rating import period_s_text, _period_word_limits_s  # noqa: E402
+assert _period_word_limits_s() == (14.0, 10.0, 7.6)
+assert [period_s_text(v, (8,)) for v in (7.4, 7.5, 7.96, 7.999999999999999, 8.0, 8.4, 12.6)] == ["7", "7,5", "7,9", "7,9", "8", "8", "13"]
+assert [period_s_text(v, _period_word_limits_s()) for v in (7.55, 7.6, 9.5, 9.99, 10.0, 13.6, 14.0, 11.5)] == \
+    ["7,5", "8", "9,5", "9,9", "10", "13,6", "14", "12"]
+_h58 = {"bw_height": 1.0, "bw_dir": 330, "bw_period": 7.9, "swell_offshore": 2.5, "height_offshore": 3.0,
+        "dir_offshore": 330, "period": 13.7, "wind_speed": 2, "wind_dir": 150, "swell_model": "gfs"}
+_r58 = rate(dict(_h58), spots["tromvik"])
+assert _r58["bw_period_factor"] < 1.0
+assert "BarentsWatch-periode 7,9 s: kort, trolig vindsjø" in _r58["breakdown"], _r58["breakdown"]
+assert "Periode 13,7 s (ute): god uttelling" in _r58["breakdown"], _r58["breakdown"]
+_r58b = rate(dict(_h58, bw_period=8.0, period=14.2), spots["tromvik"])
+assert "BarentsWatch-periode 8 s: lang nok til å være ekte svell" in _r58b["breakdown"]
+assert "Periode 14 s (ute): full uttelling" in _r58b["breakdown"]
+print("58: L4 - periodeteksten viser aldri en grense perioden ikke har nådd (7,9 s, ikke 8 s: kort) - OK")
 print("Alle tester ok")
