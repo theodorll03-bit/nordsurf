@@ -701,8 +701,15 @@ unstad_spot = next(s for s in spots_cfg if s["id"] == "unstad")
 exposure_baseline_real = json.loads((Path(__file__).parent.parent / "data" / "exposure_baseline.json").read_text())
 
 
+now9 = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
+# 24.12.2026 (S1d): parene dateres ut fra klokka (5-3 døgn før now9), ikke fast 20.-22.09.2026.
+# merge_pairs() kaster par eldre enn 120 døgn, så faste datoer gjorde testen rød fra 18.01.2027
+# og stoppet «Hent varsel» (testen kjøres før hver henting).
+_day9 = (now9 - dt.timedelta(days=5)).date()
+
+
 def _mk_pairs(bucket, ratio, n=6):
-    return [{"t": f"2026-09-{20+i%3:02d}T{(bucket+i) % 24:02d}:00Z", "bucket": bucket,
+    return [{"t": f"{(_day9 + dt.timedelta(days=i % 3)).isoformat()}T{(bucket+i) % 24:02d}:00Z", "bucket": bucket,
               "period_group": "lang", "ratio": ratio} for i in range(n)]
 
 
@@ -710,7 +717,6 @@ exposure_learned_fixture = {"unstad": (
     _mk_pairs(26, 0.6) + _mk_pairs(27, 0.6) + _mk_pairs(28, 0.6)  # referansebøtter, transfer skal bli 0,6
     + _mk_pairs(31, 0.3)  # geometrisk helt åpen (rå 1,0), men lært lavere - skal IKKE forbli 1,0
 )}
-now9 = dt.datetime.now(dt.timezone.utc).replace(minute=0, second=0, microsecond=0)
 # 14.10.2026 (Theodor): del B i SKYGGEMODUS - læringen regnes ut og rapporteres,
 # men kobles ikke inn i ratingen før Theodor sier ja (fetch.EXPOSURE_LEARNED_IN_RATING).
 assert fetch.EXPOSURE_LEARNED_IN_RATING is False, "del B skal stå i skyggemodus til Theodor sier ja (ROADMAP oppgave O)"
