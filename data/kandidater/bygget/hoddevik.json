@@ -1,0 +1,154 @@
+{
+ "spot": {
+  "id": "hoddevik",
+  "name": "Hoddevik",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Stad og Nordfjord",
+  "spot": {
+   "lat": 62.122763,
+   "lon": 5.157319
+  },
+  "facing": 308.3,
+  "swell_window": [
+   285,
+   316
+  ],
+  "_vindu": "Spotfabrikken 2026-12-24: fri linje til åpent hav (150 km) over GSHHS f med 300 m kysttoleranse, alle sektorer [[285, 316]]; største brukt. Små øyer/skjær kan mangle i GSHHS - ubekreftet.",
+  "offshore_wind": [
+   83,
+   173
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 62.1962,
+   "lon": 4.8925
+  },
+  "_havpunkt": "Langs midten av vinduet (300.5°), 16 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 62.126126,
+   "lon": 5.148273
+  },
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater_stad.json), regelen fra 15.10: snitt 600m@308.3, 600 m ut, dybde 8,5 m, Hs 2,20 m kl. 2026-12-25T00:00Z.",
+  "tidevann": {
+   "name": "Måløy",
+   "code": "MAY",
+   "delay": "5",
+   "factor": "1.02",
+   "obsname": "Måløy"
+  },
+  "ideal_height": [
+   0.8,
+   2.0
+  ],
+  "max_height": 3.5,
+  "kilde": "liste 15.10 + spotfabrikken",
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater_stad.json"
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 62.122763,
+   "lon": 5.157319,
+   "dybde_m": -0.0
+  },
+  {
+   "m": 100,
+   "lat": 62.123324,
+   "lon": 5.155811,
+   "dybde_m": 2.1
+  },
+  {
+   "m": 200,
+   "lat": 62.123884,
+   "lon": 5.154304,
+   "dybde_m": 2.8
+  },
+  {
+   "m": 300,
+   "lat": 62.124445,
+   "lon": 5.152796,
+   "dybde_m": 5.5
+  },
+  {
+   "m": 400,
+   "lat": 62.125005,
+   "lon": 5.151288,
+   "dybde_m": 6.7
+  },
+  {
+   "m": 500,
+   "lat": 62.125566,
+   "lon": 5.14978,
+   "dybde_m": 7.4
+  },
+  {
+   "m": 600,
+   "lat": 62.126126,
+   "lon": 5.148273,
+   "dybde_m": 8.5
+  },
+  {
+   "m": 700,
+   "lat": 62.126687,
+   "lon": 5.146765,
+   "dybde_m": 9.1
+  },
+  {
+   "m": 800,
+   "lat": 62.127247,
+   "lon": 5.145257,
+   "dybde_m": 10.5
+  },
+  {
+   "m": 900,
+   "lat": 62.127808,
+   "lon": 5.14375,
+   "dybde_m": 11.2
+  },
+  {
+   "m": 1000,
+   "lat": 62.128368,
+   "lon": 5.142242,
+   "dybde_m": 12.8
+  },
+  {
+   "m": 1100,
+   "lat": 62.128929,
+   "lon": 5.140734,
+   "dybde_m": 13.2
+  },
+  {
+   "m": 1200,
+   "lat": 62.129489,
+   "lon": 5.139226,
+   "dybde_m": 15.6
+  },
+  {
+   "m": 1300,
+   "lat": 62.13005,
+   "lon": 5.137719,
+   "dybde_m": 16.4
+  },
+  {
+   "m": 1400,
+   "lat": 62.13061,
+   "lon": 5.136211,
+   "dybde_m": 19.3
+  },
+  {
+   "m": 1500,
+   "lat": 62.131171,
+   "lon": 5.134703,
+   "dybde_m": 20.3
+  }
+ ],
+ "flagg": [],
+ "bygget": "2026-12-23T23:06+00:00",
+ "bygget_fra": {
+  "kilde": "claude-stad-lista-2026-12-24",
+  "sikkerhet": "B",
+  "lat": 62.122763,
+  "lon": 5.157319
+ }
+}

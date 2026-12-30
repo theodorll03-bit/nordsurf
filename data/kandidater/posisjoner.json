@@ -1748,7 +1748,17 @@
      "lon": 5.10339
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 62.166036,
+     "lon": 5.110241,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Ervikstranda (nordfjord.no: «where you'll find most of the waves»). Nærmeste vannkant fra OSM-strandas midte, 100 m ut. Hovedtoppen ukjent, vrakrester i bukta (finn.no). Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "B",
+     "flyttet_m": 344
+    }
+   ]
   },
   "ervik-wreck-left": {
    "spot": {
@@ -1881,7 +1891,17 @@
      "lon": 5.16006
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 62.122763,
+     "lon": 5.157319,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Hoddevika, sandstrand innerst i bukta. Nålen ca. 100 m ut fra vannkanten i bukta der stranda bøyer fra Ø-V til SV-NØ (OSM-kyst, tools/koordinatjakt.Lokal). Høyre ved moloen i nordenden (Wavelength, The Surf Atlas) er en egen point og er ikke tatt med. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "B",
+     "flyttet_m": 201
+    }
+   ]
   },
   "hoddevik-left": {
    "spot": {
