@@ -1,0 +1,253 @@
+{
+ "spot": {
+  "id": "osthassel",
+  "name": "Østhassel",
+  "enabled": true,
+  "status": "forelopig",
+  "region": "Dalane og Lista",
+  "spot": {
+   "lat": 58.065465,
+   "lon": 6.642036
+  },
+  "facing": 210.0,
+  "swell_window": [
+   119,
+   300
+  ],
+  "_vindu": "Spotfabrikken 2026-12-24 ga [112, 281] over GSHHS f (fri linje 150 km, 300 m kysttoleranse). OSM viser at GSHHS bommer på begge kanter (spotansvarlig 24.12.2026 runde 2): 107-118 treffer land 1,5-2 km unna, og 282-300 er fri linje til 60 km. Brukt: [119, 300].",
+  "offshore_wind": [
+   345,
+   75
+  ],
+  "_offshore_vind": "standard, ubekreftet (motsatt av facing ±45°)",
+  "offshore": {
+   "lat": 57.9787,
+   "lon": 6.5938
+  },
+  "_havpunkt": "Langs midten av vinduet (196.5°), 10 km ut, 10 km åpent hav rundt (GSHHS f, som check_spot.py).",
+  "barentswatch_point": {
+   "lat": 58.059982,
+   "lon": 6.636092
+  },
+  "_barentswatch": "Snitt langs facing (data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json): snitt 700m@210.0, 700 m ut, dybde 18,3 m, Hs 2,47 m (261°) kl. 2026-12-24T15:00Z. Dypere enn regelens 8 m (den ga 300 m / 9,1 m): spoten virker først fra ca. 3 m svell (LBF), så punktet skal ligge utenfor brytesonen, 17-22 m dypt (spotansvarlig 24.12.2026). Hs flater ut (2,47 → 2,52 m).",
+  "tidevann": null,
+  "ideal_height": null,
+  "max_height": null,
+  "kilde": "forarbeid Stad/Lista 24.12 + spotfabrikken",
+  "_rettet": {
+   "facing/vindu/offshore_wind": "spotansvarlig 24.12.2026: point - facing 165,5 var strandnormalen på tuppen; bølgeretningen ved breaket ca. 210, lav sikkerhet (LBF: «bigger days of westerly directions»). Vinduet [112, 281] står. Snittet til 3000 m: spoten virker først fra ca. 3 m svell (LBF).",
+   "for": {
+    "facing": 165.5,
+    "swell_window": [
+     112,
+     281
+    ],
+    "offshore_wind": [
+     300,
+     30
+    ]
+   }
+  },
+  "_barentswatch_snitt": "data/bw_point_search/result_2026-12-23T2324_kandidater_lista.json"
+ },
+ "snitt": [
+  {
+   "m": 0,
+   "lat": 58.065465,
+   "lon": 6.642036,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 100,
+   "lat": 58.064682,
+   "lon": 6.641187,
+   "dybde_m": -0.5
+  },
+  {
+   "m": 200,
+   "lat": 58.063899,
+   "lon": 6.640338,
+   "dybde_m": 7.9
+  },
+  {
+   "m": 300,
+   "lat": 58.063115,
+   "lon": 6.639489,
+   "dybde_m": 9.1
+  },
+  {
+   "m": 400,
+   "lat": 58.062332,
+   "lon": 6.638639,
+   "dybde_m": 11.0
+  },
+  {
+   "m": 500,
+   "lat": 58.061549,
+   "lon": 6.63779,
+   "dybde_m": 11.5
+  },
+  {
+   "m": 600,
+   "lat": 58.060766,
+   "lon": 6.636941,
+   "dybde_m": 14.5
+  },
+  {
+   "m": 700,
+   "lat": 58.059982,
+   "lon": 6.636092,
+   "dybde_m": 18.3
+  },
+  {
+   "m": 800,
+   "lat": 58.059199,
+   "lon": 6.635243,
+   "dybde_m": 23.6
+  },
+  {
+   "m": 900,
+   "lat": 58.058416,
+   "lon": 6.634394,
+   "dybde_m": 23.6
+  },
+  {
+   "m": 1000,
+   "lat": 58.057633,
+   "lon": 6.633545,
+   "dybde_m": 31.0
+  },
+  {
+   "m": 1100,
+   "lat": 58.056849,
+   "lon": 6.632695,
+   "dybde_m": 39.5
+  },
+  {
+   "m": 1200,
+   "lat": 58.056066,
+   "lon": 6.631846,
+   "dybde_m": 47.3
+  },
+  {
+   "m": 1300,
+   "lat": 58.055283,
+   "lon": 6.630997,
+   "dybde_m": 48.4
+  },
+  {
+   "m": 1400,
+   "lat": 58.0545,
+   "lon": 6.630148,
+   "dybde_m": 58.8
+  },
+  {
+   "m": 1500,
+   "lat": 58.053716,
+   "lon": 6.629299,
+   "dybde_m": 71.8
+  },
+  {
+   "m": 1600,
+   "lat": 58.052933,
+   "lon": 6.62845,
+   "dybde_m": 91.6
+  },
+  {
+   "m": 1700,
+   "lat": 58.05215,
+   "lon": 6.627601,
+   "dybde_m": 97.7
+  },
+  {
+   "m": 1800,
+   "lat": 58.051367,
+   "lon": 6.626751,
+   "dybde_m": 108.4
+  },
+  {
+   "m": 1900,
+   "lat": 58.050583,
+   "lon": 6.625902,
+   "dybde_m": 119.2
+  },
+  {
+   "m": 2000,
+   "lat": 58.0498,
+   "lon": 6.625053,
+   "dybde_m": 129.6
+  },
+  {
+   "m": 2100,
+   "lat": 58.049017,
+   "lon": 6.624204,
+   "dybde_m": 132.7
+  },
+  {
+   "m": 2200,
+   "lat": 58.048234,
+   "lon": 6.623355,
+   "dybde_m": 133.4
+  },
+  {
+   "m": 2300,
+   "lat": 58.047451,
+   "lon": 6.622506,
+   "dybde_m": 123.7
+  },
+  {
+   "m": 2400,
+   "lat": 58.046667,
+   "lon": 6.621657,
+   "dybde_m": 121.5
+  },
+  {
+   "m": 2500,
+   "lat": 58.045884,
+   "lon": 6.620807,
+   "dybde_m": 121.8
+  },
+  {
+   "m": 2600,
+   "lat": 58.045101,
+   "lon": 6.619958,
+   "dybde_m": 133.4
+  },
+  {
+   "m": 2700,
+   "lat": 58.044318,
+   "lon": 6.619109,
+   "dybde_m": 153.2
+  },
+  {
+   "m": 2800,
+   "lat": 58.043534,
+   "lon": 6.61826,
+   "dybde_m": 174.5
+  },
+  {
+   "m": 2900,
+   "lat": 58.042751,
+   "lon": 6.617411,
+   "dybde_m": 181.2
+  },
+  {
+   "m": 3000,
+   "lat": 58.041968,
+   "lon": 6.616562,
+   "dybde_m": 206.0
+  }
+ ],
+ "flagg": [
+  "Kartverket ga ikke tidevannssted",
+  "ideal_height/max_height: Theodor må sette (ikke beachbreak)"
+ ],
+ "bygget": "2026-12-23T23:06+00:00",
+ "bygget_fra": {
+  "kilde": "claude-stad-lista-2026-12-24",
+  "sikkerhet": "C",
+  "lat": 58.065465,
+  "lon": 6.642036,
+  "merknad": "bygget med bygg_spot.build() direkte (sikkerhet C, --forslag tar bare A/B)"
+ }
+}

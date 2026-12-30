@@ -60,11 +60,11 @@ assert "CC BY 4.0" in kred and "Nordsurf" in kred   # lisensen og at bildet er e
 kode = (ROOT / "tools" / "spotbilder.py").read_text(encoding="utf-8")
 assert kode.count("https://") == 2 and "norgeibilder" not in kode.lower() and "tiles.maps.eox" not in kode, "bare wms.geonorge.no og lisenslenka er lov"
 
-# 5. hemmelige spots får aldri bilde - verken med --alle eller ved navn
+# 5. hemmelige og avslåtte spots (enabled false, 24.12.2026) får aldri bilde - verken med --alle eller ved navn
 spots = [{"id": "a", "enabled": True}, {"id": "b", "status": "hemmelig", "enabled": True}, {"id": "c", "status": "forelopig", "enabled": False}]
 assert [s["id"] for s in sb.velg_spots(spots, [], True)] == ["a"]
-assert [s["id"] for s in sb.velg_spots(spots, ["c", "a"], False)] == ["c", "a"]
-for ids in (["b"], ["a", "finnes-ikke"]):
+assert [s["id"] for s in sb.velg_spots(spots, ["a"], False)] == ["a"]
+for ids in (["b"], ["c"], ["c", "a"], ["a", "finnes-ikke"]):
     try:
         sb.velg_spots(spots, ids, False)
         raise AssertionError(f"{ids} skulle vært nektet")
@@ -90,6 +90,9 @@ if js_fil.is_file():
     assert data["ids"] == sorted(json.loads(kilder_fil.read_text(encoding="utf-8"))), "kjør python3 tools/spotbilder.py --js"
     hemmelige = {s["id"] for s in json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))["spots"] if s.get("status") == "hemmelig"}
     assert not hemmelige & set(data["ids"])
+    av = {s["id"] for s in json.loads((ROOT / "spots.json").read_text(encoding="utf-8"))["spots"] if not s.get("enabled", True)}
+    assert not av & set(data["ids"]), f"avslåtte spots har kornfoto i docs/: {sorted(av & set(data['ids']))}"
+    assert not [f.name for f in kilder_fil.parent.iterdir() if f.suffix in (".jpg", ".jpeg", ".png", ".webp") if f.name.split("-trykk")[0].split("-lodd")[0] in av], "bilder av avslåtte spots i docs/img/spots/"
     for i in data["ids"]:
         for navn in (f"{i}-trykk.jpg", f"{i}-lodd.jpg", f"{i}-trykk-skive.jpg", f"{i}-lodd-skive.jpg"):
             assert (kilder_fil.parent / navn).is_file(), f"mangler {navn}"

@@ -167,14 +167,15 @@ def hent_raa(spot, aar, raa_dir):
 
 
 def velg_spots(spots, ids, alle):
-    """Spots det er lov å lage bilde av: aldri «hemmelig». --alle tar bare påslåtte."""
-    lov = [s for s in spots if s.get("status") != "hemmelig"]
+    """Spots det er lov å lage bilde av: aldri «hemmelig», og aldri en avslått spot (`enabled` false), verken med
+    --alle eller ved navn (24.12.2026: en parkert spot skal ikke ha filer i docs/)."""
+    lov = [s for s in spots if s.get("status") != "hemmelig" and s.get("enabled", True)]
     if alle:
-        return [s for s in lov if s.get("enabled", True)]
+        return lov
     by_id = {s["id"]: s for s in lov}
     ukjent = [i for i in ids if i not in by_id]
     if ukjent:
-        raise SystemExit(f"finner ikke (eller har ikke lov til å lage bilde av) spot: {', '.join(ukjent)}")
+        raise SystemExit(f"finner ikke (eller har ikke lov til å lage bilde av, hemmelig eller avslått) spot: {', '.join(ukjent)}")
     return [by_id[i] for i in ids]
 
 
@@ -206,7 +207,7 @@ def skriv_kilder(ut, spots, aar):
 
 def skriv_js(ut, js, hemmelige=()):
     """docs/js/spotbilder.js: hvilke spots som har kornfoto, og krediteringen. Leses av appen (spot.js, skive.js).
-    Bare id-er som står i kilder.json, og aldri en hemmelig spot."""
+    Bare id-er som står i kilder.json, og aldri en hemmelig eller avslått spot (`hemmelige` tar begge)."""
     kilder = json.loads((ut / "kilder.json").read_text(encoding="utf-8"))
     ids = sorted(i for i in kilder if i not in set(hemmelige))
     aar = sorted({kilder[i]["aar"] for i in ids})
@@ -229,7 +230,7 @@ def main():
     ap.add_argument("--js", action="store_true", help="skriv bare docs/js/spotbilder.js på nytt fra kilder.json")
     a = ap.parse_args()
     alle_spots = json.loads(SPOTS.read_text(encoding="utf-8"))["spots"]
-    hemmelige = [s["id"] for s in alle_spots if s.get("status") == "hemmelig"]
+    hemmelige = [s["id"] for s in alle_spots if s.get("status") == "hemmelig" or not s.get("enabled", True)]
     if a.js:
         skriv_js(UT, JS, hemmelige)
         print(f"{JS.relative_to(ROOT)} skrevet")

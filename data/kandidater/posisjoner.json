@@ -3140,7 +3140,17 @@
      "merknad": "midt på sjøkanten (763 m), 100 m ut"
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.099,
+     "lon": 6.5776,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Pisserenna ved moloen på Borhaug. Lista Bølgerytterforenings spotguide (listaspotguide.no, KML) har nålen 58.10024, 6.58038 ved moloroten (på land i OSM). Første forslag (58.1005, 6.5790) sto på land (spotansvarlig 24.12); flyttet til sjøen vest for ytre molo, ca. 140 m fra vannkanten. Reef/point, bare eksperter, virker fra ca. 2 m svell. Ikke sett på flyfoto.",
+     "dato": "2026-12-24",
+     "sikkerhet": "C",
+     "flyttet_m": 2538
+    }
+   ]
   },
   "osthassel": {
    "spot": {
@@ -3226,7 +3236,17 @@
      "lon": 6.64734
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.065465,
+     "lon": 6.642036,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Østhasselneset, sørspissen. LBF-nålen 58.06576, 6.64175 flyttet 37 m til 100 m fra vannkanten. Virker bare fra ca. 3 m svell (LBF). Point, ikke strand.",
+     "dato": "2026-12-24",
+     "sikkerhet": "C",
+     "flyttet_m": 1719
+    }
+   ]
   },
   "kviljo": {
    "spot": {
@@ -3334,7 +3354,17 @@
      "lon": 6.73395
     }
    ],
-   "forslag": []
+   "forslag": [
+    {
+     "lat": 58.0652,
+     "lon": 6.736,
+     "satt_av": "claude-stad-lista-2026-12-24",
+     "begrunnelse": "Store Havika: bukta øst for halvøya ved Havika (Kartverkets stedsnavn «Store Havika», Vik i sjø, 58.06541, 6.73395), ca. 110 m ut fra sandstranda innerst. Lista Bølgerytterforening: «Listas premier spot for learning to surf. It is a beach break». Bølgesurfing og SUP er tillatt i østre del av Store Havika etter forvaltningsplanen (Ecofact 944, 2023, s. 33); nålen ligger i Havika fuglefredningsområdes polygon, restriksjonslinjen er ikke lest av et kart. Første forslag (58.066635, 6.726168) lå vest for halvøya, i den stengte delen. Runde 2 (spotansvarlig): flyttet til 58.0652, 6.7360, 22 m utenfor Havika fuglefredningsområde, fordi det ikke er bekreftet at hele Store Havika er åpnet.",
+     "dato": "2026-12-24",
+     "sikkerhet": "B",
+     "flyttet_m": 408
+    }
+   ]
   },
   "lille-havika": {
    "spot": {
