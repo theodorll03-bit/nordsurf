@@ -348,12 +348,35 @@ with _tf10.TemporaryDirectory() as _d10:
     (Path(_d10) / "unstad.json").write_text(json.dumps({"observasjoner": [
         {"id": "a", "dato": "2026-01-01", "sagt": "x", "timer": ["2026-01-01T10:00Z", "2026-01-01T11:00Z"], "stjerner": {"min": 0, "max": 5}, "hoyde_m": None, "fasit": True},
         {"id": "ref", "dato": "2026-01-01", "sagt": "modell", "timer": ["2026-01-01T10:00Z"], "stjerner": {"min": 0, "max": 5}, "hoyde_m": None, "fasit": False}]}))
-    (Path(_d10) / "unstad_timer.json").write_text(json.dumps({"timer": {"2026-01-01T10:00Z": {"inndata": _t10, "app_den_gang": {"stars": 2}}, "2026-01-01T11:00Z": None}}))
+    (Path(_d10) / "unstad_timer.json").write_text(json.dumps({"timer": {"2026-01-01T10:00Z": {"inndata": _t10, "app_den_gang": {"stars": 2},
+                                                                                         "ferdig_utc": "2026-01-01T09:20:00Z"}, "2026-01-01T11:00Z": None}}))
     _r10 = treffrapport.vurder("unstad", obs_dir=_d10, spot=sp8)
     _n10 = treffrapport.oppsummer(_r10)
     assert _r10[0]["timer"][1]["mangler"] is True and _n10["mangler"] == 1
     assert _n10["timer_stjerner"] == 1 and _n10["eksakt"] == 1 and _n10["den_gang_timer"] == 1   # modellraden telles ikke
     assert "| ref (modell, aldri fasit) |" in treffrapport.rapport(_r10)
+# 10.1b (S80 2 a, 13.12.2026): «før timen» = da kjøringen var ferdig. Ikke ferdig før timen: for_timen (en tidligere kjøring)
+# eller mangler. Ukjent ferdig-tid: mangler. Felt hentet i ettertid tas bort. Modus «ettertid» gir posten som den står.
+_vp10 = treffrapport.velg_post
+_rec12 = {"inndata": _t10, "kjoring": "2026-01-01T12:00Z", "ferdig_utc": "2026-01-01T12:10:00Z",
+          "for_timen": {"inndata": dict(_t10, wind_speed=12.0), "kjoring": "2026-01-01T09:00Z", "ferdig_utc": "2026-01-01T09:20:00Z"}}
+assert _vp10(_rec12, "2026-01-01T12:00Z")["erstattet"] and _vp10(_rec12, "2026-01-01T12:00Z")["inndata"]["wind_speed"] == 12.0
+assert _vp10(_rec12, "2026-01-01T13:00Z") is _rec12 and _vp10(_rec12, "2026-01-01T12:00Z", "ettertid") is _rec12
+_rec13 = {"inndata": _t10, "ferdig_utc": "2026-01-01T13:30:00Z", "for_timen": None}
+assert _vp10(_rec13, "2026-01-01T13:00Z") is None and _vp10(_rec13, "2026-01-01T13:00Z", "ettertid") is _rec13
+_rec14 = {"inndata": dict(_t10, total_height_offshore=2.5), "ferdig_utc": "2026-01-01T09:00:00Z", "ettertid_felt": ["total_height_offshore"]}
+assert "total_height_offshore" not in _vp10(_rec14, "2026-01-01T10:00Z")["inndata"] and "total_height_offshore" in _rec14["inndata"]
+assert "total_height_offshore" in _vp10(_rec14, "2026-01-01T10:00Z", "ettertid")["inndata"]
+assert _vp10({"inndata": _t10}, "2026-01-01T10:00Z") is None and _vp10(None, "2026-01-01T10:00Z") is None   # ferdig ukjent: mangler
+# hver for_timen i fasiten var ferdig før timen, og ingen hovedpost uten ferdig-tid (unntatt rekonstruerte)
+for _sid10 in treffrapport.fasit_spots():
+    for _t, _rec in treffrapport.les(_sid10)[1].items():
+        if _rec is None or _rec.get("rekonstruert"):
+            continue
+        assert _rec.get("ferdig_utc"), (_sid10, _t)
+        if treffrapport._P(_rec["ferdig_utc"]) > treffrapport._P(_t):
+            assert "for_timen" in _rec, (_sid10, _t)
+            _vp10(_rec, _t)
 _rader10 = treffrapport.vurder("unstad")
 _n10 = treffrapport.oppsummer(_rader10)
 assert len(_rader10) == len(json.loads((backtest.ROOT / "data" / "observasjoner" / "unstad.json").read_text(encoding="utf-8"))["observasjoner"])
@@ -369,8 +392,12 @@ assert treffrapport.fasit_spots() == ["breivikeidet", "farstadsanden", "grotfjor
 _far10 = treffrapport.vurder_regler("farstadsanden")
 assert [rr["regel"]["id"] for rr in _far10] == ["nordneset", "magnus-bomtur", "magnus-bra"] and all(rr["provd"] > 100 for rr in _far10)
 assert not any(h["t"] == "2026-10-15T15:00Z" for rr in _far10 for h in rr["timer"])     # observasjonen 15.10 slår regelen
-_alle10 = {sid: (treffrapport.vurder(sid), treffrapport.vurder_regler(sid)) for sid in ("grotfjord", "breivikeidet")}
+_alle10 = {sid: treffrapport.vurder_alt(sid) for sid in ("grotfjord", "breivikeidet")}
 assert "## grotfjord" in treffrapport.rapport_alle(_alle10) and "rekonstruert (ikke telt)" in treffrapport.rapport_alle(_alle10)
+assert "## Totalt, med data hentet i ettertid" in treffrapport.rapport_alle(_alle10)
+# R2 (S80 1 a): samme flat-sperre som rate(), uavrundet
+_r2g = _alle10["grotfjord"]["for_timen"][2]
+assert abs(_r2g["grense_m"] * _r2g["flat_hs_factor"] - rating.FLAT_HS_THRESHOLD) < 1e-9
 print(f"10: treffrapporten - telleregler, «mangler», modellrad og fasit-regler OK; Unstad i dag: eksakt {_n10['eksakt']}/{_n10['timer_stjerner']}, "
       f"±1 {_n10['pm1']}/{_n10['timer_stjerner']}, høyde {_n10['hoyde']}/{_n10['timer_hoyde']} (rapport, ikke krav)")
 print("Alle tester ok")

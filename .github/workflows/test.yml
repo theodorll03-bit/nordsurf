@@ -61,6 +61,10 @@ jobs:
         run: python fetcher/test_kandidater.py
       - name: Spotfabrikkens godkjenningsregler (Theodor 16.10)
         run: python fetcher/test_spotfabrikk.py
+      # S2 (svar.md 23.12.2026 kl. 23.45): hver fasittime låst med ekte inndata fra kjøringen før timen. Egen vaktpost
+      # på 90 s i fila (GRENSE_S); `timeout` her er bare sikkerhetsnettet over den.
+      - name: Regresjonstester for fasiten (treff og kjente bom låst, uten nett)
+        run: timeout 120 python fetcher/test_fasit_regresjon.py
       - name: Test vakthunden (varsel når henteren står stille)
         run: python fetcher/test_vakthund.py
       - name: Designrunde 1 - bare visning (rating-/hentefiler og forecast.json lik main)
