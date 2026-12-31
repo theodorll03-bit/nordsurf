@@ -747,10 +747,16 @@ def barentswatch_point(lat, lon):
         d_from = (float(d) + 180) % 360 if d is not None else None  # mot -> fra, se docstring
         p = row.get("totalPeakPeriod")
         hmax = row.get("expectedMaximumWaveHeight")
+        # S107 (18.12.2026): en toppperiode på 0 s finnes ikke - kilden mangler perioden for timen
+        # (Solastranden 18.12 kl. 12Z og 19.12, høyde 0,16-0,39 m). Blir None HER, før bw_interpolate(),
+        # så nabotimene ikke trekkes mot 0. Høyden står urørt (S102 a: 0,0 m er NORCEs egen verdi).
+        # period_zero_raw beholder at kilden sendte 0, til fornuftssjekken i fetch.py.
+        period_zero_raw = p is not None and float(p) == 0
         out[hour_key(parse_iso(t))] = {
             "height": float(h),
             "dir": d_from,
-            "period": float(p) if p is not None else None,
+            "period": float(p) if p is not None and not period_zero_raw else None,
+            "period_zero_raw": period_zero_raw,
             "max_height": float(hmax) if hmax is not None else None,
             # 27.09.2026: hvilken BarentsWatch-kilde/fil dette punktet faktisk
             # kom fra - permanent sjekk, se ROADMAP og STATUS.md ("test

@@ -933,11 +933,20 @@ def build_spot(spot, now, learned, bw_calib, run_id, exposure_data, exposure_lea
             height_no_swell[z] += 1
         if h.get("period") == 0:
             zero_period[z] += 1
-    sanity_hits = sum(height_no_swell.values()) + sum(zero_period.values()) + gust_lower_than_wind
+    # S107 (18.12.2026): «Periode nøyaktig 0» over gjelder svellperioden UTE («period», GFS/standardmodellen),
+    # telt per sone - den så aldri BarentsWatch sin egen periode ved punktet (bw_period). Den telles her i
+    # RÅDATA (modelltimene fra sources.barentswatch_point(), før de ble None), så vi fortsatt ser at kilden
+    # sendte 0, selv om timene nå står som «mangler» i varselet.
+    bw_zero_period_raw = sorted(k for k, v in bw_used.items() if v.get("period_zero_raw"))
+    sanity_hits = (sum(height_no_swell.values()) + sum(zero_period.values()) + gust_lower_than_wind
+                   + len(bw_zero_period_raw))
     sanity_txt = (f"totalhøyde over 1 m men svell 0/mangler: BarentsWatch {height_no_swell['barentswatch']}, "
                   f"reserve {height_no_swell['reserve']}, langtid {height_no_swell['langtid']}. "
-                  f"Periode nøyaktig 0: BarentsWatch {zero_period['barentswatch']}, reserve {zero_period['reserve']}, "
-                  f"langtid {zero_period['langtid']}. Kast lavere enn vind (nullstilt): {gust_lower_than_wind}.")
+                  f"Periode ute nøyaktig 0: BarentsWatch {zero_period['barentswatch']}, reserve {zero_period['reserve']}, "
+                  f"langtid {zero_period['langtid']}. BarentsWatch-periode 0 i rådata (satt til mangler): "
+                  f"{len(bw_zero_period_raw)} modelltimer"
+                  + (f" ({', '.join(bw_zero_period_raw)})" if bw_zero_period_raw else "")
+                  + f". Kast lavere enn vind (nullstilt): {gust_lower_than_wind}.")
     REPORT.append((name, "Fornuftssjekk (manglende data)", "ok" if sanity_hits == 0 else "feil", sanity_txt))
     zones = {z: sum(1 for h in hours if h.get("zone") == z) for z in ("barentswatch", "reserve", "langtid")}
     winds = {w: sum(1 for h in hours if h.get("wind_source") == w) for w in ("metno", "openmeteo")}
